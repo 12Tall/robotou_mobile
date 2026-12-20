@@ -13,14 +13,13 @@
     <string name="memory_used">Memória usada</string>
     <string name="home_disk_used">Disco usado na pasta pessoal</string>
     <string name="system_info_unavailable">Informações indisponíveis</string>
-    <string name="pad">Setas</string>
     <string name="copy">Copiar</string>
     <string name="password_short">Senha</string>
     <string name="files">Arquivos</string>
     <string name="arrange_keys">Organizar teclas</string>
     <string name="reset">Redefinir</string>
     <string name="save">Salvar</string>
-    <string name="arrange_hint">Selecione a tecla e a nova posição no grupo. Os quatro primeiros atalhos ficam visíveis.</string>
+    <string name="arrange_hint">Selecione a tecla e a nova posição no grupo. Ordene os atalhos à direita e os números separadamente.</string>
     <string name="shortcuts">Atalhos</string>
     <string name="numbers">Números</string>
     <string name="invalid_request">Solicitação inválida</string>
@@ -105,7 +104,6 @@
     <string name="tabs">Abas</string>
     <string name="remote_terminal">Terminal remoto</string>
     <string name="reconnect">Reconectar</string>
-    <string name="open_keyboard">Abrir teclado</string>
     <string name="pad_hint">Arraste para mover ou toque para escolher a seta</string>
     <string name="new_connection">＋ Nova conexão</string>
     <string name="host_list">Servidores</string>
@@ -155,7 +153,7 @@
     <string name="clipboard_empty">Área de transferência vazia</string>
     <string name="clipboard_too_large">Texto muito longo</string>
     <string name="trust_removed">Chave confiável removida</string>
-    <string name="help_body">Servidores · n criar, Enter abrir, Ctrl+F / Alt+N buscar, F2 editar, Delete excluir, Ctrl+S salvar. Alt+A ações, Alt+K ajuda.\n\nSessões · F2 renomeia. Delete pede confirmação para encerrar e remover. Desconectar mantém robotou e tmux ativos. Toque no título para dados do servidor e em Abas para trocar. Ajuste teclas, atualizações e vibração nas configurações. ⚠ atenção, ✓ concluído, ✕ falha.\n\nArquivos · n nova pasta, F5 atualizar, F2 renomear, Delete excluir. Escolha a pasta antes de enviar e cole o caminho depois.\n\nCtrl e Shift afetam a próxima tecla. Arraste as setas para mover. ⌨ permite digitar em chinês. Toque em botões com suporte a mouse ou confirme atalhos exibidos. Verifique se o eco está desativado e pressione Enter após enviar a senha.\n\nArraste para baixo para ver mensagens antigas. Escolha o modo de rolagem. PgUp/PgDn vão ao servidor. Use dois dedos para zoom e segure para selecionar. Ctrl+Shift+C/V copia e cola. Voltar mantém a conexão.\n\nDesative a instalação automática ao editar o servidor. Credenciais salvas permitem até 5 tentativas em primeiro plano. SSH simples não permite retomar.</string>
+    <string name="help_body">Servidores · n criar, Enter abrir, Ctrl+F / Alt+N buscar, F2 editar, Delete excluir, Ctrl+S salvar. Alt+A ações, Alt+K ajuda.\n\nSessões · F2 renomeia. Delete pede confirmação para encerrar e remover. Desconectar mantém robotou e tmux ativos. Toque no título para dados do servidor e em Abas para trocar. Ajuste teclas, atualizações e vibração nas configurações. ⚠ atenção, ✓ concluído, ✕ falha.\n\nArquivos · n nova pasta, F5 atualizar, F2 renomear, Delete excluir. Escolha a pasta antes de enviar e cole o caminho depois.\n\nCtrl, Shift e Alt afetam a próxima tecla. Arraste as setas para mover. Toque no terminal para abrir o teclado e digitar em chinês. Toque em botões com suporte a mouse ou confirme atalhos exibidos. Verifique se o eco está desativado e pressione Enter após enviar a senha.\n\nArraste para baixo para ver mensagens antigas. Escolha o modo de rolagem. PgUp/PgDn vão ao servidor. Use dois dedos para zoom e segure para selecionar. Ctrl+Shift+C/V copia e cola. Voltar mantém a conexão.\n\nDesative a instalação automática ao editar o servidor. Credenciais salvas permitem até 5 tentativas em primeiro plano. SSH simples não permite retomar.</string>
     <string name="transfer_timeout">Tempo de transferência esgotado</string>
     <string name="parent_folder">Acima</string>
     <string name="new_item">Novo</string>
@@ -196,4 +194,10 @@
     <string name="update_failed">Falha no download ou na verificação do APK</string>
     <string name="device_key_notice">Só a chave pública será adicionada a ~/.ssh/authorized_keys desta conta. Após o teste ela terá prioridade. Mantenha outro acesso.</string>
     <string name="terminal_password">Senha do terminal</string>
-    <string name="support_title">Apoiar robotou</string>\n    <string name="support_message">Todos os recursos são gratuitos. No GitHub, dê uma estrela, envie sugestões ou faça uma contribuição quando disponível.</string>\n    <string name="open_github">Abrir GitHub</string>\n</resources>
+    <string name="support_title">Apoiar robotou</string>
+    <string name="support_message">Todos os recursos são gratuitos. As doações são opcionais. Se o patrocínio estiver indisponível, o GitHub abre o perfil do autor.</string>
+    <string name="open_github">Abrir GitHub</string>
+    <string name="github_sponsors">GitHub Sponsors · 12Tall ↗</string>
+    <string name="alipay">Alipay</string>
+    <string name="wechat_pay">WeChat Pay</string>
+</resources>

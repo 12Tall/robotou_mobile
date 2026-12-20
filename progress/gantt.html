@@ -1,0 +1,787 @@
+<!doctype html>
+<!-- pm-skill:gantt-html v1 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-KtqedJNyfxpjeSl+yrh1hUjuVKslPVoLZKpmcLaqaf0='; script-src 'sha256-fhvNTTdC95fyHU1gZpLPa6MHyp6eXiZA5EAfGPytNnA='; img-src 'none'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>项目甘特视图</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f5f5f2;
+  --surface: #ffffff;
+  --surface-soft: #f8f8f5;
+  --text: #222220;
+  --muted: #676762;
+  --line: #ddddda;
+  --line-strong: #c7c7c2;
+  --shadow: 0 12px 34px rgba(24, 24, 22, 0.08);
+  --done: #008a17;
+  --in-progress: #257de0;
+  --blocked: #ec4647;
+  --planned: #b5b5b0;
+  --actual: #257de0;
+  --estimate-line: #7a5d00;
+  --estimate-fill: #f1c84b;
+  --today: #ec4647;
+  --task-column: 340px;
+}
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body {
+  margin: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  background: var(--page);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+button, input, select { font: inherit; }
+button, input, select, summary, .gantt-scroll { outline-offset: 3px; }
+:focus-visible { outline: 2px solid currentColor; }
+bdi { unicode-bidi: isolate; }
+h1, h2, h3, p { overflow-wrap: anywhere; }
+.page {
+  width: min(1180px, calc(100% - 32px));
+  margin: 28px auto 56px;
+}
+.shell {
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.hero {
+  padding: 26px 28px 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(25px, 4vw, 38px);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+.objective {
+  max-width: 78ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+.snapshot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.snapshot-meta li,
+.meta-pill {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 20px 28px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-soft);
+  padding: 16px 17px;
+}
+.card h2,
+.section-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.progress-number {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0 8px;
+}
+.progress-number strong { font-size: 28px; line-height: 1; }
+.progress-number span,
+.progress-note,
+.card-note { color: var(--muted); }
+.card-note { margin: 10px 0 0; font-size: 12px; }
+.metric-list {
+  display: grid;
+  gap: 7px;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.metric-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.metric-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.metric-list span { color: var(--muted); }
+.metric-list strong { text-align: right; overflow-wrap: anywhere; }
+progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--text);
+}
+.conflict-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.conflict-list li {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+}
+.legend-section {
+  padding: 15px 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.legend-swatch {
+  display: inline-block;
+  width: 28px;
+  height: 10px;
+  border-radius: 3px;
+}
+.legend-actual { background: var(--actual); }
+.legend-estimated {
+  border: 1px dashed var(--estimate-line);
+  background: repeating-linear-gradient(135deg, var(--estimate-fill) 0 4px, transparent 4px 8px);
+}
+.legend-diamond { color: var(--actual); font-size: 18px; line-height: 1; }
+.legend-today {
+  width: 2px;
+  height: 18px;
+  background: var(--today);
+}
+.method-note {
+  display: grid;
+  gap: 3px;
+  margin: 11px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.method-note p { margin: 0; }
+.filters {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  grid-template-columns: minmax(180px, 1.2fr) minmax(130px, 0.45fr) minmax(140px, 0.5fr) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 15px 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.js .filters { display: grid; }
+.js .filter-summary { display: flex; }
+.control { min-width: 0; }
+.select-isolate { display: block; }
+.control > label {
+  display: block;
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.control input[type="search"],
+.control select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 7px 10px;
+}
+.toggle-control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+button {
+  min-height: 36px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+button:hover { background: var(--surface-soft); }
+.filter-summary {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 28px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.content-section { padding: 22px 28px 28px; }
+.content-section + .content-section { border-top: 1px solid var(--line); }
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 13px;
+}
+.section-heading p { margin: 0; color: var(--muted); font-size: 13px; text-align: right; }
+.gantt-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.gantt-board {
+  position: relative;
+  isolation: isolate;
+  width: max-content;
+  min-width: 100%;
+}
+.axis-row,
+.gantt-row {
+  display: grid;
+  grid-template-columns: var(--task-column) max-content;
+  width: max-content;
+  min-width: 100%;
+}
+.axis-row {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.axis-label,
+.task-cell {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  width: var(--task-column);
+  min-width: 0;
+  border-inline-end: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.axis-label {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.tree,
+.children {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tree-item { min-width: 0; margin: 0; }
+.gantt-row {
+  min-height: 62px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.tree-item:last-child > .leaf-node > .gantt-row,
+.tree-item:last-child > .tree-node > summary.gantt-row { border-bottom-color: transparent; }
+.tree-node { width: max-content; min-width: 100%; }
+.tree-node > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.tree-node > summary::-webkit-details-marker { display: none; }
+.tree-node > summary:hover .task-cell,
+.tree-node > summary:hover .timeline,
+.leaf-node > .gantt-row:hover .task-cell,
+.leaf-node > .gantt-row:hover .timeline { background-color: var(--surface-soft); }
+.task-cell {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 61px;
+  padding: 7px 10px;
+}
+.task-primary {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: 5px 8px;
+}
+.indent {
+  flex: 0 0 12px;
+  align-self: stretch;
+  border-inline-start: 1px solid var(--line);
+}
+.disclosure {
+  flex: 0 0 14px;
+  color: var(--muted);
+  line-height: 1;
+}
+.tree-node > summary .disclosure::before { content: "▸"; }
+.tree-node[open] > summary .disclosure::before { content: "▾"; }
+.leaf-spacer { flex: 0 0 14px; }
+.task-title { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.task-id {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.state-label { display: inline-flex; align-items: center; gap: 4px; color: var(--text); }
+.state-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+.state-done .state-icon { background: var(--done); }
+.state-in-progress .state-icon { background: var(--in-progress); }
+.state-blocked .state-icon { background: var(--blocked); }
+.state-planned .state-icon { background: var(--planned); color: #1d1d1b; }
+.state-cancelled .state-icon {
+  border: 1px dashed currentColor;
+  background: transparent;
+  color: var(--text);
+}
+.category,
+.task-metric,
+.schedule-kind,
+.unscheduled-count {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  max-width: 100%;
+  padding: 1px 6px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.schedule-kind-estimated { border-style: dashed; }
+.date-text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline {
+  display: block;
+  background: var(--surface);
+}
+.today-overlay {
+  position: absolute;
+  inset-block-start: 48px;
+  inset-inline-start: var(--task-column);
+  z-index: 2;
+  display: block;
+  height: calc(100% - 48px);
+  pointer-events: none;
+  overflow: visible;
+}
+.today-overlay .today-line { stroke: var(--today); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.timeline .bar-actual { fill: var(--actual); }
+.timeline .bar-estimated {
+  fill: url(#gantt-estimated-pattern);
+  stroke: var(--estimate-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+.timeline .completion-diamond { fill: var(--actual); stroke: var(--surface); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.timeline .start-marker { fill: var(--surface); stroke: var(--actual); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.axis-svg { display: block; background: var(--surface); }
+.axis-svg .axis-line,
+.axis-svg .tick-line { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.axis-svg .today-line { stroke: var(--today); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.axis-svg text { fill: var(--muted); font-size: 11px; }
+.path-only > .tree-node > .gantt-row,
+.path-only > .leaf-node > .gantt-row { opacity: 0.56; }
+.empty-results,
+.empty-note {
+  margin: 15px 0 0;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  padding: 18px;
+  text-align: center;
+}
+.empty-results p,
+.empty-note { margin-block: 0; }
+.empty-results p { margin: 0 0 10px; }
+.unscheduled-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.unscheduled-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 0.55fr);
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  padding: 9px 11px;
+}
+.unscheduled-name { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.unscheduled-reason { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.chart-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.muted { color: var(--muted); }
+[hidden] { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111111;
+    --surface: #191919;
+    --surface-soft: #202020;
+    --text: #eeeeeb;
+    --muted: #aaa9a3;
+    --line: #353533;
+    --line-strong: #4a4a47;
+    --shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+    --done: #0aac23;
+    --in-progress: #338ced;
+    --blocked: #eb6263;
+    --planned: #6b6b67;
+    --actual: #338ced;
+    --estimate-line: #e3bd45;
+    --estimate-fill: #8b7126;
+    --today: #eb6263;
+  }
+  .state-planned .state-icon { color: #ffffff; }
+}
+@media (max-width: 980px) {
+  .overview { grid-template-columns: 1fr 1fr; }
+  .overview .card:last-child { grid-column: 1 / -1; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .actions { justify-content: flex-start; }
+}
+@media (max-width: 620px) {
+  :root { --task-column: 230px; }
+  .overview { grid-template-columns: 1fr; }
+  .overview .card:last-child { grid-column: auto; }
+  .filters { position: static; grid-template-columns: 1fr; }
+  .date-text { overflow: visible; text-overflow: clip; white-space: normal; }
+  .unscheduled-item { grid-template-columns: 1fr; gap: 3px; }
+}
+@media (max-width: 560px) {
+  .page { width: 100%; margin: 0; }
+  .shell { border-inline: 0; border-radius: 0; }
+  .hero, .overview, .content-section, .legend-section { padding-inline: 16px; }
+  .filters, .filter-summary { padding-inline: 16px; }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .section-heading p { text-align: left; }
+  .metric-list li { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .metric-list strong { text-align: left; }
+}
+@media print {
+  @page { size: landscape; }
+  :root {
+    --page: #ffffff;
+    --surface: #ffffff;
+    --surface-soft: #ffffff;
+    --text: #000000;
+    --muted: #444444;
+    --line: #cfcfcf;
+    --line-strong: #999999;
+    --shadow: none;
+    --task-column: 230px;
+  }
+  body { overflow: visible; background: #ffffff; font-size: 9pt; }
+  .page { width: 100%; margin: 0; }
+  .shell { overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+  .filters, .filter-summary, .empty-results { display: none !important; }
+  .hero, .overview, .content-section, .legend-section { padding-inline: 0; }
+  .gantt-scroll { overflow: visible; border-inline: 0; }
+  .gantt-board { width: 100%; }
+  .axis-row, .gantt-row { grid-template-columns: var(--task-column) minmax(0, 1fr); width: 100%; }
+  .axis-label, .task-cell { position: static; }
+  .axis-svg, .timeline { width: 100% !important; }
+  .tree-item[hidden] { display: list-item !important; }
+  .path-only > .tree-node > .gantt-row,
+  .path-only > .leaf-node > .gantt-row { opacity: 1; }
+  details::details-content {
+    display: block !important;
+    content-visibility: visible !important;
+  }
+  details:not([open]) > .children { display: block !important; }
+  .gantt-row, .unscheduled-item { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<svg class="chart-defs" aria-hidden="true"><defs><pattern id="gantt-estimated-pattern" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="8" height="8" fill="var(--surface-soft)"></rect><rect width="4" height="8" fill="var(--estimate-fill)"></rect></pattern></defs></svg>
+<main class="page">
+<div class="shell">
+<header class="hero">
+<p class="eyebrow">自动日期甘特图</p>
+<h1><bdi>robotou Mobile</bdi></h1>
+<p class="objective"><bdi>独立维护面向 Android 9 及以上的免费 SSH 客户端，支持远端终端会话恢复、多主机切换、命令行菜单操作和 SFTP 文件传输。</bdi></p>
+<ul class="snapshot-meta" aria-label="快照信息">
+<li>版本 19</li>
+<li>生成于 <bdi>2026-12-20 18:45</bdi></li>
+<li>时区 <bdi>Asia/Tokyo</bdi></li><li>只读快照</li>
+<li>全部计划</li>
+<li>15 个叶子任务</li>
+</ul>
+</header>
+<div class="overview">
+<section class="card" aria-labelledby="progress-heading"><h2 id="progress-heading">加权进度</h2><p class="progress-note">完整进度暂不可计算：15个叶子缺少确认点数</p></section>
+<section class="card" aria-labelledby="velocity-heading"><h2 id="velocity-heading">排程速度</h2><ul class="metric-list"><li><span>速度</span><strong>无法得出</strong></li><li><span>来源</span><strong>无法得出</strong></li><li><span>已完成有效点数</span><strong>0 点</strong></li></ul><p class="card-note">自动公式：完成点数（已完成叶子的有效点数） ÷ max(1, 建档到生成时刻的天数) × 7/5。当前分母为 1 天。 已有完成叶子，但它们都没有有效确认点数；速度无法得出，不生成估算日期。</p></section>
+<section class="card" aria-labelledby="forecast-heading"><h2 id="forecast-heading">全项目串行预计</h2><ul class="metric-list"><li><span>预计完成</span><strong>暂无可计算日期</strong></li><li><span>当前范围叶子</span><strong>15 项</strong></li><li><span>当前范围未排期</span><strong>3 项</strong></li></ul><p class="card-note">预计完成不含全项目 3 个未排期任务。</p></section>
+</div>
+<section class="legend-section" aria-label="图例与估算说明">
+<ul class="legend">
+<li><span class="legend-swatch legend-actual" aria-hidden="true"></span><span>实际（实心）</span></li>
+<li><span class="legend-swatch legend-estimated" aria-hidden="true"></span><span>估算（斜纹、虚线边框）</span></li>
+<li><span class="legend-diamond" aria-hidden="true">◆</span><span>只知完成时间</span></li>
+<li><span class="legend-today" aria-hidden="true"></span><span>今天（生成时刻）</span></li>
+</ul>
+<div class="method-note"><p>历史日期是登记时间，可能晚于实际工作。</p><p>串行估算，未考虑依赖和并行；工作日历为周一至周五、09:00–17:00，不含节假日与午休；进行中任务按全部点数计剩余。</p><p>估算只用于本页展示，不写回计划库，也不是承诺。</p></div>
+</section>
+<section class="filters" aria-label="甘特任务筛选">
+<div class="control"><label for="gantt-search">搜索任务</label><input id="gantt-search" type="search" autocomplete="off" placeholder="ID、标题或分类"></div>
+<div class="control"><label for="gantt-state">状态</label><bdi class="select-isolate"><select id="gantt-state"><option value="">全部状态</option><option value="done">✓ 已完成</option><option value="in_progress">◐ 进行中</option><option value="blocked">! 受阻</option><option value="planned">○ 计划中</option><option value="cancelled">× 已取消</option></select></bdi></div>
+<div class="control"><label for="gantt-kind">日期性质</label><select id="gantt-kind"><option value="">实际与估算</option><option value="actual">实际</option><option value="estimated">含估算</option><option value="unscheduled">未排期</option></select></div>
+<div class="actions"><label class="toggle-control"><input id="gantt-unfinished" type="checkbox"> 只看未完成</label><button id="expand-all" type="button">全部展开</button><button id="collapse-all" type="button">全部收起</button><button type="button" data-clear-filters>清除</button></div>
+</section>
+<div class="filter-summary"><span id="filter-count" aria-live="polite">显示 17 / 17 项</span><span>筛选不改变日期、速度和上方统计</span></div>
+<section class="content-section" aria-labelledby="gantt-heading">
+<div class="section-heading"><h2 id="gantt-heading">任务时间轴</h2><p>父节点汇总叶子日期；父子分组不表示任务依赖。</p></div>
+<div class="gantt-scroll" tabindex="0" aria-label="可横向滚动的甘特图">
+<div class="gantt-board">
+<div class="axis-row"><div class="axis-label">当地时间轴 · 日刻度</div><svg class="axis-svg" width="760" height="48" viewBox="0 0 1000 48" preserveAspectRatio="none" role="img" aria-label="当地时间轴，日刻度"><line class="axis-line" x1="0" y1="28" x2="1000" y2="28"></line><line class="tick-line" x1="0" y1="21" x2="0" y2="45"></line><text x="0" y="15" text-anchor="start">12-20</text><line class="tick-line" x1="500" y1="21" x2="500" y2="45"></line><text x="500" y="15" text-anchor="middle">12-21</text><line class="tick-line" x1="1000" y1="21" x2="1000" y2="45"></line><text x="1000" y="15" text-anchor="end">12-22</text><line class="today-line" x1="390.660584" y1="20" x2="390.660584" y2="48"><title>今天（生成时刻）</title></line></svg></div>
+<svg class="today-overlay" width="760" viewBox="0 0 1000 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="today-line" x1="390.660584" y1="0" x2="390.660584" y2="1"></line></svg>
+<ul id="gantt-tree" class="tree" aria-label="甘特任务树"><li class="tree-item" data-node-id="BASE" data-state="done" data-kind="actual" data-category-index="0"><details class="tree-node" open><summary class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="disclosure" aria-hidden="true"></span><span class="task-title"><bdi>独立 Android 客户端源码与本地验证基线</bdi></span> <span class="task-id"><bdi>BASE</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">6 / 6 个叶子完成</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始未知 · 完成：2026-12-20 18:03（实际）</span><span class="sr-only">开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）"><polygon class="completion-diamond" points="376.232633,19.105263 384.12737,27 376.232633,34.894737 368.337896,27"></polygon></svg></summary><ul class="children"><li class="tree-item" data-node-id="APK" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>核对原生版与旧版的四个本地 APK</bdi></span> <span class="task-id"><bdi>APK</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始未知 · 完成：2026-12-20 18:03（实际）</span><span class="sr-only">开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）"><polygon class="completion-diamond" points="376.232633,19.105263 384.12737,27 376.232633,34.894737 368.337896,27"></polygon></svg></div></div></li><li class="tree-item" data-node-id="LANG" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>为原生版配置十种界面语言</bdi></span> <span class="task-id"><bdi>LANG</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始未知 · 完成：2026-12-20 18:03（实际）</span><span class="sr-only">开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）"><polygon class="completion-diamond" points="376.232633,19.105263 384.12737,27 376.232633,34.894737 368.337896,27"></polygon></svg></div></div></li><li class="tree-item" data-node-id="REPORT" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>核对现有 20 例测试和 3 份 Lint 报告</bdi></span> <span class="task-id"><bdi>REPORT</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始未知 · 完成：2026-12-20 18:03（实际）</span><span class="sr-only">开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）"><polygon class="completion-diamond" points="376.232633,19.105263 384.12737,27 376.232633,34.894737 368.337896,27"></polygon></svg></div></div></li><li class="tree-item" data-node-id="SOURCE" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>从上游拆出原生版与 WebView 版，保留同步工具</bdi></span> <span class="task-id"><bdi>SOURCE</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始未知 · 完成：2026-12-20 18:03（实际）</span><span class="sr-only">开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）"><polygon class="completion-diamond" points="376.232633,19.105263 384.12737,27 376.232633,34.894737 368.337896,27"></polygon></svg></div></div></li><li class="tree-item" data-node-id="SUPPORT" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>接入自愿支持入口</bdi></span> <span class="task-id"><bdi>SUPPORT</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始未知 · 完成：2026-12-20 18:03（实际）</span><span class="sr-only">开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）"><polygon class="completion-diamond" points="376.232633,19.105263 384.12737,27 376.232633,34.894737 368.337896,27"></polygon></svg></div></div></li><li class="tree-item" data-node-id="UPDATE" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>将应用更新查询与下载切换到独立仓库</bdi></span> <span class="task-id"><bdi>UPDATE</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始未知 · 完成：2026-12-20 18:03（实际）</span><span class="sr-only">开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：2026-12-20（实际）；完整本地时间：开始 未知；结束 2026-12-20T18:03:32.999+09:00（实际）"><polygon class="completion-diamond" points="376.232633,19.105263 384.12737,27 376.232633,34.894737 368.337896,27"></polygon></svg></div></div></li></ul></details></li><li class="tree-item" data-node-id="CODES" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>在支持页离线展示支付宝与微信打赏码</bdi></span> <span class="task-id"><bdi>CODES</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">2026-12-20 · 18:10 → 18:25（实际）</span><span class="sr-only">开始：2026-12-20 18:10（实际） · 结束：2026-12-20 18:25（实际）；完整本地时间：开始 2026-12-20T18:10:32.781+09:00（实际）；结束 2026-12-20T18:25:46.355+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：2026-12-20 18:10（实际） · 结束：2026-12-20 18:25（实际）；完整本地时间：开始 2026-12-20T18:10:32.781+09:00（实际）；结束 2026-12-20T18:25:46.355+09:00（实际）"><rect class="bar-actual" x="378.661927" y="19" width="5.286887" height="16" rx="3"></rect></svg></div></div></li><li class="tree-item" data-node-id="DEVICE" data-state="planned" data-kind="unscheduled" data-category-index="0"><details class="tree-node" open><summary class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="disclosure" aria-hidden="true"></span><span class="task-title"><bdi>Android 真机验证（README 所列待验证项）</bdi></span> <span class="task-id"><bdi>DEVICE</bdi></span></div><div class="task-meta"><span class="state-label state-planned"><span class="state-icon" aria-hidden="true">○</span> <span>计划中</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">0 / 3 个叶子完成</span> <span class="schedule-kind schedule-kind-unscheduled">无日期</span> <span class="unscheduled-count">3 个未排期后代</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始/结束：未知</span><span class="sr-only">开始：未知 · 结束：未知；完整本地时间：开始 未知；结束 未知</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：未知；完整本地时间：开始 未知；结束 未知"></svg></summary><ul class="children"><li class="tree-item" data-node-id="IME" data-state="planned" data-kind="unscheduled" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>检查软键盘输入和终端显示</bdi></span> <span class="task-id"><bdi>IME</bdi></span></div><div class="task-meta"><span class="state-label state-planned"><span class="state-icon" aria-hidden="true">○</span> <span>计划中</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-unscheduled">未排期</span> <span class="unscheduled-count">1 个未排期后代</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始/结束：未知 · 没有有效确认点数，无法估算</span><span class="sr-only">开始：未知 · 结束：未知 · 没有有效确认点数，无法估算；完整本地时间：开始 未知；结束 未知</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：未知 · 没有有效确认点数，无法估算；完整本地时间：开始 未知；结束 未知"></svg></div></div></li><li class="tree-item" data-node-id="NETWORK" data-state="planned" data-kind="unscheduled" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>检查断网重连后能否接回原会话</bdi></span> <span class="task-id"><bdi>NETWORK</bdi></span></div><div class="task-meta"><span class="state-label state-planned"><span class="state-icon" aria-hidden="true">○</span> <span>计划中</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-unscheduled">未排期</span> <span class="unscheduled-count">1 个未排期后代</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始/结束：未知 · 没有有效确认点数，无法估算</span><span class="sr-only">开始：未知 · 结束：未知 · 没有有效确认点数，无法估算；完整本地时间：开始 未知；结束 未知</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：未知 · 没有有效确认点数，无法估算；完整本地时间：开始 未知；结束 未知"></svg></div></div></li><li class="tree-item" data-node-id="PICKER" data-state="planned" data-kind="unscheduled" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="indent" aria-hidden="true"></span><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>验证文件选择器与 SFTP 传输</bdi></span> <span class="task-id"><bdi>PICKER</bdi></span></div><div class="task-meta"><span class="state-label state-planned"><span class="state-icon" aria-hidden="true">○</span> <span>计划中</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-unscheduled">未排期</span> <span class="unscheduled-count">1 个未排期后代</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">开始/结束：未知 · 没有有效确认点数，无法估算</span><span class="sr-only">开始：未知 · 结束：未知 · 没有有效确认点数，无法估算；完整本地时间：开始 未知；结束 未知</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：未知 · 结束：未知 · 没有有效确认点数，无法估算；完整本地时间：开始 未知；结束 未知"></svg></div></div></li></ul></details></li><li class="tree-item" data-node-id="DOCS" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>提供中英文 README 与双向语言切换</bdi></span> <span class="task-id"><bdi>DOCS</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">2026-12-20 · 18:10 → 18:25（实际）</span><span class="sr-only">开始：2026-12-20 18:10（实际） · 结束：2026-12-20 18:25（实际）；完整本地时间：开始 2026-12-20T18:10:32.781+09:00（实际）；结束 2026-12-20T18:25:46.355+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：2026-12-20 18:10（实际） · 结束：2026-12-20 18:25（实际）；完整本地时间：开始 2026-12-20T18:10:32.781+09:00（实际）；结束 2026-12-20T18:25:46.355+09:00（实际）"><rect class="bar-actual" x="378.661927" y="19" width="5.286887" height="16" rx="3"></rect></svg></div></div></li><li class="tree-item" data-node-id="GHSP" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>为应用和中英文文档添加 GitHub Sponsors 入口</bdi></span> <span class="task-id"><bdi>GHSP</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">2026-12-20 · 18:39 → 18:45（实际）</span><span class="sr-only">开始：2026-12-20 18:39（实际） · 结束：2026-12-20 18:45（实际）；完整本地时间：开始 2026-12-20T18:39:35.025+09:00（实际）；结束 2026-12-20T18:45:06.149+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：2026-12-20 18:39（实际） · 结束：2026-12-20 18:45（实际）；完整本地时间：开始 2026-12-20T18:39:35.025+09:00（实际）；结束 2026-12-20T18:45:06.149+09:00（实际）"><rect class="bar-actual" x="387.070892" y="19" width="5.263158" height="16" rx="3"></rect></svg></div></div></li><li class="tree-item" data-node-id="KEYS" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>调整原生终端软键盘和可排序常驻键</bdi></span> <span class="task-id"><bdi>KEYS</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">2026-12-20 · 18:10 → 18:25（实际）</span><span class="sr-only">开始：2026-12-20 18:10（实际） · 结束：2026-12-20 18:25（实际）；完整本地时间：开始 2026-12-20T18:10:32.781+09:00（实际）；结束 2026-12-20T18:25:46.355+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：2026-12-20 18:10（实际） · 结束：2026-12-20 18:25（实际）；完整本地时间：开始 2026-12-20T18:10:32.781+09:00（实际）；结束 2026-12-20T18:25:46.355+09:00（实际）"><rect class="bar-actual" x="378.661927" y="19" width="5.286887" height="16" rx="3"></rect></svg></div></div></li><li class="tree-item" data-node-id="RELEASE-050" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>检查 Android 0.5.0 预发布包及覆盖升级</bdi></span> <span class="task-id"><bdi>RELEASE-050</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">2026-12-20 · 18:39 → 18:45（实际）</span><span class="sr-only">开始：2026-12-20 18:39（实际） · 结束：2026-12-20 18:45（实际）；完整本地时间：开始 2026-12-20T18:39:35.025+09:00（实际）；结束 2026-12-20T18:45:06.149+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：2026-12-20 18:39（实际） · 结束：2026-12-20 18:45（实际）；完整本地时间：开始 2026-12-20T18:39:35.025+09:00（实际）；结束 2026-12-20T18:45:06.149+09:00（实际）"><rect class="bar-actual" x="387.070892" y="19" width="5.263158" height="16" rx="3"></rect></svg></div></div></li><li class="tree-item" data-node-id="TABLET" data-state="done" data-kind="actual" data-category-index="0"><div class="leaf-node"><div class="gantt-row"><div class="task-cell"><div class="task-primary"><span class="leaf-spacer" aria-hidden="true"></span><span class="task-title"><bdi>在 Android 平板终端左侧显示会话清单和远程文件树</bdi></span> <span class="task-id"><bdi>TABLET</bdi></span></div><div class="task-meta"><span class="state-label state-done"><span class="state-icon" aria-hidden="true">✓</span> <span>已完成</span></span> <span class="category"><bdi>general</bdi></span> <span class="task-metric">点数未确认</span> <span class="schedule-kind schedule-kind-actual">实际</span></div><div class="date-text"><span class="date-compact" aria-hidden="true">2026-12-20 · 18:16 → 18:25（实际）</span><span class="sr-only">开始：2026-12-20 18:16（实际） · 结束：2026-12-20 18:25（实际）；完整本地时间：开始 2026-12-20T18:16:02.435+09:00（实际）；结束 2026-12-20T18:25:46.355+09:00（实际）</span></div></div><svg class="timeline" width="760" height="54" viewBox="0 0 1000 54" preserveAspectRatio="none" role="img" aria-label="开始：2026-12-20 18:16（实际） · 结束：2026-12-20 18:25（实际）；完整本地时间：开始 2026-12-20T18:16:02.435+09:00（实际）；结束 2026-12-20T18:25:46.355+09:00（实际）"><rect class="bar-actual" x="379.627651" y="19" width="5.263158" height="16" rx="3"></rect></svg></div></div></li></ul>
+</div>
+</div>
+<div id="empty-results" class="empty-results" hidden><p>没有符合条件的任务</p><button type="button" data-clear-filters>清除筛选</button></div>
+</section>
+<section class="content-section" aria-labelledby="unscheduled-heading"><div class="section-heading"><h2 id="unscheduled-heading">未排期任务</h2><p>受阻 0 · 已取消 0 · 无法估算 3</p></div><ul class="unscheduled-list"><li class="unscheduled-item"><span class="unscheduled-name"><bdi>检查软键盘输入和终端显示</bdi> <span class="task-id"><bdi>IME</bdi></span></span><span class="unscheduled-reason">没有有效确认点数，无法估算</span></li><li class="unscheduled-item"><span class="unscheduled-name"><bdi>检查断网重连后能否接回原会话</bdi> <span class="task-id"><bdi>NETWORK</bdi></span></span><span class="unscheduled-reason">没有有效确认点数，无法估算</span></li><li class="unscheduled-item"><span class="unscheduled-name"><bdi>验证文件选择器与 SFTP 传输</bdi> <span class="task-id"><bdi>PICKER</bdi></span></span><span class="unscheduled-reason">没有有效确认点数，无法估算</span></li></ul></section>
+</div>
+</main>
+<script>
+(() => {
+  "use strict";
+  document.documentElement.classList.add("js");
+  const tree = document.getElementById("gantt-tree");
+  const search = document.getElementById("gantt-search");
+  const state = document.getElementById("gantt-state");
+  const kind = document.getElementById("gantt-kind");
+  const unfinished = document.getElementById("gantt-unfinished");
+  const count = document.getElementById("filter-count");
+  const empty = document.getElementById("empty-results");
+  const clearButtons = Array.from(document.querySelectorAll("[data-clear-filters]"));
+  const expand = document.getElementById("expand-all");
+  const collapse = document.getElementById("collapse-all");
+  if (!tree || !search || !state || !kind || !unfinished || !count || !empty) return;
+
+  const items = Array.from(tree.querySelectorAll(".tree-item"));
+  const records = items.map((item) => {
+    const treeToggle = item.querySelector(":scope > details.tree-node");
+    const row = treeToggle
+      ? treeToggle.querySelector(":scope > summary.gantt-row")
+      : item.querySelector(":scope > .leaf-node > .gantt-row");
+    return {
+      item,
+      treeToggle,
+      text: row ? row.textContent.toLowerCase() : "",
+    };
+  });
+  const recordByItem = new Map(records.map((record) => [record.item, record]));
+  const toggles = records.map((record) => record.treeToggle).filter(Boolean);
+  let filtersActive = false;
+  let filterOpenState = null;
+  let printOpenState = null;
+
+  function captureOpenState() {
+    return new Map(toggles.map((toggle) => [toggle, toggle.open]));
+  }
+
+  function restoreOpenState(openState) {
+    if (!openState) return;
+    for (const [toggle, open] of openState) toggle.open = open;
+  }
+
+  function parentItem(item) {
+    const list = item.parentElement;
+    return list ? list.closest(".tree-item") : null;
+  }
+
+  function applyFilters() {
+    const query = search.value.trim().toLowerCase();
+    const selectedState = state.value;
+    const selectedKind = kind.value;
+    const active =
+      query !== "" ||
+      selectedState !== "" ||
+      selectedKind !== "" ||
+      unfinished.checked;
+    if (active && !filtersActive) filterOpenState = captureOpenState();
+    if (!active && filtersActive) {
+      restoreOpenState(filterOpenState);
+      filterOpenState = null;
+    } else if (active) {
+      restoreOpenState(filterOpenState);
+    }
+    filtersActive = active;
+
+    const direct = new Set();
+    const visible = new Set();
+    const ancestorsToOpen = new Set();
+    for (const record of records) {
+      const nodeState = record.item.dataset.state || "";
+      const nodeKind = record.item.dataset.kind || "";
+      const matches =
+        (query === "" || record.text.includes(query)) &&
+        (selectedState === "" || nodeState === selectedState) &&
+        (selectedKind === "" || nodeKind === selectedKind) &&
+        (!unfinished.checked || (nodeState !== "done" && nodeState !== "cancelled"));
+      if (!matches) continue;
+      direct.add(record.item);
+      visible.add(record.item);
+      let parent = parentItem(record.item);
+      while (parent) {
+        visible.add(parent);
+        const parentRecord = recordByItem.get(parent);
+        if (parentRecord?.treeToggle) ancestorsToOpen.add(parentRecord.treeToggle);
+        parent = parentItem(parent);
+      }
+    }
+    if (active) {
+      for (const toggle of ancestorsToOpen) toggle.open = true;
+    }
+
+    for (const record of records) {
+      const isVisible = visible.has(record.item);
+      record.item.hidden = active && !isVisible;
+      record.item.classList.toggle("path-only", active && isVisible && !direct.has(record.item));
+    }
+    count.textContent = "显示 " + direct.size + " / " + records.length + " 项";
+    empty.hidden = !(active && direct.size === 0);
+  }
+
+  function clearFilters() {
+    search.value = "";
+    state.value = "";
+    kind.value = "";
+    unfinished.checked = false;
+    applyFilters();
+    search.focus();
+  }
+
+  search.addEventListener("input", applyFilters);
+  state.addEventListener("change", applyFilters);
+  kind.addEventListener("change", applyFilters);
+  unfinished.addEventListener("change", applyFilters);
+  for (const button of clearButtons) button.addEventListener("click", clearFilters);
+  if (expand) expand.addEventListener("click", () => {
+    for (const record of records) {
+      if (!record.item.hidden && record.treeToggle) record.treeToggle.open = true;
+    }
+  });
+  if (collapse) collapse.addEventListener("click", () => {
+    for (const record of records) {
+      if (!record.item.hidden && record.treeToggle) record.treeToggle.open = false;
+    }
+  });
+  window.addEventListener("beforeprint", () => {
+    if (printOpenState) return;
+    printOpenState = captureOpenState();
+    for (const toggle of toggles) toggle.open = true;
+  });
+  window.addEventListener("afterprint", () => {
+    if (!printOpenState) return;
+    restoreOpenState(printOpenState);
+    printOpenState = null;
+  });
+  applyFilters();
+})();
+</script>
+</body>
+</html>

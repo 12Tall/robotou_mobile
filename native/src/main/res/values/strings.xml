@@ -13,14 +13,13 @@
     <string name="memory_used">Memory used</string>
     <string name="home_disk_used">Home disk used</string>
     <string name="system_info_unavailable">System info unavailable</string>
-    <string name="pad">Pad</string>
     <string name="copy">Copy</string>
     <string name="password_short">Pwd</string>
     <string name="files">Files</string>
     <string name="arrange_keys">Arrange keys</string>
     <string name="reset">Reset</string>
     <string name="save">Save</string>
-    <string name="arrange_hint">Pick a key, then its new place in the same group. The first four shortcuts stay visible.</string>
+    <string name="arrange_hint">Pick a key, then its new position in the same group. Reorder the right-hand shortcuts and digits separately.</string>
     <string name="shortcuts">Shortcuts</string>
     <string name="numbers">Numbers</string>
     <string name="invalid_request">Invalid request</string>
@@ -105,7 +104,6 @@
     <string name="tabs">Tabs</string>
     <string name="remote_terminal">Remote terminal</string>
     <string name="reconnect">Reconnect</string>
-    <string name="open_keyboard">Open keyboard</string>
     <string name="pad_hint">Drag to move or tap to choose an arrow</string>
     <string name="new_connection">＋ New connection</string>
     <string name="host_list">Hosts</string>
@@ -155,7 +153,7 @@
     <string name="clipboard_empty">Clipboard is empty</string>
     <string name="clipboard_too_large">Clipboard text too large</string>
     <string name="trust_removed">Trusted key removed</string>
-    <string name="help_body">Hosts · n new, Enter open, Ctrl+F / Alt+N search, F2 edit, Delete remove. Ctrl+S saves. Alt+A actions, Alt+K help.\n\nIn the session list, F2 renames and Delete asks to shut down and remove. Disconnect keeps robotou and tmux sessions running. Tap the title for host info or Tabs to switch or connect. Use settings for key order, updates and vibration. ⚠ attention, ✓ done, ✕ failed. Remote files · n creates a folder, F5 refreshes, F2 renames, Delete removes. Choose a folder before uploading clipboard files. Tap to paste the path afterward.\n\nCtrl and Shift apply to the next key. Drag the pad to move or tap to choose a direction. Shift switches digits to symbols. Install a device key from the online session menu. By default SSH installs robotou if missing and opens a robotou session. Edit a host to disable automatic installation.\n\nTap ⌨ for the keyboard and Chinese input. Tap mouse-enabled buttons directly. Confirm printed shortcuts for text prompts. Terminal password masks input and sends without Enter. Drag down for older messages or up for newer ones. Full-screen apps use wheel events or page keys. Choose local history or remote paging in Conversation scrolling. PgUp/PgDn go to the host. Pinch to zoom, hold for selection. Ctrl+Shift+C/V copies or pastes. Back keeps the connection open.\n\nSaved credentials allow up to 5 foreground reconnects. Clear them from the host menu. Sign in again to resume robotou sessions. Plain SSH is temporary. Server restarts and shell exit can end sessions.</string>
+    <string name="help_body">Hosts · n new, Enter open, Ctrl+F / Alt+N search, F2 edit, Delete remove. Ctrl+S saves. Alt+A actions, Alt+K help.\n\nIn the session list, F2 renames and Delete asks to shut down and remove. Disconnect keeps robotou and tmux sessions running. Tap the title for host info or Tabs to switch or connect. Use settings for key order, updates and vibration. ⚠ attention, ✓ done, ✕ failed. Remote files · n creates a folder, F5 refreshes, F2 renames, Delete removes. Choose a folder before uploading clipboard files. Tap to paste the path afterward.\n\nCtrl, Shift and Alt apply to the next key. Drag the pad to move or tap to choose a direction. Shift switches digits to symbols. Install a device key from the online session menu. By default SSH installs robotou if missing and opens a robotou session. Edit a host to disable automatic installation.\n\nTap the terminal to open the keyboard and use Chinese input. Tap mouse-enabled buttons directly. Confirm printed shortcuts for text prompts. Terminal password masks input and sends without Enter. Drag down for older messages or up for newer ones. Full-screen apps use wheel events or page keys. Choose local history or remote paging in Conversation scrolling. PgUp/PgDn go to the host. Pinch to zoom, hold for selection. Ctrl+Shift+C/V copies or pastes. Back keeps the connection open.\n\nSaved credentials allow up to 5 foreground reconnects. Clear them from the host menu. Sign in again to resume robotou sessions. Plain SSH is temporary. Server restarts and shell exit can end sessions.</string>
     <string name="transfer_timeout">Transfer timed out</string>
     <string name="parent_folder">Parent</string>
     <string name="new_item">New</string>
@@ -196,4 +194,10 @@
     <string name="update_failed">Download or APK verification failed</string>
     <string name="device_key_notice">Append only the public key to this account’s ~/.ssh/authorized_keys. After a successful test login this phone will prefer the key. Keep a backup login.</string>
     <string name="terminal_password">Terminal password</string>
-    <string name="support_title">Support robotou</string>\n    <string name="support_message">All features are free. Open GitHub to star the project, give feedback or sponsor it if available.</string>\n    <string name="open_github">Open GitHub</string>\n</resources>
+    <string name="support_title">Support robotou</string>
+    <string name="support_message">All features are free. Tips are optional. If sponsorships are unavailable, GitHub opens the author’s profile.</string>
+    <string name="open_github">Open GitHub</string>
+    <string name="github_sponsors">GitHub Sponsors · 12Tall ↗</string>
+    <string name="alipay">Alipay</string>
+    <string name="wechat_pay">WeChat Pay</string>
+</resources>

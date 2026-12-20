@@ -36,6 +36,7 @@ public class DeviceLoopTest {
         String serial=System.getenv("ROBOTOU_TEST_AVD");
         Assume.assumeTrue(serial!=null && serial.matches("emulator-[0-9]+"));
         Path dir=tmp.getRoot().toPath();
+        if(keyLogin)Files.createFile(Files.createDirectory(dir.resolve("tree-fixture")).resolve("leaf.txt"));
         Path task=dir.resolve("task");
         Files.write(task, """
                 #!/bin/sh

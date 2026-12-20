@@ -81,7 +81,7 @@ public final class TerminalPane extends View {
     private final ScaleGestureDetector zoom;
     private TerminalRenderer renderer;
     private float font,dy;
-    private boolean ctrl,shift;
+    private boolean ctrl,shift,alt;
 
     public TerminalPane(Context c,Buffer buffer) {
         super(c);
@@ -118,11 +118,11 @@ public final class TerminalPane extends View {
                 if(line==null)return performClick();
                 if(!line.equals(liveLine(tapRow,tapCol))||trackedTap!=buffer.vt.isMouseTrackingActive())return true;
                 if(trackedTap){
-                    requestFocus();
                     buffer.listener.interaction();
                     buffer.vt.sendMouseEvent(TerminalEmulator.MOUSE_LEFT_BUTTON,tapCol,tapRow,true);
                     buffer.vt.sendMouseEvent(TerminalEmulator.MOUSE_LEFT_BUTTON,tapCol,tapRow,false);
-                    return true;
+                    // Dispatch the click before IME resize changes the remote cell coordinates.
+                    return performClick();
                 }
                 String key=PromptChoice.key(line,tapCol-1);
                 if(key==null)return performClick();
@@ -229,11 +229,13 @@ public final class TerminalPane extends View {
     private TerminalRenderer makeRenderer(){return new TerminalRenderer(px(),Typeface.MONOSPACE);}
     public boolean ctrl(){return ctrl;}
     public boolean shift(){return shift;}
+    public boolean alt(){return alt;}
+    public void toggleAlt(){alt=!alt;}
     public void toggleCtrl(){ctrl=!ctrl;}
     public void toggleShift(){shift=!shift;}
     public void clearModifiers(){
-        if(!ctrl&&!shift)return;
-        ctrl=shift=false;
+        if(!ctrl&&!shift&&!alt)return;
+        ctrl=shift=alt=false;
         buffer.listener.modifiersConsumed();
     }
     @Override public boolean performClick(){
@@ -295,7 +297,7 @@ public final class TerminalPane extends View {
             if(key>='@' && key<='_')value=String.valueOf((char)(key-64));
             else if(key==' ')value="\0";
         }
-        writeInput(value);
+        writeInput(alt?"\033"+value:value);
     }
     private void writeInput(String value){
         fling.forceFinished(true);
@@ -306,6 +308,7 @@ public final class TerminalPane extends View {
         buffer.write(value);
     }
     public boolean key(int code,int mods){
+        if(alt)mods|=KeyHandler.KEYMOD_ALT;
         if(ctrl)mods|=KeyHandler.KEYMOD_CTRL;
         if(shift)mods|=KeyHandler.KEYMOD_SHIFT;
         String value=KeyHandler.getCode(code,mods,buffer.vt.isCursorKeysApplicationMode(),buffer.vt.isKeypadApplicationMode());
@@ -326,7 +329,7 @@ public final class TerminalPane extends View {
         int cp=event.getUnicodeChar(event.getMetaState() & ~(KeyEvent.META_CTRL_MASK|KeyEvent.META_ALT_MASK));
         if(cp<=0 || !Character.isValidCodePoint(cp))return super.onKeyDown(code,event);
         if(event.isCtrlPressed())ctrl=true;
-        if(event.isAltPressed())buffer.write("\033");
+        if(event.isAltPressed())alt=true;
         type(new String(Character.toChars(cp)));
         return true;
     }

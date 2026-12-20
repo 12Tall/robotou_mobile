@@ -13,14 +13,13 @@
     <string name="memory_used">Speicher belegt</string>
     <string name="home_disk_used">Belegt im Heimverzeichnis</string>
     <string name="system_info_unavailable">Systemdaten nicht verfügbar</string>
-    <string name="pad">Pfeile</string>
     <string name="copy">Kopieren</string>
     <string name="password_short">Passw.</string>
     <string name="files">Dateien</string>
     <string name="arrange_keys">Tasten anordnen</string>
     <string name="reset">Zurücksetzen</string>
     <string name="save">Speichern</string>
-    <string name="arrange_hint">Taste und neue Position in derselben Gruppe wählen. Die ersten vier Kürzel bleiben sichtbar.</string>
+    <string name="arrange_hint">Taste und neue Position in derselben Gruppe wählen. Rechte Tasten und Ziffern getrennt anordnen.</string>
     <string name="shortcuts">Kürzel</string>
     <string name="numbers">Ziffern</string>
     <string name="invalid_request">Ungültige Anfrage</string>
@@ -105,7 +104,6 @@
     <string name="tabs">Tabs</string>
     <string name="remote_terminal">Fernterminal</string>
     <string name="reconnect">Neu verbinden</string>
-    <string name="open_keyboard">Tastatur öffnen</string>
     <string name="pad_hint">Ziehen zum Bewegen, Tippen zur Pfeilauswahl</string>
     <string name="new_connection">＋ Neue Verbindung</string>
     <string name="host_list">Hosts</string>
@@ -155,7 +153,7 @@
     <string name="clipboard_empty">Zwischenablage leer</string>
     <string name="clipboard_too_large">Text in Zwischenablage zu lang</string>
     <string name="trust_removed">Vertrauenswürdiger Schlüssel entfernt</string>
-    <string name="help_body">Hosts · n neu, Enter öffnen, Ctrl+F / Alt+N suchen, F2 bearbeiten, Delete löschen, Ctrl+S speichern. Alt+A Aktionen, Alt+K Hilfe.\n\nSitzungen · F2 benennt um. Delete fragt vor dem Beenden und Entfernen nach. Beim Trennen laufen robotou und tmux weiter. Titel für Hostinfo antippen, Tabs zum Wechseln. Tasten, Updates und Vibration unter Einstellungen. ⚠ Achtung, ✓ fertig, ✕ Fehler.\n\nDateien · n neuer Ordner, F5 aktualisieren, F2 umbenennen, Delete löschen. Vor dem Hochladen Ordner wählen, danach Pfad einfügen.\n\nCtrl und Shift wirken auf die nächste Taste. Pfeiltaste zum Bewegen ziehen. ⌨ für Chinesisch. Schaltflächen mit Mausunterstützung antippen oder angezeigtes Kürzel bestätigen. Echo muss ausgeschaltet sein. Erst nach dem Senden des Passworts Enter drücken.\n\nFür ältere Nachrichten nach unten ziehen. Scrollmodus im Sitzungsmenü wählen. PgUp/PgDn gehen zum Host. Mit zwei Fingern zoomen, zum Markieren gedrückt halten. Ctrl+Shift+C/V kopiert und fügt ein. Zurück erhält die Verbindung.\n\nAutomatische Installation beim Bearbeiten des Hosts ausschalten. Gespeicherte Zugangsdaten erlauben bis zu 5 Versuche im Vordergrund. Einfache SSH-Sitzungen lassen sich nicht fortsetzen.</string>
+    <string name="help_body">Hosts · n neu, Enter öffnen, Ctrl+F / Alt+N suchen, F2 bearbeiten, Delete löschen, Ctrl+S speichern. Alt+A Aktionen, Alt+K Hilfe.\n\nSitzungen · F2 benennt um. Delete fragt vor dem Beenden und Entfernen nach. Beim Trennen laufen robotou und tmux weiter. Titel für Hostinfo antippen, Tabs zum Wechseln. Tasten, Updates und Vibration unter Einstellungen. ⚠ Achtung, ✓ fertig, ✕ Fehler.\n\nDateien · n neuer Ordner, F5 aktualisieren, F2 umbenennen, Delete löschen. Vor dem Hochladen Ordner wählen, danach Pfad einfügen.\n\nCtrl, Shift und Alt wirken auf die nächste Taste. Pfeiltaste zum Bewegen ziehen. Für die Tastatur und chinesische Eingabe auf das Terminal tippen. Schaltflächen mit Mausunterstützung antippen oder angezeigtes Kürzel bestätigen. Echo muss ausgeschaltet sein. Erst nach dem Senden des Passworts Enter drücken.\n\nFür ältere Nachrichten nach unten ziehen. Scrollmodus im Sitzungsmenü wählen. PgUp/PgDn gehen zum Host. Mit zwei Fingern zoomen, zum Markieren gedrückt halten. Ctrl+Shift+C/V kopiert und fügt ein. Zurück erhält die Verbindung.\n\nAutomatische Installation beim Bearbeiten des Hosts ausschalten. Gespeicherte Zugangsdaten erlauben bis zu 5 Versuche im Vordergrund. Einfache SSH-Sitzungen lassen sich nicht fortsetzen.</string>
     <string name="transfer_timeout">Zeitlimit überschritten</string>
     <string name="parent_folder">Höher</string>
     <string name="new_item">Neu</string>
@@ -196,4 +194,10 @@
     <string name="update_failed">Download oder APK-Prüfung fehlgeschlagen</string>
     <string name="device_key_notice">Nur den öffentlichen Schlüssel an ~/.ssh/authorized_keys dieses Kontos anhängen. Nach erfolgreichem Test wird er bevorzugt. Alternativen Zugang behalten.</string>
     <string name="terminal_password">Terminalpasswort</string>
-    <string name="support_title">robotou unterstützen</string>\n    <string name="support_message">Alle Funktionen sind kostenlos. Auf GitHub kannst du einen Stern geben, Feedback senden oder das Projekt unterstützen, sobald Spenden möglich sind.</string>\n    <string name="open_github">GitHub öffnen</string>\n</resources>
+    <string name="support_title">robotou unterstützen</string>
+    <string name="support_message">Alle Funktionen sind kostenlos. Spenden sind freiwillig. Ist Sponsoring nicht verfügbar, öffnet GitHub das Profil des Autors.</string>
+    <string name="open_github">GitHub öffnen</string>
+    <string name="github_sponsors">GitHub Sponsors · 12Tall ↗</string>
+    <string name="alipay">Alipay</string>
+    <string name="wechat_pay">WeChat Pay</string>
+</resources>

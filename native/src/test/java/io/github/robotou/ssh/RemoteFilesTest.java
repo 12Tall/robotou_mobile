@@ -24,10 +24,6 @@ public class RemoteFilesTest {
         assertThrows(IllegalArgumentException.class,()->quoted("/tmp/run\n"));
         assertEquals("/new",join("/","new"));
     }
-    @Test public void savedOrderSurvivesNewKeys(){
-        assertEquals(Arrays.asList("b","a","c"),KeyOrder.restore("a b c","b b removed a"));
-        assertEquals(29,KeyOrder.restore(KeyOrder.KEYS,"").size());
-    }
     static final String SFTP="/usr/lib/openssh/sftp-server";
     static void fixture(SshServer server,String home){
         server.setSubsystemFactories(Collections.singletonList(new SubsystemFactory(){

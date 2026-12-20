@@ -11,7 +11,8 @@ import static io.github.robotou.ssh.NativeActivity.*;
 /** Stable IDs keep saved positions independent of language and Shift state. */
 final class KeyOrder {
     static final String DIGITS="1 2 3 4 5 6 7 8 9 0";
-    static final String KEYS="Esc Ctrl Shift Pad Tab . / Enter PgUp PgDn - : | ~ ^C Paste Copy _ = @ \\ , ; ' \" [ ] Files Password";
+    // restore() filters out fixed keys from earlier saved layouts.
+    static final String KEYS=". / Enter PgUp PgDn - : | ~ ^C Paste Copy _ = @ \\ , ; ' \" [ ] Files Password";
     static List<String> restore(String defaults,String saved){
         Set<String> allowed=new LinkedHashSet<>(Arrays.asList(defaults.split(" ")));
         List<String> result=new ArrayList<>();
@@ -24,7 +25,6 @@ final class KeyOrder {
     }
     static String label(NativeActivity a,String key){
         return switch(key){
-            case "Pad" -> a.getString(R.string.pad);
             case "Paste" -> a.getString(R.string.paste_action);
             case "Copy" -> a.getString(R.string.copy);
             case "Password" -> a.getString(R.string.password_short);
@@ -91,7 +91,7 @@ final class KeyOrder {
                 key.setPadding(0,0,0,0);key.setMinWidth(0);key.setMinimumWidth(0);
                 key.setTextSize(13);key.setSelected(group==items && selected==j);
                 if(key.isSelected()){key.setBackground(a.fill(GREEN));key.setTextColor(BG);}
-                else key.setTextColor(items==keys && index<4?GOLD:INK);
+                else key.setTextColor(INK);
                 a.expand(row,key);
             }
         }

@@ -52,11 +52,15 @@ public final class NativeActivity extends SshActivity {
     private EditText filter;
     private TextView status,heading;
     private LinearLayout keyboard;
+    private LinearLayout sidebar,sideContent;
+    private Button sideToggle,sessionTab,fileTab;
+    private boolean sideHidden,showFiles;
+    private RemoteTree tree;
     private RemoteBrowser browser;
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
     private Updates updates;
-    private Button retry,ctrl,shift,tabsButton;
+    private Button retry,ctrl,shift,alt,tabsButton;
     private long lastBuzz=-3000;
     private final Map<Button,String> printable=new LinkedHashMap<>();
     private final Set<String> installingKeys=new HashSet<>();
@@ -156,8 +160,14 @@ public final class NativeActivity extends SshActivity {
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
     }
     private void retirePane(){
+        clearSide();
+        sidebar=sideContent=null;sideToggle=sessionTab=fileTab=null;
         if(browser!=null){browser.close();browser=null;}
         if(pane!=null)pane.retire();
+    }
+    @Override protected void onDestroy(){
+        retirePane();
+        super.onDestroy();
     }
     private void leave(){
         retirePane();
@@ -165,7 +175,7 @@ public final class NativeActivity extends SshActivity {
             current.buffer=null;
             if(!current.started||!current.persistent())records.remove(current);
         }
-        current=null;pane=null;keyboard=null;ctrl=shift=null;printable.clear();retry=null;status=null;
+        current=null;pane=null;keyboard=null;ctrl=shift=alt=null;printable.clear();retry=null;status=null;
         root.removeAllViews();
     }
     void home(){
@@ -580,6 +590,19 @@ public final class NativeActivity extends SshActivity {
         root.removeAllViews();
         listing=null;filter=null;current=s;
         LinearLayout page=box(false),bar=box(true),info=box(false);
+        LinearLayout workspace=box(true);
+        sidebar=box(false);sidebar.setBackgroundColor(CARD);
+        LinearLayout sections=box(true);
+        sessionTab=button(getString(R.string.tabs),()->selectSide(false));
+        fileTab=button(getString(R.string.files),()->selectSide(true));
+        expand(sections,sessionTab);expand(sections,fileTab);
+        sidebar.addView(sections);
+        sideContent=box(false);expand(sidebar,sideContent);
+        workspace.addView(sidebar,dp(224),MATCH_PARENT);
+        workspace.addView(page,new LinearLayout.LayoutParams(0,MATCH_PARENT,1));
+        sideToggle=button("☰",()->{sideHidden=!sideHidden;updateSide();});
+        sideToggle.setContentDescription(getString(R.string.tabs)+" / "+getString(R.string.remote_files));
+        bar.addView(sideToggle);
         Button back=button("‹",this::home);back.setContentDescription(getString(R.string.hosts));back.setTextSize(28);bar.addView(back);
         heading=text(s.label(),16,INK);heading.setSingleLine();heading.setEllipsize(TextUtils.TruncateAt.MIDDLE);info.addView(heading);
         info.setFocusable(true);info.setOnClickListener(v->hostInfo(s));
@@ -591,9 +614,55 @@ public final class NativeActivity extends SshActivity {
         expand(page,pane);
         retry=button(getString(R.string.reconnect),()->{if(s.waiting()||s.automatic)stopRetry(s);else open(s);});page.addView(retry);
         keyboard=box(false);page.addView(keyboard);addKeyboard(keyboard,s);
-        root.addView(page);
+        root.addView(workspace);
+        updateSide();
         if(!s.active())activate(s);else update();
         pane.requestFocus();
+    }
+    @Override public void onConfigurationChanged(android.content.res.Configuration config){
+        super.onConfigurationChanged(config);
+        updateSide();
+    }
+    private void clearSide(){
+        if(tree!=null){tree.close();tree=null;}
+        if(sideContent!=null)sideContent.removeAllViews();
+    }
+    private void selectSide(boolean files){
+        showFiles=files;
+        updateSide();
+        pane.requestFocus();
+    }
+    private void updateSide(){
+        if(sidebar==null)return;
+        android.content.res.Configuration c=getResources().getConfiguration();
+        boolean tablet=c.smallestScreenWidthDp>=600 && c.screenWidthDp>=600;
+        sideToggle.setVisibility(tablet?View.VISIBLE:View.GONE);
+        sidebar.setVisibility(tablet&&!sideHidden?View.VISIBLE:View.GONE);
+        if(!tablet||sideHidden){clearSide();return;}
+        sessionTab.setTextColor(showFiles?MUTE:GREEN);fileTab.setTextColor(showFiles?GREEN:MUTE);
+        sessionTab.setSelected(!showFiles);fileTab.setSelected(showFiles);
+        if(showFiles){
+            SshConnection ssh=connection(current.id);
+            if(tree!=null&&tree.active(ssh))return;
+            clearSide();
+            if(matches(current,ssh))tree=new RemoteTree(this,current,ssh,sideContent);
+            else sideContent.addView(text(getString(R.string.connect_first),14,MUTE));
+            return;
+        }
+        clearSide();
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout rows=box(false);scroll.addView(rows);expand(sideContent,scroll);
+        for(Tab tab:records){
+            String symbol=tab==current?"✓ ":tab.unread?"● ":"";
+            TextView label=text(symbol+badge(tab)+tab.label()+"\n"+stateLabel(tab)+" · "+address(tab.host),
+                    14,tab==current?GREEN:INK);
+            label.setMaxLines(2);label.setMinHeight(dp(52));label.setGravity(Gravity.CENTER_VERTICAL);
+            label.setFocusable(true);label.setSelected(tab==current);
+            if(tab==current)label.setBackground(fill(BG));
+            label.setOnClickListener(v->open(tab));
+            label.setOnLongClickListener(v->{sessionMenu(tab);return true;});
+            rows.addView(label);
+        }
     }
     private Button character(String value){
         Button b=button(value,()->pane.type(value));
@@ -604,6 +673,7 @@ public final class NativeActivity extends SshActivity {
     }
     private void refreshModifiers(){
         ctrl.setSelected(pane.ctrl());shift.setSelected(pane.shift());
+        alt.setSelected(pane.alt());alt.setTextColor(pane.alt()?GREEN:GOLD);
         ctrl.setTextColor(pane.ctrl()?GREEN:GOLD);
         shift.setTextColor(pane.shift()?GREEN:GOLD);
         for(Map.Entry<Button,String> item:printable.entrySet()){
@@ -611,37 +681,46 @@ public final class NativeActivity extends SshActivity {
             item.getKey().setText(pane.shift()?TerminalPane.shifted(value):value);
         }
     }
+    private HorizontalScrollView strip(LinearLayout content){
+        HorizontalScrollView scroll=new HorizontalScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(content);
+        return scroll;
+    }
     // DirectionPad routes taps through Button.performClick(), also used by accessibility.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private void addKeyboard(LinearLayout page,Tab s){
         printable.clear();
-        LinearLayout digits=box(true),row=box(true),keys=box(true);
-        digits.setBackgroundColor(CARD);
+        LinearLayout top=box(true),digits=box(true),row=box(true),left=box(true),keys=box(true);
+        top.setBackgroundColor(CARD);
+        Button esc=button("Esc",()->pane.key(KeyEvent.KEYCODE_ESCAPE,0));
+        esc.setPadding(0,0,0,0);
+        top.addView(esc);
         for(String digit:KeyOrder.load(store,true)){
             Button b=character(digit);
-            b.setMinWidth(0);b.setMinimumWidth(0);b.setTextColor(INK);
+            b.setTextColor(INK);
             expand(digits,b);
         }
-        Button ime=button("⌨",()->pane.performClick());
-        ime.setContentDescription(getString(R.string.open_keyboard));
-        ime.setTextSize(17);ime.setPadding(0,0,0,0);digits.addView(ime,dp(40),dp(48));
-        page.addView(digits);
-        HorizontalScrollView scroll=new HorizontalScrollView(this);
-        int pos=0;
+        expand(top,strip(digits));page.addView(top);
+
+        Button tab=button("Tab",()->pane.key(KeyEvent.KEYCODE_TAB,0));
+        ctrl=button("Ctrl",()->{pane.toggleCtrl();refreshModifiers();});
+        shift=button("Shift",()->{pane.toggleShift();refreshModifiers();});
+        alt=button("Alt",()->{pane.toggleAlt();refreshModifiers();});
+        for(Button b:new Button[]{tab,ctrl,shift,alt}){
+            b.setSingleLine();b.setPadding(dp(2),0,dp(2),0);
+            expand(left,b);
+        }
+        // Equal viewport weights keep the pad centered regardless of key order or locale.
+        expand(row,strip(left));
+        String hint=getString(R.string.pad_hint);
+        Button pad=button("",()->new AlertDialog.Builder(this).setTitle(hint)
+            .setItems(DirectionPad.LABELS,(d,i)->{if(current==s)pane.key(DirectionPad.CODES[i],0);}).show());
+        pad.setContentDescription(hint);pad.setBackground(new DirectionIcon());
+        pad.setOnTouchListener(new DirectionPad(dp(18),code->pane.key(code,0)));
+        row.addView(pad,dp(48),dp(48));
         for(String key:KeyOrder.load(store,false)){
             Button b=switch(key){
-                case "Ctrl" -> ctrl=button(key,()->{pane.toggleCtrl();refreshModifiers();});
-                case "Shift" -> shift=button(key,()->{pane.toggleShift();refreshModifiers();});
-                case "Pad" -> {
-                    String hint=getString(R.string.pad_hint);
-                    Button pad=button("",()->new AlertDialog.Builder(this).setTitle(hint)
-                        .setItems(DirectionPad.LABELS,(d,i)->{if(current==s)pane.key(DirectionPad.CODES[i],0);}).show());
-                    pad.setContentDescription(hint);pad.setBackground(new DirectionIcon());
-                    pad.setOnTouchListener(new DirectionPad(dp(18),code->pane.key(code,0)));
-                    yield pad;
-                }
-                case "Esc" -> button(key,()->pane.key(KeyEvent.KEYCODE_ESCAPE,0));
-                case "Tab" -> button(key,()->pane.key(KeyEvent.KEYCODE_TAB,0));
                 case "Enter" -> button(key,()->pane.key(KeyEvent.KEYCODE_ENTER,0));
                 case "PgUp" -> button(key,()->pane.key(KeyEvent.KEYCODE_PAGE_UP,0));
                 case "PgDn" -> button(key,()->pane.key(KeyEvent.KEYCODE_PAGE_DOWN,0));
@@ -653,9 +732,9 @@ public final class NativeActivity extends SshActivity {
                 default -> character(key);
             };
             b.setPadding(dp(2),0,dp(2),0);b.setSingleLine();
-            (pos++<4?row:keys).addView(b);
+            keys.addView(b);
         }
-        scroll.addView(keys);expand(row,scroll);page.addView(row);
+        expand(row,strip(keys));page.addView(row);
         refreshModifiers();
     }
     private void arrange(){
@@ -714,12 +793,15 @@ public final class NativeActivity extends SshActivity {
         new HostInfo(this,s,connection(s.id),()->edit(s.host));
     }
     void files(Tab s,android.net.Uri clip){
+        files(s,clip,null);
+    }
+    void files(Tab s,android.net.Uri clip,String selected){
         if(current!=s)open(s);
         SshConnection ssh=connection(s.id);
         if(!matches(s,ssh)){toast(getString(R.string.connect_first));return;}
         pane.clearModifiers();
         if(browser!=null)browser.close();
-        browser=new RemoteBrowser(this,s,ssh,clip);
+        browser=new RemoteBrowser(this,s,ssh,clip,selected);
     }
     @Override protected void onActivityResult(int request,int result,android.content.Intent data){
         super.onActivityResult(request,result,data);
@@ -923,6 +1005,7 @@ public final class NativeActivity extends SshActivity {
     }
     private void update(){
         if(current==null){render();return;}
+        updateSide();
         heading.setText(current.label());
         String indicator="";
         for(Tab tab:records)if(tab!=current){
@@ -993,19 +1076,43 @@ public final class NativeActivity extends SshActivity {
             case "forgot" -> toast(getString(R.string.trust_removed));
         }
     }
+    private void openGitHub(String url){
+        try{
+            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url)));
+        }catch(android.content.ActivityNotFoundException missing){
+            new AlertDialog.Builder(this).setMessage(url).setPositiveButton(android.R.string.ok,null).show();
+        }
+    }
     private void support(){
+        LinearLayout content=box(false);
+        content.setPadding(dp(12),0,dp(12),dp(8));
+        content.addView(text(getString(R.string.support_message),14,INK));
+        content.addView(button(getString(R.string.github_sponsors),()->openGitHub("https://github.com/sponsors/12Tall")));
+        RadioGroup methods=new RadioGroup(this);
+        methods.setOrientation(LinearLayout.HORIZONTAL);
+        RadioButton alipay=new RadioButton(this),wechat=new RadioButton(this);
+        alipay.setId(View.generateViewId());wechat.setId(View.generateViewId());
+        alipay.setText(R.string.alipay);wechat.setText(R.string.wechat_pay);
+        expand(methods,alipay);expand(methods,wechat);
+        content.addView(methods);
+        ImageView code=new ImageView(this);
+        code.setAdjustViewBounds(true);
+        code.setMaxHeight(dp(Math.min(400,getResources().getConfiguration().screenHeightDp/2)));
+        content.addView(code,MATCH_PARENT,WRAP_CONTENT);
+        methods.setOnCheckedChangeListener((group,id)->{
+            boolean ali=id==alipay.getId();
+            code.setContentDescription(ali?alipay.getText():wechat.getText());
+            android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();
+            options.inSampleSize=ali?2:1;
+            code.setImageBitmap(android.graphics.BitmapFactory.decodeResource(getResources(),
+                    ali?R.drawable.support_alipay:R.drawable.support_wechat,options));
+        });
+        methods.check(alipay.getId());
+        ScrollView scroll=new ScrollView(this);scroll.addView(content);
         new AlertDialog.Builder(this).setTitle(R.string.support_title)
-            .setMessage(R.string.support_message)
+            .setView(scroll)
             .setNegativeButton(android.R.string.cancel,null)
-            .setPositiveButton(R.string.open_github,(dialog,which)->{
-                android.net.Uri page=android.net.Uri.parse(Updates.PROJECT+"#support");
-                try{
-                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,page));
-                }catch(android.content.ActivityNotFoundException missing){
-                    new AlertDialog.Builder(this).setMessage(page.toString())
-                        .setPositiveButton(android.R.string.ok,null).show();
-                }
-            }).show();
+            .setPositiveButton(R.string.open_github,(dialog,which)->openGitHub(Updates.PROJECT+"#support")).show();
     }
     private void help(){
         String body=getString(R.string.help_body);

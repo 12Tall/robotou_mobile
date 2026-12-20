@@ -13,14 +13,13 @@
     <string name="memory_used">記憶體已用</string>
     <string name="home_disk_used">主資料夾磁碟已用</string>
     <string name="system_info_unavailable">無法讀取系統資訊</string>
-    <string name="pad">方向</string>
     <string name="copy">複製</string>
     <string name="password_short">密碼</string>
     <string name="files">檔案</string>
     <string name="arrange_keys">熱鍵排序</string>
     <string name="reset">重設</string>
     <string name="save">儲存</string>
-    <string name="arrange_hint">先選按鍵，再點同組目標位置。前四個熱鍵固定顯示。</string>
+    <string name="arrange_hint">先選按鍵，再點同組目標位置。右側快捷鍵和數字鍵可分別排序。</string>
     <string name="shortcuts">熱鍵</string>
     <string name="numbers">數字行</string>
     <string name="invalid_request">請求無效</string>
@@ -105,7 +104,6 @@
     <string name="tabs">工作階段</string>
     <string name="remote_terminal">遠端終端</string>
     <string name="reconnect">重新連線</string>
-    <string name="open_keyboard">打開鍵盤</string>
     <string name="pad_hint">拖動發送方向鍵，輕點選擇方向</string>
     <string name="new_connection">＋ 新增連線</string>
     <string name="host_list">主機清單</string>
@@ -155,7 +153,7 @@
     <string name="clipboard_empty">剪貼簿沒有文字</string>
     <string name="clipboard_too_large">貼上內容過長</string>
     <string name="trust_removed">已忘記主機指紋</string>
-    <string name="help_body">主機頁：n 新增，Enter 打開，Ctrl+F / Alt+N 搜尋，F2 編輯，Delete 刪除。Ctrl+S 儲存。Alt+A 操作，Alt+K 說明。\n\n工作階段清單按 F2 重新命名，Delete 確認關閉遠端工作階段並移除記錄。斷開連線可保留遠端 robotou 和 tmux 工作階段。點終端標題查看主機狀態，點工作階段切換或新增連線。齒輪選單可排序熱鍵、檢查更新、設定狀態圖示和振動。⚠ 提醒查看，✓ 完成，✕ 異常結束。遠端檔案支援 n 新增資料夾、F5 重新整理、F2 重新命名、Delete 刪除。貼上檔案先選資料夾，上傳後可貼上路徑。\n\n點 Ctrl 或 Shift 對下一鍵生效。拖動方向鍵 連續移動，輕點選擇方向。數字行隨 Shift 切換符號。在線工作階段選單可安裝本機公鑰。預設自動安裝缺失的服務端並進入 robotou。編輯主機可關閉自動安裝。\n\n點 ⌨ 打開鍵盤，支援中文選詞。遠端支援滑鼠時可直接點按鈕。純文字選項帶編號或快捷鍵時，點選並確認發送。密碼提示時可用「終端機密碼」遮擋輸入，發送後自行按 Enter。下拉查看更早對話，上推回到後續內容。全屏程式優先用滾輪，否則翻頁。「••• → 對話捲動」可切換本機歷史或遠端翻頁，PgUp/PgDn 直接發給遠端。雙指縮放，長按選擇文字。Ctrl+Shift+C/V 複製或貼上。返回鍵離開終端但不斷開連線。\n\n勾選儲存後，應用在前台最多自動接回 5 次。主機選單可清除憑證。使用 robotou 時可重新登入接回。一般 SSH 無法保留。遠端重啟或退出 Shell 後工作階段可能結束。</string>
+    <string name="help_body">主機頁：n 新增，Enter 打開，Ctrl+F / Alt+N 搜尋，F2 編輯，Delete 刪除。Ctrl+S 儲存。Alt+A 操作，Alt+K 說明。\n\n工作階段清單按 F2 重新命名，Delete 確認關閉遠端工作階段並移除記錄。斷開連線可保留遠端 robotou 和 tmux 工作階段。點終端標題查看主機狀態，點工作階段切換或新增連線。齒輪選單可排序熱鍵、檢查更新、設定狀態圖示和振動。⚠ 提醒查看，✓ 完成，✕ 異常結束。遠端檔案支援 n 新增資料夾、F5 重新整理、F2 重新命名、Delete 刪除。貼上檔案先選資料夾，上傳後可貼上路徑。\n\n點 Ctrl、Shift 或 Alt 對下一鍵生效。拖動方向鍵 連續移動，輕點選擇方向。數字行隨 Shift 切換符號。在線工作階段選單可安裝本機公鑰。預設自動安裝缺失的服務端並進入 robotou。編輯主機可關閉自動安裝。\n\n點終端機開啟鍵盤，支援中文選詞。遠端支援滑鼠時可直接點按鈕。純文字選項帶編號或快捷鍵時，點選並確認發送。密碼提示時可用「終端機密碼」遮擋輸入，發送後自行按 Enter。下拉查看更早對話，上推回到後續內容。全屏程式優先用滾輪，否則翻頁。「••• → 對話捲動」可切換本機歷史或遠端翻頁，PgUp/PgDn 直接發給遠端。雙指縮放，長按選擇文字。Ctrl+Shift+C/V 複製或貼上。返回鍵離開終端但不斷開連線。\n\n勾選儲存後，應用在前台最多自動接回 5 次。主機選單可清除憑證。使用 robotou 時可重新登入接回。一般 SSH 無法保留。遠端重啟或退出 Shell 後工作階段可能結束。</string>
     <string name="transfer_timeout">傳輸超時</string>
     <string name="parent_folder">上級資料夾</string>
     <string name="new_item">新增</string>
@@ -196,4 +194,10 @@
     <string name="update_failed">下載或簽名校驗失敗，已停止更新</string>
     <string name="device_key_notice">僅將公鑰追加到此賬號的 ~/.ssh/authorized_keys。驗證登入成功後，此手機將優先用金鑰登入。請保留備用登入方式。</string>
     <string name="terminal_password">終端機密碼</string>
-    <string name="support_title">支持 robotou</string>\n    <string name="support_message">所有功能皆可免費使用。歡迎到 GitHub 給星或回報問題。開放贊助後也可自由打賞。</string>\n    <string name="open_github">開啟 GitHub</string>\n</resources>
+    <string name="support_title">支持 robotou</string>
+    <string name="support_message">所有功能免費，打賞完全自願。若贊助尚未開放，GitHub 會開啟作者的個人檔案。</string>
+    <string name="open_github">開啟 GitHub</string>
+    <string name="github_sponsors">GitHub Sponsors · 12Tall ↗</string>
+    <string name="alipay">支付寶</string>
+    <string name="wechat_pay">微信支付</string>
+</resources>

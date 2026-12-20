@@ -6,7 +6,7 @@ import android.view.View;
 import android.widget.Button;
 import java.util.function.IntConsumer;
 
-/** Keep horizontal drags on the pad even when reordered into the scrolling strip. */
+/** Keep directional drags on the pad until the gesture ends. */
 final class DirectionPad implements View.OnTouchListener {
     static final String[] LABELS={"←","↑","↓","→"};
     static final int[] CODES={KeyEvent.KEYCODE_DPAD_LEFT,KeyEvent.KEYCODE_DPAD_UP,

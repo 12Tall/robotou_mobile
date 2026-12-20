@@ -33,7 +33,7 @@ final class RemoteBrowser {
     private final Runnable timeout=this::timedOut;
     private void timedOut(){if(worker!=null){close();a.toast(a.getString(R.string.transfer_timeout));}}
 
-    RemoteBrowser(NativeActivity a,Tab tab,SshConnection ssh,Uri clip){
+    RemoteBrowser(NativeActivity a,Tab tab,SshConnection ssh,Uri clip,String selected){
         this.a=a;this.tab=tab;this.ssh=ssh;this.clip=clip;
         LinearLayout body=a.box(false),bar=a.box(true);
         body.addView(a.text(address(tab.host),14,GREEN));
@@ -71,7 +71,7 @@ final class RemoteBrowser {
             else return false;
             return true;
         });
-        load(tab.directory);
+        load(tab.directory,selected);
     }
     private boolean validSession(){return dialog.isShowing()&&a.matches(tab,ssh);}
     private boolean ready(){return validSession()&&worker==null&&picker==0&&dir!=null;}
@@ -138,7 +138,8 @@ final class RemoteBrowser {
         },"sftp");
         worker.start();
     }
-    private void load(String target){
+    private void load(String target){load(target,null);}
+    private void load(String target,String selected){
         run(f->{
             String next=target==null||target.isEmpty()?f.home():target;
             List<Entry> result=f.list(next);
@@ -153,6 +154,8 @@ final class RemoteBrowser {
                     f.truncated?a.getString(R.string.file_limit):
                     rows.isEmpty()?a.getString(R.string.empty_folder):
                     a.getString(R.string.file_actions));
+                // Look up a selection from the sidebar in a fresh listing.
+                if(selected!=null)for(Entry e:entries)if(e.name.equals(selected)){actions(e);break;}
             };
         });
     }

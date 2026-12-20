@@ -13,14 +13,13 @@
     <string name="memory_used">使用メモリ</string>
     <string name="home_disk_used">ホームの使用容量</string>
     <string name="system_info_unavailable">システム情報を取得できません</string>
-    <string name="pad">方向</string>
     <string name="copy">コピー</string>
     <string name="password_short">パス</string>
     <string name="files">ファイル</string>
     <string name="arrange_keys">キーの並べ替え</string>
     <string name="reset">リセット</string>
     <string name="save">保存</string>
-    <string name="arrange_hint">キーを選び、同じグループ内で移動先をタップします。最初の4つは常に表示されます。</string>
+    <string name="arrange_hint">キーを選び、同じグループ内の移動先をタップします。右側のショートカットと数字は別々に並べ替えられます。</string>
     <string name="shortcuts">ショートカット</string>
     <string name="numbers">数字</string>
     <string name="invalid_request">無効なリクエスト</string>
@@ -105,7 +104,6 @@
     <string name="tabs">タブ</string>
     <string name="remote_terminal">リモート端末</string>
     <string name="reconnect">再接続</string>
-    <string name="open_keyboard">キーボードを開く</string>
     <string name="pad_hint">ドラッグで移動、タップで方向選択</string>
     <string name="new_connection">＋ 新規接続</string>
     <string name="host_list">ホスト一覧</string>
@@ -155,7 +153,7 @@
     <string name="clipboard_empty">クリップボードが空です</string>
     <string name="clipboard_too_large">クリップボードの文字数が多すぎます</string>
     <string name="trust_removed">信頼済み鍵を削除しました</string>
-    <string name="help_body">ホスト · n 新規、Enter 開く、Ctrl+F / Alt+N 検索、F2 編集、Delete 削除、Ctrl+S 保存。Alt+A 操作、Alt+K ヘルプ。\n\nセッション · F2 名前変更、Delete 終了と削除の確認。切断後も robotou と tmux は継続。タイトルでホスト情報、タブで接続切替。設定でキー順、更新、通知、振動を変更。⚠ 要確認、✓ 完了、✕ 失敗。\n\nファイル · n フォルダ作成、F5 更新、F2 名前変更、Delete 削除。アップロード先を選び、転送後にパスを貼り付けられます。\n\nCtrl と Shift は次のキーに適用。方向キーはドラッグで移動。⌨ で中国語入力。マウス対応ボタンは直接タップ、番号付き選択は確認後送信。エコー無効を確認し、端末パスワード送信後は手動で Enter。\n\n下にドラッグして履歴を表示。会話のスクロールでモード選択。PgUp/PgDn は遠隔操作。ピンチで拡大、長押しで選択。Ctrl+Shift+C/V コピーと貼り付け。戻っても接続は維持。\n\n自動インストールはホスト編集で無効化できます。保存済み認証情報で前面時に最大5回再接続。通常 SSH は再開不可。</string>
+    <string name="help_body">ホスト · n 新規、Enter 開く、Ctrl+F / Alt+N 検索、F2 編集、Delete 削除、Ctrl+S 保存。Alt+A 操作、Alt+K ヘルプ。\n\nセッション · F2 名前変更、Delete 終了と削除の確認。切断後も robotou と tmux は継続。タイトルでホスト情報、タブで接続切替。設定でキー順、更新、通知、振動を変更。⚠ 要確認、✓ 完了、✕ 失敗。\n\nファイル · n フォルダ作成、F5 更新、F2 名前変更、Delete 削除。アップロード先を選び、転送後にパスを貼り付けられます。\n\nCtrl、Shift、Alt は次のキーに適用。方向キーはドラッグで移動。端末をタップしてキーボードを表示。中国語入力にも対応。マウス対応ボタンは直接タップ、番号付き選択は確認後送信。エコー無効を確認し、端末パスワード送信後は手動で Enter。\n\n下にドラッグして履歴を表示。会話のスクロールでモード選択。PgUp/PgDn は遠隔操作。ピンチで拡大、長押しで選択。Ctrl+Shift+C/V コピーと貼り付け。戻っても接続は維持。\n\n自動インストールはホスト編集で無効化できます。保存済み認証情報で前面時に最大5回再接続。通常 SSH は再開不可。</string>
     <string name="transfer_timeout">転送タイムアウト</string>
     <string name="parent_folder">上へ</string>
     <string name="new_item">新規</string>
@@ -196,4 +194,10 @@
     <string name="update_failed">ダウンロードまたは APK の検証に失敗しました</string>
     <string name="device_key_notice">このアカウントの ~/.ssh/authorized_keys に公開鍵のみ追加します。検証後は鍵を優先します。予備のログイン方法を残してください。</string>
     <string name="terminal_password">端末パスワード</string>
-    <string name="support_title">robotou を応援</string>\n    <string name="support_message">すべての機能を無料で利用できます。GitHub でスターやご意見をお寄せください。スポンサー受付開始後は寄付もできます。</string>\n    <string name="open_github">GitHub を開く</string>\n</resources>
+    <string name="support_title">robotou を応援</string>
+    <string name="support_message">全機能無料です。寄付は任意です。スポンサー募集前は GitHub の作者プロフィールが開きます。</string>
+    <string name="open_github">GitHub を開く</string>
+    <string name="github_sponsors">GitHub Sponsors · 12Tall ↗</string>
+    <string name="alipay">Alipay</string>
+    <string name="wechat_pay">WeChat Pay</string>
+</resources>

@@ -1,0 +1,255 @@
+# robotou Mobile
+
+[简体中文](README.md) · **English**
+
+A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
+
+[Download 0.5.0 prerelease](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.5.0) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+
+Version 0.5.0 is the first prerelease from the independent mobile repository. It adds a tablet sidebar, a revised keyboard, ten interface languages, a support screen and a new update source.
+
+**Upgrading from 0.4.3?** Older builds only check the upstream repository. Download `robotou-android-0.5.0.apk` here and install it over your existing release. Future checks use this repository.
+
+## Support
+
+All features are free. Tips are optional and unlock no additional features. Choose **⚙ → Support robotou** or **Alt+K → Support robotou** to switch between the two QR codes offline.
+
+[GitHub Sponsors](https://github.com/sponsors/12Tall) · [Alipay QR code](native/src/main/res/drawable-nodpi/support_alipay.jpg) · [WeChat Pay QR code](native/src/main/res/drawable-nodpi/support_wechat.jpg)
+
+Tap **GitHub Sponsors** in the app to visit the sponsorship page for [@12Tall](https://github.com/12Tall). If sponsorships are unavailable, GitHub opens the author’s profile. The app collects no payment details.
+
+Stars and [issue reports](https://github.com/12Tall/robotou_mobile/issues) are welcome. Include steps to reproduce, device model and OS version. Remove account details, hostnames, keys and private terminal output.
+
+## Terminal and tablet controls
+
+These instructions apply to 0.5.0.
+
+- Tap the terminal to bring up the keyboard. Numbered text choices still ask for confirmation. Dragging, pinching and holding do not open the keyboard.
+- Esc stays at the left of the scrolling number row. Below it, Tab, Ctrl, Shift and Alt sit to the left of the centered direction pad. Swipe the right side to reach more shortcuts. On narrow screens, the left side scrolls independently.
+- In **Settings → Arrange keys**, tap a key, then its destination in the same group. Sort the right-hand shortcuts and digits separately. Put frequent keys first. Save to apply or reset to restore the default order.
+- Tablets show a sidebar when both the smallest screen width and the current width reach 600 dp. Use ☰ to hide or show it. Select **Tabs** to switch connections. Hold a session for its menu.
+- **Files** starts at the active connection’s SFTP home. Tap folders to expand or collapse them. Tap a file or hold an item for actions. Use ↻ to refresh.
+- The file manager remembers the last directory you opened. Check the destination before uploading. Tap `~` in the sidebar to return to the SFTP home directory.
+
+## Source and upstream sync
+
+This project started from [the upstream Android directory](https://github.com/12Tall/robotou/tree/android-v0.4.3/android) with the local language changes preserved. Mobile and desktop have separate histories. The client uses pinned upstream Linux server builds and verifies their digests.
+
+The last synchronized upstream commit is in `tools/upstream-revision`. Run from this repository’s root. The default upstream checkout is `../robotou`.
+
+```sh
+# Preview without changing the working tree
+python3 tools/sync_android.py android-v0.4.3
+# Preview a tag or commit available locally
+python3 tools/sync_android.py "$REF" --source ../robotou
+# After reviewing the patch, apply it and check the result
+python3 tools/sync_android.py "$REF" --source ../robotou --apply
+git status --short
+git diff
+```
+
+Build and test after applying. The tool compares the committed Android subtrees of related revisions. It ignores uncommitted upstream changes and stops on local changes, out-of-scope paths or conflicts. It never commits, pushes or publishes.
+
+Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
+
+## Installing 0.5.0
+
+Download `robotou-android-0.5.0.apk` from [android-v0.5.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.5.0) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+
+The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
+
+## Languages
+
+The native client follows your device language preferences and falls back to English. It supports Simplified and Traditional Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese and Russian. On Android 13 and later, choose an app language in system settings or return to the system default.
+
+Save work first. A language change can restart the app and disconnect plain SSH. Hostnames, aliases, shortcut mappings, commands and remote output keep their original values. The legacy WebView interface supports Chinese and English.
+
+## Changes in 0.4.3
+
+| Action | Result |
+| --- | --- |
+| Shut down and remove, or Delete in the session list | After confirmation, ends the named remote session and disconnects every attached client. Unsaved work can be lost. |
+| Disconnect | Leaves robotou or tmux running and keeps the local record. |
+| Remove record only | Forgets an offline shortcut without contacting the server. |
+| Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
+| Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.5.0 tap the terminal. Compose text and select a candidate before sending. |
+| Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
+| Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
+
+Shutting down a detached robotou or tmux session requires authentication. The app targets the exact session and retains its record on failure. Closing plain SSH can leave independently running jobs alive. Use keyboard input for prompts without explicit shortcuts or mouse support.
+
+## Changes in 0.4.2
+
+### Hosts, sessions and alerts
+
+- Use **Tabs** to open or switch between up to eight connections. Each keeps its terminal. A dot indicates new output.
+- Rename a session from its menu. Clear the alias to restore its default. Persistent sessions keep aliases across restarts. Plain SSH aliases last for the connection.
+- Tap the terminal title for user, address, mode, keepalive and duration. A separate channel reads the hostname, OS, load, uptime, memory and home filesystem usage. F5 refreshes. Some metrics require Linux and appropriate permissions.
+- Edit a host to use 15, 30 or 60 second keepalives or disable them. The default is 15 seconds with up to three retries.
+- Under **Settings**, control icons and vibration separately. ▶ means running, ⚠ needs attention, ✓ means finished and ✕ means failed. Vibrations are at least two seconds apart.
+- The app observes terminal bells, common prompts, OSC notifications, OSC 133/633 markers and plain SSH exit status. It also tries to recognize a returning shell prompt. These hints can be wrong. They never confirm actions for you. Signals require a live process and connection. Android may suspend background work.
+
+### Scrolling
+
+Drag down for older messages and up for later ones. Auto mode sends wheel events to mouse-aware programs, page keys to alternate screens without mouse tracking and otherwise scrolls local history. Only local history has momentum.
+
+Use **••• → Conversation scrolling** to override the mode for this connection. PgUp and PgDn always go to the host and can have other meanings in individual programs. The scroll indicator and local start/end commands cover only the history still on the device.
+
+### Files and clipboard
+
+- Open **••• → Remote files** or the Files shortcut. The existing SSH connection provides SFTP. The SFTP home can differ from the shell directory.
+- Tap a directory to enter it and ↑ to go up. Tap a file for download options. Choose a destination in the system picker. Hold an item to rename, paste a path or confirm removal. Only files and empty directories can be deleted.
+- **Upload** opens the system picker. When a readable content URI is on the clipboard, Paste uploads the first item after you choose a folder and confirm the name. Plain text still uses a preview.
+- Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
+- Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.5.0.
+
+### Updates
+
+The app checks GitHub once a day when returning to the foreground and displays available updates on the host screen. Use Settings to check manually or turn checks off. After you confirm a download, the client checks size, SHA-256, package name, version name, increasing version code and signature. Only a verified package reaches the Android installer for confirmation. Debug builds and releases have different signatures.
+
+## Migrating from a native debug build
+
+A release cannot replace a debug APK signed with a different key. Uninstalling removes hosts, trusted fingerprints, credentials and session records. Keep the original private keys and verify you can sign in again. Record remote session names, disconnect without running `exit` and finish any work in plain SSH.
+
+Uninstall the debug app, install the release, add the same host and account, verify the fingerprint and select the running robotou session. You can manually reattach tmux sessions under the original remote account.
+
+## First connection
+
+1. Install the APK and add a host. Enter its address, username and port (default 22). Omit brackets around IPv6 addresses.
+2. Choose password or private key file. By default only host settings are saved. Enter the password or select the file on each connection. Encrypted keys require a passphrase.
+3. Automatic installation and robotou mode are enabled by default. Selecting tmux or plain SSH turns automatic installation off. Turning it on selects robotou again.
+4. Save and tap the host. Compare the SHA256 fingerprint with the administrator’s value before trusting it. A change blocks the connection.
+5. After the administrator confirms a key rotation, forget the old fingerprint in the host menu. Check the new one when reconnecting.
+
+This is a prerelease. Use a test host first. The soft keyboard, file picker and network changes still need checks on physical Android devices.
+
+## Reconnection and credentials
+
+Enable automatic resume in the host editor. It defaults to on and requires saved credentials or an enabled device key.
+
+- Local encrypted storage is opt-in in the password or passphrase dialog. For file login, the app keeps a copy of the key and its passphrase. The original file need not stay accessible.
+- The app writes credentials after a successful connection, using AES-GCM with an [Android Keystore](https://developer.android.com/privacy-and-security/keystore) key. They are bound to the host record, address, port, username and authentication method.
+- Anyone using the unlocked phone can connect with saved credentials. There is no additional app or biometric lock. Use a personal test device.
+- Choose **Host → ••• → Login credentials → Clear credentials** to remove the local copy. This leaves the source file and active connections intact. Supply new credentials at the next login.
+- Changing the host address, port, username or authentication method, or deleting the host, clears its credentials. Forgetting a fingerprint clears local credentials for all accounts at that address and port.
+
+| Event | What happens |
+| --- | --- |
+| Unexpected loss of a connected robotou or tmux session | Resumes the original session if enabled and credentials are available. Tap Stop retrying to stop. |
+| No network or app in background | Attempts pause until both network and foreground return. There is no persistent background service. |
+| Repeated loss | Up to five attempts after 2, 4, 8, 16 and 30 seconds. The counter resets after 30 seconds online. |
+| Manual disconnect, login failure, changed fingerprint or missing session | Stops retrying. No input replay or automatic fingerprint replacement. |
+| App closed or process killed | Reopen and select the session manually. Authenticate again if necessary. |
+| Plain SSH | Sign in again. No automatic resume. |
+
+### Device key login
+
+1. Connect using the original method. In the online session menu choose **Install device public key · ssh-copy-id**. Verify the username, address and port before confirming.
+2. The phone generates an ECDSA P-256 pair for this host record. It encrypts the private key with a Keystore-protected AES key. Cancelling before confirmation generates no key.
+3. A separate SSH channel appends the public key to the account’s `~/.ssh/authorized_keys`. This requires a POSIX shell, awk, public key authentication and the default authorized keys location.
+4. A second connection checks the same fingerprint and tests the new key. Success makes the key preferred. Failure preserves the previous method. Retrying reuses the device key and skips duplicate entries.
+5. Check the enabled public key fingerprint under **Login credentials**. Switch back to the original login method to retain the device key without using it.
+
+**Keep a backup login method.** Clearing credentials, forgetting a fingerprint, uninstalling or changing the account or login method can remove the local private key. Revoke the public key separately on the host.
+
+### What has been tested
+
+The Android 15 x86_64 KVM emulator tests cover host forms, invalid ports, split Chinese byte sequences, ANSI cursor handling, Keystore reads and writes, binding mismatches, late writes after clearing credentials, reconnection and stopping retries.
+
+An isolated Linux loopback SSH fixture checks login, deployment, detaching during a task, resuming, checking output and continuing in the same shell PID. The sustained output test generates about 300 lines per second for 120 seconds and checks that the command ran once and the original process survived. An earlier 0.4.0 emulator test also exercised airplane mode. These checks do not measure public network latency or battery use on physical devices.
+
+Only the current terminal is rendered. Each online session retains 2,000 to 10,000 lines in memory, including visible lines. Leaving an offline terminal releases its buffer. Remote snapshots may omit history. Terminal history is never written to disk. Remote clipboard escape sequences cannot trigger local copy or paste.
+
+## Sharing a terminal with a computer
+
+The client checks `~/.robotou/bin/robotou` and PATH and leaves existing installations in place. After login it installs a missing server automatically by default. Disable this in the host editor to require confirmation. Cancelling leaves no installation directory.
+
+Choose a running session under the same account to share input and output, or create a new one. On a computer, list names with `robotou server list` and attach with `robotou server attach NAME`. The desktop command can create a missing session. Phone records resume only the exact original name.
+
+New installations use bundled v0.8.1 static Linux builds for x86_64 and ARM64. The remote host needs a POSIX shell, tar, sha256sum, mktemp and ln with -T support. SSH transfers the archive into the user account and verifies it before extraction. No sudo or remote internet access is required. Use plain SSH on other hosts. Existing tmux and plain SSH profiles retain their mode. Resuming does not reinstall the server.
+
+## Continuing after disconnection
+
+| Action | Result |
+| --- | --- |
+| Tap a saved host | Create a terminal or choose an existing session in native mode. |
+| Tap a session record | Switch if online, otherwise authenticate and resume. |
+| Back arrow | Return to the host list and keep the connection open. |
+| Disconnect | Close the mobile SSH transport while robotou or tmux continues remotely. |
+| Remove record | Forget the phone shortcut. Save the full session name first. |
+| Run `exit` | Exit the shell. Native sessions are released when the shell ends. |
+
+The phone stores hosts, trusted fingerprints, persistent session IDs and optional encrypted credentials. It does not save output or queue input for replay. Check the outcome of any command submitted around a disconnect. Plain SSH tasks can end on disconnection. Reboots, process cleanup or tmux settings can also end persistent sessions.
+
+## Shortcut reference
+
+| Context | Controls |
+| --- | --- |
+| Hosts | n adds a host. Ctrl+F or Alt+N searches. Enter opens, F2 edits and Delete asks before removal. |
+| Forms | Tab and Shift+Tab change fields. Ctrl+S saves and Esc cancels. |
+| Sessions | F2 renames, Enter opens and Alt+A opens actions. Pinch the terminal to zoom. |
+| Files | n creates a folder, Enter opens, F5 refreshes, F2 renames, Delete asks before removal and Esc closes. |
+| Direction pad | Drag farther to move farther. Tap for single steps. Cancelling sends nothing. |
+| Modifiers | Ctrl, Shift and Alt apply to the next key. Tap again to cancel. Shift changes digits to symbols and combines with Tab and arrows. |
+| Terminal | Esc goes to the host. Hold or press Ctrl+Shift+C to select text. Ctrl+Shift+V previews a paste. |
+| Screenshots | Hosts and terminals allow screenshots. Password and passphrase prompts stay protected. Check for private output before sharing. |
+| Global | Alt+A opens actions, Alt+K shows help and Android Back returns one level. |
+
+## Build and test
+
+Run in the repository root with JDK 17, Android SDK 35, Build Tools 35.0.0 and Python 3. The wrapper verifies the Gradle 8.13 download. Native Linux x64 loopback tests need /usr/bin/script. The shell recovery test also uses /bin/bash. Compatibility tests also need /usr/bin/tmux.
+
+The native app builds without Node.js or npm. The preparation script downloads and verifies pinned terminal sources and Linux server archives.
+
+```sh
+python3 prepare-native.py
+./gradlew :native:assembleDebug :native:lintDebug :native:assembleDebugAndroidTest
+adb install -r native/build/outputs/apk/debug/native-debug.apk
+# Dedicated API 29+ test emulator only
+adb install -r -t native/build/outputs/apk/androidTest/debug/native-debug-androidTest.apk
+adb shell am instrument -w io.github.robotou.ssh.nativeui.test/io.github.robotou.ssh.NativeSmoke
+```
+
+Use `./gradlew :native:assembleRelease :native:lintRelease` for an unsigned release. Maintainers sign outside the repository. Never add signing keys or passwords.
+
+NativeSmoke checks language fallback, the GitHub Sponsors link, support codes, fingerprints, startup, Keystore, form validation, cancellation, modifiers, gestures and parsing. For the Linux x86_64 loopback suite, replace the serial below with the dedicated emulator from `adb devices`. It leaves temporary host records. Do not use a daily device.
+
+```sh
+ROBOTOU_TEST_AVD=emulator-5582 ./gradlew :native:testDebugUnitTest --tests '*DeviceLoopTest*' --rerun-tasks
+```
+
+For the legacy WebView app and shared SSH layer, install Node.js and npm as well.
+
+```sh
+python3 prepare-servers.py
+npm ci --ignore-scripts
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+# Point CHROME to an existing Chromium or Chrome executable
+CHROME=/usr/bin/chromium npm test
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+| Tests | Coverage |
+| --- | --- |
+| DeviceLoopTest | Deployment, shortcut strips, tablet sidebar and SFTP tree, device key login, resume, clearing credentials and sustained output. |
+| DeviceIdentityTest | Existing authorizations, restricted duplicates and symbolic links. |
+| NativeSessionTest | Cancellation, checksums, deployment, shared terminals, offline completion, original process and missing sessions. |
+| ResumeTest | Loopback password login, key resume, PID and environment, missing sessions and fingerprint mismatches. Skips without tmux or script. |
+| SshConnectionTest | Hosts, ports, session IDs and resume without creating a replacement. |
+| mobile.test.mjs | Chromium with a simulated Android message port, languages, forms, touch, rotation, multiple sessions and restart recovery. |
+
+For a physical device check, run this in a persistent test session. After the PID appears, enable airplane mode, close the app and wait at least 30 seconds before reconnecting. Resume the same record. Compare the completion time and PID with `echo $$`.
+
+```sh
+echo "PID=$$"; sleep 30; echo "finished PID=$$"; date
+```
+
+## Scope and dependencies
+
+Both clients use JSch and Bouncy Castle. The native client uses the Java terminal parser and Canvas renderer from [Termux v0.118.3](https://github.com/termux/termux-app/tree/v0.118.3). It excludes the local shell, JNI and process manager. No Termux installation is required. See APK assets for licenses.
+
+The legacy client uses WebView and local xterm.js. System WebView 124 and 133 crashed in the same emulator environment. SSH fingerprints are stored by address and port. Android native screens handle credentials. The limit is eight simultaneous sessions.
+
+The native client includes SFTP. Port forwarding, plugins, Git, an agent, an editor and LSP are outside its scope. Sharing a remote terminal does not synchronize local host profiles.

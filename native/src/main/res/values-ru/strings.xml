@@ -13,14 +13,13 @@
     <string name="memory_used">Занято памяти</string>
     <string name="home_disk_used">Занято в домашнем разделе</string>
     <string name="system_info_unavailable">Нет данных о системе</string>
-    <string name="pad">Стрелки</string>
     <string name="copy">Копир.</string>
     <string name="password_short">Пароль</string>
     <string name="files">Файлы</string>
     <string name="arrange_keys">Порядок клавиш</string>
     <string name="reset">Сбросить</string>
     <string name="save">Сохранить</string>
-    <string name="arrange_hint">Выберите клавишу и новое место в той же группе. Первые четыре клавиши всегда видны.</string>
+    <string name="arrange_hint">Выберите клавишу и новое место в той же группе. Порядок клавиш справа и цифр настраивается отдельно.</string>
     <string name="shortcuts">Быстрые клавиши</string>
     <string name="numbers">Цифры</string>
     <string name="invalid_request">Неверный запрос</string>
@@ -105,7 +104,6 @@
     <string name="tabs">Вкладки</string>
     <string name="remote_terminal">Удалённый терминал</string>
     <string name="reconnect">Подключиться снова</string>
-    <string name="open_keyboard">Открыть клавиатуру</string>
     <string name="pad_hint">Ведите для перемещения или нажмите для выбора стрелки</string>
     <string name="new_connection">＋ Новое подключение</string>
     <string name="host_list">Серверы</string>
@@ -155,7 +153,7 @@
     <string name="clipboard_empty">Буфер обмена пуст</string>
     <string name="clipboard_too_large">Слишком длинный текст в буфере</string>
     <string name="trust_removed">Доверенный ключ удалён</string>
-    <string name="help_body">Серверы · n создать, Enter открыть, Ctrl+F / Alt+N поиск, F2 изменить, Delete удалить, Ctrl+S сохранить. Alt+A действия, Alt+K справка.\n\nСеансы · F2 переименовать, Delete подтвердить завершение и удаление. После отключения robotou и tmux работают дальше. Нажмите заголовок для сведений о сервере, «Вкладки» для переключения. Порядок клавиш, обновления и вибрация доступны в настройках. ⚠ внимание, ✓ готово, ✕ ошибка.\n\nФайлы · n создать папку, F5 обновить, F2 переименовать, Delete удалить. Выберите папку для загрузки, затем вставьте путь.\n\nCtrl и Shift действуют на следующую клавишу. Ведите по стрелкам для перемещения. ⌨ для ввода китайского текста. Нажимайте кнопки с поддержкой мыши или подтверждайте видимые клавиши. Убедитесь, что эхо отключено. После отправки пароля нажмите Enter.\n\nТяните вниз для просмотра истории. Выберите режим прокрутки в меню сеанса. PgUp/PgDn передаются серверу. Масштаб двумя пальцами, выделение удержанием. Ctrl+Shift+C/V копирует и вставляет. Назад сохраняет соединение.\n\nАвтоустановка отключается в параметрах сервера. Сохранённые данные позволяют сделать до 5 попыток подключения в активном приложении. Обычный SSH не возобновляется.</string>
+    <string name="help_body">Серверы · n создать, Enter открыть, Ctrl+F / Alt+N поиск, F2 изменить, Delete удалить, Ctrl+S сохранить. Alt+A действия, Alt+K справка.\n\nСеансы · F2 переименовать, Delete подтвердить завершение и удаление. После отключения robotou и tmux работают дальше. Нажмите заголовок для сведений о сервере, «Вкладки» для переключения. Порядок клавиш, обновления и вибрация доступны в настройках. ⚠ внимание, ✓ готово, ✕ ошибка.\n\nФайлы · n создать папку, F5 обновить, F2 переименовать, Delete удалить. Выберите папку для загрузки, затем вставьте путь.\n\nCtrl, Shift и Alt действуют на следующую клавишу. Ведите по стрелкам для перемещения. Коснитесь терминала, чтобы открыть клавиатуру. Поддерживается ввод на китайском. Нажимайте кнопки с поддержкой мыши или подтверждайте видимые клавиши. Убедитесь, что эхо отключено. После отправки пароля нажмите Enter.\n\nТяните вниз для просмотра истории. Выберите режим прокрутки в меню сеанса. PgUp/PgDn передаются серверу. Масштаб двумя пальцами, выделение удержанием. Ctrl+Shift+C/V копирует и вставляет. Назад сохраняет соединение.\n\nАвтоустановка отключается в параметрах сервера. Сохранённые данные позволяют сделать до 5 попыток подключения в активном приложении. Обычный SSH не возобновляется.</string>
     <string name="transfer_timeout">Время передачи истекло</string>
     <string name="parent_folder">Вверх</string>
     <string name="new_item">Создать</string>
@@ -196,4 +194,10 @@
     <string name="update_failed">Ошибка скачивания или проверки APK</string>
     <string name="device_key_notice">В ~/.ssh/authorized_keys этой учётной записи добавится только открытый ключ. После проверки он получит приоритет. Сохраните запасной способ входа.</string>
     <string name="terminal_password">Пароль терминала</string>
-    <string name="support_title">Поддержать robotou</string>\n    <string name="support_message">Все функции бесплатны. На GitHub можно поставить звезду, оставить отзыв или поддержать проект, когда откроется приём пожертвований.</string>\n    <string name="open_github">Открыть GitHub</string>\n</resources>
+    <string name="support_title">Поддержать robotou</string>
+    <string name="support_message">Все функции бесплатны. Пожертвования добровольны. Если спонсорство недоступно, GitHub откроет профиль автора.</string>
+    <string name="open_github">Открыть GitHub</string>
+    <string name="github_sponsors">GitHub Sponsors · 12Tall ↗</string>
+    <string name="alipay">Alipay</string>
+    <string name="wechat_pay">WeChat Pay</string>
+</resources>

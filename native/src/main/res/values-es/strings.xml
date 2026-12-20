@@ -13,14 +13,13 @@
     <string name="memory_used">Memoria usada</string>
     <string name="home_disk_used">Disco usado en inicio</string>
     <string name="system_info_unavailable">Información no disponible</string>
-    <string name="pad">Flechas</string>
     <string name="copy">Copiar</string>
     <string name="password_short">Clave</string>
     <string name="files">Archivos</string>
     <string name="arrange_keys">Ordenar teclas</string>
     <string name="reset">Restablecer</string>
     <string name="save">Guardar</string>
-    <string name="arrange_hint">Elige una tecla y su nueva posición en el grupo. Los cuatro primeros atajos quedan visibles.</string>
+    <string name="arrange_hint">Elige una tecla y su nueva posición en el grupo. Ordena los atajos de la derecha y los números por separado.</string>
     <string name="shortcuts">Atajos</string>
     <string name="numbers">Números</string>
     <string name="invalid_request">Solicitud no válida</string>
@@ -105,7 +104,6 @@
     <string name="tabs">Pestañas</string>
     <string name="remote_terminal">Terminal remota</string>
     <string name="reconnect">Reconectar</string>
-    <string name="open_keyboard">Abrir teclado</string>
     <string name="pad_hint">Arrastra para moverte o toca para elegir una flecha</string>
     <string name="new_connection">＋ Nueva conexión</string>
     <string name="host_list">Servidores</string>
@@ -155,7 +153,7 @@
     <string name="clipboard_empty">Portapapeles vacío</string>
     <string name="clipboard_too_large">Texto demasiado largo</string>
     <string name="trust_removed">Clave de confianza eliminada</string>
-    <string name="help_body">Servidores · n crear, Enter abrir, Ctrl+F / Alt+N buscar, F2 editar, Delete borrar, Ctrl+S guardar. Alt+A acciones, Alt+K ayuda.\n\nSesiones · F2 renombra. Delete pide confirmar el cierre y la eliminación. Desconectar mantiene robotou y tmux activos. Toca el título para ver el servidor y Pestañas para cambiar de sesión. Ajustes controla teclas, actualizaciones y vibración. ⚠ atención, ✓ listo, ✕ error.\n\nArchivos · n carpeta nueva, F5 actualizar, F2 renombrar, Delete borrar. Elige una carpeta antes de subir y pega la ruta después.\n\nCtrl y Shift afectan a la tecla siguiente. Arrastra las flechas para mover. ⌨ permite escribir en chino. Toca botones compatibles con ratón o confirma los atajos numerados. Verifica que el eco esté desactivado y pulsa Enter después de enviar la contraseña.\n\nDesliza hacia abajo para ver mensajes anteriores. Elige el modo de desplazamiento del chat. PgUp/PgDn se envían al servidor. Pellizca para ampliar y mantén pulsado para seleccionar. Ctrl+Shift+C/V copia y pega. Volver mantiene la conexión.\n\nPuedes desactivar la instalación automática al editar el servidor. Con credenciales guardadas hay hasta 5 intentos en primer plano. SSH simple no permite reanudar.</string>
+    <string name="help_body">Servidores · n crear, Enter abrir, Ctrl+F / Alt+N buscar, F2 editar, Delete borrar, Ctrl+S guardar. Alt+A acciones, Alt+K ayuda.\n\nSesiones · F2 renombra. Delete pide confirmar el cierre y la eliminación. Desconectar mantiene robotou y tmux activos. Toca el título para ver el servidor y Pestañas para cambiar de sesión. Ajustes controla teclas, actualizaciones y vibración. ⚠ atención, ✓ listo, ✕ error.\n\nArchivos · n carpeta nueva, F5 actualizar, F2 renombrar, Delete borrar. Elige una carpeta antes de subir y pega la ruta después.\n\nCtrl, Shift y Alt afectan a la tecla siguiente. Arrastra las flechas para mover. Toca el terminal para abrir el teclado y escribir en chino. Toca botones compatibles con ratón o confirma los atajos numerados. Verifica que el eco esté desactivado y pulsa Enter después de enviar la contraseña.\n\nDesliza hacia abajo para ver mensajes anteriores. Elige el modo de desplazamiento del chat. PgUp/PgDn se envían al servidor. Pellizca para ampliar y mantén pulsado para seleccionar. Ctrl+Shift+C/V copia y pega. Volver mantiene la conexión.\n\nPuedes desactivar la instalación automática al editar el servidor. Con credenciales guardadas hay hasta 5 intentos en primer plano. SSH simple no permite reanudar.</string>
     <string name="transfer_timeout">Se agotó el tiempo de transferencia</string>
     <string name="parent_folder">Subir nivel</string>
     <string name="new_item">Nuevo</string>
@@ -196,4 +194,10 @@
     <string name="update_failed">Error de descarga o verificación del APK</string>
     <string name="device_key_notice">Solo se añadirá la clave pública a ~/.ssh/authorized_keys de esta cuenta. Tras verificarla tendrá prioridad. Conserva otro método de acceso.</string>
     <string name="terminal_password">Contraseña de terminal</string>
-    <string name="support_title">Apoyar a robotou</string>\n    <string name="support_message">Todas las funciones son gratuitas. En GitHub puedes dar una estrella, enviar comentarios o donar cuando esté disponible.</string>\n    <string name="open_github">Abrir GitHub</string>\n</resources>
+    <string name="support_title">Apoyar a robotou</string>
+    <string name="support_message">Todas las funciones son gratuitas. Las donaciones son voluntarias. Si el patrocinio no está disponible, GitHub abre el perfil del autor.</string>
+    <string name="open_github">Abrir GitHub</string>
+    <string name="github_sponsors">GitHub Sponsors · 12Tall ↗</string>
+    <string name="alipay">Alipay</string>
+    <string name="wechat_pay">WeChat Pay</string>
+</resources>

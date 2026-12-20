@@ -137,6 +137,11 @@ public final class NativeSmoke extends Instrumentation {
         if(!sent.toString().equals("Ab!>\033[Z\033[1;6D\003\033[C\033[C")||taps[0]!=1||pane.ctrl()||pane.shift())
             throw new AssertionError("modifiers");
         sent.setLength(0);
+        pane.toggleAlt();pane.type("b");pane.type("c");
+        pane.toggleAlt();pane.key(KeyEvent.KEYCODE_DPAD_RIGHT,0);
+        pane.toggleAlt();pane.toggleAlt();pane.type("d");
+        if(!sent.toString().equals("\033bc\033[1;3Cd")||pane.alt())throw new AssertionError("Alt");
+        sent.setLength(0);
         android.view.inputmethod.EditorInfo info=new android.view.inputmethod.EditorInfo();
         android.view.inputmethod.InputConnection ime=pane.onCreateInputConnection(info);
         if(info.inputType!=android.text.InputType.TYPE_CLASS_TEXT||info.initialSelStart!=0)
@@ -154,7 +159,7 @@ public final class NativeSmoke extends Instrumentation {
         pane.onCreateInputConnection(info);
         if(ime.commitText("stale",1)||!"你好中文 UTF-8".contentEquals(sent))throw new AssertionError("IME restart");
     }
-    private void captureTerminal() throws Exception {
+    private void captureTerminal(String filename) throws Exception {
         waitForIdleSync();
         android.graphics.Bitmap image=getUiAutomation().takeScreenshot();
         if(image==null)throw new AssertionError("capture failed");
@@ -163,10 +168,10 @@ public final class NativeSmoke extends Instrumentation {
             runOnMainSync(()->activity.pane.getLocationOnScreen(pos));
             int ink=0;
             for(int y=pos[1];y<pos[1]+activity.pane.getHeight();y++)
-                for(int x=0;x<image.getWidth();x++)if((image.getPixel(x,y)&0xffffff)!=0)ink++;
+                for(int x=pos[0];x<pos[0]+activity.pane.getWidth();x++)if((image.getPixel(x,y)&0xffffff)!=0)ink++;
             if(ink<20)throw new AssertionError("blank terminal capture");
             if("yes".equals(params.getString("capture"))){
-                try(var out=activity.openFileOutput("fixture-terminal.png",android.content.Context.MODE_PRIVATE)){
+                try(var out=activity.openFileOutput(filename,android.content.Context.MODE_PRIVATE)){
                     image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);
                 }
             }
@@ -174,17 +179,34 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void keyboardTest(){
         Button pad=null;
-        for(View v:views())if(v instanceof Button b && b.getBackground() instanceof DirectionIcon)pad=b;
-        if(pad==null || !activity.pane.hasFocus())throw new AssertionError("pad");
-        for(String key:"1234567890.".split("")){
-            if(key.isEmpty())continue;
-            boolean visible=false;
-            for(View v:views())if(v instanceof Button b && key.contentEquals(b.getText())){
-                android.graphics.Rect r=new android.graphics.Rect();
-                visible=b.getLocalVisibleRect(r) && r.width()>=b.getWidth()/2;
-            }
-            if(!visible)throw new AssertionError("numeric row");
+        Button esc=null,tab=null;
+        for(View v:views())if(v instanceof Button b){
+            if(b.getBackground() instanceof DirectionIcon)pad=b;
+            if("Esc".contentEquals(b.getText()))esc=b;
+            if("Tab".contentEquals(b.getText()))tab=b;
+            if("⌨".contentEquals(b.getText()))throw new AssertionError("keyboard icon");
         }
+        if(pad==null || !activity.pane.hasFocus())throw new AssertionError("pad");
+        if(esc==null||tab==null||((ViewGroup)esc.getParent()).getChildAt(0)!=esc)
+            throw new AssertionError("fixed key layout");
+        ViewGroup row=(ViewGroup)pad.getParent();
+        if(Math.abs(pad.getLeft()+pad.getRight()-row.getWidth())>1)
+            throw new AssertionError("centered pad");
+        HorizontalScrollView left=(HorizontalScrollView)row.getChildAt(0);
+        HorizontalScrollView right=(HorizontalScrollView)row.getChildAt(2);
+        HorizontalScrollView digits=(HorizontalScrollView)((ViewGroup)esc.getParent()).getChildAt(1);
+        String[] names={"Tab","Ctrl","Shift","Alt"};
+        for(int i=0;i<names.length;i++)
+            if(!names[i].contentEquals(((Button)((ViewGroup)left.getChildAt(0)).getChildAt(i)).getText()))
+                throw new AssertionError("modifier order");
+        for(HorizontalScrollView strip:new HorizontalScrollView[]{left,right,digits}){
+            strip.scrollTo(10000,0);
+            if(strip.getChildAt(0).getWidth()>strip.getWidth() && strip.getScrollX()==0)
+                throw new AssertionError("scroll");
+            strip.scrollTo(0,0);
+        }
+        if(!click("Alt")||!activity.pane.alt()||!click("Alt")||activity.pane.alt())
+            throw new AssertionError("Alt toggle");
         if(!click("Shift")||!click("!")||activity.pane.shift())throw new AssertionError("shift");
         float step=activity.getResources().getDisplayMetrics().density*19;
         for(int[] dir:new int[][]{{0,-1},{0,1},{-1,0},{1,0}}){
@@ -196,6 +218,15 @@ public final class NativeSmoke extends Instrumentation {
         }
         if(!activity.pane.hasFocus())throw new AssertionError("focus");
         activity.pane.type("\025");
+    }
+    private void tapKeyboard() throws Exception {
+        if(android.os.Build.VERSION.SDK_INT<30 || android.provider.Settings.Secure.getInt(
+                activity.getContentResolver(),"show_ime_with_hard_keyboard",0)!=1)return;
+        stage("tap terminal for IME");
+        runOnMainSync(()->tapCell(activity.pane,1,2,false));
+        until(()->activity.pane.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime()));
+        runOnMainSync(()->activity.pane.getWindowInsetsController().hide(android.view.WindowInsets.Type.ime()));
+        until(()->!activity.pane.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime()));
     }
     private boolean item(String label){
         for(View v:views())if(v instanceof ListView list){
@@ -297,14 +328,22 @@ public final class NativeSmoke extends Instrumentation {
             if(activity.pane.shift()||old[0].commitText("stale",1))throw new AssertionError("stale input");
             if(activity.connection(other.id).onlineSession().getServerAliveInterval()!=30000)throw new AssertionError("keepalive");
         });
-        until(()->click(activity.getString(R.string.tabs))||click("● "+activity.getString(R.string.tabs)));
-        until(()->{
-            for(View v:views())if(v instanceof ListView list){
-                for(int i=0;i<list.getCount();i++)if(list.getItemAtPosition(i).toString().contains(first.label()))
-                    return list.performItemClick(list.getChildAt(i),i,list.getItemIdAtPosition(i));
-            }
-            return false;
-        });
+        if(tablet()){
+            until(()->{
+                for(View v:views())if(v instanceof TextView label && v.isClickable()
+                        && label.getText().toString().contains(first.label()))return v.performClick();
+                return false;
+            });
+        }else{
+            until(()->click(activity.getString(R.string.tabs))||click("● "+activity.getString(R.string.tabs)));
+            until(()->{
+                for(View v:views())if(v instanceof ListView list){
+                    for(int i=0;i<list.getCount();i++)if(list.getItemAtPosition(i).toString().contains(first.label()))
+                        return list.performItemClick(list.getChildAt(i),i,list.getItemIdAtPosition(i));
+                }
+                return false;
+            });
+        }
         until(()->activity.current==first&&contains("test session"));
         runOnMainSync(()->{
             if(activity.pane.shift()||activity.matches(other,activity.connection(other.id)))throw new AssertionError();
@@ -315,6 +354,43 @@ public final class NativeSmoke extends Instrumentation {
         until(()->other.signal==TerminalSignals.Signal.DONE);
         runOnMainSync(()->activity.open(first));
         until(()->activity.current==first&&first.state.equals("online"));
+    }
+    private boolean tablet(){return activity.getResources().getConfiguration().smallestScreenWidthDp>=600;}
+    private boolean treeRow(String suffix,boolean click){
+        for(View v:views())if(v instanceof ListView list&&list.getAdapter() instanceof RemoteTree){
+            for(int i=0;i<list.getCount();i++){
+                TextView row=(TextView)list.getAdapter().getView(i,null,list);
+                if(row.getText().toString().endsWith(suffix))
+                    return !click||list.performItemClick(row,i,list.getItemIdAtPosition(i));
+            }
+        }
+        return false;
+    }
+    private void tabletTree() throws Exception {
+        stage("tablet sidebar");
+        until(()->click("☰"));until(()->click("☰"));
+        until(()->click(activity.getString(R.string.files)));
+        until(()->treeRow("tree-fixture",true));
+        until(()->treeRow("leaf.txt",false));
+        captureTerminal("fixture-tree.png");
+        until(()->treeRow("leaf.txt",true));
+        until(()->{
+            for(View v:views())if(v instanceof TextView t && activity.getString(R.string.download).contentEquals(t.getText()))
+                return true;
+            return false;
+        });
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        until(this::cancelDialog);
+        until(()->treeRow("tree-fixture",true));
+        until(()->!treeRow("leaf.txt",false));
+        // The file menu remembers its parent. Return to home for the clipboard upload.
+        until(()->click("~"));
+        until(()->{
+            for(View v:views())if(v instanceof TextView t && activity.getString(R.string.file_actions).contentEquals(t.getText()))
+                return cancelDialog();
+            return false;
+        });
+        until(()->click(activity.getString(R.string.tabs)));
     }
     private void passwordPrompt() throws Exception {
         stage("masked password input");
@@ -361,7 +437,7 @@ public final class NativeSmoke extends Instrumentation {
         until(()->activity.pane.scrollMode()==TerminalPane.ScrollMode.AUTO);
         stage("key order");
         until(()->click("•••"));until(()->item(activity.getString(R.string.arrange_keys)));
-        for(String key:new String[]{"Esc","Tab"}){
+        for(String key:new String[]{"/","."}){
             until(()->{
                 for(View v:views())if(v instanceof Button b&&key.contentEquals(b.getText())&&
                     v.getRootView()!=activity.getWindow().getDecorView())return b.performClick();
@@ -369,10 +445,10 @@ public final class NativeSmoke extends Instrumentation {
             });
         }
         until(this::accept);
-        until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(4).equals("Esc"));
+        until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("/"));
         until(()->click("•••"));until(()->item(activity.getString(R.string.arrange_keys)));
         until(()->click(activity.getString(R.string.reset)));until(this::accept);
-        until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("Esc"));
+        until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("."));
         stage("alerts");
         runOnMainSync(()->{
             NativeActivity.Tab s=activity.current;
@@ -382,6 +458,7 @@ public final class NativeSmoke extends Instrumentation {
             if(s.signal!=TerminalSignals.Signal.NONE)throw new AssertionError();
         });
         if(!"yes".equals(params.getString("sftp")))return;
+        if(tablet())tabletTree();
         stage("clipboard");
         android.content.ContentResolver cr=activity.getContentResolver();
         android.content.ContentValues values=new android.content.ContentValues();
@@ -508,6 +585,35 @@ public final class NativeSmoke extends Instrumentation {
             stage("support");
             until(()->click("⚙"));
             until(()->item(activity.getString(R.string.support_title)));
+            String[] destination={null};
+            ActivityMonitor monitor=new ActivityMonitor(){
+                @Override public ActivityResult onStartActivity(Intent intent){
+                    if(!Intent.ACTION_VIEW.equals(intent.getAction()))return null;
+                    destination[0]=intent.getDataString();
+                    return new ActivityResult(android.app.Activity.RESULT_CANCELED,null);
+                }
+            };
+            addMonitor(monitor);
+            try{
+                until(()->click(activity.getString(R.string.github_sponsors)));
+                if(!"https://github.com/sponsors/12Tall".equals(destination[0]))
+                    throw new AssertionError("GitHub Sponsors destination");
+            }finally{removeMonitor(monitor);}
+            for(int method:new int[]{R.string.alipay,R.string.wechat_pay}){
+                String label=activity.getString(method);
+                until(()->{
+                    for(View v:views())if(v instanceof RadioButton b && label.contentEquals(b.getText())){
+                        b.performClick();return b.isChecked();
+                    }
+                    return false;
+                });
+                until(()->{
+                    for(View v:views())if(v instanceof ImageView image &&
+                            label.equals(image.getContentDescription()) && image.getDrawable()!=null
+                            && image.getWidth()>0 && image.getHeight()>0)return true;
+                    return false;
+                });
+            }
             until(()->{
                 for(View v:views())if(v instanceof TextView text &&
                         activity.getString(R.string.support_message).contentEquals(text.getText()))
@@ -583,8 +689,9 @@ public final class NativeSmoke extends Instrumentation {
                         || activity.current.host.optBoolean("autoInstall")!=autoInstall)throw new AssertionError("robotou mode");
                 if(keyLogin){
                     stage("keyboard");
-                    captureTerminal();
+                    captureTerminal("fixture-terminal.png");
                     runOnMainSync(this::keyboardTest);
+                    tapKeyboard();
                     passwordPrompt();
                     features();
                     switching();

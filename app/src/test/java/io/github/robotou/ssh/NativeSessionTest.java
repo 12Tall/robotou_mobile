@@ -44,10 +44,11 @@ public class NativeSessionTest {
             if (!pty && !command.equals(RobotouServer.PROBE) && !command.equals(RobotouServer.LIST)
                     && !command.equals(RobotouServer.install("x86_64"))) throw new IOException("Unexpected request");
             String home = tmp.getRoot().toString();
-            // A real SSH server sets the requested PTY geometry. A bare script
-            // under Gradle otherwise starts with a 0x0 window and loses output.
+            // Give script a real PTY size. When its input pipe closes, util-linux
+            // injects Ctrl-D. Ignore that synthetic EOF in the fixture shell so
+            // closing either test client cannot accidentally log out both.
             String[] shell = pty ? new String[]{"/usr/bin/script","-qefc",
-                                         "stty rows 24 cols 80; "+command,"/dev/null"}
+                                         "stty rows 24 cols 80; export SHELL=/bin/bash IGNOREEOF=2; "+command,"/dev/null"}
                                  : new String[]{"/bin/sh","-c",command};
             java.util.ArrayList<String> args = new java.util.ArrayList<>(java.util.Arrays.asList(
                     "/usr/bin/env","-i","HOME="+home,"ROBOTOU_SERVER_DIR="+home+"/run",

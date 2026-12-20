@@ -1,19 +1,35 @@
 # robotou Mobile
 
-免费的 Android SSH 客户端。可在手机上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
+**简体中文** · [English](README.en.md)
 
-[下载已发布的 0.4.3](https://github.com/12Tall/robotou/releases/tag/android-v0.4.3) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-本仓库独立维护移动端。当前源码在 0.4.3 基础上新增十种界面语言、项目支持入口和独立更新源。这些改动尚未发布到 0.4.3 安装包。
+[下载 0.5.0 预发布版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.5.0) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+
+0.5.0 是移动端独立仓库的首个预发布版，新增平板侧栏、终端新键位、十种界面语言、打赏入口和独立更新源。
+
+**从 0.4.3 升级**　旧版只检查上游仓库，请手动下载本仓库的 `robotou-android-0.5.0.apk` 覆盖安装。升级后会从本仓库检查更新。
 
 ## Support
 
-所有功能免费，打赏完全自愿，不解锁额外功能。可在「⚙ → 支持 robotou」或「Alt+K → 支持 robotou」查看此页。
-如果仓库显示 **Sponsor** 按钮，可以通过 GitHub Sponsors 支持 [@12Tall](https://github.com/12Tall)。应用内不收集付款资料。
+所有功能免费，打赏完全自愿，不解锁额外功能。可在「⚙ → 支持 robotou」或「Alt+K → 支持 robotou」切换查看两张打赏码，无需联网加载图片。
+
+[GitHub Sponsors](https://github.com/sponsors/12Tall) · [支付宝打赏码](native/src/main/res/drawable-nodpi/support_alipay.jpg) · [微信打赏码](native/src/main/res/drawable-nodpi/support_wechat.jpg)
+
+点击应用里的 **GitHub Sponsors** 可访问 [@12Tall](https://github.com/12Tall) 的赞助入口。赞助尚未开放时，GitHub 会转到作者主页。应用内不收集付款资料。
 
 也欢迎给项目点星，或在 [Issues](https://github.com/12Tall/robotou_mobile/issues) 提交复现步骤、机型和系统版本。请移除账号、主机名、密钥和终端中的隐私信息。
 
-All features are free. Sponsorship is optional and grants no extra features. When the **Sponsor** button is available, you can support @12Tall through GitHub. Stars and issue reports are also welcome.
+## 终端与平板
+
+以下操作适用于 0.5.0。
+
+- 点终端输入区弹出软键盘。点带编号的文本选项仍会先要求确认。滚动、缩放和长按不会唤起键盘。
+- 上排左端固定 Esc，数字行可横滑。下排左侧依次是 Tab、Ctrl、Shift、Alt，中间是方向键，右侧可横滑。窄屏上左侧也能单独横滑。
+- 在「⚙ → 热键排序」选一个键，再点同组目标位置。右侧热键和数字分开排序，常用键移到前面。可重置，保存后生效。
+- 平板在最小宽度和当前宽度均达到 600 dp 时显示左侧栏。点 ☰ 收起或展开。点「会话」切换连接，长按打开会话菜单。
+- 点「文件」从当前连接的 SFTP 主目录开始。点目录展开或折叠，点文件或长按项目打开操作菜单。点 ↻ 刷新。
+- 文件管理器记住上次打开的目录，上传前请核对目标路径。点侧栏的 `~` 回到 SFTP 主目录。
 
 ## 来源与同步
 
@@ -38,17 +54,17 @@ git diff
 独立端的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 已发布的 0.4.3
+## 安装 0.5.0
 
 Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.4.3](https://github.com/12Tall/robotou/releases/tag/android-v0.4.3) 的 `robotou-android-0.4.3.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.5.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.5.0) 的 `robotou-android-0.5.0.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
-使用长期签名的 0.4.0 至 0.4.2 预发布包可直接覆盖升级。0.4.2 支持在应用内检查更新，更早版本请手动下载安装。
+使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
 独立包名的 robotou Preview 可以与本版共存，两者不共享主机、会话或凭据。
 
-## 原生版语言 · 开发版
+## 原生版语言
 
 此功能在 0.4.3 发布后加入。原生客户端默认按手机的语言优先顺序选择界面语言，未匹配时显示英语。
 支持简体中文、繁体中文、英语、日语、韩语、西班牙语、法语、德语、葡萄牙语和俄语。
@@ -56,11 +72,6 @@ Android 13 及以上可在系统的应用语言设置中单独选择 robotou Nat
 
 语言切换可能重启应用。切换前请保存工作，普通 SSH 连接可能断开。主机名、会话自定义名称、快捷键映射、远端输出和命令保持原样。
 旧 WebView 客户端的网页界面仍提供中英文。
-
-### Native app language
-
-The native app follows the phone’s language preferences and falls back to English. Android 13 and later also offer a per-app language setting.
-Save your work before switching languages. Android may restart the app. Remote output, commands, custom session names and key mappings keep their original values.
 
 ## 0.4.3 新功能
 
@@ -71,20 +82,12 @@ Save your work before switching languages. Android may restart the app. Remote o
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 按 ⌨ 调出输入法，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.5.0 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
 关闭操作使用 robotou 的单会话命令或 tmux 的精确会话名。离线时会要求登录，已有凭据可复用。关闭失败会保留本机记录。
 普通 SSH 关闭的是当前 SSH 终端，不会清理已独立运行的后台任务。没有明确快捷键且不支持鼠标的界面请使用键盘操作。
-
-### Android 0.4.3
-
-- **Shut down and remove** ends the named robotou or tmux session after confirmation. All its clients disconnect. Detached sessions require authentication.
-- **Disconnect** keeps a persistent session running. **Remove record only** forgets a local shortcut. Closing plain SSH may leave detached jobs running.
-- Tap a remote mouse-enabled button to click. For numbered or labeled shortcuts, confirm the displayed key. Plain text without shortcuts still needs the keyboard.
-- Use ⌨ for direct CLI typing and Chinese IME composition. Enable Chinese in password prompts only with a trusted keyboard.
-- **Terminal password** sends masked input without Enter or saving. Check that the remote program has disabled echo before sending.
 
 ## 0.4.2 新功能
 
@@ -113,25 +116,13 @@ Save your work before switching languages. Android may restart the app. Remote o
 - 点「上传」选本机文件。剪贴板含可读的内容 URI 时，点「粘贴」上传第一项，先选目录，再确认名称。纯文本沿用粘贴预览。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。前四个热键常驻，其余横向滚动。数字行单独排序。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.5.0 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 
 每天回到前台时自动检查一次 GitHub。发现较新的 Android 版本后，主机页显示提示。「⚙ → 检查更新」可关闭或手动检查。
 确认下载后，客户端核对大小、SHA-256、包名、版本名、递增的版本号与签名，再交给 Android 系统安装器确认。系统可能要求允许此来源安装。
 调试包与发布包的签名不同，无法相互覆盖。安装包校验失败时不会交给系统。
-
-### Android 0.4.2
-
-- Use **Tabs** to switch or add connections. Rename each session from its menu. Clear the name to restore the default.
-- Tap the terminal title for host details. F5 refreshes the report. Edit a host to set its SSH keepalive interval.
-- **Settings** controls shortcut order, vibration, status icons and daily GitHub checks. Tap a key, then its new position.
-- ▶ running, ⚠ attention, ✓ finished, ✕ failed. Signals and prompts vary by shell. Android may suspend background connections.
-- Drag down for older messages. Auto uses mouse wheel reports, page keys on the alternate screen, or local history.
-- In **Conversation scrolling**, select remote pages or local history for this connection. PgUp / PgDn always go to the host.
-- **Remote files** uses SFTP. Tap a file to download. Hold for actions. Use n, F2, Delete and F5 to create folders, rename, remove and refresh.
-- Paste a clipboard image or file, choose a remote folder, then confirm its name. **Paste path** inserts a quoted path without Enter.
-- Confirm an update to download and verify it before Android asks to install it. Debug and release signatures differ.
 
 ## 从原生调试版迁移
 
@@ -230,10 +221,10 @@ Android 15 x86_64 KVM 模拟器通过主机表单、无效端口校验、中文�
 | 表单 | Tab 和 Shift+Tab 切换字段，Ctrl+S 保存，Esc 取消 |
 | 会话列表 | F2 重命名，Enter 打开，Alt+A 显示操作菜单 |
 | 远程文件 | n 新建目录，Enter 打开，F5 刷新，F2 重命名，Delete 确认删除，Esc 关闭 |
-| 会话 | 顶栏「会话」切换，双指缩放字号。底部有一行数字，Tab 所在区域可横向滚动，常用键包括 `.`、`/`、`-` 和 `:` |
+| 会话 | 顶栏「会话」切换，双指缩放字号。点终端输入，数字和右侧热键可分别横滑，常用键包括 `.`、`/`、`-` 和 `:` |
 | 对话 | 下拉查看更早的消息。PgUp / PgDn 发送给远端，「••• → 对话滚动」可换模式 |
 | 方向键 | 在四向图标上向上下左右拖动，拖得越远移动越多。轻点打开单步方向选择，取消不发送 |
-| 组合键 | Ctrl 和 Shift 各对下一键生效，再点取消。Shift 可输入大写字母、切换数字行符号，或与 Tab、方向键组合 |
+| 组合键 | Ctrl、Shift 和 Alt 各对下一键生效，再点取消。Shift 可输入大写字母、切换数字行符号，或与 Tab、方向键组合 |
 | 终端 | Esc 发给远端。长按或 Ctrl+Shift+C 进入文本选择，Ctrl+Shift+V 预览粘贴 |
 | 截屏 | 主机列表和终端支持系统截屏。密码和私钥口令弹窗保留截屏保护。分享前请检查终端输出是否包含敏感信息 |
 | 全局 | Alt+A 操作，Alt+K 快捷键与帮助，Android 返回键逐层返回 |
@@ -241,7 +232,7 @@ Android 15 x86_64 KVM 模拟器通过主机表单、无效端口校验、中文�
 ## 开发与验证
 
 在 robotou_mobile 仓库根目录运行。需要 JDK 17、Android SDK 35、Build Tools 35.0.0、Python 3。
-Gradle Wrapper 会校验 Gradle 8.13 的下载摘要。Linux x64 原生回环测试需要 /usr/bin/script。兼容模式测试还需要 /usr/bin/tmux。
+Gradle Wrapper 会校验 Gradle 8.13 的下载摘要。Linux x64 原生回环测试需要 /usr/bin/script，原会话恢复测试还会使用 /bin/bash。兼容模式测试还需要 /usr/bin/tmux。
 
 原生版单独构建，不需要 Node.js 和 npm。准备脚本下载并校验固定版本的终端源文件和 Linux 服务端归档。
 
@@ -257,13 +248,12 @@ adb shell am instrument -w io.github.robotou.ssh.nativeui.test/io.github.robotou
 上面的调试构建使用本机调试签名。构建未签名的发布 APK 可运行 `./gradlew :native:assembleRelease :native:lintRelease`。
 发布签名由维护者在仓库外完成。请勿将签名文件或密码写入项目。
 
-默认仪器测试检查语言匹配与回退、主机指纹显示、启动、Keystore、表单校验、取消、组合键、拖动和终端解析。以下命令在 Linux x86_64 上启动临时回环 SSH，使用独立测试模拟器。
+默认仪器测试检查 GitHub Sponsors 链接、打赏码切换、语言匹配与回退、主机指纹显示、启动、Keystore、表单校验、取消、组合键、拖动和终端解析。以下命令在 Linux x86_64 上启动临时回环 SSH，使用独立测试模拟器。
 请将测试模拟器序列号替换成 `adb devices` 显示的值。测试会在模拟器内留下临时主机记录。不要用于日常设备。
 
 ```sh
 ROBOTOU_TEST_AVD=emulator-5582 ./gradlew :native:testDebugUnitTest --tests '*DeviceLoopTest*' --rerun-tasks
 ```
-
 
 下列命令构建旧版 WebView 客户端并测试共用 SSH 连接层。需另装 Node.js 和 npm。
 
@@ -280,7 +270,7 @@ CHROME=/usr/bin/chromium npm test
 
 | 测试 | 覆盖 |
 | --- | --- |
-| DeviceLoopTest | 自动安装进入 robotou、关闭后手动确认、窄屏辅助键、取消和重试公钥安装、密钥重新登录、自动接回、清除凭据和持续输出 |
+| DeviceLoopTest | 自动安装进入 robotou、关闭后手动确认、窄屏辅助键、平板会话与 SFTP 目录树、取消和重试公钥安装、密钥重新登录、自动接回、清除凭据和持续输出 |
 | DeviceIdentityTest | 保留已有授权、跳过带限制的相同公钥、拒绝符号链接 |
 | NativeSessionTest | 原生安装取消、错误校验和、实际部署、共享终端、离线写入、接回后显示完成提示、原进程与会话消失 |
 | ResumeTest | 仅监听回环地址的临时 SSH 服务。密码登录，断开传输，离线任务写入结果，私钥接回，核对 PID 和环境变量 |
