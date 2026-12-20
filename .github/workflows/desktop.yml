@@ -1,0 +1,41 @@
+name: Desktop clipboard
+on:
+  push:
+    branches: [main, 'build/clipboard-*']
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cd desktop
+          make macos test
+          lipo build/robotou-clipboard-macos-universal -verify_arch arm64 x86_64
+          codesign --verify --all-architectures build/robotou-clipboard-macos-universal
+          build/robotou-clipboard-macos-universal --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: desktop/build/robotou-clipboard-macos-universal
+          if-no-files-found: error
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: bash
+        run: |
+          cd desktop
+          gcc -Wall -Wextra -O2 clipboard.c -o clipboard.exe -lws2_32 -luser32
+          ./clipboard.exe --version
+          gcc -Wall -Wextra -O2 test.c -o test.exe
+          ./test.exe

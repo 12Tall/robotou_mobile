@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>io.github.robotou.clipboard</string>
+<key>CFBundleName</key><string>robotou Clipboard</string>
+<key>CFBundleShortVersionString</key><string>0.7.0</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>Exchange clipboard text on request with the paired phone you select.</string>
+</dict></plist>
