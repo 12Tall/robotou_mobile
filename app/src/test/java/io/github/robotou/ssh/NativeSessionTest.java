@@ -41,7 +41,8 @@ public class NativeSessionTest {
         server.setCommandFactory((channel, command) -> {
             boolean pty = command.equals(RobotouServer.attach(name, false))
                     || command.equals(RobotouServer.attach(name, true));
-            if (!pty && !command.equals(RobotouServer.PROBE) && !command.equals(RobotouServer.LIST)
+            boolean label=command.equals(SessionLabels.WATCH)||command.equals(SessionLabels.WRITE)||command.equals(SessionLabels.READ);
+            if (!label && !pty && !command.equals(RobotouServer.PROBE) && !command.equals(RobotouServer.LIST)
                     && !command.equals(RobotouServer.install("x86_64"))) throw new IOException("Unexpected request");
             String home = tmp.getRoot().toString();
             // Give script a real PTY size. When its input pipe closes, util-linux
@@ -66,6 +67,7 @@ public class NativeSessionTest {
         final Thread thread;
         volatile String state = "", chosen;
         volatile boolean sharing;
+        volatile String offeredAlias;
         Phone(String answer, boolean resume) {
             this.answer = answer;
             thread = new Thread(() -> connection.run(password.getBytes(StandardCharsets.UTF_8), null,
@@ -87,6 +89,7 @@ public class NativeSessionTest {
         }
         public void selected(String session) { chosen = session; }
         public String choose(List<RobotouServer.Entry> list, String fresh) {
+            offeredAlias=list.get(0).alias;
             sharing = list.size()==1 && list.get(0).clients>0;
             return list.get(0).name;
         }
@@ -136,10 +139,25 @@ public class NativeSessionTest {
                 assertEquals(name, first.chosen);
                 first.send("export RBT=retained; echo READY$RBT");
                 first.await(()->first.text.indexOf("READYretained")>=0);
+                String initial="工作台 · build";
+                SessionLabels.write(first.connection.onlineSession(),name,initial);
                 try (Phone share = new Phone("share",false)) {
                     share.await(()->share.text.length()>0);
                     assertTrue(share.sharing);
                     assertEquals(name,share.chosen);
+                    assertEquals(initial,share.offeredAlias);
+                    SessionLabels watch=new SessionLabels();
+                    java.util.concurrent.BlockingQueue<String> updates=new java.util.concurrent.LinkedBlockingQueue<>();
+                    watch.watch(share.connection.onlineSession(),name,updates::offer,()->updates.offer("closed"));
+                    try {
+                        assertEquals(initial,updates.poll(6,java.util.concurrent.TimeUnit.SECONDS));
+                        String next="构建 #2 ' & $HOME";
+                        SessionLabels.write(first.connection.onlineSession(),name,next);
+                        assertEquals(next,updates.poll(6,java.util.concurrent.TimeUnit.SECONDS));
+                        SessionLabels.write(first.connection.onlineSession(),name,"");
+                        assertEquals("",updates.poll(6,java.util.concurrent.TimeUnit.SECONDS));
+                        assertEquals(name,share.chosen);
+                    } finally {watch.stop();}
                     share.send("echo SHARED$RBT");
                     first.await(()->first.text.indexOf("SHAREDretained")>=0);
                 }
@@ -166,6 +184,46 @@ public class NativeSessionTest {
             server.stop(true);
             stopServer(exe);
         }
+    }
+
+    /** Opt in to exercise a locally built upstream server with the session-labels-v1 feature. */
+    @Test public void serverBackedLabelsReachOtherClients() throws Exception {
+        String binary=System.getenv("ROBOTOU_TEST_LABEL_SERVER");
+        Assume.assumeTrue(binary!=null);
+        start();
+        File exe=new File(tmp.getRoot(),".robotou/bin/robotou");
+        Files.createDirectories(exe.getParentFile().toPath());
+        Files.createSymbolicLink(exe.toPath(),Path.of(binary).toAbsolutePath());
+        try(Phone first=new Phone("new",false)){
+            first.await(()->first.text.length()>0);
+            SessionLabels.write(first.connection.onlineSession(),name,"Android 测试");
+            try(Phone second=new Phone("share",false)){
+                second.await(()->second.text.length()>0);
+                assertEquals("Android 测试",second.offeredAlias);
+                SessionLabels watch=new SessionLabels();
+                java.util.concurrent.BlockingQueue<String> stream=new java.util.concurrent.LinkedBlockingQueue<>();
+                watch.watch(second.connection.onlineSession(),name,stream::offer,()->stream.offer("closed"));
+                try {
+                    for(String value:new String[]{"Android 测试","New · 汉字",""}){
+                        if(!value.equals("Android 测试"))SessionLabels.write(first.connection.onlineSession(),name,value);
+                        assertEquals(value,stream.poll(5,java.util.concurrent.TimeUnit.SECONDS));
+                    }
+                    assertEquals(name,second.chosen);
+                    assertFalse(new File(tmp.getRoot(),".robotou/session-labels-v1").exists());
+                } finally {watch.stop();}
+            }
+        } finally {server.stop(true);stopServer(exe);}
+    }
+
+    @Test public void labelsAreDataOnly(){
+        assertThrows(IllegalArgumentException.class,()->SessionLabels.payload("../bad","name"));
+        assertThrows(IllegalArgumentException.class,()->SessionLabels.payload("good","bad\nname"));
+        assertFalse(SessionLabels.valid("x".repeat(65)));
+        assertNull(SessionLabels.decode("v1:!!"));
+        assertNull(SessionLabels.decode("v1:Cg=="));
+        assertNotEquals(SessionLabels.key("Foo"),SessionLabels.key("foo"));
+        String label="中文😀".repeat(16);
+        assertEquals(label,SessionLabels.decode(SessionLabels.payload("id",label).split("\n")[3]));
     }
 
     @Test public void listAndCommandOnlyAcceptRealSessionNames() {

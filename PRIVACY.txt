@@ -12,6 +12,13 @@ robotou SSH / robotou Native 隐私政策
 应用通过 SSH 直接连接你选择的主机，可能按设置自动重连。主机可看到你的网络地址、账号、登录验证信息、发送的命令和上传的文件。密码登录会通过加密通道将密码发送给主机，私钥登录时私钥留在本机。使用设备密钥安装功能时，应用会将公钥写入远端账号。启用自动安装时，应用可上传随包提供的 Linux 服务端并在远端运行。
 应用按你的复制、粘贴及文件选择操作读写剪贴板和文件，使用 SFTP 传输文件。系统文件提供方、远端主机和管理员可能按各自的规则留存文件、会话和日志。请核对主机指纹并只连接可信主机。
 
+链接与文件预览
+终端在本机识别可见地址，不自动访问网站。选择预览 HTTPS 链接后，手机直接请求该地址，目标站点可以看到网络地址、请求路径和查询参数。选择外部打开会把链接交给系统处理。远端文件通过当前 SSH 连接的 SFTP 读取。应用不保存预览文件或单独的预览历史。
+
+可选的会话名称共享和蓝牙输入
+在线修改 robotou 终端名称时，应用通过 SSH 将新名称发送给主机。同一账号的客户端可以看到它。新版服务端在终端结束时清理名称。兼容旧版时，记录会保存在远端 ~/.robotou/session-labels-v1/，需在主机上单独删除。请勿在名称中放入秘密。
+手机蓝牙键鼠页面读取已配对设备的名称和地址，用于选择连接目标。键盘按键和鼠标操作只发送给已连接的蓝牙目标，应用不记录这些输入。退出后会断开连接。可在系统设置取消配对及撤销权限。
+
 更新、反馈和自愿支持
 GitHub 版默认每天最多自动检查一次发布信息，可在设置中关闭。检查和下载会向 GitHub 发送网络请求，包括 IP 地址和客户端版本。Play 版更新由 Google Play 管理。打开本政策和项目页面会访问 GitHub。反馈内容由你决定，公开的 Issue 可能被任何人查看。打赏码随应用提供，扫码支付由你选用的支付服务处理，应用不读取支付资料。外部服务按各自的隐私政策处理数据。
 
@@ -36,6 +43,13 @@ Only if you opt in, after a successful login the app saves an encrypted password
 Connections and files
 The app connects directly over SSH to hosts you choose and may reconnect according to your settings. The host can see your network address, account, authentication information, commands and uploaded files. Password login sends the password to the host over the encrypted connection. Private key authentication keeps your private key on the device. Installing a device key adds its public key to your remote account. With automatic setup enabled, the app may upload and run a bundled Linux server on the remote host.
 The app accesses clipboard content and files for copy, paste and file operations you initiate and uses SFTP for transfers. System file providers, hosts and their administrators may retain files, sessions and logs under their own policies. Check fingerprints and connect only to trusted hosts.
+
+Links and file previews
+Visible addresses are detected locally. No site is contacted automatically. Choosing to preview an HTTPS link sends a direct request from your phone. The destination can see your network address, request path and query parameters. Opening externally passes the link to Android. Remote files use SFTP over the current SSH connection. The app does not save preview files or a separate preview history.
+
+Optional shared labels and Bluetooth input
+Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. New servers remove it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.
+The Bluetooth input screen reads paired device names and addresses for device selection. It sends key and pointer events only to the connected Bluetooth host and does not log them. Leaving disconnects. You can unpair devices and revoke permissions in system settings.
 
 Updates, feedback and voluntary tips
 The GitHub edition checks for releases automatically at most once a day by default. You can disable checks in Settings. Checks and downloads send network requests to GitHub including your IP address and client version. Google Play manages updates for the Play edition. Opening this policy or project pages contacts GitHub. Feedback you submit to public issues may be visible to anyone. Tip codes are bundled locally. Your chosen payment service handles payments and the app does not read payment details. External services process data under their own policies.

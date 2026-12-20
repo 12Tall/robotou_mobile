@@ -38,6 +38,8 @@ public final class NativeActivity extends SshActivity {
         Runnable timer;
         boolean waiting(){return "waiting".equals(state);}
         SessionShutdown ending;
+        SessionLabels labels;
+        boolean savingLabel;
         TerminalPane.Buffer buffer;
         Tab(JSONObject h,String id,String mode){host=h;this.id=id;this.mode=mode;}
         boolean active(){return switch(state){case "waiting","connecting","installing","opening","online","ending" -> true;default -> false;};}
@@ -57,6 +59,7 @@ public final class NativeActivity extends SshActivity {
     private boolean sideHidden,showFiles;
     private RemoteTree tree;
     private RemoteBrowser browser;
+    private ContentPreview preview;
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
     private Updates updates;
@@ -123,6 +126,11 @@ public final class NativeActivity extends SshActivity {
         if(horizontal)l.setGravity(Gravity.CENTER_VERTICAL);
         return l;
     }
+    LinearLayout controls(){
+        HandedRow row=new HandedRow(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        return row;
+    }
     void expand(LinearLayout box,View v){
         boolean row=box.getOrientation()==LinearLayout.HORIZONTAL;
         box.addView(v,new LinearLayout.LayoutParams(row?0:MATCH_PARENT,row?WRAP_CONTENT:0,1));
@@ -160,6 +168,7 @@ public final class NativeActivity extends SshActivity {
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
     }
     private void retirePane(){
+        closePreview();
         clearSide();
         sidebar=sideContent=null;sideToggle=sessionTab=fileTab=null;
         if(browser!=null){browser.close();browser=null;}
@@ -178,22 +187,38 @@ public final class NativeActivity extends SshActivity {
         current=null;pane=null;keyboard=null;ctrl=shift=alt=null;printable.clear();retry=null;status=null;
         root.removeAllViews();
     }
+    private boolean phone(){return getResources().getConfiguration().smallestScreenWidthDp<600;}
+    private void orient(Tab tab){
+        int wanted=phone()&&tab!=null&&ROBOTOU.equals(tab.mode)
+                ?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                :android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+        if(getRequestedOrientation()!=wanted)setRequestedOrientation(wanted);
+    }
     void home(){
+        orient(null);
         hideKeyboard();leave();
-        LinearLayout body=box(false),header=box(true);
+        LinearLayout body=box(false),header=controls();
         body.setPadding(dp(12),dp(10),dp(12),0);
         TextView brand=text("robotou",23,INK);brand.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
         brand.setSingleLine();
         brand.setAutoSizeTextTypeUniformWithConfiguration(14,23,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         expand(header,brand);
         Button settings=button("⚙",()->menu("robotou · "+BuildConfig.VERSION_NAME,
-                new String[]{getString(R.string.arrange_keys),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title)},
-                this::arrange,updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support));
+                new String[]{getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title)},
+                this::arrange,()->HandedRow.toggle(this),awake::show,updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support));
         settings.setContentDescription(getString(R.string.settings));header.addView(settings);
         Button add=button(getString(R.string.host_add_short),()->edit(null));
         add.setBackground(fill(GOLD));add.setTextColor(BG);
         header.addView(add);
         body.addView(header);
+        if(phone()){
+            Button remote=button(getString(R.string.bt_title),()->startActivity(
+                    new android.content.Intent(this,BluetoothInputActivity.class)));
+            remote.setTextColor(GREEN);remote.setBackground(fill(CARD));
+            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(MATCH_PARENT,dp(46));
+            params.topMargin=dp(10);
+            body.addView(remote,params);
+        }
         updates.attach(body);
         filter=input(getString(R.string.search_hosts),"",InputType.TYPE_CLASS_TEXT);
         filter.setVisibility(hosts.isEmpty()?View.GONE:View.VISIBLE);
@@ -211,7 +236,7 @@ public final class NativeActivity extends SshActivity {
         TextView v=text(label,14,MUTE);v.setPadding(dp(8),dp(22),0,dp(10));listing.addView(v);
     }
     private void row(Object item,String name,String detail,boolean online,Runnable open,Runnable more){
-        LinearLayout line=box(true),caption=box(false);
+        LinearLayout line=controls(),caption=box(false);
         line.setBackground(fill(CARD));line.setPadding(dp(5),dp(6),0,dp(6));
         TextView top=text(name,17,online?GREEN:INK);top.setTypeface(Typeface.DEFAULT_BOLD);
         top.setMaxLines(2);caption.addView(top);
@@ -255,9 +280,23 @@ public final class NativeActivity extends SshActivity {
         @Override public void onAvailable(Network network){scheduleWaiting();}
     };
 
+    private final ScreenAwake awake=new ScreenAwake(this);
+    @Override protected void onResume(){
+        super.onResume();
+        awake.resume();
+    }
+    @Override public void onUserInteraction(){
+        super.onUserInteraction();
+        awake.interaction();
+    }
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        if(focused)awake.interaction();
+    }
     @Override protected void onStart(){
         super.onStart();
         foreground=true;
+        for(Tab tab:records)watchLabel(tab);
         updates.check(false);
         connectivity=getSystemService(ConnectivityManager.class);
         try{
@@ -266,8 +305,14 @@ public final class NativeActivity extends SshActivity {
         }catch(RuntimeException unavailable){watching=false;}
         scheduleWaiting();
     }
+    @Override protected void onPause(){
+        awake.pause();
+        super.onPause();
+    }
     @Override protected void onStop(){
+        closePreview();
         foreground=false;
+        for(Tab tab:records)stopLabels(tab);
         if(watching)connectivity.unregisterNetworkCallback(networkEvents);
         watching=false;
         for(Tab s:records)cancelTimer(s);
@@ -350,6 +395,7 @@ public final class NativeActivity extends SshActivity {
             vibrator.vibrate(android.os.VibrationEffect.createOneShot(70,android.os.VibrationEffect.DEFAULT_AMPLITUDE));
     }
     private void onConnectionState(Tab s,String value){
+        stopLabels(s);
         boolean established="online".equals(s.state);
         s.state=value;
         if(established&&"finished".equals(value))signal(s,Signal.DONE);
@@ -357,6 +403,7 @@ public final class NativeActivity extends SshActivity {
         if("online".equals(value)){
             s.signal=Signal.NONE;s.signals=new TerminalSignals();
             s.since=SystemClock.elapsedRealtime();
+            watchLabel(s);
             s.automatic=false;
         }else if(!s.active()){
             if(established && SystemClock.elapsedRealtime()-s.since>=30000)s.attempts=0;
@@ -528,6 +575,7 @@ public final class NativeActivity extends SshActivity {
                 if(s.active())action(json("action","size","id",s.id,"cols",cols,"rows",rows));
             }
             public void copy(){if(current==s)copyText(s);}
+            public void preview(String target){if(current==s)showPreview(s,target,false);}
             public void paste(){if(current==s)requestPaste(s);}
             public void submit(String line){
                 if(s.signals.command(line))signal(s,Signal.RUNNING);
@@ -546,9 +594,33 @@ public final class NativeActivity extends SshActivity {
                 });
             }
             public void bell(){signal(s,Signal.ATTENTION);}
-            public void interaction(){if(s.signal!=Signal.RUNNING)signal(s,Signal.NONE);}
+            public void interaction(){
+                if(current==s)awake.interaction();
+                if(s.signal!=Signal.RUNNING)signal(s,Signal.NONE);
+            }
             public void modifiersConsumed(){if(current==s)refreshModifiers();}
         });
+    }
+    private void closePreview(){
+        if(preview!=null)preview.close();
+        preview=null;
+    }
+    void previewClosed(ContentPreview page){if(preview==page)preview=null;}
+    void copyPreview(String target){action(json("action","copy","data",target));}
+    void showPreview(Tab s,String target,boolean fromFiles){
+        if(current!=s||isFinishing()||isDestroyed())return;
+        closePreview();
+        preview=new ContentPreview(this,s,target,connection(s.id));
+        preview.show(fromFiles);
+    }
+    private void previewList(Tab s){
+        if(current!=s)open(s);
+        if(current!=s||s.buffer==null)return;
+        List<String> targets=s.buffer.recentTargets();
+        if(targets.isEmpty()){toast(getString(R.string.preview_empty));return;}
+        new AlertDialog.Builder(this).setTitle(R.string.preview_list)
+                .setItems(targets.toArray(new String[0]),(d,i)->showPreview(s,targets.get(i),false))
+                .setNegativeButton(android.R.string.cancel,null).show();
     }
     private void copyText(Tab s){
         if(s.buffer==null)return;
@@ -583,16 +655,17 @@ public final class NativeActivity extends SshActivity {
     }
     void open(Tab s){
         if(s.ending!=null){toast(stateLabel(s));return;}
+        orient(s);
         if(current==s&&s.active())return;
         if(current!=null&&current!=s)leave();
         else retirePane();
         s.unread=false;
         root.removeAllViews();
         listing=null;filter=null;current=s;
-        LinearLayout page=box(false),bar=box(true),info=box(false);
-        LinearLayout workspace=box(true);
+        LinearLayout page=box(false),bar=controls(),info=box(false);
+        LinearLayout workspace=controls();
         sidebar=box(false);sidebar.setBackgroundColor(CARD);
-        LinearLayout sections=box(true);
+        LinearLayout sections=controls();
         sessionTab=button(getString(R.string.tabs),()->selectSide(false));
         fileTab=button(getString(R.string.files),()->selectSide(true));
         expand(sections,sessionTab);expand(sections,fileTab);
@@ -605,8 +678,11 @@ public final class NativeActivity extends SshActivity {
         bar.addView(sideToggle);
         Button back=button("‹",this::home);back.setContentDescription(getString(R.string.hosts));back.setTextSize(28);bar.addView(back);
         heading=text(s.label(),16,INK);heading.setSingleLine();heading.setEllipsize(TextUtils.TruncateAt.MIDDLE);info.addView(heading);
-        info.setFocusable(true);info.setOnClickListener(v->hostInfo(s));
+        heading.setOnClickListener(v->rename(s));
+        info.setOnLongClickListener(v->{hostInfo(s);return true;});
         status=text("",12,MUTE);status.setSingleLine();info.addView(status);expand(bar,info);
+        status.setOnClickListener(v->hostInfo(s));
+        heading.setOnLongClickListener(v->{hostInfo(s);return true;});
         tabsButton=button(getString(R.string.tabs),this::switcher);bar.addView(tabsButton);bar.addView(button("•••",()->sessionMenu(s)));page.addView(bar);
         if(!s.active()||s.buffer==null)s.buffer=createBuffer(s);
         pane=new TerminalPane(this,s.buffer);
@@ -691,7 +767,7 @@ public final class NativeActivity extends SshActivity {
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private void addKeyboard(LinearLayout page,Tab s){
         printable.clear();
-        LinearLayout top=box(true),digits=box(true),row=box(true),left=box(true),keys=box(true);
+        LinearLayout top=controls(),digits=box(true),row=controls(),modifiers=box(true),keys=box(true);
         top.setBackgroundColor(CARD);
         Button esc=button("Esc",()->pane.key(KeyEvent.KEYCODE_ESCAPE,0));
         esc.setPadding(0,0,0,0);
@@ -709,10 +785,10 @@ public final class NativeActivity extends SshActivity {
         alt=button("Alt",()->{pane.toggleAlt();refreshModifiers();});
         for(Button b:new Button[]{tab,ctrl,shift,alt}){
             b.setSingleLine();b.setPadding(dp(2),0,dp(2),0);
-            expand(left,b);
+            expand(modifiers,b);
         }
         // Equal viewport weights keep the pad centered regardless of key order or locale.
-        expand(row,strip(left));
+        expand(row,strip(modifiers));
         String hint=getString(R.string.pad_hint);
         Button pad=button("",()->new AlertDialog.Builder(this).setTitle(hint)
             .setItems(DirectionPad.LABELS,(d,i)->{if(current==s)pane.key(DirectionPad.CODES[i],0);}).show());
@@ -779,10 +855,56 @@ public final class NativeActivity extends SshActivity {
         });
         field.requestFocus();field.selectAll();
     }
+    private void stopLabels(Tab s){
+        if(s.labels!=null)s.labels.stop();
+        s.labels=null;
+    }
+    private void watchLabel(Tab s){
+        if(!foreground||s.labels!=null||s.savingLabel||!records.contains(s)||!"online".equals(s.state)
+                ||!ROBOTOU.equals(s.mode)||!RobotouServer.valid(s.remote))return;
+        SshConnection ssh=connection(s.id);
+        if(ssh==null||!trusted(ssh))return;
+        SessionLabels watch=new SessionLabels();
+        s.labels=watch;
+        watch.watch(ssh.onlineSession(),s.remote,name->runOnUiThread(()->{
+            if(s.labels==watch&&connection(s.id)==ssh&&trusted(ssh)&&!name.equals(s.alias)){
+                s.alias=name;save();update();
+            }
+        }),()->runOnUiThread(()->{
+            if(s.labels!=watch)return;
+            s.labels=null;
+            reconnects.postDelayed(()->watchLabel(s),30000);
+        }));
+    }
     private void rename(Tab s){
-        prompt(getString(R.string.rename_session),getString(R.string.name_default),s.alias,value->{
-            if(value.length()>64||RemoteFiles.unsafe(value))return false;
-            s.alias=value.trim();save();update();return true;
+        boolean shared=ROBOTOU.equals(s.mode)&&"online".equals(s.state)&&RobotouServer.valid(s.remote);
+        SshConnection ssh=connection(s.id);
+        String remote=s.remote;
+        prompt(getString(shared?R.string.shared_name:R.string.local_name),getString(R.string.name_default),s.alias,value->{
+            if(!SessionLabels.valid(value))return false;
+            String name=value.trim();
+            if(!records.contains(s)||s.savingLabel||!s.remote.equals(remote)||ssh!=connection(s.id)){
+                toast(getString(R.string.session_changed));return true;
+            }
+            if(!shared){s.alias=name;save();update();return true;}
+            if(ssh==null||!trusted(ssh)){toast(getString(R.string.session_changed));return true;}
+            stopLabels(s);
+            s.savingLabel=true;
+            new Thread(()->{
+                boolean saved;
+                try{SessionLabels.write(ssh.onlineSession(),remote,name);saved=true;}
+                catch(Exception error){saved=false;}
+                boolean success=saved;
+                runOnUiThread(()->{
+                    s.savingLabel=false;
+                    if(isDestroyed()||!records.contains(s))return;
+                    if(success&&remote.equals(s.remote)){
+                        s.alias=name;save();update();
+                    }else toast(getString(R.string.label_failed));
+                    watchLabel(s);
+                });
+            },"save-session-label").start();
+            return true;
         });
     }
     boolean matches(Tab s,SshConnection ssh){
@@ -964,7 +1086,7 @@ public final class NativeActivity extends SshActivity {
             toast(getString(R.string.shutdown_failed));
     }
     private void finishEnd(Tab s){
-        cancelTimer(s);s.ending=null;s.state="offline";s.buffer=null;
+        stopLabels(s);cancelTimer(s);s.ending=null;s.state="offline";s.buffer=null;
         records.remove(s);save();
         if(current==s)home();else update();
         toast(getString(R.string.shutdown_complete));
@@ -981,9 +1103,9 @@ public final class NativeActivity extends SshActivity {
                 ()->detach(s));
             String open=getString(R.string.open);
             if("online".equals(s.state))
-                menu(info,new String[]{open,rename,getString(R.string.scroll_title),getString(R.string.remote_files),getString(R.string.host_info),
-                    getString(R.string.arrange_keys),getString(R.string.terminal_password),copyIdLabel(),detach,endLabel(),help},()->open(s),()->rename(s),()->scrolling(s),()->files(s,null),
-                    ()->hostInfo(s),this::arrange,()->terminalPassword(s),()->confirmDeviceKey(s),disconnect,()->confirmEnd(s),this::help);
+                menu(info,new String[]{open,rename,getString(R.string.scroll_title),getString(R.string.preview_list),getString(R.string.remote_files),getString(R.string.host_info),
+                    getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.terminal_password),copyIdLabel(),detach,endLabel(),help},()->open(s),()->rename(s),()->scrolling(s),()->previewList(s),()->files(s,null),
+                    ()->hostInfo(s),this::arrange,()->HandedRow.toggle(this),awake::show,()->terminalPassword(s),()->confirmDeviceKey(s),disconnect,()->confirmEnd(s),this::help);
             else menu(info,new String[]{open,rename,detach,help},()->open(s),()->rename(s),disconnect,this::help);
         }else if(s.waiting()){
             menu(info,new String[]{getString(R.string.stop_retry),rename,endLabel(),help},
@@ -997,6 +1119,7 @@ public final class NativeActivity extends SshActivity {
         }
     }
     void detach(Tab s){
+        stopLabels(s);
         cancelTimer(s);s.automatic=false;
         action(json("action","detach","id",s.id));
         s.state="offline";s.buffer=null;
@@ -1049,7 +1172,10 @@ public final class NativeActivity extends SshActivity {
                     return;
                 }
                 onConnectionState(s,value);
-                if(s==current&&!value.equals("online")&&browser!=null)browser.close();
+                if(s==current&&!value.equals("online")){
+                    closePreview();
+                    if(browser!=null)browser.close();
+                }
                 if(value.equals("opening")||value.equals("online")){
                     if(!s.started){s.started=true;save();}
                     if(value.equals("online")&&s.buffer!=null){

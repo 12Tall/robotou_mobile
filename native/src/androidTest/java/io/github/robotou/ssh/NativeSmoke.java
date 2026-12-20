@@ -79,6 +79,159 @@ public final class NativeSmoke extends Instrumentation {
     private void launch(){
         activity=(NativeActivity)startActivitySync(new Intent(getTargetContext(),NativeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
+    private boolean keepsScreenOn(android.app.Activity owner){
+        return (owner.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)!=0;
+    }
+    private void setScreen(String menu,String option,boolean hold) throws Exception {
+        until(()->click(menu));
+        until(()->item(activity.getString(R.string.screen_awake)));
+        until(()->item(option));
+        until(()->activity.hasWindowFocus()&&keepsScreenOn(activity)==hold);
+    }
+    private void testScreenTimer() throws Exception {
+        stage("screen timeout");
+        setScreen("⚙",activity.getString(R.string.screen_minutes,1),true);
+        Thread.sleep(8000);
+        runOnMainSync(activity::onUserInteraction);
+        Thread.sleep(54000);
+        runOnMainSync(()->{
+            if(!keepsScreenOn(activity))throw new AssertionError("idle timer was not extended");
+        });
+        Thread.sleep(7500);
+        runOnMainSync(()->{
+            if(keepsScreenOn(activity))throw new AssertionError("idle timer did not expire");
+            activity.onUserInteraction();
+            if(!keepsScreenOn(activity))throw new AssertionError("idle timer did not resume");
+        });
+        setScreen("⚙",activity.getString(R.string.screen_system),false);
+    }
+    private void toggleLayout(String menu) throws Exception {
+        boolean before=HandedRow.enabled(activity);
+        until(()->click(menu));
+        until(()->item(HandedRow.label(activity)));
+        until(()->HandedRow.enabled(activity)!=before&&activity.hasWindowFocus());
+        waitForIdleSync();
+    }
+    private boolean firstControl(String name){
+        for(View v:views())if(v instanceof Button b&&name.contentEquals(b.getText())
+                &&b.getParent() instanceof HandedRow row)return row.getChildAt(0)==b;
+        return false;
+    }
+    private void testHandedness() throws Exception {
+        stage("left-handed hosts and Bluetooth");
+        if(HandedRow.enabled(activity))toggleLayout("⚙");
+        setScreen("⚙",activity.getString(R.string.screen_system),false);
+        bluetoothPage();
+        setScreen("⚙",activity.getString(R.string.screen_always),true);
+        toggleLayout("⚙");
+        runOnMainSync(()->{
+            if(!firstControl(activity.getString(R.string.host_add_short)))throw new AssertionError("left add");
+        });
+        bluetoothPage();
+        if(!keepsScreenOn(activity))throw new AssertionError("foreground screen preference");
+        setScreen("⚙",activity.getString(R.string.screen_system),false);
+        toggleLayout("⚙");
+        runOnMainSync(()->{
+            if(firstControl(activity.getString(R.string.host_add_short)))throw new AssertionError("restore add");
+        });
+    }
+    private void bluetoothPage() throws Exception {
+        stage("Bluetooth entry and orientation");
+        if(tablet()){
+            runOnMainSync(()->{
+                if(click(activity.getString(R.string.bt_title)))throw new AssertionError("phone-only action");
+            });
+            return;
+        }
+        ActivityMonitor monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
+        until(()->click(activity.getString(R.string.bt_title)));
+        BluetoothInputActivity page=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
+        removeMonitor(monitor);
+        if(page==null)throw new AssertionError("Bluetooth page");
+        until(()->page.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+        runOnMainSync(()->{
+            if(page.getRequestedOrientation()!=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
+                throw new AssertionError("landscape lock");
+            List<byte[]> reports=new ArrayList<>();
+            boolean left=HandedRow.enabled(page);
+            if(firstControl(page.getString(R.string.bt_pad))!=left)throw new AssertionError("mode location");
+            if(keepsScreenOn(activity)||keepsScreenOn(page)!=left)throw new AssertionError("foreground only");
+            InputDeck deck=new InputDeck(page,(id,data)->reports.add(data));
+            deck.syncOrder();
+            deck.findViewWithTag(6).performClick();
+            if(!reports.isEmpty())throw new AssertionError("offline input");
+            deck.online(true);
+            deck.findViewWithTag(-1).performClick();
+            deck.findViewWithTag(6).performClick();
+            if(reports.size()!=2||!Arrays.equals(reports.get(0),HidReports.key(1,6))||
+                    !Arrays.equals(reports.get(1),new byte[8]))throw new AssertionError("Ctrl+C");
+            deck.findViewWithTag(-16).performClick();
+            deck.findViewWithTag(58).performClick();
+            if(!Arrays.equals(reports.get(2),HidReports.key(0,58)))throw new AssertionError("F1");
+            View pad=((ViewGroup)deck.getChildAt(left?0:2)).getChildAt(0);
+            pad.performClick();
+            if(!Arrays.equals(reports.get(4),HidReports.mouse(1,0,0,0))||
+                    !Arrays.equals(reports.get(5),new byte[4]))throw new AssertionError("click");
+            if(!deck.toggle())throw new AssertionError("trackpad layout");
+            twoHands(deck,reports);
+            if(deck.toggle())throw new AssertionError("keyboard layout");
+            if(!Arrays.equals(reports.get(reports.size()-1),new byte[4]))throw new AssertionError("mode release");
+            page.finish();
+        });
+        until(()->activity.hasWindowFocus()&&activity.getRequestedOrientation()==android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+    private void twoHands(InputDeck deck,List<byte[]> reports){
+        int exact=View.MeasureSpec.EXACTLY;
+        deck.measure(View.MeasureSpec.makeMeasureSpec(1200,exact),View.MeasureSpec.makeMeasureSpec(600,exact));
+        deck.layout(0,0,1200,600);
+        int[] masks={1,4,2};
+        int down=MotionEvent.ACTION_POINTER_DOWN|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT);
+        int up=MotionEvent.ACTION_POINTER_UP|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT);
+        for(int i=0;i<3;i++){
+            int y=100+i*200,mask=masks[i];
+            reports.clear();
+            fingers(deck,MotionEvent.ACTION_DOWN,y,0);
+            fingers(deck,down,y,700);
+            fingers(deck,MotionEvent.ACTION_MOVE,y,850);
+            fingers(deck,up,y,850);
+            fingers(deck,down,y,700);
+            fingers(deck,MotionEvent.ACTION_MOVE,y,600);
+            fingers(deck,up,y,600);
+            fingers(deck,MotionEvent.ACTION_UP,y,0);
+            if(reports.size()!=4||!Arrays.equals(reports.get(0),HidReports.mouse(mask,0,0,0))
+                    ||reports.get(1)[0]!=mask||reports.get(1)[1]<=0||reports.get(2)[0]!=mask
+                    ||reports.get(2)[1]>=0||!Arrays.equals(reports.get(3),new byte[4]))
+                throw new AssertionError("two-handed drag "+mask);
+        }
+        reports.clear();
+        fingers(deck,MotionEvent.ACTION_DOWN,300,0);
+        fingers(deck,down,300,700);
+        fingers(deck,MotionEvent.ACTION_POINTER_UP,300,700);
+        fingers(deck,MotionEvent.ACTION_UP,300,-700);
+        if(reports.size()!=2||!Arrays.equals(reports.get(1),new byte[4]))throw new AssertionError("extra tap");
+        fingers(deck,MotionEvent.ACTION_DOWN,300,0);
+        fingers(deck,down,300,700);
+        fingers(deck,MotionEvent.ACTION_CANCEL,300,700);
+        if(reports.size()!=4||!Arrays.equals(reports.get(3),new byte[4]))throw new AssertionError("cancel");
+        fingers(deck,MotionEvent.ACTION_DOWN,300,0);
+    }
+    // Negative x means only pointer 1 remains after releasing the button first.
+    private void fingers(InputDeck deck,int action,int y,int x){
+        int count=x>0?2:1;
+        MotionEvent.PointerProperties[] ids=new MotionEvent.PointerProperties[count];
+        MotionEvent.PointerCoords[] coords=new MotionEvent.PointerCoords[count];
+        for(int i=0;i<count;i++){
+            ids[i]=new MotionEvent.PointerProperties();
+            ids[i].id=x<0?1:i;ids[i].toolType=MotionEvent.TOOL_TYPE_FINGER;
+            coords[i]=new MotionEvent.PointerCoords();
+            coords[i].x=ids[i].id==0?(HandedRow.enabled(activity)?1080:120):Math.abs(x);
+            coords[i].y=ids[i].id==0?y:300;
+            coords[i].pressure=1;
+        }
+        MotionEvent event=MotionEvent.obtain(100,150,action,count,ids,coords,0,0,1,1,0,0,
+                android.view.InputDevice.SOURCE_TOUCHSCREEN,0);
+        try{deck.dispatchTouchEvent(event);}finally{event.recycle();}
+    }
     private boolean contains(String s){
         return activity.current!=null && activity.current.buffer!=null && activity.current.buffer.text().contains(s);
     }
@@ -191,19 +344,20 @@ public final class NativeSmoke extends Instrumentation {
             if("⌨".contentEquals(b.getText()))throw new AssertionError("keyboard icon");
         }
         if(pad==null || !activity.pane.hasFocus())throw new AssertionError("pad");
-        if(esc==null||tab==null||((ViewGroup)esc.getParent()).getChildAt(0)!=esc)
+        boolean mirrored=HandedRow.enabled(activity);
+        if(esc==null||tab==null||((ViewGroup)esc.getParent()).getChildAt(mirrored?1:0)!=esc)
             throw new AssertionError("fixed key layout");
         ViewGroup row=(ViewGroup)pad.getParent();
         if(Math.abs(pad.getLeft()+pad.getRight()-row.getWidth())>1)
             throw new AssertionError("centered pad");
-        HorizontalScrollView left=(HorizontalScrollView)row.getChildAt(0);
-        HorizontalScrollView right=(HorizontalScrollView)row.getChildAt(2);
-        HorizontalScrollView digits=(HorizontalScrollView)((ViewGroup)esc.getParent()).getChildAt(1);
+        HorizontalScrollView modifiers=(HorizontalScrollView)row.getChildAt(mirrored?2:0);
+        HorizontalScrollView shortcuts=(HorizontalScrollView)row.getChildAt(mirrored?0:2);
+        HorizontalScrollView digits=(HorizontalScrollView)((ViewGroup)esc.getParent()).getChildAt(mirrored?0:1);
         String[] names={"Tab","Ctrl","Shift","Alt"};
         for(int i=0;i<names.length;i++)
-            if(!names[i].contentEquals(((Button)((ViewGroup)left.getChildAt(0)).getChildAt(i)).getText()))
+            if(!names[i].contentEquals(((Button)((ViewGroup)modifiers.getChildAt(0)).getChildAt(i)).getText()))
                 throw new AssertionError("modifier order");
-        for(HorizontalScrollView strip:new HorizontalScrollView[]{left,right,digits}){
+        for(HorizontalScrollView strip:new HorizontalScrollView[]{modifiers,shortcuts,digits}){
             strip.scrollTo(10000,0);
             if(strip.getChildAt(0).getWidth()>strip.getWidth() && strip.getScrollX()==0)
                 throw new AssertionError("scroll");
@@ -227,7 +381,7 @@ public final class NativeSmoke extends Instrumentation {
         if(android.os.Build.VERSION.SDK_INT<30 || android.provider.Settings.Secure.getInt(
                 activity.getContentResolver(),"show_ime_with_hard_keyboard",0)!=1)return;
         stage("tap terminal for IME");
-        runOnMainSync(()->tapCell(activity.pane,1,2,false));
+        runOnMainSync(()->tapCell(activity.pane,1,1,false));
         until(()->activity.pane.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime()));
         runOnMainSync(()->activity.pane.getWindowInsetsController().hide(android.view.WindowInsets.Type.ime()));
         until(()->!activity.pane.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime()));
@@ -244,9 +398,12 @@ public final class NativeSmoke extends Instrumentation {
         return false;
     }
     private void tapCell(TerminalPane pane,int col,int row,boolean cancel){
+        tapCell(pane,activity.current.buffer,col,row,cancel);
+    }
+    private void tapCell(TerminalPane pane,TerminalPane.Buffer buffer,int col,int row,boolean cancel){
         long start=android.os.SystemClock.uptimeMillis();
-        float x=(col-0.5f)*pane.getWidth()/activity.current.buffer.cols();
-        float y=(row-0.35f)*pane.getHeight()/activity.current.buffer.rows();
+        float x=(col-0.5f)*pane.getWidth()/buffer.cols();
+        float y=(row-0.35f)*pane.getHeight()/buffer.rows();
         for(int action:new int[]{MotionEvent.ACTION_DOWN,cancel?MotionEvent.ACTION_CANCEL:MotionEvent.ACTION_UP}){
             MotionEvent e=MotionEvent.obtain(start,start+action*30,action,x,y,0);
             pane.dispatchTouchEvent(e);e.recycle();
@@ -262,21 +419,31 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void scrollTest(){
         StringBuilder sent=new StringBuilder();
+        List<String> targets=new ArrayList<>();
         TerminalPane.Buffer buffer=new TerminalPane.Buffer(new TerminalPane.Listener(){
             public void write(byte[] data){sent.append(new String(data,StandardCharsets.UTF_8));}
             public void resize(int w,int h){}
             public void copy(){}
             public void paste(){}
             public void modifiersConsumed(){}
+            public void preview(String target){targets.add(target);}
         });
         TerminalPane pane=new TerminalPane(activity,buffer);
         pane.layout(0,0,480,620);
+        String url="https://example.org/charts/2026/results/preview.png?size=long&view=1";
+        buffer.append(("图表 "+url+"\r\n").getBytes(StandardCharsets.UTF_8));
+        tapCell(pane,buffer,8,1,true);
+        tapCell(pane,buffer,8,1,false);
+        tapCell(pane,buffer,2,2,false);
+        if(!targets.equals(Arrays.asList(url,url))||sent.length()!=0)throw new AssertionError("wrapped link");
         StringBuilder output=new StringBuilder();
         for(int i=0;i<1600;i++)output.append("line ").append(i).append("\r\n");
         buffer.append(output.toString().getBytes(StandardCharsets.UTF_8));
         swipe(pane,210);
         if(pane.rowsBack()==0||!buffer.text().contains("line 0\n")||sent.length()!=0)throw new AssertionError("local scroll");
         pane.jump(true);
+        tapCell(pane,buffer,2,2,false);
+        if(targets.size()!=3||!url.equals(targets.get(2)))throw new AssertionError("history link");
         if(pane.rowsBack()!=pane.historyRows())throw new AssertionError("oldest");
         pane.layout(0,0,480,440);
         if(pane.rowsBack()!=pane.historyRows())throw new AssertionError("keyboard anchor");
@@ -370,31 +537,49 @@ public final class NativeSmoke extends Instrumentation {
         }
         return false;
     }
+    private boolean clickSidebar(String title){
+        View page=(View)activity.pane.getParent();
+        ViewGroup workspace=(ViewGroup)page.getParent();
+        View sidebar=workspace.getChildAt(workspace.indexOfChild(page)==0?1:0);
+        List<View> children=new ArrayList<>();
+        collect(sidebar,children);
+        for(View child:children)if(child instanceof Button button&&title.contentEquals(button.getText()))
+            return button.performClick();
+        return false;
+    }
     private void tabletTree() throws Exception {
         stage("tablet sidebar");
+        runOnMainSync(()->{
+            View page=(View)activity.pane.getParent();
+            if(((ViewGroup)page.getParent()).getChildAt(0)!=page)throw new AssertionError("sidebar placement");
+        });
         until(()->click("☰"));until(()->click("☰"));
-        until(()->click(activity.getString(R.string.files)));
+        until(()->clickSidebar(activity.getString(R.string.files)));
         until(()->treeRow("tree-fixture",true));
+        runOnMainSync(()->{
+            if(!firstControl("↻"))throw new AssertionError("file tree refresh placement");
+        });
         until(()->treeRow("leaf.txt",false));
         captureTerminal("fixture-tree.png");
         until(()->treeRow("leaf.txt",true));
+        stage("preview from tablet file tree");
+        until(()->item(activity.getString(R.string.preview)));
         until(()->{
-            for(View v:views())if(v instanceof TextView t && activity.getString(R.string.download).contentEquals(t.getText()))
-                return true;
+            for(View v:views())if(v instanceof TextView t&&"leaf preview".contentEquals(t.getText()))return cancelDialog();
             return false;
         });
-        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        waitForIdleSync();
         until(this::cancelDialog);
         until(()->treeRow("tree-fixture",true));
         until(()->!treeRow("leaf.txt",false));
         // The file menu remembers its parent. Return to home for the clipboard upload.
-        until(()->click("~"));
+        until(()->clickSidebar("~"));
         until(()->{
             for(View v:views())if(v instanceof TextView t && activity.getString(R.string.file_actions).contentEquals(t.getText()))
                 return cancelDialog();
             return false;
         });
-        until(()->click(activity.getString(R.string.tabs)));
+        until(()->clickSidebar(activity.getString(R.string.tabs)));
     }
     private void passwordPrompt() throws Exception {
         stage("masked password input");
@@ -415,9 +600,36 @@ public final class NativeSmoke extends Instrumentation {
         until(()->contains("hidden input ok"));
         if(contains("中文42"))throw new AssertionError("password echoed");
     }
+    private void previews() throws Exception {
+        stage("link card");
+        runOnMainSync(()->tapCell(activity.pane,2,2,false));
+        until(()->{
+            for(View v:views())if(v instanceof TextView t&&activity.getString(R.string.preview_external).contentEquals(t.getText()))
+                return cancelDialog();
+            return false;
+        });
+        if(!"yes".equals(params.getString("sftp")))return;
+        for(String file:new String[]{"~/report.md","~/plot.png"}){
+            stage("preview "+file);
+            until(()->click("•••"));until(()->item(activity.getString(R.string.preview_list)));
+            until(()->item(file));until(this::accept);
+            until(()->{
+                for(View v:views()){
+                    if(v instanceof TextView t&&"SFTP preview · 你好".contentEquals(t.getText())&&file.endsWith(".md"))
+                        return cancelDialog();
+                    if(v instanceof PreviewImage&&v.getWidth()>0&&v.getHeight()>0&&file.endsWith(".png"))
+                        return cancelDialog();
+                    if(v instanceof TextView t&&activity.getString(R.string.preview_failed).contentEquals(t.getText()))
+                        throw new AssertionError("preview failed");
+                }
+                return false;
+            });
+        }
+    }
     private void features() throws Exception {
         stage("rename");
-        until(()->click("•••"));until(()->item(activity.getString(R.string.rename_session)));
+        String original=activity.current.remote;
+        until(()->click(activity.current.label()));
         String alias="Terminal "+params.getString("port");
         until(()->{
             for(View v:views())if(v instanceof EditText field){
@@ -427,7 +639,8 @@ public final class NativeSmoke extends Instrumentation {
         });
         until(()->alias.equals(activity.current.label()));
         stage("host info");
-        until(()->click(alias));
+        if(!original.equals(activity.current.remote))throw new AssertionError("remote identity changed");
+        until(()->click("•••"));until(()->item(activity.getString(R.string.host_info)));
         until(()->{
             for(View v:views())if(v instanceof TextView tv&&tv.getText().toString().contains("Linux"))return cancelDialog();
             return false;
@@ -476,6 +689,7 @@ public final class NativeSmoke extends Instrumentation {
                 activity.pane.toggleCtrl();activity.pane.toggleShift();activity.pane.type("v");
             });
             stage("select destination");
+            until(()->firstControl(activity.getString(R.string.send_here)));
             until(()->click(activity.getString(R.string.send_here)));
             stage("confirm upload");
             until(()->{
@@ -569,6 +783,9 @@ public final class NativeSmoke extends Instrumentation {
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
             stage("launch");
             launch();
+            if("yes".equals(params.getString("screenTimer")))testScreenTimer();
+            if(!params.containsKey("port"))testHandedness();
+            else if(HandedRow.enabled(activity))toggleLayout("⚙");
             stage("locales");testLocales();
             stage("updates");UpdateChecks.verify(activity);
             stage("keystore");
@@ -687,6 +904,9 @@ public final class NativeSmoke extends Instrumentation {
                 }
                 stage("wait for shell");
                 until(()->contains("test session") && activity.pane.getWidth()>0);
+                int orientation=tablet()?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED:
+                        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+                if(activity.getRequestedOrientation()!=orientation)throw new AssertionError("session orientation");
                 String profile=activity.current.host.optString("id");
                 if(activity.credentials.has(profile)!=automatic)throw new AssertionError("opt in");
                 if(!"robotou".equals(activity.current.mode) || activity.current.remote.isEmpty()
@@ -695,9 +915,23 @@ public final class NativeSmoke extends Instrumentation {
                     stage("keyboard");
                     captureTerminal("fixture-terminal.png");
                     runOnMainSync(this::keyboardTest);
+                    previews();
+                    until(()->activity.hasWindowFocus());
                     tapKeyboard();
                     passwordPrompt();
+                    stage("left-handed session");
+                    TerminalPane originalPane=activity.pane;
+                    setScreen("•••",activity.getString(R.string.screen_minutes,15),true);
+                    toggleLayout("•••");
+                    runOnMainSync(()->{
+                        if(originalPane!=activity.pane||!firstControl("•••"))throw new AssertionError("session controls");
+                        keyboardTest();
+                    });
+                    captureTerminal("fixture-left.png");
                     features();
+                    toggleLayout("•••");
+                    setScreen("•••",activity.getString(R.string.screen_system),false);
+                    if(HandedRow.enabled(activity)||activity.pane!=originalPane)throw new AssertionError("layout restore");
                     switching();
                     keyLogin(profile);
                 }

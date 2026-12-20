@@ -40,13 +40,14 @@ final class RemoteTree extends BaseAdapter {
 
     RemoteTree(NativeActivity a,Tab tab,SshConnection ssh,LinearLayout panel){
         this.a=a;this.tab=tab;this.ssh=ssh;
-        LinearLayout bar=a.box(true);panel.addView(bar);
+        LinearLayout bar=a.controls();
         Button root=a.button("~",()->browse("",null));
         root.setContentDescription(a.getString(R.string.remote_files));
         bar.addView(root);
         status=a.text("",12,MUTE);status.setMaxLines(2);a.expand(bar,status);
         refresh=a.button("↻",()->load(null));
         refresh.setContentDescription(a.getString(R.string.refresh));bar.addView(refresh);
+        panel.addView(bar);
         list=new ListView(a);list.setAdapter(this);a.expand(panel,list);
         list.setOnItemClickListener((p,v,i,id)->{
             Row row=rows.get(i);

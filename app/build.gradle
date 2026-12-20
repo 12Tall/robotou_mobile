@@ -46,3 +46,8 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.apache.sshd:sshd-core:2.16.0'
 }
+
+tasks.withType(Test).configureEach {
+    inputs.property('labelServer', System.getenv('ROBOTOU_TEST_LABEL_SERVER') ?: '')
+    outputs.upToDateWhen { !System.getenv('ROBOTOU_TEST_LABEL_SERVER') }
+}

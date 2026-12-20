@@ -35,7 +35,7 @@ final class RemoteBrowser {
 
     RemoteBrowser(NativeActivity a,Tab tab,SshConnection ssh,Uri clip,String selected){
         this.a=a;this.tab=tab;this.ssh=ssh;this.clip=clip;
-        LinearLayout body=a.box(false),bar=a.box(true);
+        LinearLayout body=a.box(false),bar=a.controls();
         body.addView(a.text(address(tab.host),14,GREEN));
         path=a.text("",15,INK);path.setMaxLines(4);body.addView(path);
         up=a.button("↑",()->load(dir.substring(0,Math.max(1,dir.lastIndexOf('/')))));
@@ -169,8 +169,8 @@ final class RemoteBrowser {
     private void actions(Entry e){
         String rename=a.getString(R.string.rename),remove=a.getString(R.string.delete),paste=a.getString(R.string.paste_path);
         String name=join(dir,e.name);
-        if(e.regular)a.menu(e.name,new String[]{a.getString(R.string.download),paste,rename,remove},
-                ()->pick(e.name),()->paste(name),()->rename(e),()->delete(e));
+        if(e.regular)a.menu(e.name,new String[]{a.getString(R.string.preview),a.getString(R.string.download),paste,rename,remove},
+                ()->{if(validSession())a.showPreview(tab,name,true);},()->pick(e.name),()->paste(name),()->rename(e),()->delete(e));
         else a.menu(e.name,new String[]{paste,rename,remove},()->paste(name),()->rename(e),()->delete(e));
     }
     private void rename(Entry e){

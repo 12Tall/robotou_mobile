@@ -267,7 +267,7 @@ abstract class SshActivity extends Activity {
                 items[0] = getString(R.string.create);
                 for (int i=0; i<entries.size(); ++i) {
                     RobotouServer.Entry entry = entries.get(i);
-                    items[i+1] = entry.name + "\n" + getString(R.string.clients, entry.clients);
+                    items[i+1] = (entry.alias==null||entry.alias.isEmpty()?entry.name:entry.alias+" · "+entry.name) + "\n" + getString(R.string.clients, entry.clients);
                 }
                 int which = ask(getString(R.string.select_session, m.optString("host")), null, items);
                 if (which < 0) return null;

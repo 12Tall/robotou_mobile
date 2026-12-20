@@ -6,10 +6,10 @@
 | --- | --- | --- |
 | 名称 | robotou SSH | robotou Native |
 | 包名 | `io.github.robotou.ssh.play` | `io.github.robotou.ssh.nativeui` |
-| 本次版本 | 0.5.1（10） | 0.5.1（10） |
+| 本次版本 | 0.6.0（11） | 0.6.0（11） |
 | 最低 / 目标 API | 28 / 36 | 28 / 35 |
 | 更新 | Google Play | GitHub Releases 提醒，用户确认后安装 |
-| 文件 | `robotou-play-0.5.1.aab` | `robotou-android-0.5.1.apk` |
+| 文件 | `robotou-play-0.6.0.aab` | `robotou-android-0.6.0.apk` |
 
 ## 1. 首次上传前
 
@@ -33,11 +33,12 @@
 
 - 操作 SSH 需要外部主机。说明无需注册开发者账号，给审核人员写清添加主机、选择普通 SSH、核对指纹和进入终端的步骤。若需要受限访问，在 Play Console 的审核专用字段提供可用的隔离测试环境及说明。不要使用生产主机或公开凭据。
 - 对照[数据安全表单](https://support.google.com/googleplay/android-developer/answer/10787469?hl=zh-Hans)逐项判断。核对本机保存的主机和凭据、用户指定主机的 SSH/SFTP 流量、远端安装、剪贴板、外部链接、第三方库。区分设备内处理、用户主动传输和开发者收集，不能仅凭没有广告或统计 SDK 推断所有选项。
-- Play 包仅声明网络、网络状态和振动权限。它不含 APK 安装权限、下载更新组件或 GitHub 更新检查，应用内「检查更新」打开商店页面。
+- 0.6.0 的 Play 包声明网络、网络状态、振动和蓝牙相关权限。它不含 APK 安装权限、下载更新组件或 GitHub 更新检查，应用内「检查更新」打开商店页面。
+- 本版支持蓝牙键鼠、远端会话名称共享和用户主动触发的 HTTPS 与 SFTP 预览。上架前核对公开隐私政策和数据安全表单，实测附近设备授权、撤销权限、配对和断开。
 
 ## 3. 上传和测试
 
-1. 本机签名文件位于 `native/build/distributions/android-v0.5.1/robotou-play-0.5.1.aab`。先备份到私有位置，Gradle 清理任务可能移除构建目录。
+1. 本机签名文件位于 `native/build/distributions/android-v0.6.0/robotou-play-0.6.0.aab`。先备份到私有位置，Gradle 清理任务可能移除构建目录。
 2. 建议从「测试 → 内部测试 → 创建新版本」开始，选择由 Google 生成并管理应用签名密钥。上传已签名的 AAB，核对包名、版本号和权限。保存版本说明，按控制台要求验证并发布给内部测试人员。[Play 应用签名](https://developer.android.com/studio/publish/app-signing?hl=zh-cn)
 3. 在真实设备通过 Play 测试链接安装，检查首次启动、主机指纹、输入法、文件传输、方向键、隐私政策、返回手势和更新入口。通过 bundletool 本机安装的调试签名包与 Play 分发签名不同。若有冲突，先备份必要资料再移除测试包。
 4. 创建封闭测试轨道，选择国家和地区，添加测试者名单或 Google 群组，选择已上传的同一版本，提交并发布到封闭测试。把加入链接发给测试者，请他们用名单中的账号主动加入、安装并持续试用。仅加入邮箱名单或参加内部测试不计入封闭测试要求。
@@ -56,9 +57,9 @@ python3 prepare-native.py
 ./gradlew -Pdistribution=play :native:bundleRelease :native:lintRelease
 KS="$HOME/.local/share/robotou/android-signing/robotou-play-upload.p12"
 PASS="$HOME/.config/robotou/android-signing/robotou-play-upload.pass"
-OUT=native/build/distributions/android-v0.5.1
+OUT=native/build/distributions/android-v0.6.0
 mkdir -p "$OUT"
-AAB="$OUT/robotou-play-0.5.1.aab"
+AAB="$OUT/robotou-play-0.6.0.aab"
 test ! -e "$AAB"
 jarsigner -keystore "$KS" -storepass:file "$PASS" -signedjar "$AAB" \
   native/build/play/outputs/bundle/release/native-release.aab robotou-play-upload

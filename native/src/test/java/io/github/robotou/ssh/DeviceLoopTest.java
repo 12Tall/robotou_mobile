@@ -36,11 +36,17 @@ public class DeviceLoopTest {
         String serial=System.getenv("ROBOTOU_TEST_AVD");
         Assume.assumeTrue(serial!=null && serial.matches("emulator-[0-9]+"));
         Path dir=tmp.getRoot().toPath();
-        if(keyLogin)Files.createFile(Files.createDirectory(dir.resolve("tree-fixture")).resolve("leaf.txt"));
+        if(keyLogin){
+            Files.write(Files.createDirectory(dir.resolve("tree-fixture")).resolve("leaf.txt"),"leaf preview".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.write(dir.resolve("report.md"),"SFTP preview · 你好".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.write(dir.resolve("plot.png"),Base64.getDecoder().decode(
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
+        }
         Path task=dir.resolve("task");
         Files.write(task, """
                 #!/bin/sh
                 echo "test session $$"
+                echo 'https://example.org/docs ~/report.md ~/plot.png'
                 echo "$$" > "$HOME/pid"
                 # util-linux script injects a Ctrl-D when the SSH pipe closes.
                 # Keep the fixture shell alive across that single synthetic EOF.
@@ -99,7 +105,8 @@ public class DeviceLoopTest {
             boolean install=keyLogin && command.equals(DeviceIdentity.INSTALL);
             if(install)installed.incrementAndGet();
             if(command.equals(RobotouServer.install("x86_64")))deployments.incrementAndGet();
-            if(!pty && !kill && !install && !command.equals(HostInfo.REPORT) && !command.equals(RobotouServer.PROBE) && !command.equals(RobotouServer.LIST)
+            boolean labels=command.equals(SessionLabels.READ)||command.equals(SessionLabels.WRITE)||command.equals(SessionLabels.WATCH);
+            if(!labels && !pty && !kill && !install && !command.equals(HostInfo.REPORT) && !command.equals(RobotouServer.PROBE) && !command.equals(RobotouServer.LIST)
                     && !command.equals(RobotouServer.install("x86_64")))throw new IOException("Unexpected command");
             List<String> args=new ArrayList<>(List.of("/usr/bin/env","-i","HOME="+home,
                 "ROBOTOU_SERVER_DIR="+home+"/run","TERM=xterm-256color","SHELL=/bin/sh","PATH=/usr/bin:/bin"));

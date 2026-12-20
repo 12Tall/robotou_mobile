@@ -111,4 +111,15 @@ final class RemoteFiles implements AutoCloseable {
             if(copy(in,out,progress)!=attrs.getSize())throw new IOException();
         }
     }
+    byte[] preview(String path) throws Exception {
+        if(path.startsWith("~/"))path=home()+path.substring(1);
+        if(!path.startsWith("/")||unsafe(path))throw new IOException();
+        String src=literal(path);
+        SftpATTRS attrs=channel.lstat(src);
+        if(!attrs.isReg())throw new IOException();
+        if(attrs.getSize()>PreviewContent.LIMIT)throw new PreviewContent.TooLarge();
+        try(InputStream in=channel.get(src)){
+            return PreviewContent.read(in,PreviewContent.LIMIT,false);
+        }
+    }
 }

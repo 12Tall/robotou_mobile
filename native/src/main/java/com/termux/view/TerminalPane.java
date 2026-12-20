@@ -28,6 +28,7 @@ public final class TerminalPane extends View {
         default void interaction(){}
         default void submit(String line){}
         default void choice(String line,String key){}
+        default void preview(String target){}
     }
 
     public enum ScrollMode { AUTO, LOCAL, PAGES }
@@ -57,6 +58,13 @@ public final class TerminalPane extends View {
             return vt.getSelectedText(0,vt.getCursorRow(),vt.mColumns-1,vt.getCursorRow());
         }
         public String text(){return vt.getScreen().getTranscriptText();}
+        public java.util.List<String> recentTargets(){
+            int start=Math.max(-vt.getScreen().getActiveTranscriptRows(),rows()-500);
+            if(start>-vt.getScreen().getActiveTranscriptRows()){
+                while(start<rows()&&vt.getScreen().getLineWrap(start-1))start++;
+            }
+            return PreviewTarget.recent(vt.getSelectedText(0,start,cols()-1,rows()-1));
+        }
         public void paste(String value){listener.interaction();vt.paste(value);}
         @Override public void write(byte[] bytes,int offset,int length) {
             listener.write(Arrays.copyOfRange(bytes,offset,offset+length));
@@ -77,7 +85,7 @@ public final class TerminalPane extends View {
     private int lastFling;
     private boolean multi,trackedTap;
     private int tapRow,tapCol;
-    private String tapLine;
+    private String tapLine,tapTarget;
     private final ScaleGestureDetector zoom;
     private TerminalRenderer renderer;
     private float font,dy;
@@ -110,11 +118,17 @@ public final class TerminalPane extends View {
                 tapCol=column(e);tapRow=row(e);
                 trackedTap=buffer.vt.isMouseTrackingActive();
                 tapLine=moving?null:liveLine(tapRow,tapCol);
+                tapTarget=moving||(trackedTap&&tapLine!=null)?null:targetAt(tapRow,tapCol);
                 return true;
             }
             @Override public boolean onSingleTapUp(MotionEvent e){
                 if(multi||retired||zoom.isInProgress())return true;
                 String line=tapLine;tapLine=null;
+                if(tapTarget!=null){
+                    if(trackedTap==buffer.vt.isMouseTrackingActive()&&tapTarget.equals(targetAt(tapRow,tapCol)))
+                        buffer.listener.preview(tapTarget);
+                    return true;
+                }
                 if(line==null)return performClick();
                 if(!line.equals(liveLine(tapRow,tapCol))||trackedTap!=buffer.vt.isMouseTrackingActive())return true;
                 if(trackedTap){
@@ -196,6 +210,26 @@ public final class TerminalPane extends View {
         if(buffer.top!=0||buffer.mode==ScrollMode.LOCAL||row<1||row>buffer.rows()||col<1||col>buffer.cols())
             return null;
         return buffer.vt.getSelectedText(0,row-1,buffer.cols()-1,row-1);
+    }
+    private String targetAt(int row,int col){
+        if(row<1||row>buffer.rows()||col<1||col>buffer.cols())return null;
+        int y=buffer.top+row-1,start=y,end=y;
+        var screen=buffer.vt.getScreen();
+        String visible=screen.getSelectedText(0,y,buffer.cols()-1,y);
+        int index=PromptChoice.indexAt(visible,col-1);
+        if(index<0)return null;
+        // Join only real VT soft wraps, never separate lines printed by the host.
+        int limit=4096/buffer.cols()+2;
+        while(start>-historyRows()&&screen.getLineWrap(start-1)){
+            start--;
+            if(y-start>limit)return null;
+        }
+        while(end<buffer.rows()-1&&screen.getLineWrap(end)){
+            end++;
+            if(end-start>limit)return null;
+        }
+        if(start<y)index+=screen.getSelectedText(0,start,buffer.cols()-1,y-1).length();
+        return PreviewTarget.at(start==end?visible:screen.getSelectedText(0,start,buffer.cols()-1,end),index);
     }
     private void scroll(Route target,int steps,MotionEvent event){
         if(target==Route.HISTORY){local(steps);return;}

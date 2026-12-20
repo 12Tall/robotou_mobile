@@ -24,6 +24,7 @@ final class RobotouServer {
     static final class Entry {
         final String name;
         final int clients;
+        String alias;
         Entry(String name, int clients) { this.name = name; this.clients = clients; }
     }
 
@@ -134,6 +135,7 @@ final class RobotouServer {
             catch (Exception e) { throw new Failure("installFailed"); }
         }
         List<Entry> entries = live ? entries(execute(LIST, null)) : new ArrayList<>();
+        if (!resume && !entries.isEmpty()) SessionLabels.load(ssh, entries);
         String fresh = "robotou-phone-" + id;
         String name = resume ? previous : entries.isEmpty() ? fresh : dialogs.choose(entries, fresh);
         if (name == null) throw new Failure("cancelled");

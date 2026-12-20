@@ -64,6 +64,16 @@ public class RemoteFilesTest {
                 ByteArrayOutputStream copy=new ByteArrayOutputStream();
                 files.download(path,copy,n->{});
                 assertArrayEquals(expected,copy.toByteArray());
+                assertArrayEquals(expected,files.preview(path));
+                assertArrayEquals(expected,files.preview("~"+path.substring(home.length())));
+                assertThrows(IOException.class,()->files.preview(dir));
+                assertThrows(IOException.class,()->files.preview("unknown.png"));
+                Path oversized=Path.of(home,"oversized.png");
+                try(RandomAccessFile file=new RandomAccessFile(oversized.toFile(),"rw")){
+                    file.setLength(PreviewContent.LIMIT+1);
+                }
+                assertThrows(PreviewContent.TooLarge.class,()->files.preview(oversized.toString()));
+                Files.delete(oversized);
                 assertThrows(SftpException.class,()->files.delete(dir,true));
                 String next=join(dir,"renamed*");
                 files.rename(path,next);

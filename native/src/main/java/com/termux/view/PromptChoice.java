@@ -12,14 +12,17 @@ final class PromptChoice {
     private static final Pattern OPTION=Pattern.compile(
             "(?i)(?:yes|no|allow|deny|cancel|是|否|允许|拒绝|取消)\\s*[\\[(]([yn1-9])[\\])]");
 
-    static String key(String line,int column){
-        int index=-1;
+    static int indexAt(String line,int column){
         for(int offset=0,x=0;offset<line.length();){
             int cp=line.codePointAt(offset);
             x+=Math.max(0,WcWidth.width(cp));
-            if(column<x){index=offset;break;}
+            if(column<x)return offset;
             offset+=Character.charCount(cp);
         }
+        return -1;
+    }
+    static String key(String line,int column){
+        int index=indexAt(line,column);
         if(index<0||Character.isWhitespace(line.charAt(index)))return null;
         Matcher pair=PAIR.matcher(line);
         while(pair.find()){
