@@ -13,6 +13,7 @@ final class DirectionPad implements View.OnTouchListener {
     static final int[] CODES={KeyEvent.KEYCODE_DPAD_LEFT,KeyEvent.KEYCODE_DPAD_UP,
             KeyEvent.KEYCODE_DPAD_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT};
     private final IntConsumer send;
+    static final int BOTTOM_SPACE_DP=24;
     private static final int REPEAT_MS=90;
     private final int step,slop;
     private long nextStep;

@@ -8,7 +8,7 @@ public class InputDeviceTest {
         for(char c=32;c<127;c++){
             int key=HidKeyboard.encode(c);
             assertTrue("printable "+c,key>0);
-            if(c!=' ')assertEquals(String.valueOf(Character.toUpperCase(c)),HidKeyboard.label(key,false));
+            if(c!=' ')assertEquals(String.valueOf(c),HidKeyboard.label(key,false,false));
         }
         assertEquals(256+31,HidKeyboard.encode('@'));
         assertEquals(256+47,HidKeyboard.encode('{'));
@@ -19,7 +19,7 @@ public class InputDeviceTest {
     }
     @Test public void rolloverAndRelease(){
         HidKeyboard k=new HidKeyboard();
-        k.down(-1);
+        k.down(-1);k.up(-1);
         for(int i=4;i<10;i++)assertTrue(k.down(i));
         assertFalse(k.down(10));
         assertArrayEquals(new byte[]{1,0,4,5,6,7,8,9},k.report());
@@ -27,6 +27,45 @@ public class InputDeviceTest {
         assertArrayEquals(new byte[]{1,0,4,6,7,8,9,0},k.report());
         for(int i=4;i<10;i++)k.up(i);
         assertArrayEquals(new byte[8],k.report());
+    }
+    @Test public void capsLockOnlyChangesLetterCase(){
+        assertEquals("a",HidKeyboard.label(4,false,false));
+        assertEquals("A",HidKeyboard.label(4,false,true));
+        assertEquals("A",HidKeyboard.label(4,true,false));
+        assertEquals("a",HidKeyboard.label(4,true,true));
+        assertEquals("1",HidKeyboard.label(30,false,true));
+        assertEquals("!",HidKeyboard.label(30,true,true));
+        HidKeyboard k=new HidKeyboard();
+        k.down(HidKeyboard.CAPS);
+        assertArrayEquals(HidReports.key(0,57),k.report());
+        k.up(HidKeyboard.CAPS);
+        assertArrayEquals(new byte[8],k.report());
+    }
+    @Test public void tappedHeldAndCancelledShift(){
+        for(int shift:new int[]{-2,-32}){
+            HidKeyboard k=new HidKeyboard();
+            k.down(shift);k.up(shift);
+            assertTrue(k.shift());
+            k.down(4);
+            assertArrayEquals(HidReports.key(-shift,4),k.report());
+            k.up(4);
+            assertFalse(k.shift());
+            k.down(shift);
+            for(int letter:new int[]{4,5}){
+                k.down(letter);
+                assertArrayEquals(HidReports.key(-shift,letter),k.report());
+                k.up(letter);
+                assertArrayEquals(HidReports.key(-shift,0),k.report());
+            }
+            k.up(shift);
+            assertArrayEquals(new byte[8],k.report());
+            k.down(shift);k.up(shift,false);
+            assertFalse(k.shift());
+            k.down(shift);k.up(shift);k.down(shift);k.up(shift);
+            assertFalse(k.shift());
+            k.down(shift);k.down(4);k.reset();
+            assertArrayEquals(new byte[8],k.report());
+        }
     }
     @Test public void firstTickAndRemainder(){
         ScrollWheel wheel=new ScrollWheel();

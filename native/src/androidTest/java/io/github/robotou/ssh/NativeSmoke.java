@@ -148,6 +148,7 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void testHandedness() throws Exception {
         stage("left-handed hosts and Bluetooth");
+        activity.getSharedPreferences("library",0).edit().remove("btKeyVibration").apply();
         if(HandedRow.enabled(activity))toggleLayout("⚙");
         setScreen("⚙",activity.getString(R.string.screen_system),false);
         testDialogHand();
@@ -195,6 +196,21 @@ public final class NativeSmoke extends Instrumentation {
         removeMonitor(monitor);
         if(page==null)throw new AssertionError("Bluetooth page");
         until(()->page.hasWindowFocus()&&page.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+        // The first visit enables feedback and the left-handed visit restores the default.
+        boolean wasEnabled=HandedRow.enabled(page);
+        until(()->click("?"));
+        until(()->{
+            for(View v:views())if(v instanceof CheckBox box&&page.getString(R.string.bt_key_vibration).contentEquals(box.getText())){
+                if(box.isChecked()!=wasEnabled)throw new AssertionError("vibration preference");
+                box.performClick();
+                if(page.getSharedPreferences("library",0).getBoolean("btKeyVibration",wasEnabled)==wasEnabled)
+                    throw new AssertionError("vibration not saved");
+                return true;
+            }
+            return false;
+        });
+        until(this::accept);
+        until(page::hasWindowFocus);
         runOnMainSync(()->{
             if(page.getRequestedOrientation()!=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
                 throw new AssertionError("landscape lock");
@@ -207,11 +223,23 @@ public final class NativeSmoke extends Instrumentation {
                     throw new AssertionError("Bluetooth control "+label);
             }
             if(keepsScreenOn(activity)||keepsScreenOn(page)!=left)throw new AssertionError("foreground only");
-            InputDeck deck=new InputDeck(page,(id,data)->reports.add(data));
+            int[] taps={0};
+            View probe=new View(page){
+                @Override public boolean performHapticFeedback(int effect){
+                    if(effect!=android.view.HapticFeedbackConstants.KEYBOARD_TAP)throw new AssertionError("effect");
+                    taps[0]++;return true;
+                }
+            };
+            Runnable feedback=()->page.keyFeedback(probe);
+            int perPress=wasEnabled?0:1;
+            InputDeck deck=new InputDeck(page,(id,data)->reports.add(data),feedback);
             deck.syncOrder();
             deck.findViewWithTag(6).performClick();
-            if(!reports.isEmpty())throw new AssertionError("offline input");
+            if(!reports.isEmpty()||taps[0]!=0)throw new AssertionError("offline input");
             deck.online(true);
+            checkCapsAndShift(deck,reports);
+            if(taps[0]!=6*perPress)throw new AssertionError("keyboard vibration "+taps[0]);
+            reports.clear();
             deck.findViewWithTag(-1).performClick();
             deck.findViewWithTag(6).performClick();
             if(reports.size()!=3||!Arrays.equals(reports.get(1),HidReports.key(1,6))||
@@ -225,27 +253,66 @@ public final class NativeSmoke extends Instrumentation {
             deck.symbols(false);
             reports.clear();
             View pad=deck.getChildAt(left?0:2);
+            taps[0]=0;
             pad.performClick();
+            if(taps[0]!=perPress)throw new AssertionError("pad vibration");
             if(!Arrays.equals(reports.get(0),HidReports.mouse(1,0,0,0))||
                     !Arrays.equals(reports.get(1),new byte[4]))throw new AssertionError("click");
 
+            taps[0]=0;
             twoHands(deck,reports);
             deck.reset();
+            if(taps[0]!=6*perPress)throw new AssertionError("vibration on drag "+taps[0]);
+            taps[0]=0;
             if(!Arrays.equals(reports.get(reports.size()-1),new byte[4]))throw new AssertionError("mode release");
             reports.clear();
             GamepadView game=new GamepadView(page,(id,data)->{
                 if(id!=HidReports.GAMEPAD)throw new AssertionError("report id");
                 reports.add(data);
-            });
+            },feedback);
             game.online(true);
             ArrayList<View> found=new ArrayList<>();
             game.findViewsWithText(found,"A",View.FIND_VIEWS_WITH_TEXT);
             for(View v:found)if(v instanceof Button b&&"A".contentEquals(b.getText()))v.performClick();
             if(reports.size()!=2||reports.get(0)[0]!=1||!Arrays.equals(reports.get(1),new byte[6]))
                 throw new AssertionError("gamepad press and release");
+            if(taps[0]!=perPress)throw new AssertionError("gamepad vibration");
             page.finish();
         });
         until(()->activity.hasWindowFocus()&&activity.getRequestedOrientation()==android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+    private void checkCapsAndShift(InputDeck deck,List<byte[]> reports){
+        Button caps=deck.findViewWithTag(57),shift=deck.findViewWithTag(-2);
+        Button letter=deck.findViewWithTag(4),number=deck.findViewWithTag(30);
+        if(!"Caps".contentEquals(caps.getText())||!"Shift".contentEquals(shift.getText())
+                ||!"a".contentEquals(letter.getText()))throw new AssertionError("distinct keys");
+        caps.performClick();
+        if(reports.size()!=2||!Arrays.equals(reports.get(0),HidReports.key(0,57))
+                ||!Arrays.equals(reports.get(1),new byte[8]))throw new AssertionError("Caps usage");
+        deck.leds(2);
+        if(!caps.isSelected()||shift.isSelected()||!"A".contentEquals(letter.getText())
+                ||!"1".contentEquals(number.getText()))throw new AssertionError("Caps state");
+        shift.performClick();
+        if(!shift.isSelected()||!caps.isSelected()||!"a".contentEquals(letter.getText())
+                ||!"!".contentEquals(number.getText()))throw new AssertionError("Caps with Shift");
+        letter.performClick();
+        if(!Arrays.equals(reports.get(reports.size()-2),HidReports.key(2,4))
+                ||shift.isSelected()||!caps.isSelected()||!"A".contentEquals(letter.getText()))
+            throw new AssertionError("single Shift");
+        deck.online(false);deck.online(true);
+        if(caps.isSelected()||!"a".contentEquals(letter.getText()))throw new AssertionError("stale Caps");
+        long now=android.os.SystemClock.uptimeMillis();
+        MotionEvent down=MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,1,1,0);
+        shift.dispatchTouchEvent(down);down.recycle();
+        for(int key:new int[]{4,5}){
+            deck.findViewWithTag(key).performClick();
+            if(!Arrays.equals(reports.get(reports.size()-2),HidReports.key(2,key)))
+                throw new AssertionError("held Shift");
+        }
+        MotionEvent up=MotionEvent.obtain(now,now+150,MotionEvent.ACTION_UP,1,1,0);
+        shift.dispatchTouchEvent(up);up.recycle();
+        if(shift.isSelected()||!"a".contentEquals(letter.getText())
+                ||!Arrays.equals(reports.get(reports.size()-1),new byte[8]))throw new AssertionError("release Shift");
     }
     private void twoHands(InputDeck deck,List<byte[]> reports){
         int exact=View.MeasureSpec.EXACTLY;
@@ -330,13 +397,25 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void inputTest(){
         StringBuilder sent=new StringBuilder();
-        TerminalPane pane=new TerminalPane(activity,new TerminalPane.Buffer(new TerminalPane.Listener(){
+        TerminalPane.Buffer input=new TerminalPane.Buffer(new TerminalPane.Listener(){
             public void write(byte[] bytes){sent.append(new String(bytes,StandardCharsets.UTF_8));}
             public void resize(int w,int h){}
             public void copy(){}
             public void paste(){}
             public void modifiersConsumed(){}
-        }));
+        });
+        TerminalPane pane=new TerminalPane(activity,input);
+        pane.key(KeyEvent.KEYCODE_MOVE_HOME,0);
+        pane.key(KeyEvent.KEYCODE_MOVE_END,0);
+        pane.toggleCtrl();pane.key(KeyEvent.KEYCODE_MOVE_HOME,0);
+        pane.toggleShift();pane.key(KeyEvent.KEYCODE_MOVE_END,0);
+        input.append("\033[?1h".getBytes(StandardCharsets.UTF_8));
+        pane.key(KeyEvent.KEYCODE_MOVE_HOME,0);
+        pane.key(KeyEvent.KEYCODE_MOVE_END,0);
+        input.append("\033[?1l".getBytes(StandardCharsets.UTF_8));
+        if(!"\033[H\033[F\033[1;5H\033[1;2F\033OH\033OF".contentEquals(sent))
+            throw new AssertionError("Home/End sequences");
+        sent.setLength(0);
         pane.toggleShift();
         pane.onCreateInputConnection(new android.view.inputmethod.EditorInfo()).commitText("a",1);
         pane.type("b");
@@ -384,6 +463,38 @@ public final class NativeSmoke extends Instrumentation {
         pane.onCreateInputConnection(info);
         if(ime.commitText("stale",1)||!"你好中文 UTF-8".contentEquals(sent))throw new AssertionError("IME restart");
     }
+    private void checkGlyphWidth(TerminalPane.Buffer output){
+        int size=40;
+        android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        paint.setTypeface(android.graphics.Typeface.MONOSPACE);
+        paint.setTextSize(size);
+        var renderer=new com.termux.view.TerminalRenderer(size,android.graphics.Typeface.MONOSPACE);
+        var vt=new com.termux.terminal.TerminalEmulator(output,24,4,24,48,100,null);
+        byte[] bytes=("\033[?25l田 A中B 0123\r\n中文终端 / robotou\r\n"+
+                "┌───┐  Home  End\r\n└───┘  ✓  →").getBytes(StandardCharsets.UTF_8);
+        vt.append(bytes,bytes.length);
+        int cell=Math.round(renderer.getFontWidth());
+        int height=renderer.getFontLineSpacing();
+        android.graphics.Bitmap frame=android.graphics.Bitmap.createBitmap(cell*24,height*5,android.graphics.Bitmap.Config.ARGB_8888);
+        try{
+            frame.eraseColor(android.graphics.Color.BLACK);
+            renderer.render(vt,new android.graphics.Canvas(frame),0,-1,-1,-1,-1,false);
+            android.graphics.Rect natural=new android.graphics.Rect();
+            paint.getTextBounds("田",0,1,natural);
+            int left=cell*2,right=-1;
+            for(int x=0;x<cell*2;x++)for(int y=0;y<height;y++){
+                if((frame.getPixel(x,y)&0xffffff)==0)continue;
+                left=Math.min(x,left);right=Math.max(x,right);
+            }
+            if("yes".equals(params.getString("capture"))){
+                try(var out=activity.openFileOutput("fixture-font.png",0)){
+                    frame.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);
+                }catch(java.io.IOException e){throw new AssertionError(e);}
+            }
+            if(right<left||Math.abs(right-left+1-natural.width())>2)
+                throw new AssertionError("CJK width "+(right-left+1)+" expected "+natural.width());
+        }finally{frame.recycle();}
+    }
     private void captureTerminal(String filename) throws Exception {
         waitForIdleSync();
         android.graphics.Bitmap image=getUiAutomation().takeScreenshot();
@@ -402,7 +513,53 @@ public final class NativeSmoke extends Instrumentation {
             }
         }finally{image.recycle();}
     }
+    private void swipeDownOnPad() throws Exception {
+        stage("swipe down above navigation");
+        int[] point={-1,-1};
+        runOnMainSync(()->{
+            for(View v:views())if(v.getBackground() instanceof DirectionIcon){
+                v.getLocationOnScreen(point);
+                point[0]+=v.getWidth()/2;
+                point[1]+=v.getHeight()/2+activity.dp(12);
+                return;
+            }
+        });
+        if(point[0]<0)throw new AssertionError("no pad");
+        long start=android.os.SystemClock.uptimeMillis();
+        int[] actions={MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP};
+        for(int i=0;i<actions.length;i++){
+            MotionEvent e=MotionEvent.obtain(start,android.os.SystemClock.uptimeMillis(),actions[i],
+                    point[0],point[1]+(i==0?0:activity.dp(33)),0);
+            e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            try{sendPointerSync(e);}finally{e.recycle();}
+            Thread.sleep(30);
+        }
+        // The fixture echoes control characters. Confirm the shell received the arrow.
+        for(int i=0;i<50;i++){
+            boolean[] received={false};
+            runOnMainSync(()->received[0]=contains("^[[B"));
+            if(received[0])return;
+            Thread.sleep(100);
+        }
+        throw new AssertionError("down arrow missed");
+    }
+    private void checkPadClearance(){
+        for(View view:views())if(view.getBackground() instanceof DirectionIcon){
+            if(android.os.Build.VERSION.SDK_INT>=30){
+                android.view.WindowInsets insets=view.getRootWindowInsets();
+                int bottom=insets.getInsets(android.view.WindowInsets.Type.systemBars()|
+                        android.view.WindowInsets.Type.systemGestures()|android.view.WindowInsets.Type.ime()|
+                        android.view.WindowInsets.Type.displayCutout()).bottom;
+                int[] pos=new int[2];view.getLocationInWindow(pos);
+                int room=view.getRootView().getHeight()-bottom-pos[1]-view.getHeight();
+                if(room<activity.dp(24))throw new AssertionError("pad clearance "+room);
+            }
+            return;
+        }
+        throw new AssertionError("no direction pad");
+    }
     private void keyboardTest(){
+        checkPadClearance();
         Button pad=null;
         Button esc=null,tab=null;
         for(View v:views())if(v instanceof Button b){
@@ -431,6 +588,7 @@ public final class NativeSmoke extends Instrumentation {
                 throw new AssertionError("scroll");
             strip.scrollTo(0,0);
         }
+        if(!click("Home")||!click("End"))throw new AssertionError("session Home/End");
         if(!click("Alt")||!activity.pane.alt()||!click("Alt")||activity.pane.alt())
             throw new AssertionError("Alt toggle");
         if(!click("Shift")||!click("!")||activity.pane.shift())throw new AssertionError("shift");
@@ -451,6 +609,8 @@ public final class NativeSmoke extends Instrumentation {
         stage("tap terminal for IME");
         runOnMainSync(()->tapCell(activity.pane,1,1,false));
         until(()->activity.pane.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime()));
+        waitForIdleSync();
+        runOnMainSync(this::checkPadClearance);
         runOnMainSync(()->activity.pane.getWindowInsetsController().hide(android.view.WindowInsets.Type.ime()));
         until(()->!activity.pane.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime()));
     }
@@ -1009,6 +1169,7 @@ public final class NativeSmoke extends Instrumentation {
                 public void paste(){}
                 public void modifiersConsumed(){}
             });
+            checkGlyphWidth(sample);
             byte[] bytes="\033[31mRED\033[0m 中文\r\n123\rOK".getBytes(StandardCharsets.UTF_8);
             for(byte b:bytes)sample.append(new byte[]{b});
             if(!sample.text().contains("RED 中文") || !sample.text().contains("OK3"))throw new AssertionError();
@@ -1034,6 +1195,7 @@ public final class NativeSmoke extends Instrumentation {
                 if(keyLogin){
                     stage("keyboard");
                     captureTerminal("fixture-terminal.png");
+                    swipeDownOnPad();
                     runOnMainSync(this::keyboardTest);
                     previews();
                     until(()->activity.hasWindowFocus());

@@ -212,7 +212,8 @@
     <string name="bt_left">Gauche</string>
     <string name="bt_middle">Milieu</string>
     <string name="bt_right">Droit</string>
-    <string name="bt_help">Maintenez un bouton et faites glisser un doigt de l’autre main. En mode gaucher, le pavé est à gauche. Ouvrez Appareils pour vous connecter. Touchez pour cliquer, utilisez deux doigts pour le clic droit et le défilement. Touchez deux fois et maintenez pour glisser. Les modificateurs agissent sur la touche suivante. Fn change de niveau. Clavier US. Quitter déconnecte.</string>
+    <string name="bt_key_vibration">Vibrer à chaque pression</string>
+    <string name="bt_help">Maintenez un bouton et faites glisser un doigt de l’autre main. En mode gaucher, le pavé est à gauche. Ouvrez Appareils pour vous connecter. Touchez pour cliquer, utilisez deux doigts pour le clic droit et le défilement. Touchez deux fois et maintenez pour glisser. Caps verrouille les majuscules. Touchez Shift pour une combinaison ou maintenez la touche pour plusieurs. Fn change de niveau. Clavier US. Quitter déconnecte.</string>
     <string name="shared_name">Renommer pour le compte SSH</string>
     <string name="local_name">Renommer sur cet appareil</string>
     <string name="label_failed">Échec du partage du nom</string>

@@ -15,23 +15,24 @@ import static io.github.robotou.ssh.HidKeyboard.FN;
 final class InputDeck extends HandedRow {
     private final BluetoothInputActivity a;
     private final BiConsumer<Integer,byte[]> emit;
+    private final Runnable feedback;
     private final LinearLayout keyboard,rail;
     private final Pad pad;
     private final HidKeyboard keys=new HidKeyboard();
     private int buttons;
-    private boolean online;
+    private boolean online,caps;
     private int[][] layout;
     private static final int[] MOUSE_MASKS={1,4,2};
     private static final int[][] KEYS={
         {41,30,31,32,33,34,35,36,37,38,39,42},
         {43,20,26,8,21,23,28,24,12,18,19,49},
-        {4,22,7,9,10,11,13,14,15,51,52,40},
+        {HidKeyboard.CAPS,4,22,7,9,10,11,13,14,15,51,52,40},
         {-2,29,27,6,25,5,17,16,54,55,56,82},
         {FN,-1,-4,-8,44,45,46,80,81,79}
     };
     private static final int[][] EXTRA={
         {58,59,60,61,62,63,64,65,66,67,68,69},
-        {70,71,72,73,74,75,76,77,78,101,57,42},
+        {70,71,72,73,74,75,76,77,78,101,HidKeyboard.CAPS,42},
         {83,84,85,86,87,88,89,90,91,92,93,94},
         {-2,95,96,97,98,99,-16,-32,-64,-128,40,82},
         {FN,-1,-4,-8,44,41,43,80,81,79}
@@ -49,8 +50,8 @@ final class InputDeck extends HandedRow {
         System.arraycopy(tail,0,row,text.length(),tail.length);
         return row;
     }
-    InputDeck(BluetoothInputActivity a,BiConsumer<Integer,byte[]> emit){
-        super(a);this.a=a;this.emit=emit;
+    InputDeck(BluetoothInputActivity a,BiConsumer<Integer,byte[]> emit,Runnable feedback){
+        super(a);this.a=a;this.emit=emit;this.feedback=feedback;
         // The button finger and the pointer finger belong to independent touch targets.
         setMotionEventSplittingEnabled(true);
         setPadding(a.dp(6),0,a.dp(6),a.dp(6));
@@ -78,8 +79,14 @@ final class InputDeck extends HandedRow {
     }
     void online(boolean value){
         if(online==value)return;
-        if(!value)reset();
+        if(!value){caps=false;reset();}
         online=value;setAlpha(online?1f:0.56f);
+    }
+    void leds(int value){
+        boolean locked=online&&(value&HidKeyboard.CAPS_LED)!=0;
+        if(caps==locked)return;
+        caps=locked;
+        refreshKeys();
     }
     void reset(){
         if(online){
@@ -111,13 +118,18 @@ final class InputDeck extends HandedRow {
             LinearLayout row=(LinearLayout)keyboard.getChildAt(r);
             for(int c=0;c<row.getChildCount();c++){
                 Button b=(Button)row.getChildAt(c);
+                if(c>=layout[r].length){b.setVisibility(GONE);b.setTag(null);continue;}
+                b.setVisibility(VISIBLE);
                 int k=layout[r][c];
-                boolean active=k==FN?layout==EXTRA:keys.active(k);
+                boolean lock=k==HidKeyboard.CAPS;
+                boolean active=k==FN?layout==EXTRA:lock?caps:keys.active(k);
+                b.setSelected(active);
+                b.setContentDescription(lock?"Caps Lock":null);
                 b.setTag(k);
-                String text=HidKeyboard.label(k,layout!=SYMBOLS&&keys.shift());
+                String text=HidKeyboard.label(k,layout!=SYMBOLS&&keys.shift(),caps);
                 if(!text.contentEquals(b.getText()))b.setText(text);
-                b.setTextColor(active?BG:k<0||k==40||k==41?GOLD:INK);
-                ((GradientDrawable)b.getBackground()).setColor(active?GREEN:CARD);
+                b.setTextColor(active?BG:lock||k<0||k==40||k==41?GOLD:INK);
+                ((GradientDrawable)b.getBackground()).setColor(active?(lock?GOLD:GREEN):CARD);
             }
         }
     }
@@ -125,11 +137,15 @@ final class InputDeck extends HandedRow {
         if(k==FN){
             reset();
             layout=layout==EXTRA?KEYS:EXTRA;
-        }else if(online&&keys.down(k))emit.accept(HidReports.KEYBOARD,keys.report());
+        }else{
+            if(!online||!keys.down(k))return;
+            emit.accept(HidReports.KEYBOARD,keys.report());
+        }
+        if(online)feedback.run();
         refreshKeys();
     }
-    private void release(int k){
-        if(!keys.up(k))return;
+    private void release(int k,boolean tap){
+        if(!keys.up(k,tap))return;
         if(online)emit.accept(HidReports.KEYBOARD,keys.report());
         refreshKeys();
     }
@@ -139,14 +155,16 @@ final class InputDeck extends HandedRow {
             LinearLayout row=new LinearLayout(a);
             keyboard.addView(row,new LayoutParams(MATCH_PARENT,0,1));
             for(int key:keys){
-                Button b=tile(row,key==44?3f:1f);
+                // Reserve enough space for both names on compact landscape screens.
+                float weight=key==44?3f:(key==HidKeyboard.CAPS||key==-2)?1.35f:1f;
+                Button b=tile(row,weight);
 
-                b.setOnClickListener(v->{int k=(int)v.getTag();press(k);release(k);});
+                b.setOnClickListener(v->{int k=(int)v.getTag();press(k);release(k,true);});
                 b.setOnTouchListener((v,e)->{
-                    int k=(int)v.getTag();
+                    if(!(v.getTag() instanceof Integer k))return true;
                     switch(e.getActionMasked()){
                         case MotionEvent.ACTION_DOWN->press(k);
-                        case MotionEvent.ACTION_UP->release(k);
+                        case MotionEvent.ACTION_UP->release(k,e.getEventTime()-e.getDownTime()<ViewConfiguration.getLongPressTimeout());
                         case MotionEvent.ACTION_CANCEL->reset();
                     }
                     return true;
@@ -161,6 +179,7 @@ final class InputDeck extends HandedRow {
     private void click(int mask){
         if(!online||buttons!=0||pad.drag)return;
         buttons|=mask;move(0,0,0);buttons&=~mask;move(0,0,0);
+        feedback.run();
     }
     private void refreshButtons(){
         for(int i=0;i<rail.getChildCount();i++){
@@ -181,7 +200,9 @@ final class InputDeck extends HandedRow {
                 case MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->buttons&=~mask;
                 default->{return true;}
             }
-            refreshButtons();move(0,0,0);return true;
+            refreshButtons();move(0,0,0);
+            if(e.getActionMasked()==MotionEvent.ACTION_DOWN)feedback.run();
+            return true;
         });
     }
     private final class Pad extends View {
@@ -227,7 +248,7 @@ final class InputDeck extends HandedRow {
                     suppressTap=buttons!=0;
                     drag=!suppressTap&&lastTap!=0&&now-lastTap<ViewConfiguration.getDoubleTapTimeout()
                             &&Math.hypot(x-lastX,y-lastY)<a.dp(32);
-                    if(drag)move(0,0,0);
+                    if(drag){move(0,0,0);feedback.run();}
                     lastTap=0;
                 }
                 case MotionEvent.ACTION_POINTER_DOWN->{

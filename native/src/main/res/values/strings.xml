@@ -212,7 +212,8 @@
     <string name="bt_left">Left</string>
     <string name="bt_middle">Middle</string>
     <string name="bt_right">Right</string>
-    <string name="bt_help">Enable temporarily switches the phone to input device mode. Select a paired host under Devices. A check marks the active host. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch US key layers. Tap a modifier for the next chord. Stop or leave to disconnect.</string>
+    <string name="bt_key_vibration">Vibrate on key press</string>
+    <string name="bt_help">Enable temporarily switches the phone to input device mode. Select a paired host under Devices. A check marks the active host. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch US key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
     <string name="shared_name">Rename for this SSH account</string>
     <string name="local_name">Rename on this device</string>
     <string name="label_failed">Could not save the shared name</string>

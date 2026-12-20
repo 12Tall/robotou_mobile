@@ -212,7 +212,8 @@
     <string name="bt_left">Links</string>
     <string name="bt_middle">Mitte</string>
     <string name="bt_right">Rechts</string>
-    <string name="bt_help">Zum Ziehen eine Taste halten und mit der anderen Hand wischen. Im Linkshändermodus liegt das Touchpad links. Unter Geräte verbinden. Tippen für Linksklick, zwei Finger für Rechtsklick und Scrollen. Doppeltippen und halten zum Ziehen. Modifikatoren gelten für die nächste Taste. Fn wechselt die Ebene. US-Layout. Verlassen trennt die Verbindung.</string>
+    <string name="bt_key_vibration">Bei Tastendruck vibrieren</string>
+    <string name="bt_help">Zum Ziehen eine Taste halten und mit der anderen Hand wischen. Im Linkshändermodus liegt das Touchpad links. Unter Geräte verbinden. Tippen für Linksklick, zwei Finger für Rechtsklick und Scrollen. Doppeltippen und halten zum Ziehen. Caps schaltet die Großschreibung um. Shift antippen für eine Eingabe oder für mehrere gedrückt halten. Fn wechselt die Ebene. US-Layout. Verlassen trennt die Verbindung.</string>
     <string name="shared_name">Name für das SSH-Konto ändern</string>
     <string name="local_name">Nur lokal umbenennen</string>
     <string name="label_failed">Name konnte nicht geteilt werden</string>

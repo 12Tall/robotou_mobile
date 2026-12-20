@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.7.0 prerelease](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.0) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.7.1 prerelease](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.1) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · Version 0.7.0 improves CLI previews, scrolling and session selection and adds a gamepad and cross-device clipboard. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.7.0.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.7.1 adds Home, End and optional key vibration. It fixes stretched terminal glyphs, leaves more room for downward swipes and separates Caps Lock from Shift on the Bluetooth keyboard. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.7.1.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -20,7 +20,7 @@ Buy the author a coffee. Thank you!
 
 Stars and [issue reports](https://github.com/12Tall/robotou_mobile/issues) are welcome. Include steps to reproduce, device model and OS version. Remove account details, hostnames, keys and private terminal output.
 
-## 0.7.0 · CLI previews, sessions, Bluetooth input and clipboard
+## 0.7.1 · CLI previews, sessions, Bluetooth input and clipboard
 
 Bluetooth input requires HID Device support. Pairing a physical phone with a computer still needs testing.
 
@@ -47,10 +47,14 @@ Mouse buttons, keyboard and trackpad share one screen for two-handed use.
 1. The hosts screen offers **Bluetooth keyboard & mouse**, **Gamepad** and **Clipboard**. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. Choose **Devices → Pair new device**, allow temporary discoverability and verify the pairing code on both devices. Select an already bonded computer directly. ✓ marks the only input target and ● shows other connected hosts. Multiple connections depend on the phone’s Classic Bluetooth HID Device implementation. Disconnect the previous device first on single-host phones. If the computer cached the older descriptor and misses the gamepad, try pairing again manually.
 3. Hold the left, middle or right button beside the keyboard while dragging on the opposite pad. Tap to click, double-tap and hold to drag, or use two fingers to right-click or scroll. Left-handed mode swaps the two sides.
-4. ABC, #+= and Fn select US letters, symbols and extended keys including F1–F12, navigation, numpad, locks and Print Screen. Modifiers apply to the next chord with up to six ordinary keys. The host keyboard layout determines text.
-5. **Gamepad** sends generic HID reports with two sticks, four digital direction buttons, ABXY, shoulders, Select and Start. Games may require remapping. XInput and vibration are unavailable.
+4. ABC, #+= and Fn select US letters, symbols and extended keys including F1–F12, navigation, numpad, locks and Print Screen. Tap a modifier to apply it to the next chord with up to six ordinary keys. The host keyboard layout determines text.
+5. **Gamepad** sends generic HID reports with two sticks, four digital direction buttons, ABXY, shoulders, Select and Start. Games may require remapping. XInput and game-controlled rumble are unavailable.
 6. [Cross-device clipboard and Windows, Linux and macOS helper](docs/clipboard.md) supports manual two-way text. You can also exchange text in an existing SSH desktop session or type US keys one way. The first-connection guide is optional.
 7. Phone robotou terminals use portrait and the input page uses landscape. Tablet rotation stays unchanged.
+
+**Key vibration** · Open **? → Vibrate on key press** on the Bluetooth keyboard or gamepad screen. The option starts off and remembers your choice. Enabling it previews the effect. Once connected, keyboard presses, mouse clicks and gamepad buttons request a short tap from the phone. Holding, dragging, scrolling and moving the sticks do not repeat the effect. Feedback depends on device support and system touch settings. Session alerts have a separate setting.
+
+**Bluetooth keyboard** · Caps sits beside A and Shift beside Z. Caps turns gold when the computer reports Caps Lock. Tap Shift for one chord or hold it for several. Shift turns green while active. On a US layout, Caps only affects letters. With both keys active, letters are lowercase and Shift + 1 still types `!`.
 
 ### Session actions and scrolling
 
@@ -65,7 +69,9 @@ Servers advertising `session-labels-v1` notify subscribers on a separate channel
 These instructions use the default layout. Left-handed mode swaps the control groups.
 
 - Tap plain text or empty space in the terminal to bring up the keyboard. Numbered text choices still ask for confirmation. Dragging, pinching and holding do not open the keyboard.
-- Esc stays at the left of the scrolling number row. Below it, Tab, Ctrl, Shift and Alt sit to the left of the centered direction pad. Swipe the right side to reach more shortcuts. On narrow screens, the left side scrolls independently.
+- Esc stays at the left of the scrolling number row. Below it, Tab, Ctrl, Shift and Alt sit to the left of the centered direction pad. Swipe the right side to reach more shortcuts. On narrow screens, the left side scrolls independently. Extra space above system navigation and the on-screen keyboard lets you finish a downward swipe.
+- Home and End follow PgDn in the default layout. Existing custom layouts keep their order and append the two keys at the end. They support Ctrl, Shift and Alt and follow the remote terminal mode. The active program decides their behavior.
+- The terminal centers narrower glyphs such as Chinese characters and scales wide glyphs proportionally. Columns, cursors and box borders stay aligned.
 - In **Settings → Arrange keys**, tap a key, then its destination in the same group. Sort the right-hand shortcuts and digits separately. Put frequent keys first. Save to apply or reset to restore the default order.
 - Tablets show a sidebar when both the smallest screen width and the current width reach 600 dp. Use ☰ to hide or show it. Select **Tabs** to switch connections. Hold a session for its menu.
 - **Files** starts at the active connection’s SFTP home. Tap folders to expand or collapse them. Tap a file or hold an item for actions. Use ↻ to refresh.
@@ -92,9 +98,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.7.0
+## Installing 0.7.1
 
-Download `robotou-android-0.7.0.apk` from [android-v0.7.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.0) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+Download `robotou-android-0.7.1.apk` from [android-v0.7.1](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.1) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -113,7 +119,7 @@ Save work first. A language change can restart the app and disconnect plain SSH.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.7.0 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.7.1 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -143,7 +149,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Upload** opens the system picker. When a readable content URI is on the clipboard, Paste uploads the first item after you choose a folder and confirm the name. Plain text still uses a preview.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.7.0.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.7.1.
 
 ### Updates
 

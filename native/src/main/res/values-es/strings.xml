@@ -212,7 +212,8 @@
     <string name="bt_left">Izquierdo</string>
     <string name="bt_middle">Central</string>
     <string name="bt_right">Derecho</string>
-    <string name="bt_help">Para arrastrar, mantén pulsado un botón y desliza el dedo de la otra mano. En modo para zurdos, el panel queda a la izquierda. Conecta desde Equipos. Toca para hacer clic, usa dos dedos para clic derecho y desplazamiento. Toca dos veces y mantén para arrastrar. Los modificadores afectan a la próxima tecla. Fn cambia de capa. Teclado de EE. UU. Salir desconecta.</string>
+    <string name="bt_key_vibration">Vibrar al pulsar una tecla</string>
+    <string name="bt_help">Para arrastrar, mantén pulsado un botón y desliza el dedo de la otra mano. En modo para zurdos, el panel queda a la izquierda. Conecta desde Equipos. Toca para hacer clic, usa dos dedos para clic derecho y desplazamiento. Toca dos veces y mantén para arrastrar. Caps activa o desactiva las mayúsculas. Toca Shift para una combinación o mantenla pulsada para varias. Fn cambia de capa. Teclado de EE. UU. Salir desconecta.</string>
     <string name="shared_name">Cambiar nombre en la cuenta SSH</string>
     <string name="local_name">Cambiar nombre local</string>
     <string name="label_failed">No se pudo guardar el nombre compartido</string>

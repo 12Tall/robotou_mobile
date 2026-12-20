@@ -212,7 +212,8 @@
     <string name="bt_left">Esquerdo</string>
     <string name="bt_middle">Central</string>
     <string name="bt_right">Direito</string>
-    <string name="bt_help">Para arrastar, segure um botão e deslize o dedo da outra mão. No modo para canhotos, o touchpad fica à esquerda. Conecte em Aparelhos. Toque para clicar, use dois dedos para clique direito e rolagem. Toque duas vezes e segure para arrastar. Os modificadores valem para a próxima tecla. Fn muda a camada. Teclado americano. Sair desconecta.</string>
+    <string name="bt_key_vibration">Vibrar ao pressionar uma tecla</string>
+    <string name="bt_help">Para arrastar, segure um botão e deslize o dedo da outra mão. No modo para canhotos, o touchpad fica à esquerda. Conecte em Aparelhos. Toque para clicar, use dois dedos para clique direito e rolagem. Toque duas vezes e segure para arrastar. Caps alterna as maiúsculas. Toque em Shift para uma combinação ou mantenha a tecla pressionada para várias. Fn muda a camada. Teclado americano. Sair desconecta.</string>
     <string name="shared_name">Renomear para a conta SSH</string>
     <string name="local_name">Renomear só aqui</string>
     <string name="label_failed">Falha ao salvar o nome compartilhado</string>

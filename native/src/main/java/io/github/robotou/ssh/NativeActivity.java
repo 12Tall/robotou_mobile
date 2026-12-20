@@ -96,7 +96,8 @@ public final class NativeActivity extends SshActivity {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v,i)->{
                 Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
-                v.setPadding(a.left,a.top,a.right,a.bottom);
+                int gestures=i.getInsets(WindowInsets.Type.systemGestures()).bottom;
+                v.setPadding(a.left,a.top,a.right,Math.max(a.bottom,gestures));
                 return WindowInsets.CONSUMED;
             });
         }
@@ -753,7 +754,10 @@ public final class NativeActivity extends SshActivity {
         pane.setContentDescription(getString(R.string.remote_terminal));
         expand(page,pane);
         retry=button(getString(R.string.reconnect),()->{if(s.waiting()||s.automatic)stopRetry(s);else open(s);});page.addView(retry);
-        keyboard=box(false);page.addView(keyboard);addKeyboard(keyboard,s);
+        keyboard=box(false);
+        // Allow a full down stroke from the lower chevron before reaching Android navigation.
+        keyboard.setPadding(0,0,0,dp(DirectionPad.BOTTOM_SPACE_DP));
+        page.addView(keyboard);addKeyboard(keyboard,s);
         root.addView(workspace);
         updateSide();
         if(!s.active())activate(s);else update();
@@ -885,6 +889,8 @@ public final class NativeActivity extends SshActivity {
                 case "Enter" -> button(key,()->pane.key(KeyEvent.KEYCODE_ENTER,0));
                 case "PgUp" -> button(key,()->pane.key(KeyEvent.KEYCODE_PAGE_UP,0));
                 case "PgDn" -> button(key,()->pane.key(KeyEvent.KEYCODE_PAGE_DOWN,0));
+                case "Home" -> button(key,()->pane.key(KeyEvent.KEYCODE_MOVE_HOME,0));
+                case "End" -> button(key,()->pane.key(KeyEvent.KEYCODE_MOVE_END,0));
                 case "^C" -> button(key,()->pane.type("\003"));
                 case "Paste" -> button(KeyOrder.label(this,key),()->{pane.clearModifiers();requestPaste(s);});
                 case "Copy" -> button(KeyOrder.label(this,key),()->{pane.clearModifiers();copyText(s);});

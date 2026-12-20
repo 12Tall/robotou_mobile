@@ -212,7 +212,8 @@
     <string name="bt_left">左</string>
     <string name="bt_middle">中央</string>
     <string name="bt_right">右</string>
-    <string name="bt_help">片手でボタンを押しながら、もう一方の手でパッドをなぞってドラッグできます。左利きモードではパッドが左側に移ります。デバイスから接続します。タップで左クリック、2 本指で右クリックとスクロール、ダブルタップして長押しでドラッグ。修飾キーは次のキーに適用されます。Fn で配列を切り替えます。米国配列です。退出すると切断されます。</string>
+    <string name="bt_key_vibration">キーを押したときに振動</string>
+    <string name="bt_help">片手でボタンを押しながら、もう一方の手でパッドをなぞってドラッグできます。左利きモードではパッドが左側に移ります。デバイスから接続します。タップで左クリック、2 本指で右クリックとスクロール、ダブルタップして長押しでドラッグ。Caps で英字の大文字固定を切り替えます。Shift はタップで次の入力に、押し続けると連続入力に使えます。Fn で配列を切り替えます。米国配列です。退出すると切断されます。</string>
     <string name="shared_name">SSH アカウントで名前を共有</string>
     <string name="local_name">この端末のみ名前を変更</string>
     <string name="label_failed">共有名を保存できません</string>

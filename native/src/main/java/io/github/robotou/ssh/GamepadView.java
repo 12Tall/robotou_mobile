@@ -14,14 +14,15 @@ import static io.github.robotou.ssh.NativeActivity.*;
 final class GamepadView extends HandedRow {
     private final BluetoothInputActivity a;
     private final BiConsumer<Integer,byte[]> emit;
+    private final Runnable feedback;
     private final Button[] buttons=new Button[16];
     private final int[] axes=new int[4];
     private final Stick[] sticks=new Stick[2];
     private int mask;
     private boolean online;
 
-    GamepadView(BluetoothInputActivity context,BiConsumer<Integer,byte[]> sink){
-        super(context);a=context;emit=sink;
+    GamepadView(BluetoothInputActivity context,BiConsumer<Integer,byte[]> sink,Runnable feedback){
+        super(context);a=context;emit=sink;this.feedback=feedback;
         setPadding(a.dp(8),0,a.dp(8),a.dp(8));
         setMotionEventSplittingEnabled(true);
         for(int side=0;side<2;side++){
@@ -82,6 +83,7 @@ final class GamepadView extends HandedRow {
         if(!online)return;
         mask=down?mask|(1<<bit):mask&~(1<<bit);
         highlight(bit,down);send();
+        if(down)feedback.run();
     }
     private void highlight(int bit,boolean down){
         ((GradientDrawable)buttons[bit].getBackground()).setColor(down?GREEN:CARD);

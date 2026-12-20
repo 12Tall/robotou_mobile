@@ -86,7 +86,7 @@ final class BluetoothClipboard {
                 char ch=value.charAt(step/2);
                 int key=HidKeyboard.encode(ch);
                 int mods=key>=HidKeyboard.SHIFTED?2:0;
-                if(Character.isLetter(ch)&&(leds.getAsInt()&2)!=0)mods^=2;
+                if(Character.isLetter(ch)&&(leds.getAsInt()&HidKeyboard.CAPS_LED)!=0)mods^=2;
                 send.accept(HidReports.KEYBOARD,(step++&1)==0?HidReports.key(mods,key):new byte[8]);
                 main.postDelayed(this,20);
             }

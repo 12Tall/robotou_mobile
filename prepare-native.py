@@ -97,6 +97,27 @@ with zipfile.ZipFile(io.BytesIO(archive)) as z:
             data = data.replace(b'int selectionX2) {', b'int selectionX2, boolean partialRow) {')
             data = data.replace(b'final int endRow = topRow + mEmulator.mRows;',
                                 b'final int endRow = topRow + mEmulator.mRows + (partialRow && topRow < 0 ? 1 : 0);')
+            # Keep the terminal grid intact, including cursor and background cells.
+            # Apply any glyph fitting only to the text after the rectangles are drawn.
+            start = data.index(b'        mes = mes / mFontWidth;')
+            end = data.index(b'        if (backColor != palette', start)
+            data = data[:start] + b'        boolean savedMatrix = false;\n' + data[end:]
+            data = data.replace(b'// The text alignment is the default Paint.Align.LEFT.', b"""// Center narrow fallback glyphs, and shrink oversized ones proportionally.
+            float cellWidth = runWidthColumns * mFontWidth;
+            if (mes > 0 && Math.abs(mes - cellWidth) > mFontWidth * 0.01f) {
+                boolean tile = text[startCharIndex] >= 0x2500 && text[startCharIndex] <= 0x259f;
+                if (mes < cellWidth && !tile) {
+                    left += (cellWidth - mes) / 2f;
+                } else {
+                    float scale = cellWidth / mes;
+                    canvas.save();
+                    // Box drawing and block elements must still meet at cell boundaries.
+                    canvas.scale(scale, tile ? 1f : scale, left, y - mFontLineSpacing / 2f);
+                    savedMatrix = true;
+                }
+            }""")
+            data = data.replace(b'draw this code point scaled to match what wcwidth() expects.',
+                                b'draw this code point separately in its assigned cells.')
         out.write_bytes(data)
     (folder/'assets').mkdir(exist_ok=True)
     (folder/'assets/termux-LICENSE.md').write_bytes(z.read(prefix+'LICENSE.md'))

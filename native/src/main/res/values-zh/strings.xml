@@ -212,7 +212,8 @@
     <string name="bt_left">左键</string>
     <string name="bt_middle">中键</string>
     <string name="bt_right">右键</string>
-    <string name="bt_help">启用后手机暂时模拟输入设备。「设备」里选择或配对电脑，✓ 表示当前目标。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换美式键区。修饰键对下一组按键生效。点 ■ 或退出即停用。</string>
+    <string name="bt_key_vibration">按键振动</string>
+    <string name="bt_help">启用后手机暂时模拟输入设备。「设备」里选择或配对电脑，✓ 表示当前目标。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换美式键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
     <string name="shared_name">为此 SSH 账号同步改名</string>
     <string name="local_name">仅在本机改名</string>
     <string name="label_failed">共享名称保存失败</string>

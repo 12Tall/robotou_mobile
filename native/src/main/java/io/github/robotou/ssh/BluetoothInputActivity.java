@@ -27,7 +27,8 @@ public final class BluetoothInputActivity extends Activity {
     private InputDeck deck;
     private GamepadView game;
     private Button letters,symbols,controller,stop;
-    private boolean active,started;
+    private static final String KEY_VIBRATION="btKeyVibration";
+    private boolean active,started,keyVibration;
     private BluetoothClipboard clipboard;
     private BluetoothDevice selected;
     private void resetInput(){
@@ -88,22 +89,50 @@ public final class BluetoothInputActivity extends Activity {
         bar.addView(letters);bar.addView(symbols);bar.addView(controller);
         Button clip=control(getString(R.string.bt_clip),()->{resetInput();clipboard.menu(selected);});
         bar.addView(clip);
-        Button help=control("?",()->new HandedDialog(this).setTitle(R.string.bt_title)
-                .setMessage(R.string.bt_help)
-                .setNegativeButton(R.string.screen_awake,(d,i)->awake.show())
-                .setNeutralButton(HandedRow.label(this),(d,i)->{resetInput();HandedRow.toggle(this);})
-                .setPositiveButton(android.R.string.ok,null).show());
+        Button help=control("?",this::showHelp);
         help.setContentDescription(getString(R.string.help));
         bar.addView(help,dp(42),MATCH_PARENT);
         body.addView(bar,MATCH_PARENT,dp(46));
-        deck=new InputDeck(this,this::send);
+        keyVibration=getSharedPreferences("library",MODE_PRIVATE).getBoolean(KEY_VIBRATION,false);
+        Runnable feedback=()->keyFeedback(body);
+        deck=new InputDeck(this,this::send,feedback);
         body.addView(deck,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
-        game=new GamepadView(this,this::send);
+        game=new GamepadView(this,this::send,feedback);
         body.addView(game,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
         clipboard=new BluetoothClipboard(this,adapter,()->selected,this::send,
                 ()->link==null||selected==null?0:link.hosts.leds(selected));
         mode(getIntent().getBooleanExtra("game",false)?2:0);
         setContentView(body);
+    }
+    void keyFeedback(View source){
+        if(keyVibration)source.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+    }
+    private void showHelp(){
+        HandedDialog dialog=new HandedDialog(this);
+        Context context=dialog.getContext();
+        ScrollView scroll=new ScrollView(context);
+        LinearLayout body=new LinearLayout(context);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(20),0,dp(20),dp(8));
+        scroll.addView(body);
+        CheckBox vibration=new CheckBox(context);
+        vibration.setText(R.string.bt_key_vibration);
+        vibration.setMinHeight(dp(48));
+        vibration.setChecked(keyVibration);
+        vibration.setOnCheckedChangeListener((button,checked)->{
+            keyVibration=checked;
+            getSharedPreferences("library",MODE_PRIVATE).edit().putBoolean(KEY_VIBRATION,checked).apply();
+            keyFeedback(button);
+        });
+        body.addView(vibration,MATCH_PARENT,WRAP_CONTENT);
+        TextView instructions=new TextView(context);
+        instructions.setTextSize(16);
+        instructions.setText(R.string.bt_help);
+        body.addView(instructions);
+        dialog.setTitle(R.string.bt_title).setView(scroll)
+                .setNegativeButton(R.string.screen_awake,(d,i)->awake.show())
+                .setNeutralButton(HandedRow.label(this),(d,i)->{resetInput();HandedRow.toggle(this);})
+                .setPositiveButton(android.R.string.ok,null).show();
     }
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private Button control(String title,Runnable press){
@@ -185,6 +214,7 @@ public final class BluetoothInputActivity extends Activity {
         }
         boolean connected=selected!=null;
         deck.online(connected);game.online(connected);
+        if(connected)deck.leds(link.hosts.leds(selected));
         stop.setVisibility(started?View.VISIBLE:View.GONE);
         status.setTextColor(connected?GREEN:MUTE);
         action.setEnabled(true);
@@ -406,15 +436,19 @@ public final class BluetoothInputActivity extends Activity {
                 else hid.replyReport(device,type,id,report);
             }catch(SecurityException ignored){}
         }
+        private void updateLeds(BluetoothDevice device,byte value){
+            hosts.leds(device,value);
+            if(device.equals(selected))deck.leds(value);
+        }
         @Override public void onSetReport(BluetoothDevice device,byte type,byte id,byte[] data){
             if(link!=this||!hosts.connected(device))return;
             boolean ok=type==REPORT_TYPE_OUTPUT&&id==1&&data.length==1;
-            if(ok)hosts.leds(device,data[0]);
+            if(ok)updateLeds(device,data[0]);
             try{hid.reportError(device,ok?ERROR_RSP_SUCCESS:ERROR_RSP_UNSUPPORTED_REQ);}
             catch(SecurityException ignored){}
         }
         @Override public void onInterruptData(BluetoothDevice device,byte id,byte[] data){
-            if(link==this&&id==1&&data.length==1)hosts.leds(device,data[0]);
+            if(link==this&&id==1&&data.length==1)updateLeds(device,data[0]);
         }
         void close(){
             main.removeCallbacks(timeout);

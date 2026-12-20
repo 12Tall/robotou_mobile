@@ -7,7 +7,15 @@ import static org.junit.Assert.*;
 public class KeyOrderTest {
     @Test public void savedOrderSurvivesNewKeys(){
         assertEquals(Arrays.asList("b","a","c"),KeyOrder.restore("a b c","b b removed a"));
-        assertEquals(24,KeyOrder.restore(KeyOrder.KEYS,"").size());
+        List<String> defaults=KeyOrder.restore(KeyOrder.KEYS,"");
+        assertEquals(26,defaults.size());
+        assertEquals(List.of("PgUp","PgDn","Home","End"),defaults.subList(3,7));
+        List<String> previous=new ArrayList<>(defaults);
+        previous.removeAll(List.of("Home","End"));
+        Collections.reverse(previous);
+        List<String> upgraded=KeyOrder.restore(KeyOrder.KEYS,String.join(" ",previous));
+        assertEquals(previous,upgraded.subList(0,24));
+        assertEquals(List.of("Home","End"),upgraded.subList(24,26));
     }
     @Test public void oldOrderKeepsCustomKeysWithoutDuplicatingFixedButtons(){
         List<String> keys=KeyOrder.restore(KeyOrder.KEYS,"Esc Paste Tab Shift Alt / Paste unknown Ctrl Pad");
