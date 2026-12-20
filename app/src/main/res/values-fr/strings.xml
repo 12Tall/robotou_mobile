@@ -1,0 +1,26 @@
+<resources>
+    <string name="password">Mot de passe SSH</string>
+    <string name="passphrase">Phrase secrète de la clé (facultatif)</string>
+    <string name="connect">Connexion</string>
+    <string name="trust">Faire confiance et continuer</string>
+    <string name="fingerprint">Vérifier la clé de l’hôte</string>
+    <string name="confirm">%1$s\n\n%2$s\n\nVérifiez cette empreinte auprès de l’administrateur avant de faire confiance à l’hôte.</string>
+    <string name="copied">Copié</string>
+    <string name="paste">Coller dans %1$s ?</string>
+    <string name="paste_action">Coller</string>
+    <string name="forget">Oublier la clé de confiance de %1$s ?</string>
+    <string name="forget_note">Tous les utilisateurs de cette adresse et de ce port devront revérifier l’hôte. Les identifiants de cette adresse seront effacés.</string>
+    <string name="forget_action">Oublier la clé</string>
+    <string name="auto_install">Installer robotou si absent sous Linux et l’ouvrir (~20 Mo dans ~/.robotou/bin/robotou, sans écraser)</string>
+    <string name="setup">Installer robotou sur l’hôte ?</string>
+    <string name="setup_note">%1$s · Linux %2$s\n\nLa version incluse v0.8.1 (environ 20 Mo) sera envoyée via SSH, vérifiée et installée dans ~/.robotou/bin/robotou pour ce compte. Sans sudo ni écrasement.</string>
+    <string name="install">Installer et se connecter</string>
+    <string name="create">＋ Nouveau terminal</string>
+    <string name="select_session">%1$s · Choisir un terminal</string>
+    <string name="clients">Connexions %1$d · Entrées et sorties partagées</string>
+    <string name="renderer_gone">Le terminal s’est arrêté. Rouvrez la liste des hôtes pour reprendre vos sessions. Les connexions SSH simples ont été fermées.</string>
+    <string name="reopen">Revoir les hôtes</string>
+    <string name="save_password">Chiffrer et conserver le mot de passe ici pour les prochaines connexions et la reprise automatique</string>
+    <string name="save_key">Chiffrer et conserver ici une copie de la clé et sa phrase secrète pour les prochaines connexions et la reprise automatique</string>
+    <string name="password_ime">Autoriser le chinois avec un clavier de confiance (texte masqué)</string>
+</resources>

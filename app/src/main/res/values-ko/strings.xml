@@ -1,0 +1,26 @@
+<resources>
+    <string name="password">SSH 비밀번호</string>
+    <string name="passphrase">키 암호문구(선택)</string>
+    <string name="connect">연결</string>
+    <string name="trust">신뢰하고 계속</string>
+    <string name="fingerprint">호스트 키 확인</string>
+    <string name="confirm">%1$s\n\n%2$s\n\n신뢰하기 전에 관리자에게 이 지문을 확인하세요.</string>
+    <string name="copied">복사됨</string>
+    <string name="paste">%1$s에 붙여넣을까요?</string>
+    <string name="paste_action">붙여넣기</string>
+    <string name="forget">%1$s의 신뢰한 키를 삭제할까요?</string>
+    <string name="forget_note">이 주소와 포트의 모든 사용자가 호스트를 다시 확인해야 합니다. 저장된 로그인 정보도 삭제됩니다.</string>
+    <string name="forget_action">키 삭제</string>
+    <string name="auto_install">Linux에 robotou가 없으면 설치 후 실행(약 20 MB, ~/.robotou/bin/robotou, 덮어쓰기 안 함)</string>
+    <string name="setup">호스트에 robotou를 설치할까요?</string>
+    <string name="setup_note">%1$s · Linux %2$s\n\n내장 v0.8.1(약 20 MB)을 SSH로 전송하고 검증 후 이 계정의 ~/.robotou/bin/robotou에 설치합니다. sudo를 사용하거나 파일을 덮어쓰지 않습니다.</string>
+    <string name="install">설치 및 연결</string>
+    <string name="create">＋ 새 터미널</string>
+    <string name="select_session">%1$s · 터미널 선택</string>
+    <string name="clients">연결 수 %1$d · 입출력 공유</string>
+    <string name="renderer_gone">터미널 화면이 중지됐습니다. 호스트 목록에서 저장된 세션을 재개하세요. 일반 SSH 연결은 종료됐습니다.</string>
+    <string name="reopen">호스트 목록 열기</string>
+    <string name="save_password">다음 로그인 및 자동 재연결을 위해 이 기기에 비밀번호를 암호화하여 저장</string>
+    <string name="save_key">다음 로그인 및 자동 재연결을 위해 이 기기에 키 사본과 암호문구를 암호화하여 저장</string>
+    <string name="password_ime">신뢰하는 키보드로 중국어 입력 허용(문자 숨김)</string>
+</resources>

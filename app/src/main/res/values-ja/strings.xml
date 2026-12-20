@@ -1,0 +1,26 @@
+<resources>
+    <string name="password">SSH パスワード</string>
+    <string name="passphrase">鍵のパスフレーズ（任意）</string>
+    <string name="connect">接続</string>
+    <string name="trust">信頼して続行</string>
+    <string name="fingerprint">ホスト鍵の確認</string>
+    <string name="confirm">%1$s\n\n%2$s\n\n信頼する前にこの指紋を管理者に確認してください。</string>
+    <string name="copied">コピーしました</string>
+    <string name="paste">%1$s に貼り付けますか？</string>
+    <string name="paste_action">貼付</string>
+    <string name="forget">%1$s の信頼済み鍵を削除しますか？</string>
+    <string name="forget_note">このアドレスとポートを使う全員に再確認が必要です。保存したログイン情報も消去します。</string>
+    <string name="forget_action">鍵を削除</string>
+    <string name="auto_install">Linux に robotou がなければインストールして起動（約20 MB、~/.robotou/bin/robotou、上書きなし）</string>
+    <string name="setup">ホストに robotou をインストールしますか？</string>
+    <string name="setup_note">%1$s · Linux %2$s\n\n同梱の v0.8.1（約20 MB）を SSH で転送し、検証後にこのアカウントの ~/.robotou/bin/robotou にインストールします。sudo や上書きは行いません。</string>
+    <string name="install">インストールして接続</string>
+    <string name="create">＋ 新規端末</string>
+    <string name="select_session">%1$s · 端末を選択</string>
+    <string name="clients">接続数 %1$d · 入出力は共有されます</string>
+    <string name="renderer_gone">端末画面が停止しました。ホスト一覧から保存済みセッションを再開できます。通常の SSH 接続は終了しました。</string>
+    <string name="reopen">ホスト一覧を開く</string>
+    <string name="save_password">次回のログインと自動再接続用にパスワードをこの端末に暗号化して保存</string>
+    <string name="save_key">次回のログインと自動再接続用に鍵のコピーとパスフレーズをこの端末に暗号化して保存</string>
+    <string name="password_ime">信頼できるキーボードで中国語入力を許可（文字は非表示）</string>
+</resources>

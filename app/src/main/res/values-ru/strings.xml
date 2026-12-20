@@ -1,0 +1,26 @@
+<resources>
+    <string name="password">Пароль SSH</string>
+    <string name="passphrase">Пароль ключа (необязательно)</string>
+    <string name="connect">Подключиться</string>
+    <string name="trust">Доверять и продолжить</string>
+    <string name="fingerprint">Проверить ключ сервера</string>
+    <string name="confirm">%1$s\n\n%2$s\n\nСверьте отпечаток с администратором, прежде чем доверять серверу.</string>
+    <string name="copied">Скопировано</string>
+    <string name="paste">Вставить в %1$s?</string>
+    <string name="paste_action">Вставить</string>
+    <string name="forget">Забыть доверенный ключ %1$s?</string>
+    <string name="forget_note">Всем пользователям этого адреса и порта придётся заново проверить сервер. Сохранённые данные входа для этого адреса будут удалены.</string>
+    <string name="forget_action">Забыть ключ</string>
+    <string name="auto_install">Установить robotou при отсутствии в Linux и запустить (~20 МБ в ~/.robotou/bin/robotou, без перезаписи)</string>
+    <string name="setup">Установить robotou на сервер?</string>
+    <string name="setup_note">%1$s · Linux %2$s\n\nВерсия v0.8.1 (около 20 МБ) будет передана по SSH, проверена и установлена в ~/.robotou/bin/robotou для этой учётной записи. Без sudo и перезаписи.</string>
+    <string name="install">Установить и подключиться</string>
+    <string name="create">＋ Новый терминал</string>
+    <string name="select_session">%1$s · Выбор терминала</string>
+    <string name="clients">Подключений %1$d · Общий ввод и вывод</string>
+    <string name="renderer_gone">Терминал остановлен. Откройте список серверов, чтобы продолжить сеансы. Обычные соединения SSH закрыты.</string>
+    <string name="reopen">Открыть серверы</string>
+    <string name="save_password">Зашифровать и сохранить пароль на устройстве для следующих входов и автоподключения</string>
+    <string name="save_key">Зашифровать и сохранить копию ключа и пароль на устройстве для следующих входов и автоподключения</string>
+    <string name="password_ime">Ввод китайского текста с доверенной клавиатуры (символы скрыты)</string>
+</resources>

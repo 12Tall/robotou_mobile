@@ -1,0 +1,26 @@
+<resources>
+    <string name="password">SSH 密碼</string>
+    <string name="passphrase">私鑰密碼（可選）</string>
+    <string name="connect">連線</string>
+    <string name="trust">信任並繼續</string>
+    <string name="fingerprint">核對主機指紋</string>
+    <string name="confirm">%1$s\n\n%2$s\n\n請先向管理員核對指紋，確認一致後再信任此主機。</string>
+    <string name="copied">已複製</string>
+    <string name="paste">貼上到 %1$s？</string>
+    <string name="paste_action">貼上</string>
+    <string name="forget">忘記 %1$s 的主機指紋？</string>
+    <string name="forget_note">此位址和連接埠下的所有賬號下次連線時都要重新核對指紋。同時清除此位址下的已儲存登入憑證。</string>
+    <string name="forget_action">忘記指紋</string>
+    <string name="auto_install">自動安裝缺失的服務端並進入 robotou 模式（Linux，約 20 MB，寫入 ~/.robotou/bin/robotou，不覆蓋）</string>
+    <string name="setup">在遠端安裝 robotou？</string>
+    <string name="setup_note">%1$s · Linux %2$s\n\n通過 SSH 發送內置的 v0.8.1 安裝檔（約 20 MB），校驗後安裝到當前使用者的 ~/.robotou/bin/robotou。無需 sudo，不覆蓋已有檔案。</string>
+    <string name="install">安裝並連線</string>
+    <string name="create">＋ 新增終端</string>
+    <string name="select_session">%1$s · 選擇終端</string>
+    <string name="clients">已有 %1$d 個連線 · 共享輸入和輸出</string>
+    <string name="renderer_gone">終端界面已停止。請重新打開主機清單，接回已儲存的工作階段。普通 SSH 連線已關閉。</string>
+    <string name="reopen">重新打開主機清單</string>
+    <string name="save_password">在本機加密儲存密碼，用於下次登入和自動接回</string>
+    <string name="save_key">在本機加密儲存私鑰副本和密碼，用於下次登入和自動接回</string>
+    <string name="password_ime">允許中文輸入（仍遮擋字符，請使用可信鍵盤）</string>
+</resources>

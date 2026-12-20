@@ -1,0 +1,26 @@
+<resources>
+    <string name="password">Senha SSH</string>
+    <string name="passphrase">Frase secreta da chave (opcional)</string>
+    <string name="connect">Conectar</string>
+    <string name="trust">Confiar e continuar</string>
+    <string name="fingerprint">Verificar chave do servidor</string>
+    <string name="confirm">%1$s\n\n%2$s\n\nConfirme a impressão digital com o administrador antes de confiar no servidor.</string>
+    <string name="copied">Copiado</string>
+    <string name="paste">Colar em %1$s?</string>
+    <string name="paste_action">Colar</string>
+    <string name="forget">Esquecer a chave confiável de %1$s?</string>
+    <string name="forget_note">Todos que usam este endereço e porta precisarão verificar o servidor de novo. Os dados de acesso deste endereço serão apagados.</string>
+    <string name="forget_action">Esquecer chave</string>
+    <string name="auto_install">Instalar e abrir robotou se ausente no Linux (~20 MB em ~/.robotou/bin/robotou, sem substituir)</string>
+    <string name="setup">Instalar robotou no servidor?</string>
+    <string name="setup_note">%1$s · Linux %2$s\n\nEnviaremos a versão incluída v0.8.1 (cerca de 20 MB) por SSH, verificaremos e instalaremos em ~/.robotou/bin/robotou para esta conta. Sem sudo nem substituição.</string>
+    <string name="install">Instalar e conectar</string>
+    <string name="create">＋ Novo terminal</string>
+    <string name="select_session">%1$s · Escolher terminal</string>
+    <string name="clients">Conexões %1$d · Entrada e saída compartilhadas</string>
+    <string name="renderer_gone">O terminal parou. Reabra a lista de servidores para retomar sessões salvas. As conexões SSH simples foram encerradas.</string>
+    <string name="reopen">Ver servidores</string>
+    <string name="save_password">Criptografar e salvar a senha neste aparelho para próximos acessos e reconexões automáticas</string>
+    <string name="save_key">Criptografar e salvar uma cópia da chave e a frase secreta neste aparelho para próximos acessos e reconexões automáticas</string>
+    <string name="password_ime">Permitir chinês com teclado confiável (texto oculto)</string>
+</resources>

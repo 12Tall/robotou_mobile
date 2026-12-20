@@ -1,0 +1,26 @@
+<resources>
+    <string name="password">SSH-Passwort</string>
+    <string name="passphrase">Schlüsselpassphrase (optional)</string>
+    <string name="connect">Verbinden</string>
+    <string name="trust">Vertrauen und fortfahren</string>
+    <string name="fingerprint">Hostschlüssel prüfen</string>
+    <string name="confirm">%1$s\n\n%2$s\n\nVor dem Vertrauen den Fingerabdruck mit der Administration abgleichen.</string>
+    <string name="copied">Kopiert</string>
+    <string name="paste">In %1$s einfügen?</string>
+    <string name="paste_action">Einfügen</string>
+    <string name="forget">Vertrauenswürdigen Schlüssel für %1$s vergessen?</string>
+    <string name="forget_note">Alle Nutzer dieser Adresse und dieses Ports müssen den Host erneut prüfen. Gespeicherte Zugangsdaten für diese Adresse werden gelöscht.</string>
+    <string name="forget_action">Schlüssel vergessen</string>
+    <string name="auto_install">robotou unter Linux bei Bedarf installieren und starten (~20 MB in ~/.robotou/bin/robotou, ohne Überschreiben)</string>
+    <string name="setup">robotou auf dem Host installieren?</string>
+    <string name="setup_note">%1$s · Linux %2$s\n\nDie enthaltene Version v0.8.1 (ca. 20 MB) per SSH übertragen, prüfen und für dieses Konto in ~/.robotou/bin/robotou installieren. Ohne sudo oder Überschreiben.</string>
+    <string name="install">Installieren und verbinden</string>
+    <string name="create">＋ Neues Terminal</string>
+    <string name="select_session">%1$s · Terminal wählen</string>
+    <string name="clients">Verbindungen %1$d · Gemeinsame Ein- und Ausgabe</string>
+    <string name="renderer_gone">Terminalansicht beendet. Gespeicherte Sitzungen über die Hostliste fortsetzen. Einfache SSH-Verbindungen wurden geschlossen.</string>
+    <string name="reopen">Hostliste öffnen</string>
+    <string name="save_password">Passwort für spätere Anmeldungen und automatische Wiederaufnahme verschlüsselt auf diesem Gerät speichern</string>
+    <string name="save_key">Schlüsselkopie und Passphrase für spätere Anmeldungen und automatische Wiederaufnahme verschlüsselt auf diesem Gerät speichern</string>
+    <string name="password_ime">Chinesisch mit vertrauter Tastatur erlauben (Text bleibt verdeckt)</string>
+</resources>

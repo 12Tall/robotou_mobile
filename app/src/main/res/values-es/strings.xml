@@ -1,0 +1,26 @@
+<resources>
+    <string name="password">Contraseña SSH</string>
+    <string name="passphrase">Frase de contraseña de la clave (opcional)</string>
+    <string name="connect">Conectar</string>
+    <string name="trust">Confiar y continuar</string>
+    <string name="fingerprint">Verificar clave del servidor</string>
+    <string name="confirm">%1$s\n\n%2$s\n\nConfirma esta huella con el administrador antes de confiar en el servidor.</string>
+    <string name="copied">Copiado</string>
+    <string name="paste">¿Pegar en %1$s?</string>
+    <string name="paste_action">Pegar</string>
+    <string name="forget">¿Olvidar la clave de confianza de %1$s?</string>
+    <string name="forget_note">Todos los usuarios de esta dirección y puerto deberán verificar de nuevo el servidor. Se borrarán los datos de acceso guardados para esta dirección.</string>
+    <string name="forget_action">Olvidar clave</string>
+    <string name="auto_install">Instalar robotou si falta en Linux e iniciar su modo (~20 MB en ~/.robotou/bin/robotou, sin sobrescribir)</string>
+    <string name="setup">¿Instalar robotou en el servidor?</string>
+    <string name="setup_note">%1$s · Linux %2$s\n\nSe enviará la versión incluida v0.8.1 (unos 20 MB) por SSH, se verificará y se instalará en ~/.robotou/bin/robotou para esta cuenta. Sin sudo ni sobrescritura.</string>
+    <string name="install">Instalar y conectar</string>
+    <string name="create">＋ Nueva terminal</string>
+    <string name="select_session">%1$s · Elegir terminal</string>
+    <string name="clients">Conexiones %1$d · Entrada y salida compartidas</string>
+    <string name="renderer_gone">La terminal se detuvo. Vuelve a la lista de servidores para reanudar sesiones. Las conexiones SSH simples se cerraron.</string>
+    <string name="reopen">Ver servidores</string>
+    <string name="save_password">Cifrar y guardar la contraseña aquí para futuros accesos y reconexiones automáticas</string>
+    <string name="save_key">Cifrar y guardar aquí una copia de la clave y su frase de contraseña para futuros accesos y reconexiones automáticas</string>
+    <string name="password_ime">Permitir chino con un teclado de confianza (texto oculto)</string>
+</resources>
