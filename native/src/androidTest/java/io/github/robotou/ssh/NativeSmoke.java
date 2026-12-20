@@ -119,6 +119,28 @@ public final class NativeSmoke extends Instrumentation {
                 &&b.getParent() instanceof HandedRow row)return row.getChildAt(0)==b;
         return false;
     }
+    private void checkOrientation(String screen){
+        int expected=tablet()?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED:
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        if(activity.getRequestedOrientation()!=expected)throw new AssertionError(screen+" orientation");
+    }
+    private void testOrientation() throws Exception {
+        stage("host and session orientation");
+        until(()->activity.hasWindowFocus()&&(tablet()||activity.getResources().getConfiguration().orientation
+                ==android.content.res.Configuration.ORIENTATION_PORTRAIT));
+        runOnMainSync(()->{
+            checkOrientation("hosts");
+            for(String mode:new String[]{"plain","tmux",NativeActivity.ROBOTOU}){
+                NativeActivity.Tab tab=new NativeActivity.Tab(new org.json.JSONObject(),UUID.randomUUID().toString(),mode);
+                // Render a session without starting an SSH connection.
+                tab.state="connecting";
+                activity.open(tab);
+                checkOrientation(mode);
+            }
+            activity.home();
+            checkOrientation("return to hosts");
+        });
+    }
     private void testSessionChoices(){
         stage("host session display names");
         runOnMainSync(()->{
@@ -279,7 +301,9 @@ public final class NativeSmoke extends Instrumentation {
             if(taps[0]!=perPress)throw new AssertionError("gamepad vibration");
             page.finish();
         });
-        until(()->activity.hasWindowFocus()&&activity.getRequestedOrientation()==android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        until(()->activity.hasWindowFocus()&&activity.getResources().getConfiguration().orientation
+                ==android.content.res.Configuration.ORIENTATION_PORTRAIT);
+        checkOrientation("return from Bluetooth");
     }
     private void checkCapsAndShift(InputDeck deck,List<byte[]> reports){
         Button caps=deck.findViewWithTag(57),shift=deck.findViewWithTag(-2);
@@ -1127,7 +1151,7 @@ public final class NativeSmoke extends Instrumentation {
             stage("launch");
             launch();
             if("yes".equals(params.getString("screenTimer")))testScreenTimer();
-            if(!params.containsKey("port")){testSessionChoices();testHandedness();}
+            if(!params.containsKey("port")){testOrientation();testSessionChoices();testHandedness();}
             else if(HandedRow.enabled(activity))toggleLayout("⚙");
             stage("locales");testLocales();
             stage("updates");UpdateChecks.verify(activity);
@@ -1249,9 +1273,7 @@ public final class NativeSmoke extends Instrumentation {
                 }
                 stage("wait for shell");
                 until(()->contains("test session") && activity.pane.getWidth()>0);
-                int orientation=tablet()?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED:
-                        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
-                if(activity.getRequestedOrientation()!=orientation)throw new AssertionError("session orientation");
+                checkOrientation("live session");
                 String profile=activity.current.host.optString("id");
                 if(activity.credentials.has(profile)!=automatic)throw new AssertionError("opt in");
                 if(!"robotou".equals(activity.current.mode) || activity.current.remote.isEmpty()

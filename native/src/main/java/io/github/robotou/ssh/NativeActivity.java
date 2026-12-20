@@ -87,6 +87,7 @@ public final class NativeActivity extends SshActivity {
     }
     @Override protected void onCreate(Bundle saved){
         super.onCreate(saved);
+        updateOrientation();
         credentials=new CredentialStore(this);
         store=getSharedPreferences("library",MODE_PRIVATE);
         updates=new Updates(this,store);
@@ -192,14 +193,13 @@ public final class NativeActivity extends SshActivity {
         root.removeAllViews();
     }
     private boolean phone(){return getResources().getConfiguration().smallestScreenWidthDp<600;}
-    private void orient(Tab tab){
-        int wanted=phone()&&tab!=null&&ROBOTOU.equals(tab.mode)
+    private void updateOrientation(){
+        int wanted=phone()
                 ?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 :android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
         if(getRequestedOrientation()!=wanted)setRequestedOrientation(wanted);
     }
     void home(){
-        orient(null);
         hideKeyboard();leave();
         LinearLayout body=box(false),header=controls();
         body.setPadding(dp(12),dp(10),dp(12),0);
@@ -720,7 +720,6 @@ public final class NativeActivity extends SshActivity {
     }
     void open(Tab s){
         if(s.ending!=null){toast(stateLabel(s));return;}
-        orient(s);
         if(current==s&&s.active())return;
         if(current!=null&&current!=s)leave();
         else retirePane();
@@ -765,6 +764,7 @@ public final class NativeActivity extends SshActivity {
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration config){
         super.onConfigurationChanged(config);
+        updateOrientation();
         updateSide();
     }
     private void clearSide(){
