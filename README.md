@@ -4,7 +4,7 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.8.0 预发布版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.8.0 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
 **GitHub 版**　0.8.0 在手机上将主机页和所有终端会话锁定为竖屏。蓝牙键鼠和手柄仍使用横屏，平板跟随系统旋转。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.0.apk` 覆盖安装。
 
@@ -44,7 +44,7 @@
 
 鼠标键、键盘和触控板在同一页，双手操作无需切换界面。
 
-**USB / Wi-Fi 键鼠**　从 [0.8.0 预发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) 下载并解压对应平台的 robotou-remote 电脑助手。用普通数据线开启 USB 网络共享，或接入同一局域网。手机在工具箱点「USB / Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
+**USB / Wi-Fi 键鼠**　从 [0.8.0 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) 下载并解压对应平台的 robotou-remote 电脑助手。用普通数据线开启 USB 网络共享，或接入同一局域网。手机在工具箱点「USB / Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
 
 1. 从主机页点「蓝牙键鼠」、「蓝牙手柄」或「剪贴板」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
 2. 「设备 → 配对新设备」临时允许被发现。在电脑选择手机并核对配对码。已配对的设备可直接选择。✓ 是当前输入目标，● 是其他在线设备。只向一个目标发送。能否同时保持多台连接取决于手机的经典蓝牙 HID Device 实现。如果只允许一台，先从列表断开原设备。若电脑沿用旧键鼠描述且识别不到手柄，可在系统中手动重新配对。
@@ -174,7 +174,7 @@ GitHub 版回到前台时每天最多自动检查一次本仓库。发现较新�
 
 ## 从原生调试版迁移
 
-原生调试版与预发布包签名不同，不能直接覆盖。
+原生调试版与发布包签名不同，不能直接覆盖。
 卸载会清除手机上的主机记录、信任的指纹、登录凭据和会话快捷方式。请先确认能重新登录，另存必要的主机信息，保留原始私钥。
 记录远端会话名，断开保留会话，避免执行 `exit`。先处理普通 SSH 中尚未完成的任务。
 卸载原生调试版后再安装本包。重新添加相同主机和账号，核对指纹后选择仍在运行的 robotou 会话。
@@ -188,7 +188,7 @@ GitHub 版回到前台时每天最多自动检查一次本仓库。发现较新�
 4. 保存后点主机。第一次连接先向管理员核对 SHA256 主机指纹。指纹变化会阻止连接。
 5. 如果管理员确认更换了主机密钥，在主机行的更多菜单里忘记旧指纹。重新连接时再核对新指纹。
 
-这是预发布版本，请先用测试主机验证。尚未在 Android 真机上验证软键盘、文件选择器和网络切换。
+建议先用测试主机验证。尚未在 Android 真机上验证软键盘、文件选择器和网络切换。
 
 ## 自动接回与登录凭据
 

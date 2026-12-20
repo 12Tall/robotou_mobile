@@ -4,7 +4,7 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.0 prerelease](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
 **GitHub edition** · Version 0.8.0 keeps the host list and all terminal sessions in portrait on phones. Bluetooth controls stay in landscape. Tablets follow system rotation. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.0.apk` and install it over the old release. That version checks the upstream project.
 
@@ -171,7 +171,7 @@ Uninstall the debug app, install the release, add the same host and account, ver
 4. Save and tap the host. Compare the SHA256 fingerprint with the administrator’s value before trusting it. A change blocks the connection.
 5. After the administrator confirms a key rotation, forget the old fingerprint in the host menu. Check the new one when reconnecting.
 
-This is a prerelease. Use a test host first. The soft keyboard, file picker and network changes still need checks on physical Android devices.
+Use a test host first. The soft keyboard, file picker and network changes still need checks on physical Android devices.
 
 ## Reconnection and credentials
 

@@ -25,7 +25,7 @@
 | --- | --- | --- |
 | Windows x64 | `Robotou/Robotou.exe` | 使用普通桌面权限。Windows 可能提醒程序未签名。 |
 | Linux x64 | `Robotou/bin/Robotou` | 需要 X11 图形会话及系统图形库。暂不支持原生 Wayland。 |
-| macOS Apple silicon / Intel | 对应架构的 `Robotou.app` | 控制输入需允许「辅助功能」，镜像另需允许屏幕录制。本地预览包未公证，系统可能阻止运行。 |
+| macOS Apple silicon / Intel | 对应架构的 `Robotou.app` | 控制输入需允许「辅助功能」，镜像另需允许屏幕录制。安装包未公证，系统可能阻止运行。 |
 
 安装包内含 Java 17 运行环境。输入作用于当前桌面焦点，部分系统专用键、左右修饰键区分和组合键的行为可能与蓝牙 HID 不同。网络输入不支持登录前、BIOS 或安全桌面。若希望免装电脑助手，可使用蓝牙键鼠。
 
@@ -63,7 +63,7 @@ Default settings are 115200 8N1. Choose CRLF, LF, CR or no line ending for UTF-8
 
 **PC mirror** requires separate confirmation to share the entire main display and control input. Hide private windows and notifications first. Slide on the landscape view to move the pointer, use two fingers to scroll and tap the keyboard icon to type. Toggle between following the pointer and the full view. Back collapses the keyboard. Left-handed mode swaps the two sidebars. Stop or minimize the sharing strip to end sharing. On macOS allow Screen Recording as well as Accessibility.
 
-**Desktop setup**　Extract the entire desktop archive and open `Robotou.exe` on Windows x64, `bin/Robotou` on Linux x64 (X11 only) or `Robotou.app` on macOS (choose Apple silicon or Intel and grant Accessibility access). The preview bundles include a runtime. Unsigned or unnotarized builds may be blocked by the OS.
+**Desktop setup**　Extract the entire desktop archive and open `Robotou.exe` on Windows x64, `bin/Robotou` on Linux x64 (X11 only) or `Robotou.app` on macOS (choose Apple silicon or Intel and grant Accessibility access). The desktop bundles include a runtime. Unsigned or unnotarized builds may be blocked by the OS.
 
 Use the same trusted LAN, wired or wireless, or connect a regular USB data cable and enable **USB tethering** on Android. This may route computer traffic through mobile data. Prefer a LAN for Mac. Select the corresponding private IPv4 address in the helper. Refresh after enabling USB tethering.
 
