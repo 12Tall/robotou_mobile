@@ -115,6 +115,10 @@
     <string name="tabs">工作階段</string>
     <string name="remote_terminal">遠端終端</string>
     <string name="reconnect">重新連線</string>
+    <string name="pad_up">向上</string>
+    <string name="pad_right">向右</string>
+    <string name="pad_down">向下</string>
+    <string name="pad_left">向左</string>
     <string name="pad_hint">拖動發送方向鍵，輕點選擇方向</string>
     <string name="new_connection">＋ 新增連線</string>
     <string name="host_list">主機清單</string>

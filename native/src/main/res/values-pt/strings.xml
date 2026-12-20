@@ -115,6 +115,10 @@
     <string name="tabs">Abas</string>
     <string name="remote_terminal">Terminal remoto</string>
     <string name="reconnect">Reconectar</string>
+    <string name="pad_up">Cima</string>
+    <string name="pad_right">Direita</string>
+    <string name="pad_down">Baixo</string>
+    <string name="pad_left">Esquerda</string>
     <string name="pad_hint">Arraste para mover ou toque para escolher a seta</string>
     <string name="new_connection">＋ Nova conexão</string>
     <string name="host_list">Servidores</string>

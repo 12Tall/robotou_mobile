@@ -115,6 +115,10 @@
     <string name="tabs">Tabs</string>
     <string name="remote_terminal">Remote terminal</string>
     <string name="reconnect">Reconnect</string>
+    <string name="pad_up">Up</string>
+    <string name="pad_right">Right</string>
+    <string name="pad_down">Down</string>
+    <string name="pad_left">Left</string>
     <string name="pad_hint">Drag to move or tap to choose an arrow</string>
     <string name="new_connection">＋ New connection</string>
     <string name="host_list">Hosts</string>

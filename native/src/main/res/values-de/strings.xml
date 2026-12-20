@@ -115,6 +115,10 @@
     <string name="tabs">Tabs</string>
     <string name="remote_terminal">Fernterminal</string>
     <string name="reconnect">Neu verbinden</string>
+    <string name="pad_up">Oben</string>
+    <string name="pad_right">Rechts</string>
+    <string name="pad_down">Unten</string>
+    <string name="pad_left">Links</string>
     <string name="pad_hint">Ziehen zum Bewegen, Tippen zur Pfeilauswahl</string>
     <string name="new_connection">＋ Neue Verbindung</string>
     <string name="host_list">Hosts</string>

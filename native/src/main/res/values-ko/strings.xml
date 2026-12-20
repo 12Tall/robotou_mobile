@@ -115,6 +115,10 @@
     <string name="tabs">탭</string>
     <string name="remote_terminal">원격 터미널</string>
     <string name="reconnect">다시 연결</string>
+    <string name="pad_up">위</string>
+    <string name="pad_right">오른쪽</string>
+    <string name="pad_down">아래</string>
+    <string name="pad_left">왼쪽</string>
     <string name="pad_hint">끌어서 이동하거나 눌러 방향 선택</string>
     <string name="new_connection">＋ 새 연결</string>
     <string name="host_list">호스트 목록</string>

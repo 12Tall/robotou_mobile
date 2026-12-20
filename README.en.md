@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.7.1 prerelease](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.1) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.7.2 prerelease](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.2) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · Version 0.7.1 adds Home, End and optional key vibration. It fixes stretched terminal glyphs, leaves more room for downward swipes and separates Caps Lock from Shift on the Bluetooth keyboard. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.7.1.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.7.2 opens the terminal arrows in a cross. A soft glow shows the direction as you press or drag. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.7.2.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -20,7 +20,7 @@ Buy the author a coffee. Thank you!
 
 Stars and [issue reports](https://github.com/12Tall/robotou_mobile/issues) are welcome. Include steps to reproduce, device model and OS version. Remove account details, hostnames, keys and private terminal output.
 
-## 0.7.1 · CLI previews, sessions, Bluetooth input and clipboard
+## 0.7.2 · CLI previews, sessions, Bluetooth input and clipboard
 
 Bluetooth input requires HID Device support. Pairing a physical phone with a computer still needs testing.
 
@@ -98,9 +98,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.7.1
+## Installing 0.7.2
 
-Download `robotou-android-0.7.1.apk` from [android-v0.7.1](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.1) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+Download `robotou-android-0.7.2.apk` from [android-v0.7.2](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.2) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -119,7 +119,7 @@ Save work first. A language change can restart the app and disconnect plain SSH.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.7.1 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.7.2 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -149,7 +149,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Upload** opens the system picker. When a readable content URI is on the clipboard, Paste uploads the first item after you choose a folder and confirm the name. Plain text still uses a preview.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.7.1.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.7.2.
 
 ### Updates
 
@@ -237,7 +237,7 @@ The phone stores hosts, trusted fingerprints, persistent session IDs and optiona
 | Forms | Tab and Shift+Tab change fields. Ctrl+S saves and Esc cancels. |
 | Sessions | F2 renames, Enter opens and Alt+A opens actions. Pinch the terminal to zoom. |
 | Files | n creates a folder, Enter opens, F5 refreshes, F2 renames, Delete asks before removal and Esc closes. |
-| Direction pad | Drag 32 dp per step with at least 90 ms between steps. Tap to choose a single step. |
+| Direction pad | Drag 32 dp per step with at least 90 ms between steps. Tap to open a cross-shaped pad. Choose an arrow for one step or tap × to cancel. Press or drag to highlight the direction. |
 | Modifiers | Ctrl, Shift and Alt apply to the next key. Tap again to cancel. Shift changes digits to symbols and combines with Tab and arrows. |
 | Terminal | Esc goes to the host. Hold or press Ctrl+Shift+C to select text. Ctrl+Shift+V previews a paste. |
 | Screenshots | Hosts and terminals allow screenshots. Password and passphrase prompts stay protected. Check for private output before sharing. |

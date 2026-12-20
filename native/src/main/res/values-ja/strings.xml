@@ -115,6 +115,10 @@
     <string name="tabs">タブ</string>
     <string name="remote_terminal">リモート端末</string>
     <string name="reconnect">再接続</string>
+    <string name="pad_up">上</string>
+    <string name="pad_right">右</string>
+    <string name="pad_down">下</string>
+    <string name="pad_left">左</string>
     <string name="pad_hint">ドラッグで移動、タップで方向選択</string>
     <string name="new_connection">＋ 新規接続</string>
     <string name="host_list">ホスト一覧</string>

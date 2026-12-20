@@ -426,8 +426,11 @@ public final class NativeSmoke extends Instrumentation {
         pane.toggleCtrl();pane.type("c");
         DirectionPad pad=new DirectionPad(activity,code->pane.key(code,0));
         Button button=new Button(activity);
+        button.setBackground(new DirectionIcon());
+        button.layout(0,0,activity.dp(48),activity.dp(48));
         int[] taps={0};
         button.setOnClickListener(v->taps[0]++);
+        int idle=padPixel(button,14);
         for(int[] event:new int[][]{
                 {MotionEvent.ACTION_DOWN,0,0},{MotionEvent.ACTION_UP,24,50},
                 {MotionEvent.ACTION_DOWN,0,100},{MotionEvent.ACTION_MOVE,128,110},
@@ -436,6 +439,10 @@ public final class NativeSmoke extends Instrumentation {
                 {MotionEvent.ACTION_DOWN,0,400},{MotionEvent.ACTION_UP,1,410}}){
             MotionEvent e=MotionEvent.obtain(0,event[2],event[0],activity.dp(event[1]),0,0);
             pad.onTouch(button,e);
+            if(event[2]==110 && padPixel(button,14)==padPixel(button,-14))
+                throw new AssertionError("no directional light");
+            if((event[0]==MotionEvent.ACTION_CANCEL||event[0]==MotionEvent.ACTION_UP)
+                    && padPixel(button,14)!=idle)throw new AssertionError("stuck press");
             e.recycle();
         }
         if(!sent.toString().equals("Ab!>\033[Z\033[1;6D\003\033[C\033[C")||taps[0]!=1||pane.ctrl()||pane.shift())
@@ -512,6 +519,62 @@ public final class NativeSmoke extends Instrumentation {
                 }
             }
         }finally{image.recycle();}
+    }
+    private int padPixel(Button key,int offset){
+        android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(48,48,android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Rect bounds=key.getBackground().copyBounds();
+        try{
+            key.getBackground().setBounds(0,0,48,48);
+            key.getBackground().draw(new android.graphics.Canvas(bitmap));
+            return bitmap.getPixel(24+offset,24);
+        }finally{key.getBackground().setBounds(bounds);bitmap.recycle();}
+    }
+    private Button padKey(int label){
+        for(View v:views())if(v instanceof Button b && v.getParent() instanceof GridLayout
+                && activity.getString(label).equals(v.getContentDescription()))return b;
+        throw new AssertionError("missing pad key "+label);
+    }
+    private void directionPicker(boolean session) throws Exception {
+        stage("direction picker");
+        List<Integer> sent=new ArrayList<>();
+        int[][] keys={{R.string.pad_up,0,-1,KeyEvent.KEYCODE_DPAD_UP},
+                {R.string.pad_right,1,0,KeyEvent.KEYCODE_DPAD_RIGHT},
+                {R.string.pad_down,0,1,KeyEvent.KEYCODE_DPAD_DOWN},
+                {R.string.pad_left,-1,0,KeyEvent.KEYCODE_DPAD_LEFT}};
+        for(int[] target:keys){
+            runOnMainSync(()->{
+                if(!session){DirectionPad.show(activity,sent::add);return;}
+                for(View v:views())if(v.getBackground() instanceof DirectionIcon && v.performClick())return;
+                throw new AssertionError("open pad");
+            });
+            waitForIdleSync();
+            runOnMainSync(()->{
+                Button center=padKey(android.R.string.cancel);
+                for(int[] key:keys){
+                    Button arrow=padKey(key[0]);
+                    if(arrow.getWidth()<activity.dp(48)
+                            || arrow.getLeft()-center.getLeft()!=key[1]*center.getWidth()
+                            || arrow.getTop()-center.getTop()!=key[2]*center.getHeight())
+                        throw new AssertionError("pad layout");
+                }
+                Button arrow=padKey(R.string.pad_right);
+                int idle=padPixel(arrow,14);
+                arrow.setPressed(true);
+                if(padPixel(arrow,14)==idle)throw new AssertionError("press feedback");
+            });
+            if(session && "yes".equals(params.getString("capture"))){
+                Thread.sleep(350);
+                captureTerminal("fixture-pad.png");
+            }
+            runOnMainSync(()->{
+                padKey(R.string.pad_right).setPressed(false);
+                padKey(session?android.R.string.cancel:target[0]).performClick();
+            });
+            until(()->activity.hasWindowFocus());
+            if(session)return;
+            if(!sent.equals(Collections.singletonList(target[3])))throw new AssertionError("wrong direction "+sent);
+            sent.clear();
+        }
     }
     private void swipeDownOnPad() throws Exception {
         stage("swipe down above navigation");
@@ -1160,6 +1223,7 @@ public final class NativeSmoke extends Instrumentation {
             });
             stage("terminal input");
             runOnMainSync(this::inputTest);
+            if(!fixture)directionPicker(false);
             stage("scrolling");runOnMainSync(this::scrollTest);
             stage("terminal parser");
             TerminalPane.Buffer sample=new TerminalPane.Buffer(new TerminalPane.Listener(){
@@ -1196,6 +1260,7 @@ public final class NativeSmoke extends Instrumentation {
                     stage("keyboard");
                     captureTerminal("fixture-terminal.png");
                     swipeDownOnPad();
+                    directionPicker(true);
                     runOnMainSync(this::keyboardTest);
                     previews();
                     until(()->activity.hasWindowFocus());
@@ -1210,6 +1275,7 @@ public final class NativeSmoke extends Instrumentation {
                         keyboardTest();
                     });
                     captureTerminal("fixture-left.png");
+                    directionPicker(true);
                     features();
                     toggleLayout("•••");
                     setScreen("•••",activity.getString(R.string.screen_system),false);

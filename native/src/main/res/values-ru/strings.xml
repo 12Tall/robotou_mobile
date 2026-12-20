@@ -115,6 +115,10 @@
     <string name="tabs">Вкладки</string>
     <string name="remote_terminal">Удалённый терминал</string>
     <string name="reconnect">Подключиться снова</string>
+    <string name="pad_up">Вверх</string>
+    <string name="pad_right">Вправо</string>
+    <string name="pad_down">Вниз</string>
+    <string name="pad_left">Влево</string>
     <string name="pad_hint">Ведите для перемещения или нажмите для выбора стрелки</string>
     <string name="new_connection">＋ Новое подключение</string>
     <string name="host_list">Серверы</string>

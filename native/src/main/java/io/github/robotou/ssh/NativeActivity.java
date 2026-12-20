@@ -879,8 +879,7 @@ public final class NativeActivity extends SshActivity {
         // Equal viewport weights keep the pad centered regardless of key order or locale.
         expand(row,strip(modifiers));
         String hint=getString(R.string.pad_hint);
-        Button pad=button("",()->new HandedDialog(this).setTitle(hint)
-            .setItems(DirectionPad.LABELS,(d,i)->{if(current==s)pane.key(DirectionPad.CODES[i],0);}).show());
+        Button pad=button("",()->DirectionPad.show(this,code->{if(current==s)pane.key(code,0);}));
         pad.setContentDescription(hint);pad.setBackground(new DirectionIcon());
         pad.setOnTouchListener(new DirectionPad(this,code->pane.key(code,0)));
         row.addView(pad,dp(48),dp(48));

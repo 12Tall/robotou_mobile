@@ -2,30 +2,62 @@ package io.github.robotou.ssh;
 
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
+import android.util.StateSet;
 
-/** Four rounded chevrons around a thumb rest. Brighten only the active direction. */
+/** The compact pad and its expanded keys share the same clockwise orientation. */
 final class DirectionIcon extends Drawable {
-    private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path chevron=new Path();
-    private int active=-1;
-    DirectionIcon(){
+    private static final int[] PRESSED={android.R.attr.state_pressed},FOCUSED={android.R.attr.state_focused};
+    private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG),light=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path arrow=new Path();
+    private final int key;
+    private int direction=-1;
+    private boolean pressed,focused;
+    DirectionIcon(){this(-1);}
+    DirectionIcon(int key){
+        this.key=key;
+        light.setShader(new RadialGradient(0,0,18,0x987de1bf,0x007de1bf,Shader.TileMode.CLAMP));
         ink.setStrokeCap(Paint.Cap.ROUND);
         ink.setStrokeJoin(Paint.Join.ROUND);
-        chevron.moveTo(-3.5f,-10);chevron.lineTo(0,-13.5f);chevron.lineTo(3.5f,-10);
+        if(key<0){
+            arrow.moveTo(-3.5f,-10);arrow.lineTo(0,-13.5f);arrow.lineTo(3.5f,-10);
+        }else{
+            arrow.moveTo(-8,-1);arrow.lineTo(0,-9);arrow.lineTo(8,-1);
+            arrow.moveTo(0,-9);arrow.lineTo(0,9);
+        }
     }
-    void point(int index){active=index;invalidateSelf();}
+    void point(int index){
+        if(direction==index)return;
+        direction=index;invalidateSelf();
+    }
+    @Override public boolean isStateful(){return true;}
+    @Override protected boolean onStateChange(int[] state){
+        boolean down=StateSet.stateSetMatches(PRESSED,state),focus=StateSet.stateSetMatches(FOCUSED,state);
+        if(pressed==down && focused==focus)return false;
+        pressed=down;focused=focus;invalidateSelf();return true;
+    }
     @Override public void draw(Canvas c){
         Rect b=getBounds();
         float scale=Math.min(b.width(),b.height())/48f;
         c.save();c.translate(b.exactCenterX(),b.exactCenterY());c.scale(scale,scale);
-        ink.setStyle(Paint.Style.FILL);ink.setColor(0xff263644);
+        ink.setStyle(Paint.Style.FILL);ink.setColor(focused?0xff395466:0xff263644);
         c.drawRoundRect(-20,-20,20,20,13,13,ink);
-        ink.setColor(NativeActivity.GREEN);c.drawCircle(0,0,3.2f,ink);
+        int active=key<0?direction:key;
+        if(pressed){
+            c.save();
+            if(active>=0){c.rotate(active*90);c.translate(0,-10);}
+            c.drawCircle(0,0,18,light);
+            c.restore();
+        }
+        if(key<0){
+            ink.setColor(NativeActivity.GREEN);c.drawCircle(0,0,pressed?4:3.2f,ink);
+        }
         ink.setStyle(Paint.Style.STROKE);ink.setStrokeWidth(2.1f);
         for(int i=0;i<4;i++){
-            int direction=switch(i){case 0->1;case 1->3;case 2->2;default->0;};
-            ink.setColor(active==direction?NativeActivity.GREEN:active<0?NativeActivity.INK:0xff79909f);
-            c.drawPath(chevron,ink);c.rotate(90);
+            if(key<0||key==i){
+                ink.setColor(!pressed||active<0?NativeActivity.INK:active==i?NativeActivity.GREEN:0xff79909f);
+                c.drawPath(arrow,ink);
+            }
+            c.rotate(90);
         }
         c.restore();
     }

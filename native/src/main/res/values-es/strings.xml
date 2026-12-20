@@ -115,6 +115,10 @@
     <string name="tabs">Pestañas</string>
     <string name="remote_terminal">Terminal remota</string>
     <string name="reconnect">Reconectar</string>
+    <string name="pad_up">Arriba</string>
+    <string name="pad_right">Derecha</string>
+    <string name="pad_down">Abajo</string>
+    <string name="pad_left">Izquierda</string>
     <string name="pad_hint">Arrastra para moverte o toca para elegir una flecha</string>
     <string name="new_connection">＋ Nueva conexión</string>
     <string name="host_list">Servidores</string>

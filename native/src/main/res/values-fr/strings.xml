@@ -115,6 +115,10 @@
     <string name="tabs">Onglets</string>
     <string name="remote_terminal">Terminal distant</string>
     <string name="reconnect">Reconnecter</string>
+    <string name="pad_up">Haut</string>
+    <string name="pad_right">Droite</string>
+    <string name="pad_down">Bas</string>
+    <string name="pad_left">Gauche</string>
     <string name="pad_hint">Glissez pour déplacer ou touchez pour choisir une flèche</string>
     <string name="new_connection">＋ Nouvelle connexion</string>
     <string name="host_list">Hôtes</string>

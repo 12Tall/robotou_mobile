@@ -115,6 +115,10 @@
     <string name="tabs">会话</string>
     <string name="remote_terminal">远程终端</string>
     <string name="reconnect">重新连接</string>
+    <string name="pad_up">向上</string>
+    <string name="pad_right">向右</string>
+    <string name="pad_down">向下</string>
+    <string name="pad_left">向左</string>
     <string name="pad_hint">拖动发送方向键，轻点选择方向</string>
     <string name="new_connection">＋ 新建连接</string>
     <string name="host_list">主机列表</string>
