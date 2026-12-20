@@ -50,7 +50,8 @@ public final class NativeActivity extends SshActivity {
     private final List<Tab> records=new ArrayList<>();
     private SharedPreferences store;
     private FrameLayout root;
-    private LinearLayout listing;
+    private HomeRows listing;
+    private SideRows sideRows;
     private EditText filter;
     private TextView status,heading;
     private LinearLayout keyboard;
@@ -60,6 +61,7 @@ public final class NativeActivity extends SshActivity {
     private RemoteTree tree;
     private RemoteBrowser browser;
     private ContentPreview preview;
+    private SshClipboard clipboard;
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
     private Updates updates;
@@ -153,11 +155,11 @@ public final class NativeActivity extends SshActivity {
     }
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     void ask(String title,String note,Runnable yes){
-        new AlertDialog.Builder(this).setTitle(title).setMessage(note).setNegativeButton(android.R.string.cancel,null)
+        new HandedDialog(this).setTitle(title).setMessage(note).setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(android.R.string.ok,(d,w)->yes.run()).show();
     }
     void menu(String title,String[] labels,Runnable... steps){
-        new AlertDialog.Builder(this).setTitle(title).setItems(labels,(d,i)->steps[i].run()).show();
+        new HandedDialog(this).setTitle(title).setItems(labels,(d,i)->steps[i].run()).show();
     }
     EditText input(String hint,String value,int kind){
         EditText f=new EditText(this);
@@ -168,6 +170,7 @@ public final class NativeActivity extends SshActivity {
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
     }
     private void retirePane(){
+        if(clipboard!=null){clipboard.close();clipboard=null;}
         closePreview();
         clearSide();
         sidebar=sideContent=null;sideToggle=sessionTab=fileTab=null;
@@ -212,12 +215,20 @@ public final class NativeActivity extends SshActivity {
         header.addView(add);
         body.addView(header);
         if(phone()){
-            Button remote=button(getString(R.string.bt_title),()->startActivity(
-                    new android.content.Intent(this,BluetoothInputActivity.class)));
-            remote.setTextColor(GREEN);remote.setBackground(fill(CARD));
-            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(MATCH_PARENT,dp(46));
-            params.topMargin=dp(10);
-            body.addView(remote,params);
+            LinearLayout tools=controls();
+            Button remote=button(getString(R.string.bt_title),()->bluetooth(false));
+            Button game=button(getString(R.string.bt_game),()->bluetooth(true));
+            Button clip=button(getString(R.string.bt_clip),this::clipboardHosts);
+            for(Button b:new Button[]{remote,game,clip}){
+                b.setTextColor(GREEN);b.setBackground(fill(CARD));b.setMaxLines(2);b.setPadding(dp(3),0,dp(3),0);
+                b.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+                LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(44),b==remote?1.65f:1);
+                p.setMargins(dp(2),0,dp(2),0);
+                tools.addView(b,p);
+            }
+            LinearLayout.LayoutParams row=new LinearLayout.LayoutParams(MATCH_PARENT,dp(44));
+            row.topMargin=dp(8);
+            body.addView(tools,row);
         }
         updates.attach(body);
         filter=input(getString(R.string.search_hosts),"",InputType.TYPE_CLASS_TEXT);
@@ -228,50 +239,102 @@ public final class NativeActivity extends SshActivity {
             public void afterTextChanged(Editable s){render();}
         });
         body.addView(filter);
-        ScrollView scroll=new ScrollView(this);
-        listing=box(false);scroll.addView(listing);expand(body,scroll);
+        if(hosts.isEmpty()){
+            ScrollView scroll=new ScrollView(this);
+            LinearLayout empty=box(false);
+            TextView mark=text("❯_",42,GREEN);mark.setTypeface(Typeface.MONOSPACE);
+            mark.setPadding(dp(10),dp(68),0,dp(14));empty.addView(mark);
+            empty.addView(text(getString(R.string.first_host),23,INK));
+            empty.addView(text(getString(R.string.first_host_hint),15,MUTE));
+            empty.addView(button(getString(R.string.add_host),()->edit(null)));
+            scroll.addView(empty);expand(body,scroll);listing=null;
+        }else{
+            ListView list=new ListView(this);
+            list.setDivider(null);list.setDividerHeight(dp(8));list.setItemsCanFocus(true);
+            listing=new HomeRows();
+            list.setAdapter(listing);expand(body,list);
+        }
         root.addView(body);render();
     }
-    private void section(String label){
-        TextView v=text(label,14,MUTE);v.setPadding(dp(8),dp(22),0,dp(10));listing.addView(v);
+    // Keep only visible cards inflated. The tag and both actions change together on reuse.
+    private final class HomeCard {
+        final LinearLayout line=controls(),caption=box(false);
+        final TextView top=text("",17,INK),summary=text("",13,MUTE);
+        final Button dots=button("•••",this::more);
+        HomeCard(){
+            line.setTag(this);line.setBackground(fill(CARD));line.setPadding(dp(5),dp(6),0,dp(6));
+            top.setTypeface(Typeface.DEFAULT_BOLD);top.setMaxLines(2);summary.setMaxLines(2);
+            caption.addView(top);caption.addView(summary);caption.setFocusable(true);
+            caption.setOnClickListener(v->{
+                if(v.getTag() instanceof Tab tab)open(tab);
+                else start((JSONObject)v.getTag());
+            });
+            caption.setOnLongClickListener(v->{more();return true;});
+            expand(line,caption);line.addView(dots);
+        }
+        void more(){
+            if(caption.getTag() instanceof Tab tab)sessionMenu(tab);
+            else hostMenu((JSONObject)caption.getTag());
+        }
+        void bind(Object item){
+            caption.setTag(item);dots.setTag(item);
+            String name,detail;
+            if(item instanceof Tab tab){
+                name=tab.label();
+                detail=badge(tab)+(tab.unread?"● ":"")+stateLabel(tab)+" · "+address(tab.host);
+            }else{
+                JSONObject h=(JSONObject)item;
+                name=title(h);detail=address(h)+" · "+h.optString("mode");
+            }
+            top.setTextColor(item instanceof Tab tab&&"online".equals(tab.state)?GREEN:INK);
+            if(!name.contentEquals(top.getText())){
+                top.setText(name);dots.setContentDescription(getString(R.string.actions_for,name));
+            }
+            if(!detail.contentEquals(summary.getText()))summary.setText(detail);
+        }
     }
-    private void row(Object item,String name,String detail,boolean online,Runnable open,Runnable more){
-        LinearLayout line=controls(),caption=box(false);
-        line.setBackground(fill(CARD));line.setPadding(dp(5),dp(6),0,dp(6));
-        TextView top=text(name,17,online?GREEN:INK);top.setTypeface(Typeface.DEFAULT_BOLD);
-        top.setMaxLines(2);caption.addView(top);
-        TextView summary=text(detail,13,MUTE);summary.setMaxLines(2);caption.addView(summary);
-        caption.setTag(item);caption.setFocusable(true);caption.setOnClickListener(v->open.run());
-        caption.setOnLongClickListener(v->{more.run();return true;});
-        expand(line,caption);
-        Button dots=button("•••",more);dots.setContentDescription(getString(R.string.actions_for,name));line.addView(dots);
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT);lp.bottomMargin=dp(8);
-        listing.addView(line,lp);
+    private final class HomeRows extends BaseAdapter {
+        final List<Object> items=new ArrayList<>();
+        @Override public int getCount(){return items.size();}
+        @Override public Object getItem(int i){return items.get(i);}
+        @Override public long getItemId(int i){return i;}
+        @Override public int getViewTypeCount(){return 3;}
+        @Override public int getItemViewType(int i){
+            return items.get(i) instanceof Integer id?(id==R.string.clear_search?2:1):0;
+        }
+        @Override public boolean areAllItemsEnabled(){return false;}
+        @Override public boolean isEnabled(int i){return getItemViewType(i)!=1;}
+        @Override public View getView(int i,View recycled,ViewGroup parent){
+            if(items.get(i) instanceof Integer id){
+                if(id==R.string.clear_search)
+                    return recycled==null?button(getString(id),()->filter.setText("")):recycled;
+                TextView label=recycled==null?text("",14,MUTE):(TextView)recycled;
+                label.setPadding(dp(8),dp(14),0,dp(2));label.setText(id);
+                return label;
+            }
+            HomeCard card=recycled==null?new HomeCard():(HomeCard)recycled.getTag();
+            card.bind(items.get(i));
+            return card.line;
+        }
     }
     private void render(){
-        if(current!=null)return;
-        listing.removeAllViews();
-        if(hosts.isEmpty()){
-            TextView mark=text("❯_",42,GREEN);mark.setTypeface(Typeface.MONOSPACE);
-            mark.setPadding(dp(10),dp(68),0,dp(14));listing.addView(mark);
-            listing.addView(text(getString(R.string.first_host),23,INK));
-            listing.addView(text(getString(R.string.first_host_hint),15,MUTE));
-            listing.addView(button(getString(R.string.add_host),()->edit(null)));return;
-        }
+        if(current!=null||listing==null)return;
+        List<Object> items=listing.items;
+        items.clear();
         String q=filter.getText().toString().trim().toLowerCase(Locale.ROOT);
-        boolean first=true;
         for(Tab s:records){
-            if(!(s.label()+address(s.host)).toLowerCase(Locale.ROOT).contains(q))continue;
-            if(first){section(getString(R.string.sessions));first=false;}
-            row(s,s.label(),badge(s)+(s.unread?"● ":"")+stateLabel(s)+" · "+address(s.host),s.state.equals("online"),()->open(s),()->sessionMenu(s));
+            if(!q.isEmpty()&&!(s.label()+address(s.host)).toLowerCase(Locale.ROOT).contains(q))continue;
+            if(items.isEmpty())items.add(R.string.sessions);
+            items.add(s);
         }
-        first=true;
+        int sessions=items.size();
         for(JSONObject h:hosts){
-            if(!(title(h)+address(h)).toLowerCase(Locale.ROOT).contains(q))continue;
-            if(first){section(getString(R.string.saved_hosts));first=false;}
-            row(h,title(h),address(h)+" · "+h.optString("mode"),false,()->start(h),()->hostMenu(h));
+            if(!q.isEmpty()&&!(title(h)+address(h)).toLowerCase(Locale.ROOT).contains(q))continue;
+            if(items.size()==sessions)items.add(R.string.saved_hosts);
+            items.add(h);
         }
-        if(listing.getChildCount()==0)listing.addView(button(getString(R.string.clear_search),()->filter.setText("")));
+        if(items.isEmpty())items.add(R.string.clear_search);
+        listing.notifyDataSetChanged();
     }
     private final Handler reconnects=new Handler(Looper.getMainLooper());
     private ConnectivityManager connectivity;
@@ -310,6 +373,7 @@ public final class NativeActivity extends SshActivity {
         super.onPause();
     }
     @Override protected void onStop(){
+        if(clipboard!=null){clipboard.close();clipboard=null;}
         closePreview();
         foreground=false;
         for(Tab tab:records)stopLabels(tab);
@@ -374,7 +438,7 @@ public final class NativeActivity extends SshActivity {
     private void alertSettings(){
         String[] keys={"alerts","vibrate"};
         boolean[] flags={store.getBoolean(keys[0],true),store.getBoolean(keys[1],true)};
-        new AlertDialog.Builder(this).setTitle(getString(R.string.activity_alerts))
+        new HandedDialog(this).setTitle(getString(R.string.activity_alerts))
             .setMultiChoiceItems(new String[]{getString(R.string.session_icons),getString(R.string.short_vibration)},flags,(d,i,on)->flags[i]=on)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(getString(R.string.save),(d,w)->{
@@ -440,7 +504,7 @@ public final class NativeActivity extends SshActivity {
                     :getString(R.string.device_key_inactive))
                     +"\n\n"+getString(R.string.device_key_clear_warning);
         }
-        AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle(kind+" · "+title(h))
+        AlertDialog.Builder b=new HandedDialog(this).setTitle(kind+" · "+title(h))
             .setMessage(address(h)+"\n\n"+note).setNegativeButton(android.R.string.cancel,null);
         if(enabled)b.setNeutralButton(getString(R.string.original_login),(d,w)->{
             credentials.selectDeviceKey(profile,credentials.revision(profile),null);
@@ -505,7 +569,7 @@ public final class NativeActivity extends SshActivity {
             body.addView(text(getString(R.string.device_key_priority),13,MUTE));
         if(credentials.has(h.optString("id"))||credentials.hasDeviceKey(h.optString("id")))
             body.addView(text(getString(R.string.clear_on_change),13,MUTE));
-        AlertDialog d=new AlertDialog.Builder(this).setTitle(previous==null?getString(R.string.add_host):getString(R.string.edit_host))
+        AlertDialog d=new HandedDialog(this).setTitle(previous==null?getString(R.string.add_host):getString(R.string.edit_host))
             .setView(scroll).setNegativeButton(android.R.string.cancel,null).setPositiveButton(getString(R.string.save),null).create();
         d.show();
         Button commit=d.getButton(AlertDialog.BUTTON_POSITIVE);
@@ -618,7 +682,7 @@ public final class NativeActivity extends SshActivity {
         if(current!=s||s.buffer==null)return;
         List<String> targets=s.buffer.recentTargets();
         if(targets.isEmpty()){toast(getString(R.string.preview_empty));return;}
-        new AlertDialog.Builder(this).setTitle(R.string.preview_list)
+        new HandedDialog(this).setTitle(R.string.preview_list)
                 .setItems(targets.toArray(new String[0]),(d,i)->showPreview(s,targets.get(i),false))
                 .setNegativeButton(android.R.string.cancel,null).show();
     }
@@ -627,7 +691,7 @@ public final class NativeActivity extends SshActivity {
         TextView view=text(s.buffer.text(),14,INK);
         view.setMaxLines(Integer.MAX_VALUE);view.setEllipsize(null);view.setTextIsSelectable(true);view.setTypeface(Typeface.MONOSPACE);
         ScrollView scroll=new ScrollView(this);scroll.addView(view);
-        new AlertDialog.Builder(this).setTitle(getString(R.string.select_text)).setView(scroll)
+        new HandedDialog(this).setTitle(getString(R.string.select_text)).setView(scroll)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(getString(R.string.copy_all),(d,w)->{
                 String data=view.getText().toString();
                 if(data.length()>65536){toast(getString(R.string.smaller_range));return;}
@@ -700,6 +764,7 @@ public final class NativeActivity extends SshActivity {
         updateSide();
     }
     private void clearSide(){
+        sideRows=null;
         if(tree!=null){tree.close();tree=null;}
         if(sideContent!=null)sideContent.removeAllViews();
     }
@@ -725,19 +790,39 @@ public final class NativeActivity extends SshActivity {
             else sideContent.addView(text(getString(R.string.connect_first),14,MUTE));
             return;
         }
-        clearSide();
-        ScrollView scroll=new ScrollView(this);
-        LinearLayout rows=box(false);scroll.addView(rows);expand(sideContent,scroll);
-        for(Tab tab:records){
+        if(sideRows==null){
+            clearSide();
+            ListView list=new ListView(this);
+            list.setDivider(null);list.setItemsCanFocus(true);
+            sideRows=new SideRows();list.setAdapter(sideRows);expand(sideContent,list);
+        }
+        sideRows.items.clear();sideRows.items.addAll(records);
+        sideRows.notifyDataSetChanged();
+    }
+    private final class SideRows extends BaseAdapter {
+        final List<Tab> items=new ArrayList<>();
+        @Override public int getCount(){return items.size();}
+        @Override public Tab getItem(int i){return items.get(i);}
+        @Override public long getItemId(int i){return i;}
+        @Override public View getView(int i,View recycled,ViewGroup parent){
+            Tab tab=items.get(i);
+            TextView label=(TextView)recycled;
+            if(label==null){
+                label=text("",14,INK);
+                label.setMaxLines(2);label.setMinHeight(dp(52));label.setGravity(Gravity.CENTER_VERTICAL);
+                label.setFocusable(true);
+                label.setOnClickListener(v->open((Tab)v.getTag()));
+                label.setOnLongClickListener(v->{sessionMenu((Tab)v.getTag());return true;});
+            }
             String symbol=tab==current?"✓ ":tab.unread?"● ":"";
-            TextView label=text(symbol+badge(tab)+tab.label()+"\n"+stateLabel(tab)+" · "+address(tab.host),
-                    14,tab==current?GREEN:INK);
-            label.setMaxLines(2);label.setMinHeight(dp(52));label.setGravity(Gravity.CENTER_VERTICAL);
-            label.setFocusable(true);label.setSelected(tab==current);
-            if(tab==current)label.setBackground(fill(BG));
-            label.setOnClickListener(v->open(tab));
-            label.setOnLongClickListener(v->{sessionMenu(tab);return true;});
-            rows.addView(label);
+            String value=symbol+badge(tab)+tab.label()+"\n"+stateLabel(tab)+" · "+address(tab.host);
+            if(!value.contentEquals(label.getText()))label.setText(value);
+            label.setTag(tab);label.setTextColor(tab==current?GREEN:INK);
+            if(label.isSelected()!=(tab==current)){
+                label.setSelected(tab==current);
+                label.setBackground(tab==current?fill(BG):null);
+            }
+            return label;
         }
     }
     private Button character(String value){
@@ -790,7 +875,7 @@ public final class NativeActivity extends SshActivity {
         // Equal viewport weights keep the pad centered regardless of key order or locale.
         expand(row,strip(modifiers));
         String hint=getString(R.string.pad_hint);
-        Button pad=button("",()->new AlertDialog.Builder(this).setTitle(hint)
+        Button pad=button("",()->new HandedDialog(this).setTitle(hint)
             .setItems(DirectionPad.LABELS,(d,i)->{if(current==s)pane.key(DirectionPad.CODES[i],0);}).show());
         pad.setContentDescription(hint);pad.setBackground(new DirectionIcon());
         pad.setOnTouchListener(new DirectionPad(this,code->pane.key(code,0)));
@@ -827,19 +912,19 @@ public final class NativeActivity extends SshActivity {
             Tab s=list.get(i);
             labels[i+2]=badge(s)+(s==current?"✓ ":s.unread?"● ":"")+s.label()+" · "+stateLabel(s)+"\n"+address(s.host);
         }
-        new AlertDialog.Builder(this).setItems(labels,(d,i)->{
+        new HandedDialog(this).setItems(labels,(d,i)->{
             if(i==0){
                 String[] names=new String[hosts.size()+1];
                 names[0]=getString(R.string.add_host_action);
                 for(int j=0;j<hosts.size();j++)names[j+1]=title(hosts.get(j))+"\n"+address(hosts.get(j));
-                new AlertDialog.Builder(this).setItems(names,(x,j)->{if(j==0)edit(null);else start(hosts.get(j-1));}).show();
+                new HandedDialog(this).setItems(names,(x,j)->{if(j==0)edit(null);else start(hosts.get(j-1));}).show();
             }else if(i==1)home();
             else open(list.get(i-2));
         }).show();
     }
     void prompt(String label,String hint,String initial,java.util.function.Predicate<String> submit){
         EditText field=input(hint,initial,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        AlertDialog d=new AlertDialog.Builder(this).setTitle(label).setView(field)
+        AlertDialog d=new HandedDialog(this).setTitle(label).setView(field)
                 .setNegativeButton(android.R.string.cancel,null).setPositiveButton(getString(R.string.save),null).show();
         Button ok=d.getButton(AlertDialog.BUTTON_POSITIVE);
         ok.setOnClickListener(v->{
@@ -855,6 +940,29 @@ public final class NativeActivity extends SshActivity {
         });
         field.requestFocus();field.selectAll();
     }
+    @Override protected String localSessionName(String id,String remote){
+        Tab tab=find(id);
+        return tab==null?null:savedName(records,tab,remote);
+    }
+    static String savedName(List<Tab> records,Tab tab,String remote){
+        String cached=null;
+        for(Tab other:records){
+            if(other.host!=tab.host||!ROBOTOU.equals(other.mode)||!other.remote.equals(remote))continue;
+            if("online".equals(other.state))return other.alias;
+            if(!other.alias.isEmpty())cached=other.alias;
+        }
+        return cached;
+    }
+    @Override protected void sessionSelected(String id,String remote,String alias){
+        Tab tab=find(id);
+        if(tab!=null&&alias!=null)tab.alias=alias;
+        super.sessionSelected(id,remote,alias);
+    }
+    private void setSharedName(Tab tab,String name){
+        for(Tab other:records)if(other.host==tab.host&&ROBOTOU.equals(other.mode)&&other.remote.equals(tab.remote))
+            other.alias=name;
+        save();update();
+    }
     private void stopLabels(Tab s){
         if(s.labels!=null)s.labels.stop();
         s.labels=null;
@@ -868,7 +976,7 @@ public final class NativeActivity extends SshActivity {
         s.labels=watch;
         watch.watch(ssh.onlineSession(),s.remote,name->runOnUiThread(()->{
             if(s.labels==watch&&connection(s.id)==ssh&&trusted(ssh)&&!name.equals(s.alias)){
-                s.alias=name;save();update();
+                setSharedName(s,name);
             }
         }),()->runOnUiThread(()->{
             if(s.labels!=watch)return;
@@ -899,7 +1007,7 @@ public final class NativeActivity extends SshActivity {
                     s.savingLabel=false;
                     if(isDestroyed()||!records.contains(s))return;
                     if(success&&remote.equals(s.remote)){
-                        s.alias=name;save();update();
+                        setSharedName(s,name);
                     }else toast(getString(R.string.label_failed));
                     watchLabel(s);
                 });
@@ -909,6 +1017,27 @@ public final class NativeActivity extends SshActivity {
     }
     boolean matches(Tab s,SshConnection ssh){
         return !isFinishing()&&!isDestroyed()&&current==s&&"online".equals(s.state)&&connection(s.id)==ssh&&trusted(ssh);
+    }
+    private void bluetooth(boolean game){
+        startActivity(new android.content.Intent(this,BluetoothInputActivity.class).putExtra("game",game));
+    }
+    private void clipboardHosts(){
+        List<Tab> online=new ArrayList<>();
+        List<String> names=new ArrayList<>();
+        names.add(getString(R.string.bt_title)+" · "+getString(R.string.bt_clip));
+        for(Tab tab:records)if("online".equals(tab.state)){
+            online.add(tab);
+            names.add("SSH · "+address(tab.host)+" · "+tab.label());
+        }
+        new HandedDialog(this).setTitle(R.string.bt_clip).setItems(names.toArray(new String[0]),
+            (d,i)->{if(i==0)bluetooth(false);else clipboard(online.get(i-1));}).show();
+    }
+    private void clipboard(Tab s){
+        if(current!=s)open(s);
+        SshConnection ssh=connection(s.id);
+        if(!matches(s,ssh)){toast(getString(R.string.connect_first));return;}
+        if(clipboard!=null)clipboard.close();
+        clipboard=new SshClipboard(this,s,ssh);
     }
     private void hostInfo(Tab s){
         if(current!=s)open(s);
@@ -971,7 +1100,7 @@ public final class NativeActivity extends SshActivity {
                                 && credentials.selectDeviceKey(profile,version,verified);
                         String message=ok?getString(R.string.key_verified)+"\n"+verified
                                 :getString(R.string.key_unverified);
-                        new AlertDialog.Builder(this).setTitle(target).setMessage(message)
+                        new HandedDialog(this).setTitle(target).setMessage(message)
                                 .setPositiveButton(android.R.string.ok,null).show();
                     });
                 }
@@ -984,7 +1113,7 @@ public final class NativeActivity extends SshActivity {
         String[] choices={getString(R.string.scroll_auto),
                 getString(R.string.scroll_local),
                 getString(R.string.scroll_remote)};
-        new AlertDialog.Builder(this).setTitle(getString(R.string.scroll_title))
+        new HandedDialog(this).setTitle(getString(R.string.scroll_title))
             .setSingleChoiceItems(choices,view.scrollMode().ordinal(),(d,i)->{
                 if(pane==view)view.scrollMode(TerminalPane.ScrollMode.values()[i]);
                 d.dismiss();
@@ -1002,7 +1131,7 @@ public final class NativeActivity extends SshActivity {
         PasswordInput input=new PasswordInput(this,R.string.terminal_password);
         TextView note=text(getString(R.string.password_warning),14,MUTE);
         input.addView(note,0);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(getString(R.string.terminal_password)+" · "+s.label())
+        AlertDialog dialog=new HandedDialog(this).setTitle(getString(R.string.terminal_password)+" · "+s.label())
                 .setMessage(address(s.host)).setView(input).setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(getString(R.string.send_password),null).create();
         input.show(dialog);
@@ -1044,7 +1173,7 @@ public final class NativeActivity extends SshActivity {
             :getString(R.string.close_ssh_warning);
         String identity=s.label()+"\n"+address(s.host)+"\n"+s.mode+"  "+name;
         if(!live)effect+="\n"+getString(R.string.shutdown_login);
-        AlertDialog prompt=new AlertDialog.Builder(this).setTitle(endLabel()).setMessage(identity+"\n\n"+effect)
+        AlertDialog prompt=new HandedDialog(this).setTitle(endLabel()).setMessage(identity+"\n\n"+effect)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(endLabel(),null).show();
         Button confirm=prompt.getButton(AlertDialog.BUTTON_POSITIVE);
         confirm.setOnClickListener(v->{
@@ -1091,31 +1220,47 @@ public final class NativeActivity extends SshActivity {
         if(current==s)home();else update();
         toast(getString(R.string.shutdown_complete));
     }
+    private void sessionSettings(Tab s){
+        menu(getString(R.string.settings),new String[]{
+            getString(R.string.scroll_title),getString(R.string.arrange_keys),HandedRow.label(this),
+            getString(R.string.screen_awake),getString(R.string.help)},
+            ()->scrolling(s),this::arrange,()->HandedRow.toggle(this),awake::show,this::help);
+    }
+    private void sessionManagement(Tab s){
+        menu(s.label()+"\n"+address(s.host),new String[]{
+            getString(R.string.host_info),getString(R.string.terminal_password),copyIdLabel(),endLabel()},
+            ()->hostInfo(s),()->terminalPassword(s),()->confirmDeviceKey(s),()->confirmEnd(s));
+    }
     private void sessionMenu(Tab s){
         if(s.ending!=null){toast(stateLabel(s));return;}
-        String name=remoteName(s);
-        String info=address(s.host)+(name.isEmpty()?"":"\n"+name);
-        String rename=getString(R.string.rename_session),help=getString(R.string.help);
-        if(s.active()&&!s.waiting()){
+        String title=s.label()+"\n"+address(s.host);
+        String rename=getString(R.string.rename_session);
+        if(s.waiting()){
+            menu(title,new String[]{getString(R.string.stop_retry),rename,endLabel()},
+                    ()->stopRetry(s),()->rename(s),()->confirmEnd(s));
+        }else if(!s.active()){
+            String forget=getString(R.string.remove_record),connect=getString(R.string.connect);
+            if(s.started&&s.persistent())
+                menu(title,new String[]{connect,rename,endLabel(),forget},
+                    ()->open(s),()->rename(s),()->confirmEnd(s),()->forgetRecord(s));
+            else menu(title,new String[]{connect,rename,forget},()->open(s),()->rename(s),()->forgetRecord(s));
+        }else{
             String detach=getString(R.string.disconnect);
             Runnable disconnect=()->ask(detach,
                 s.persistent()?getString(R.string.disconnect_persistent):getString(R.string.disconnect_ssh),
                 ()->detach(s));
-            String open=getString(R.string.open);
-            if("online".equals(s.state))
-                menu(info,new String[]{open,rename,getString(R.string.scroll_title),getString(R.string.preview_list),getString(R.string.remote_files),getString(R.string.host_info),
-                    getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.terminal_password),copyIdLabel(),detach,endLabel(),help},()->open(s),()->rename(s),()->scrolling(s),()->previewList(s),()->files(s,null),
-                    ()->hostInfo(s),this::arrange,()->HandedRow.toggle(this),awake::show,()->terminalPassword(s),()->confirmDeviceKey(s),disconnect,()->confirmEnd(s),this::help);
-            else menu(info,new String[]{open,rename,detach,help},()->open(s),()->rename(s),disconnect,this::help);
-        }else if(s.waiting()){
-            menu(info,new String[]{getString(R.string.stop_retry),rename,endLabel(),help},
-                    ()->stopRetry(s),()->rename(s),()->confirmEnd(s),this::help);
-        }else{
-            String forget=getString(R.string.remove_record),connect=getString(R.string.connect);
-            if(s.started&&s.persistent())
-                menu(info,new String[]{connect,rename,endLabel(),forget,help},
-                    ()->open(s),()->rename(s),()->confirmEnd(s),()->forgetRecord(s),this::help);
-            else menu(info,new String[]{connect,rename,forget,help},()->open(s),()->rename(s),()->forgetRecord(s),this::help);
+            if(!"online".equals(s.state)){
+                if(s==current)menu(title,new String[]{rename,detach},()->rename(s),disconnect);
+                else menu(title,new String[]{getString(R.string.open),rename,detach},()->open(s),()->rename(s),disconnect);
+                return;
+            }
+            // A session row needs Open. The active terminal already has the session open.
+            boolean here=s==current;
+            menu(title,new String[]{
+                getString(here?R.string.preview_list:R.string.open),getString(R.string.remote_files),
+                getString(R.string.bt_clip),rename,getString(R.string.settings),getString(R.string.session_manage),detach},
+                here?()->previewList(s):()->open(s),()->files(s,null),()->clipboard(s),()->rename(s),
+                ()->sessionSettings(s),()->sessionManagement(s),disconnect);
         }
     }
     void detach(Tab s){
@@ -1207,13 +1352,13 @@ public final class NativeActivity extends SshActivity {
                 "wcwidth-LICENSE.txt","jsch-LICENSE.txt","JZlib-LICENSE.txt","jBCrypt-LICENSE.txt","bc-LICENSE.txt"};
         String[] titles={"NOTICE · robotou Mobile","Termux v0.118.3","GPL-3.0-only","Apache-2.0",
                 "wcwidth","JSch 2.28.9","JZlib","jBCrypt","Bouncy Castle 1.83"};
-        new AlertDialog.Builder(this).setTitle(R.string.licenses).setItems(titles,(dialog,i)->{
+        new HandedDialog(this).setTitle(R.string.licenses).setItems(titles,(dialog,i)->{
             try(var reader=new java.io.InputStreamReader(getAssets().open(files[i]),java.nio.charset.StandardCharsets.UTF_8)){
                 StringBuilder content=new StringBuilder();
                 char[] buffer=new char[4096];
                 int n;
                 while((n=reader.read(buffer))!=-1)content.append(buffer,0,n);
-                AlertDialog notice=new AlertDialog.Builder(this).setTitle(titles[i]).setMessage(content.toString())
+                AlertDialog notice=new HandedDialog(this).setTitle(titles[i]).setMessage(content.toString())
                         .setNegativeButton(android.R.string.ok,null).show();
                 TextView message=notice.findViewById(android.R.id.message);
                 message.setTextIsSelectable(true);
@@ -1228,7 +1373,7 @@ public final class NativeActivity extends SshActivity {
         try{
             startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url)));
         }catch(android.content.ActivityNotFoundException missing){
-            new AlertDialog.Builder(this).setMessage(url).setPositiveButton(android.R.string.ok,null).show();
+            new HandedDialog(this).setMessage(url).setPositiveButton(android.R.string.ok,null).show();
         }
     }
     private void support(){
@@ -1240,7 +1385,8 @@ public final class NativeActivity extends SshActivity {
         RadioButton alipay=new RadioButton(this),paypal=new RadioButton(this);
         alipay.setId(View.generateViewId());paypal.setId(View.generateViewId());
         alipay.setText(R.string.alipay);paypal.setText(R.string.paypal);
-        expand(methods,paypal);expand(methods,alipay);
+        if(HandedRow.enabled(this)){expand(methods,alipay);expand(methods,paypal);}
+        else{expand(methods,paypal);expand(methods,alipay);}
         content.addView(methods);
         ImageView code=new ImageView(this);
         code.setAdjustViewBounds(true);
@@ -1256,13 +1402,13 @@ public final class NativeActivity extends SshActivity {
         });
         methods.check(paypal.getId());
         ScrollView scroll=new ScrollView(this);scroll.addView(content);
-        new AlertDialog.Builder(this).setTitle(R.string.support_title)
+        new HandedDialog(this).setTitle(R.string.support_title)
             .setView(scroll)
             .setNegativeButton(android.R.string.ok,null).show();
     }
     private void help(){
         String body=getString(R.string.help_body);
-        new AlertDialog.Builder(this).setTitle("robotou · "+BuildConfig.VERSION_NAME).setMessage(body)
+        new HandedDialog(this).setTitle("robotou · "+BuildConfig.VERSION_NAME).setMessage(body)
             .setNeutralButton(R.string.support_title,(d,w)->support())
             .setPositiveButton(android.R.string.ok,null).show();
     }

@@ -216,4 +216,22 @@
     <string name="shared_name">SSH アカウントで名前を共有</string>
     <string name="local_name">この端末のみ名前を変更</string>
     <string name="label_failed">共有名を保存できません</string>
+    <string name="bt_idle">Bluetooth 入力オフ</string>
+    <string name="bt_role">Android は外付け Bluetooth キーボードとマウスを一時停止します。音声設定とペアリングは変更しません。■ または画面を閉じて終了します。</string>
+    <string name="bt_stop">Bluetooth 入力を停止</string>
+    <string name="bt_game">ゲームパッド</string>
+    <string name="bt_symbols">記号</string>
+    <string name="bt_single">接続失敗。1 台のみ対応の場合は前の接続を切ってください。</string>
+    <string name="bt_clip">クリップボード</string>
+    <string name="clip_offer">Bluetooth でテキストを送受信しますか？ Windows / macOS または Linux に任意の補助ツールを導入できます。キーボード、マウス、パッドには不要です。手順はクリップボードから確認できます。</string>
+    <string name="clip_guide">導入手順</string>
+    <string name="clip_type">US 配列で入力</string>
+    <string name="clip_ascii">1 行で印字可能な ASCII 512 文字まで。日本語や改行には補助ツールまたは SSH を使用してください。</string>
+    <string name="clip_service">Bluetooth 補助ツール · Windows / Linux / macOS</string>
+    <string name="clip_push">PC に送信</string>
+    <string name="clip_pull">PC から受信</string>
+    <string name="clip_invalid">空でない UTF-8 テキスト、最大 64 KiB。</string>
+    <string name="clip_wait">PC で補助ツールを起動し、90 秒以内に確認してください。</string>
+    <string name="clip_error">失敗またはキャンセル。クリップボード、接続、文字数を確認してください。</string>
+    <string name="session_manage">セッション管理</string>
 </resources>

@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.6.0 prerelease](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.6.0) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.7.0 prerelease](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.0) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · Version 0.6.0 adds terminal previews, Bluetooth input, shared session names, left-handed mode and a screen timer. On 0.5.0 or 0.5.1, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.6.0.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.7.0 improves CLI previews, scrolling and session selection and adds a gamepad and cross-device clipboard. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.7.0.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -20,35 +20,43 @@ Buy the author a coffee. Thank you!
 
 Stars and [issue reports](https://github.com/12Tall/robotou_mobile/issues) are welcome. Include steps to reproduce, device model and OS version. Remove account details, hostnames, keys and private terminal output.
 
-## 0.6.0 · Terminal previews, left-handed mode, screen timeout, Bluetooth input and shared names
+## 0.7.0 · CLI previews, sessions, Bluetooth input and clipboard
 
 Bluetooth input requires HID Device support. Pairing a physical phone with a computer still needs testing.
 
 ### Terminal links, images and files
 
-Tap a visible URL or remote path, check the full address and choose **Preview** or **Copy**. In an online session, **••• → Links and files** lists up to 50 distinct targets from the last 500 rows. Use this menu when a CLI handles mouse clicks. Long press still selects text.
+Tap a visible URL or remote path, check the full address and choose **Preview** or **Copy**. In an online session, **••• → Links and files** lists up to 50 distinct targets from the last 500 rows. Even in mouse mode, tapping a URL or OSC 8 text link shows the destination first. Other clicks go to the CLI. Long press still selects text.
 
-- HTTPS previews show page titles, direct images or UTF-8 text. HTTP links can be copied or opened externally. Previews never follow redirects automatically or execute page scripts.
+- HTTPS previews show page titles and descriptions, direct images or UTF-8 text. HTTP links can be copied or opened externally. For HTTPS redirects, tap the new address next to the arrow and confirm the preview again. The app never runs page scripts.
 - Common image, document and source paths such as `/tmp/plot.png` and `~/report.md` use the current SFTP connection. Quote paths containing spaces. The `~/` prefix refers to the SFTP home directory. You can also choose **Preview** in the file browser or tablet file tree.
-- Pinch, double-tap or drag images. The image limit is 6 MiB. Large images may be downsampled or rejected. The text limit is 128 KiB. Markdown and code appear as plain text. Detection uses visible addresses and does not decode inline graphics protocols.
+- Pinch, double-tap or drag images. The image limit is 6 MiB. Large images may be downsampled or rejected. The text limit is 128 KiB. Markdown and code appear as plain text. Inline graphics protocols are unsupported.
 - Your phone contacts the destination directly when you request a web preview. Check links for temporary tokens before opening or copying them.
 
 ### Left-handed mode and screen timeout
 
-Open **⚙** on the hosts screen, **•••** in an online session or **?** on the Bluetooth input screen. Changes take effect immediately. Each edition remembers its own settings on the device.
+Open **⚙** on the hosts screen, **••• → Settings** in an online session or **?** on the Bluetooth input screen. Changes take effect immediately. Each edition remembers its own settings on the device.
 
-- **Left-handed mode** moves host and session actions, customizable shortcuts and upload controls to the left. Esc and the modifier group move right. The direction pad stays centered. The tablet sidebar moves right so the terminal sits on the left. The Bluetooth trackpad moves left, with mouse buttons on the right. Tap the checked option again to restore the default. Text, key order, mouse button functions and pointer direction stay the same.
+- **Left-handed mode** moves in-app dialog buttons, host and session actions, customizable shortcuts and upload controls to the left. Esc and the modifier group move right. The direction pad stays centered. The tablet sidebar moves right so the terminal sits on the left. The Bluetooth trackpad moves left, with mouse buttons on the right. Tap the checked option again to restore the default. Text, key order, mouse button functions and pointer direction stay the same.
 - **Keep screen on** uses the system default unless you choose 1, 5, 10, 15, 30 or 60 minutes after your last input, or **Always while in foreground**. Input restarts the timer. Terminal output alone does not. When the timer expires or you leave the app, Android controls when the screen turns off. Returning to the app starts a fresh timer. System settings stay unchanged.
 
-### Bluetooth input and shared names
+### Phone controls and clipboard
 
-1. On a phone, open **Bluetooth keyboard & mouse** from the hosts screen. Tap **Enable** and approve the Bluetooth prompts. No SSH connection is required.
-2. Choose **Devices → Pair new device**. Allow temporary discoverability, select the phone on your computer and verify the pairing code. You can also select a bonded computer in **Devices**. The phone needs Bluetooth Classic HID Device support.
-3. The landscape keyboard sends US physical keys. Ctrl, Shift, Alt and ◆ (Meta) apply to the next key. Fn changes layers. Choose the input language on the computer.
-4. Move with one finger, tap to click, tap with two fingers for right-click or slide them vertically to scroll. Double-tap and hold to drag. Choose **Trackpad** for two-handed control. Hold the left, middle or right button and slide with the other hand. You can lift and reposition your finger while the button stays down. Tap **Keyboard** to switch back. Leaving the page releases input and disconnects.
-5. Phone robotou terminals use portrait. The hosts screen restores system rotation. Tablet rotation stays unchanged.
+Mouse buttons, keyboard and trackpad share one screen for two-handed use.
 
-Tap a terminal title or use its menu to rename it. An online robotou session shares its label with updated clients on the same SSH account. Use up to 64 UTF-16 units or clear the name to reset. The original attach and shutdown identifier stays unchanged. Plain SSH, tmux and offline edits use local names. Shared names take precedence on reconnect.
+1. The hosts screen offers **Bluetooth keyboard & mouse**, **Gamepad** and **Clipboard**. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
+2. Choose **Devices → Pair new device**, allow temporary discoverability and verify the pairing code on both devices. Select an already bonded computer directly. ✓ marks the only input target and ● shows other connected hosts. Multiple connections depend on the phone’s Classic Bluetooth HID Device implementation. Disconnect the previous device first on single-host phones. If the computer cached the older descriptor and misses the gamepad, try pairing again manually.
+3. Hold the left, middle or right button beside the keyboard while dragging on the opposite pad. Tap to click, double-tap and hold to drag, or use two fingers to right-click or scroll. Left-handed mode swaps the two sides.
+4. ABC, #+= and Fn select US letters, symbols and extended keys including F1–F12, navigation, numpad, locks and Print Screen. Modifiers apply to the next chord with up to six ordinary keys. The host keyboard layout determines text.
+5. **Gamepad** sends generic HID reports with two sticks, four digital direction buttons, ABXY, shoulders, Select and Start. Games may require remapping. XInput and vibration are unavailable.
+6. [Cross-device clipboard and Windows, Linux and macOS helper](docs/clipboard.md) supports manual two-way text. You can also exchange text in an existing SSH desktop session or type US keys one way. The first-connection guide is optional.
+7. Phone robotou terminals use portrait and the input page uses landscape. Tablet rotation stays unchanged.
+
+### Session actions and scrolling
+
+The active terminal menu offers links and files, remote files, clipboard, rename, settings, session management and disconnect. Find host details, terminal passwords, key installation and shutdown under **Manage session**. Local history scrolls by pixel. The hosts screen and sidebar reuse visible rows.
+
+The host session picker shows shared names first, falling back to a saved name for the same host and remote ID when metadata is absent. IDs and client counts help distinguish duplicates. Tap a terminal title or use its menu to rename it. An online robotou session shares its label with updated clients on the same SSH account. Use up to 64 UTF-16 units or clear the name to reset. The original attach and shutdown identifier stays unchanged. Plain SSH, tmux and offline edits use local names. Shared names take precedence on reconnect.
 
 Servers advertising `session-labels-v1` notify subscribers on a separate channel and drop the name when the terminal exits. With the bundled v0.8.1 server, Android stores labels in `~/.robotou/session-labels-v1/` and watches for changes about every two seconds while connected in the foreground. These files remain until removed. Reusing a terminal ID can reuse its label. Desktop display requires updated clients and server support. See upstream [issue #319](https://github.com/12Tall/robotou/issues/319) and [PR #320](https://github.com/12Tall/robotou/pull/320).
 
@@ -84,9 +92,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.6.0
+## Installing 0.7.0
 
-Download `robotou-android-0.6.0.apk` from [android-v0.6.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.6.0) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+Download `robotou-android-0.7.0.apk` from [android-v0.7.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.0) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -100,12 +108,12 @@ Save work first. A language change can restart the app and disconnect plain SSH.
 
 | Action | Result |
 | --- | --- |
-| Shut down and remove, or Delete in the session list | After confirmation, ends the named remote session and disconnects every attached client. Unsaved work can be lost. |
+| Manage session → Shut down and remove, or Delete in the session list | After confirmation, ends the named remote session and disconnects every attached client. Unsaved work can be lost. |
 | Disconnect | Leaves robotou or tmux running and keeps the local record. |
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.6.0 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.7.0 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -126,7 +134,7 @@ Shutting down a detached robotou or tmux session requires authentication. The ap
 
 Drag down for older messages and up for later ones. Auto mode sends wheel events to mouse-aware programs, page keys to alternate screens without mouse tracking and otherwise scrolls local history. Only local history has momentum.
 
-Use **••• → Conversation scrolling** to override the mode for this connection. PgUp and PgDn always go to the host and can have other meanings in individual programs. The scroll indicator and local start/end commands cover only the history still on the device.
+Use **••• → Settings → Conversation scrolling** to override the mode for this connection. PgUp and PgDn always go to the host and can have other meanings in individual programs. The scroll indicator and local start/end commands cover only the history still on the device.
 
 ### Files and clipboard
 
@@ -135,7 +143,7 @@ Use **••• → Conversation scrolling** to override the mode for this conne
 - **Upload** opens the system picker. When a readable content URI is on the clipboard, Paste uploads the first item after you choose a folder and confirm the name. Plain text still uses a preview.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.6.0.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.7.0.
 
 ### Updates
 
@@ -178,7 +186,7 @@ Enable automatic resume in the host editor. It defaults to on and requires saved
 
 ### Device key login
 
-1. Connect using the original method. In the online session menu choose **Install device public key · ssh-copy-id**. Verify the username, address and port before confirming.
+1. Connect using the original method. In the online session menu choose **Manage session → Install device public key · ssh-copy-id**. Verify the username, address and port before confirming.
 2. The phone generates an ECDSA P-256 pair for this host record. It encrypts the private key with a Keystore-protected AES key. Cancelling before confirmation generates no key.
 3. A separate SSH channel appends the public key to the account’s `~/.ssh/authorized_keys`. This requires a POSIX shell, awk, public key authentication and the default authorized keys location.
 4. A second connection checks the same fingerprint and tests the new key. Success makes the key preferred. Failure preserves the previous method. Retrying reuses the device key and skips duplicate entries.

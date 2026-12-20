@@ -42,11 +42,24 @@ public class RemoteFilesTest {
             server.setKeyPairProvider(new SimpleGeneratorHostKeyProvider());
             server.setPasswordAuthenticator((u,p,s)->u.equals("fixture")&&p.equals(pass));
             fixture(server,home);
+            // Model desktop commands inside the local SSH fixture, isolated from the real clipboard.
+            Path clip=tmp.getRoot().toPath().resolve("clipboard");
+            server.setCommandFactory((channel,command)->{
+                String script;
+                if(command.contains("exec pbcopy"))script="cat > \"$1\"";
+                else if(command.contains("exec pbpaste"))script="cat \"$1\"";
+                else throw new IOException("unexpected command");
+                return new ProcessShellFactory("sh","sh","-c",script,"sh",clip.toString()).createShell(channel);
+            });
             server.start();
             Session session=new JSch().getSession("fixture","127.0.0.1",server.getPort());
             session.setConfig("StrictHostKeyChecking","no");
             session.setPassword(pass);
             session.connect(8000);
+            String sample="test 中文\n$()";
+            assertNull(SshClipboard.exchange((ChannelExec)session.openChannel("exec"),ClipboardText.encode(sample)));
+            assertEquals(sample,SshClipboard.exchange((ChannelExec)session.openChannel("exec"),null));
+            Files.delete(clip);
             try(RemoteFiles files=new RemoteFiles(session)){
                 files.connect();assertEquals(home,files.home());
                 String dir=join(home,"? 目录*"),name="*? ' 图片\\ 1.png";

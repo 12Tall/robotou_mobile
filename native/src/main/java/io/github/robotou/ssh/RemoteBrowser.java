@@ -56,7 +56,7 @@ final class RemoteBrowser {
             if(e.dir)load(join(dir,e.name));else actions(e);
         }});
         list.setOnItemLongClickListener((p,v,i,id)->{if(ready())actions(entries.get(i));return true;});
-        dialog=new AlertDialog.Builder(a).setTitle(clip==null?a.getString(R.string.remote_files):a.getString(R.string.choose_destination))
+        dialog=new HandedDialog(a).setTitle(clip==null?a.getString(R.string.remote_files):a.getString(R.string.choose_destination))
                 .setView(body).setNegativeButton(android.R.string.cancel,null).show();
         dialog.setOnDismissListener(d->cancel());
         dialog.setOnKeyListener((d,key,event)->{
@@ -143,11 +143,15 @@ final class RemoteBrowser {
         run(f->{
             String next=target==null||target.isEmpty()?f.home():target;
             List<Entry> result=f.list(next);
+            // Formatting thousands of sizes can take longer than the directory request.
+            List<String> rows=new ArrayList<>(result.size());
+            for(Entry e:result){
+                if(Thread.currentThread().isInterrupted())throw new InterruptedException();
+                rows.add((e.dir?"▸  ":e.regular?"":"↗  ")+e.name+
+                        (e.regular?"   ·   "+Formatter.formatFileSize(a,e.size):""));
+            }
             return ()->{
                 dir=tab.directory=next;path.setText(next);entries=result;
-                List<String> rows=new ArrayList<>();
-                for(Entry e:entries)rows.add((e.dir?"▸  ":e.regular?"":"↗  ")+e.name+
-                        (e.regular?"   ·   "+Formatter.formatFileSize(a,e.size):""));
                 list.setAdapter(new ArrayAdapter<>(a,android.R.layout.simple_list_item_1,rows));
                 controls(true);
                 status.setText(clip!=null?a.getString(R.string.upload_hint):
@@ -250,7 +254,7 @@ final class RemoteBrowser {
     private void uploaded(String full){
         clip=null;upload.setText(a.getString(R.string.upload));dialog.setTitle(a.getString(R.string.remote_files));
         load(dir);
-        new AlertDialog.Builder(a).setTitle(a.getString(R.string.uploaded)).setMessage(address(tab.host)+"\n"+full)
+        new HandedDialog(a).setTitle(a.getString(R.string.uploaded)).setMessage(address(tab.host)+"\n"+full)
                 .setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(a.getString(R.string.paste_path),(d,w)->paste(full)).show();
     }

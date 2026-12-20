@@ -37,7 +37,7 @@ final class ContentPreview {
         uri=PreviewTarget.web(target)?URI.create(target):null;
         frame=new FrameLayout(a);
         frame.setPadding(a.dp(12),a.dp(4),a.dp(12),0);
-        AlertDialog.Builder builder=new AlertDialog.Builder(a)
+        AlertDialog.Builder builder=new HandedDialog(a)
                 .setTitle(uri==null?address(tab.host):uri.getHost()).setView(frame)
                 .setNegativeButton(android.R.string.cancel,null)
                 .setNeutralButton(R.string.copy,(d,i)->a.copyPreview(target));
@@ -53,7 +53,8 @@ final class ContentPreview {
         if(preview!=null)preview.setOnClickListener(v->load());
         if(fromFileMenu&&uri==null)load();
     }
-    private View details(String message){
+    private View details(String message){return details(message,null);}
+    private View details(String message,String next){
         ScrollView scroll=new ScrollView(a);
         LinearLayout body=a.box(false);scroll.addView(body);
         if(message!=null)body.addView(a.text(message,16,INK));
@@ -61,6 +62,7 @@ final class ContentPreview {
         path.setTextIsSelectable(true);
         path.setTextDirection(View.TEXT_DIRECTION_LTR);
         body.addView(path);
+        if(next!=null)body.addView(a.button("→ "+next,()->a.showPreview(tab,next,false)));
         if(uri!=null)body.addView(a.button(a.getString(R.string.preview_external),()->{
             dialog.dismiss();a.openLink(target);
         }));
@@ -111,6 +113,9 @@ final class ContentPreview {
                         return scroll;
                     });
                 }
+            }catch(PreviewContent.Redirect redirect){
+                // A different destination requires another explicit preview.
+                finish(()->details(null,redirect.target));
             }catch(PreviewContent.TooLarge large){finish(()->details(a.getString(R.string.preview_large)));}
             catch(Exception failure){finish(()->details(a.getString(R.string.preview_failed)));}
         },"terminal-preview");

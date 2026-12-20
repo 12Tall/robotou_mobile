@@ -212,8 +212,26 @@
     <string name="bt_left">Left</string>
     <string name="bt_middle">Middle</string>
     <string name="bt_right">Right</string>
-    <string name="bt_help">In Trackpad mode, hold a button with one hand and slide with the other. Left-handed mode puts the pad on the left. Choose Devices to connect or pair. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. Ctrl, Shift, Alt and Meta apply to the next key. Fn switches layers. Uses US key positions. Leaving disconnects.</string>
+    <string name="bt_help">Enable temporarily switches the phone to input device mode. Select a paired host under Devices. A check marks the active host. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch US key layers. Tap a modifier for the next chord. Stop or leave to disconnect.</string>
     <string name="shared_name">Rename for this SSH account</string>
     <string name="local_name">Rename on this device</string>
     <string name="label_failed">Could not save the shared name</string>
+    <string name="bt_idle">Bluetooth input off</string>
+    <string name="bt_role">Android temporarily pauses input from external Bluetooth keyboards and mice. This app does not change audio settings or remove pairings. Tap ■ or leave this page to stop.</string>
+    <string name="bt_stop">Stop Bluetooth input</string>
+    <string name="bt_game">Gamepad</string>
+    <string name="bt_symbols">Symbols</string>
+    <string name="bt_single">Connection failed. If your phone only supports one host, disconnect the previous one under Devices first.</string>
+    <string name="bt_clip">Clipboard</string>
+    <string name="clip_offer">Use the optional Windows, macOS or Linux helper for two-way Bluetooth clipboard text? Run the installer on your computer. Keyboard, mouse and gamepad work without it. Open Clipboard to find this guide again.</string>
+    <string name="clip_guide">Setup guide</string>
+    <string name="clip_type">Type text as US keys</string>
+    <string name="clip_ascii">Use up to 512 printable ASCII characters on one line. For Unicode or line breaks, use the helper or SSH.</string>
+    <string name="clip_service">Bluetooth helper · Windows / Linux / macOS</string>
+    <string name="clip_push">Send to computer</string>
+    <string name="clip_pull">Receive from computer</string>
+    <string name="clip_invalid">Use non-empty UTF-8 text up to 64 KiB.</string>
+    <string name="clip_wait">Run the clipboard helper on your computer and confirm within 90 seconds.</string>
+    <string name="clip_error">Transfer failed or cancelled. Check the desktop clipboard, connection and text size.</string>
+    <string name="session_manage">Manage session</string>
 </resources>

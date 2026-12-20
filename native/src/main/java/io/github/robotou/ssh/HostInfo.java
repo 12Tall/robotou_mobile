@@ -34,7 +34,7 @@ final class HostInfo {
         box.addView(a.text(address(tab.host),16,GREEN));
         box.addView(a.text(tab.mode+"   ·   "+a.getString(R.string.keepalive,interval==0?a.getString(R.string.off):interval+" s × 3"),14,MUTE));
         stats=a.text("",15,INK);stats.setMaxLines(40);box.addView(stats);
-        dialog=new AlertDialog.Builder(a).setTitle(tab.label()).setView(scroll)
+        dialog=new HandedDialog(a).setTitle(tab.label()).setView(scroll)
             .setNeutralButton(a.getString(R.string.edit_host),(d,w)->edit.run())
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(a.getString(R.string.refresh),null).show();
         refresh=dialog.getButton(AlertDialog.BUTTON_POSITIVE);

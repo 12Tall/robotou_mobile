@@ -32,6 +32,29 @@ abstract class SshActivity extends Activity {
     // Only the native app enables local storage. Web content has no access.
     protected CredentialStore credentials;
 
+    protected String localSessionName(String id,String remote){return null;}
+    protected void sessionSelected(String id,String remote,String alias){post("selected",id,remote);}
+
+    // Called on the UI thread, where the native client owns its saved tab records.
+    CharSequence[] sessionChoices(String id,java.util.List<RobotouServer.Entry> entries){
+        CharSequence[] choices=new CharSequence[entries.size()+1];
+        choices[0]=getString(R.string.create);
+        for(int i=0;i<entries.size();i++){
+            RobotouServer.Entry entry=entries.get(i);
+            if(entry.alias==null)entry.alias=localSessionName(id,entry.name);
+            String ref=entry.name.matches("robotou-phone-[0-9a-f]{32}")
+                    ?"…"+entry.name.substring(entry.name.length()-8):entry.name;
+            boolean named=entry.alias!=null&&!entry.alias.isEmpty();
+            String title=named?entry.alias:ref;
+            String detail=(named?ref+" · ":"")+getString(R.string.clients,entry.clients);
+            android.text.SpannableString label=new android.text.SpannableString(title+"\n"+detail);
+            label.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),0,title.length(),0);
+            label.setSpan(new android.text.style.RelativeSizeSpan(0.8f),title.length()+1,label.length(),0);
+            choices[i+1]=label;
+        }
+        return choices;
+    }
+
     protected void pinForgotten(String endpoint) {}
 
     // Native UI only. Do not accept destructive operations in WebView messages.
@@ -103,7 +126,7 @@ abstract class SshActivity extends Activity {
             }
             case "forget" -> {
                 String address = SshConnection.endpoint(m.getString("host"), m.getInt("port"));
-                new AlertDialog.Builder(this).setTitle(getString(R.string.forget, address))
+                new HandedDialog(this).setTitle(getString(R.string.forget, address))
                         .setMessage(R.string.forget_note).setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(R.string.forget_action, (d, w) -> {
                             pins.edit().remove(address).apply();
@@ -120,7 +143,7 @@ abstract class SshActivity extends Activity {
                 }
                 String text = clip.getItemAt(0).getText().toString();
                 if (text.length() > 65536) { post("largeClip", id, ""); return; }
-                new AlertDialog.Builder(this).setTitle(getString(R.string.paste, m.getString("label")))
+                new HandedDialog(this).setTitle(getString(R.string.paste, m.getString("label")))
                         .setMessage(text).setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(R.string.paste_action, (d, w) -> {
                             if (tabs.get(id) == tab) post("paste", id, text);
@@ -155,7 +178,7 @@ abstract class SshActivity extends Activity {
         CheckBox remember = new CheckBox(this);
         remember.setText(selected == null ? R.string.save_password : R.string.save_key);
         if (credentials != null) layout.addView(remember);
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(title).setView(layout)
+        AlertDialog dialog = new HandedDialog(this).setTitle(title).setView(layout)
                 .setOnCancelListener(d -> post("state", id, "cancelled"))
                 .setNegativeButton(android.R.string.cancel, (d, w) -> d.cancel())
                 .setPositiveButton(R.string.connect, (d, w) -> {
@@ -217,7 +240,7 @@ abstract class SshActivity extends Activity {
                         decision.complete(!changed);
                         return;
                     }
-                    new AlertDialog.Builder(SshActivity.this).setTitle(R.string.fingerprint)
+                    new HandedDialog(SshActivity.this).setTitle(R.string.fingerprint)
                             .setMessage(getString(R.string.confirm, endpoint, fingerprint)
                                     + (autoInstall ? "\n\n" + getString(R.string.auto_install) : ""))
                             .setNegativeButton(android.R.string.cancel, (d, w) -> decision.complete(false))
@@ -236,19 +259,19 @@ abstract class SshActivity extends Activity {
                 try { return decision.get(90, TimeUnit.SECONDS); }
                 catch (Exception cancelled) { decision.cancel(false); return false; }
             }
-            private int ask(String title, String message, String[] items) {
+            private int ask(String title, String message, java.util.List<RobotouServer.Entry> items) {
                 CompletableFuture<Integer> answer = new CompletableFuture<>();
                 runOnUiThread(() -> {
                     if (tabs.get(id) != connection || isFinishing() || isDestroyed()) {
                         answer.complete(-1);
                         return;
                     }
-                    AlertDialog.Builder dialog = new AlertDialog.Builder(SshActivity.this)
+                    AlertDialog.Builder dialog = new HandedDialog(SshActivity.this)
                             .setTitle(title)
                             .setNegativeButton(android.R.string.cancel, (d,w) -> answer.complete(-1))
                             .setOnCancelListener(d -> answer.complete(-1));
                     if (items != null)
-                        dialog.setItems(items, (d,i) -> answer.complete(i));
+                        dialog.setItems(sessionChoices(id,items), (d,i) -> answer.complete(i));
                     else dialog.setMessage(message).setPositiveButton(R.string.install,
                             (d,w) -> answer.complete(0));
                     dialog.show();
@@ -262,20 +285,18 @@ abstract class SshActivity extends Activity {
                     return null;
                 return getAssets().open("servers/" + asset + ".payload");
             }
+            private String chosenAlias;
             @Override public String choose(java.util.List<RobotouServer.Entry> entries, String fresh) {
-                String[] items = new String[entries.size()+1];
-                items[0] = getString(R.string.create);
-                for (int i=0; i<entries.size(); ++i) {
-                    RobotouServer.Entry entry = entries.get(i);
-                    items[i+1] = (entry.alias==null||entry.alias.isEmpty()?entry.name:entry.alias+" · "+entry.name) + "\n" + getString(R.string.clients, entry.clients);
-                }
-                int which = ask(getString(R.string.select_session, m.optString("host")), null, items);
+                int which = ask(getString(R.string.select_session, m.optString("host")), null, entries);
                 if (which < 0) return null;
-                return which == 0 ? fresh : entries.get(which-1).name;
+                if (which == 0) return fresh;
+                RobotouServer.Entry entry=entries.get(which-1);
+                chosenAlias=entry.alias;
+                return entry.name;
             }
             @Override public void selected(String name) {
                 runOnUiThread(() -> {
-                    if (tabs.get(id) == connection) post("selected", id, name);
+                    if (tabs.get(id) == connection) sessionSelected(id,name,chosenAlias);
                 });
             }
             @Override public void installing() { state("installing"); }

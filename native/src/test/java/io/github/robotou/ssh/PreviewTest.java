@@ -44,6 +44,8 @@ public class PreviewTest {
     }
     @Test public void plainPageTitle() throws Exception {
         assertEquals("Hello & 世界",PreviewContent.title("<html><TITLE> Hello\n &amp; 世界 </TITLE><script>bad()</script>".getBytes(UTF_8)));
+        assertEquals("Docs\n\nRead me",PreviewContent.title(("<meta property='og:title' content='Docs'>"+
+                "<meta content=\"Read me\" name=\"description\">").getBytes(UTF_8)));
         assertThrows(IOException.class,()->PreviewContent.title("<body>no title</body>".getBytes(UTF_8)));
     }
     private static HttpURLConnection response(String url,int status,String type,byte[] body) throws Exception {
@@ -52,6 +54,7 @@ public class PreviewTest {
             public void connect(){fail("unexpected network");}
             public void disconnect(){}
             public int getResponseCode(){assertFalse(getInstanceFollowRedirects());assertFalse(getUseCaches());return status;}
+            public String getHeaderField(String name){return status==302?"/new":"http://example.org/unsafe";}
             public String getContentType(){return type;}
             public long getContentLengthLong(){return body.length;}
             public InputStream getInputStream(){assertEquals(200,status);return new ByteArrayInputStream(body);}
@@ -65,7 +68,10 @@ public class PreviewTest {
         assertNull(page.bytes);
         byte[] image={1,2,3};
         assertArrayEquals(image,PreviewContent.fetch(response(url,200,"image/png",image)).bytes);
-        assertThrows(IOException.class,()->PreviewContent.fetch(response(url,302,"text/html",html)));
+        assertEquals("https://example.org/new",assertThrows(PreviewContent.Redirect.class,
+                ()->PreviewContent.fetch(response(url,302,"text/html",html))).target);
+        assertEquals(IOException.class,assertThrows(IOException.class,
+                ()->PreviewContent.fetch(response(url,307,"text/html",html))).getClass());
         assertThrows(IOException.class,()->PreviewContent.fetch(response("http://example.org",200,"text/html",html)));
         assertThrows(PreviewContent.TooLarge.class,()->PreviewContent.fetch(response(url,200,"image/jpeg",new byte[PreviewContent.LIMIT+1])));
     }

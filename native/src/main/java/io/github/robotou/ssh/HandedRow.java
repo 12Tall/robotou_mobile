@@ -3,19 +3,14 @@ package io.github.robotou.ssh;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.widget.LinearLayout;
+import static io.github.robotou.ssh.HandedDialog.*;
 
 /** Swap whole control groups. Text direction, key order and touch coordinates stay unchanged. */
 class HandedRow extends LinearLayout implements SharedPreferences.OnSharedPreferenceChangeListener {
-    private static final String KEY="leftHanded";
     private final SharedPreferences prefs;
     private boolean reversed;
 
-    private static SharedPreferences settings(Context context){
-        return context.getSharedPreferences("library",Context.MODE_PRIVATE);
-    }
-    static boolean enabled(Context context){
-        return settings(context).getBoolean(KEY,false);
-    }
+    static boolean enabled(Context context){return HandedDialog.enabled(context);}
     static String label(Context context){
         return (enabled(context)?"✓ ":"")+context.getString(R.string.left_handed);
     }
@@ -45,7 +40,7 @@ class HandedRow extends LinearLayout implements SharedPreferences.OnSharedPrefer
     final void syncOrder(){
         boolean left=prefs.getBoolean(KEY,false);
         if(left==reversed)return;
-        for(int i=getChildCount()-2;i>=0;i--)bringChildToFront(getChildAt(i));
+        reverse(this);
         reversed=left;
     }
 }

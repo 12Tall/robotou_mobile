@@ -84,6 +84,7 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void setScreen(String menu,String option,boolean hold) throws Exception {
         until(()->click(menu));
+        if("•••".equals(menu))until(()->item(activity.getString(R.string.settings)));
         until(()->item(activity.getString(R.string.screen_awake)));
         until(()->item(option));
         until(()->activity.hasWindowFocus()&&keepsScreenOn(activity)==hold);
@@ -108,6 +109,7 @@ public final class NativeSmoke extends Instrumentation {
     private void toggleLayout(String menu) throws Exception {
         boolean before=HandedRow.enabled(activity);
         until(()->click(menu));
+        if("•••".equals(menu))until(()->item(activity.getString(R.string.settings)));
         until(()->item(HandedRow.label(activity)));
         until(()->HandedRow.enabled(activity)!=before&&activity.hasWindowFocus());
         waitForIdleSync();
@@ -117,22 +119,66 @@ public final class NativeSmoke extends Instrumentation {
                 &&b.getParent() instanceof HandedRow row)return row.getChildAt(0)==b;
         return false;
     }
+    private void testSessionChoices(){
+        stage("host session display names");
+        runOnMainSync(()->{
+            String remote="robotou-phone-0123456789abcdef0123456789abcdef";
+            var host=new org.json.JSONObject();
+            NativeActivity.Tab old=new NativeActivity.Tab(host,"a",NativeActivity.ROBOTOU);
+            NativeActivity.Tab other=new NativeActivity.Tab(new org.json.JSONObject(),"b",NativeActivity.ROBOTOU);
+            NativeActivity.Tab fresh=new NativeActivity.Tab(host,"c",NativeActivity.ROBOTOU);
+            old.remote=other.remote=remote;old.alias="工作台";other.alias="别的主机";
+            var records=Arrays.asList(other,old,fresh);
+            String saved=NativeActivity.savedName(records,fresh,remote);
+            if(!old.alias.equals(saved)||NativeActivity.savedName(records,fresh,"unrelated")!=null)
+                throw new AssertionError("match saved name by host and remote id");
+            RobotouServer.Entry local=new RobotouServer.Entry(remote,1);
+            RobotouServer.Entry shared=new RobotouServer.Entry("build",2);
+            RobotouServer.Entry cleared=new RobotouServer.Entry("cleared",0);
+            local.alias=saved;shared.alias="新名称";cleared.alias="";
+            RobotouServer.Entry duplicate=new RobotouServer.Entry("stage",1);
+            duplicate.alias=shared.alias;
+            CharSequence[] labels=activity.sessionChoices("c",Arrays.asList(local,shared,cleared,duplicate));
+            if(!labels[1].toString().startsWith("工作台\n…89abcdef · ")||
+                    !labels[2].toString().startsWith("新名称\nbuild · ")||
+                    !labels[3].toString().startsWith("cleared\n")||!remote.equals(local.name)||
+                    !labels[4].toString().startsWith("新名称\nstage · "))
+                throw new AssertionError("session picker names");
+        });
+    }
     private void testHandedness() throws Exception {
         stage("left-handed hosts and Bluetooth");
         if(HandedRow.enabled(activity))toggleLayout("⚙");
         setScreen("⚙",activity.getString(R.string.screen_system),false);
+        testDialogHand();
         bluetoothPage();
         setScreen("⚙",activity.getString(R.string.screen_always),true);
         toggleLayout("⚙");
         runOnMainSync(()->{
             if(!firstControl(activity.getString(R.string.host_add_short)))throw new AssertionError("left add");
         });
+        testDialogHand();
         bluetoothPage();
         if(!keepsScreenOn(activity))throw new AssertionError("foreground screen preference");
         setScreen("⚙",activity.getString(R.string.screen_system),false);
         toggleLayout("⚙");
         runOnMainSync(()->{
             if(firstControl(activity.getString(R.string.host_add_short)))throw new AssertionError("restore add");
+        });
+    }
+    private void testDialogHand() throws Exception {
+        stage("global dialog actions");
+        runOnMainSync(()->activity.ask("Check","confirm",()->{}));
+        until(()->{
+            Button ok=null,cancel=null;
+            for(View v:views())if(v instanceof Button b){
+                if(v.getId()==android.R.id.button1)ok=b;
+                if(v.getId()==android.R.id.button2)cancel=b;
+            }
+            if(ok==null||cancel==null||ok.getWidth()==0)return false;
+            if((ok.getLeft()<cancel.getLeft())!=HandedRow.enabled(activity))
+                throw new AssertionError("dialog button order "+ok.getParent()+" "+ok.getLeft()+" / "+cancel.getLeft());
+            return cancel.performClick();
         });
     }
     private void bluetoothPage() throws Exception {
@@ -148,13 +194,18 @@ public final class NativeSmoke extends Instrumentation {
         BluetoothInputActivity page=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
         removeMonitor(monitor);
         if(page==null)throw new AssertionError("Bluetooth page");
-        until(()->page.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+        until(()->page.hasWindowFocus()&&page.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE);
         runOnMainSync(()->{
             if(page.getRequestedOrientation()!=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
                 throw new AssertionError("landscape lock");
             List<byte[]> reports=new ArrayList<>();
             boolean left=HandedRow.enabled(page);
-            if(firstControl(page.getString(R.string.bt_pad))!=left)throw new AssertionError("mode location");
+            for(String label:new String[]{"#+=","{","ABC",page.getString(R.string.bt_game),"Select","ABC"}){
+                List<View> controls=new ArrayList<>();
+                collect(page.getWindow().getDecorView(),controls);
+                if(controls.stream().noneMatch(v->v instanceof Button b&&label.contentEquals(b.getText())&&v.performClick()))
+                    throw new AssertionError("Bluetooth control "+label);
+            }
             if(keepsScreenOn(activity)||keepsScreenOn(page)!=left)throw new AssertionError("foreground only");
             InputDeck deck=new InputDeck(page,(id,data)->reports.add(data));
             deck.syncOrder();
@@ -163,19 +214,35 @@ public final class NativeSmoke extends Instrumentation {
             deck.online(true);
             deck.findViewWithTag(-1).performClick();
             deck.findViewWithTag(6).performClick();
-            if(reports.size()!=2||!Arrays.equals(reports.get(0),HidReports.key(1,6))||
-                    !Arrays.equals(reports.get(1),new byte[8]))throw new AssertionError("Ctrl+C");
-            deck.findViewWithTag(-16).performClick();
+            if(reports.size()!=3||!Arrays.equals(reports.get(1),HidReports.key(1,6))||
+                    !Arrays.equals(reports.get(2),new byte[8]))throw new AssertionError("Ctrl+C");
+            deck.findViewWithTag(HidKeyboard.FN).performClick();
             deck.findViewWithTag(58).performClick();
-            if(!Arrays.equals(reports.get(2),HidReports.key(0,58)))throw new AssertionError("F1");
-            View pad=((ViewGroup)deck.getChildAt(left?0:2)).getChildAt(0);
+            if(!Arrays.equals(reports.get(reports.size()-2),HidReports.key(0,58)))throw new AssertionError("F1");
+            deck.symbols(true);
+            deck.findViewWithTag(HidKeyboard.encode('{')).performClick();
+            if(!Arrays.equals(reports.get(reports.size()-2),HidReports.key(2,47)))throw new AssertionError("symbols");
+            deck.symbols(false);
+            reports.clear();
+            View pad=deck.getChildAt(left?0:2);
             pad.performClick();
-            if(!Arrays.equals(reports.get(4),HidReports.mouse(1,0,0,0))||
-                    !Arrays.equals(reports.get(5),new byte[4]))throw new AssertionError("click");
-            if(!deck.toggle())throw new AssertionError("trackpad layout");
+            if(!Arrays.equals(reports.get(0),HidReports.mouse(1,0,0,0))||
+                    !Arrays.equals(reports.get(1),new byte[4]))throw new AssertionError("click");
+
             twoHands(deck,reports);
-            if(deck.toggle())throw new AssertionError("keyboard layout");
+            deck.reset();
             if(!Arrays.equals(reports.get(reports.size()-1),new byte[4]))throw new AssertionError("mode release");
+            reports.clear();
+            GamepadView game=new GamepadView(page,(id,data)->{
+                if(id!=HidReports.GAMEPAD)throw new AssertionError("report id");
+                reports.add(data);
+            });
+            game.online(true);
+            ArrayList<View> found=new ArrayList<>();
+            game.findViewsWithText(found,"A",View.FIND_VIEWS_WITH_TEXT);
+            for(View v:found)if(v instanceof Button b&&"A".contentEquals(b.getText()))v.performClick();
+            if(reports.size()!=2||reports.get(0)[0]!=1||!Arrays.equals(reports.get(1),new byte[6]))
+                throw new AssertionError("gamepad press and release");
             page.finish();
         });
         until(()->activity.hasWindowFocus()&&activity.getRequestedOrientation()==android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
@@ -195,12 +262,12 @@ public final class NativeSmoke extends Instrumentation {
             fingers(deck,MotionEvent.ACTION_MOVE,y,850);
             fingers(deck,up,y,850);
             fingers(deck,down,y,700);
-            fingers(deck,MotionEvent.ACTION_MOVE,y,600);
+            fingers(deck,MotionEvent.ACTION_MOVE,y,450);
             fingers(deck,up,y,600);
             fingers(deck,MotionEvent.ACTION_UP,y,0);
             if(reports.size()!=4||!Arrays.equals(reports.get(0),HidReports.mouse(mask,0,0,0))
-                    ||reports.get(1)[0]!=mask||reports.get(1)[1]<=0||reports.get(2)[0]!=mask
-                    ||reports.get(2)[1]>=0||!Arrays.equals(reports.get(3),new byte[4]))
+                    ||reports.get(1)[0]!=mask||reports.get(1)[1]*(HandedRow.enabled(activity)?-1:1)<=0||reports.get(2)[0]!=mask
+                    ||reports.get(2)[1]*(HandedRow.enabled(activity)?-1:1)>=0||!Arrays.equals(reports.get(3),new byte[4]))
                 throw new AssertionError("two-handed drag "+mask);
         }
         reports.clear();
@@ -224,7 +291,8 @@ public final class NativeSmoke extends Instrumentation {
             ids[i]=new MotionEvent.PointerProperties();
             ids[i].id=x<0?1:i;ids[i].toolType=MotionEvent.TOOL_TYPE_FINGER;
             coords[i]=new MotionEvent.PointerCoords();
-            coords[i].x=ids[i].id==0?(HandedRow.enabled(activity)?1080:120):Math.abs(x);
+            int pos=ids[i].id==0?65:910+Math.abs(x)/5;
+            coords[i].x=HandedRow.enabled(activity)?1200-pos:pos;
             coords[i].y=ids[i].id==0?y:300;
             coords[i].pressure=1;
         }
@@ -436,9 +504,43 @@ public final class NativeSmoke extends Instrumentation {
         tapCell(pane,buffer,8,1,false);
         tapCell(pane,buffer,2,2,false);
         if(!targets.equals(Arrays.asList(url,url))||sent.length()!=0)throw new AssertionError("wrapped link");
+        // TUI mouse tracking must still allow web previews, including OSC 8 labels.
+        String on="\033[?1049h\033[?1000h\033[?1006h\033[H";
+        String label="https://example.org/help";
+        String end="\033]8;;\007";
+        buffer.append((on+"\033]8;id=docs;"+label+"\033\\查看详情"+end+" menu\r\n"+
+                "https://a.co\r\n\033]8;;file:///etc/passwd\007local"+end).getBytes(StandardCharsets.UTF_8));
+        tapCell(pane,buffer,2,1,false);
+        tapCell(pane,buffer,4,2,false);
+        if(targets.size()!=4||!targets.get(2).equals(label)||!targets.get(3).equals("https://a.co")
+                ||sent.length()!=0||!buffer.recentTargets().equals(Arrays.asList("https://a.co",label)))
+            throw new AssertionError("CLI link targets "+targets+" "+buffer.recentTargets());
+        buffer.append("\033[H\033[2Kmenu".getBytes(StandardCharsets.UTF_8));
+        tapCell(pane,buffer,2,1,false);
+        if(buffer.recentTargets().contains(label)||!sent.toString().startsWith("\033[<0;"))
+            throw new AssertionError("stale OSC label or missing mouse event");
+        buffer.append("\033[?1006l\033[?1000l\033[?1049l".getBytes(StandardCharsets.UTF_8));
+        targets.subList(2,targets.size()).clear();
+        sent.setLength(0);
         StringBuilder output=new StringBuilder();
         for(int i=0;i<1600;i++)output.append("line ").append(i).append("\r\n");
         buffer.append(output.toString().getBytes(StandardCharsets.UTF_8));
+        // Drag only two more pixels after crossing touch slop. The history must
+        // move even before another complete row passes the top of the view.
+        long t=android.os.SystemClock.uptimeMillis();
+        android.graphics.Bitmap[] frame=new android.graphics.Bitmap[2];
+        for(int j=0;j<4;j++){
+            int action=j==0?MotionEvent.ACTION_DOWN:j==3?MotionEvent.ACTION_CANCEL:MotionEvent.ACTION_MOVE;
+            MotionEvent event=MotionEvent.obtain(t,t+j*30,action,90,j==0?220:300+2*j,0);
+            pane.dispatchTouchEvent(event);event.recycle();
+            if(j==1||j==2){
+                frame[j-1]=android.graphics.Bitmap.createBitmap(480,620,android.graphics.Bitmap.Config.ARGB_8888);
+                pane.draw(new android.graphics.Canvas(frame[j-1]));
+            }
+        }
+        if(frame[0].sameAs(frame[1]))throw new AssertionError("history jumps by line");
+        frame[0].recycle();frame[1].recycle();
+        pane.jump(false);
         swipe(pane,210);
         if(pane.rowsBack()==0||!buffer.text().contains("line 0\n")||sent.length()!=0)throw new AssertionError("local scroll");
         pane.jump(true);
@@ -585,7 +687,8 @@ public final class NativeSmoke extends Instrumentation {
         stage("masked password input");
         runOnMainSync(()->activity.pane.type("masked\r"));
         until(()->contains("test hidden input"));
-        until(()->click("•••"));until(()->item(activity.getString(R.string.terminal_password)));
+        until(()->click("•••"));until(()->item(activity.getString(R.string.session_manage)));
+        until(()->item(activity.getString(R.string.terminal_password)));
         until(()->{
             for(View v:views())if(v instanceof EditText f&&activity.getString(R.string.terminal_password).contentEquals(f.getHint())){
                 if(!(f.getTransformationMethod() instanceof android.text.method.PasswordTransformationMethod))
@@ -627,6 +730,17 @@ public final class NativeSmoke extends Instrumentation {
         }
     }
     private void features() throws Exception {
+        stage("compact session actions");
+        until(()->click("•••"));
+        until(()->{
+            for(View v:views())if(v instanceof ListView list&&list.getCount()==7){
+                for(int i=0;i<7;i++)if(activity.getString(R.string.shutdown_remove).equals(list.getItemAtPosition(i)))
+                    throw new AssertionError("shutdown beside disconnect");
+                return item(activity.getString(R.string.rename_session));
+            }
+            return false;
+        });
+        until(this::cancelDialog);
         stage("rename");
         String original=activity.current.remote;
         until(()->click(activity.current.label()));
@@ -640,20 +754,24 @@ public final class NativeSmoke extends Instrumentation {
         until(()->alias.equals(activity.current.label()));
         stage("host info");
         if(!original.equals(activity.current.remote))throw new AssertionError("remote identity changed");
-        until(()->click("•••"));until(()->item(activity.getString(R.string.host_info)));
+        until(()->click("•••"));until(()->item(activity.getString(R.string.session_manage)));
+        until(()->item(activity.getString(R.string.host_info)));
         until(()->{
             for(View v:views())if(v instanceof TextView tv&&tv.getText().toString().contains("Linux"))return cancelDialog();
             return false;
         });
         stage("conversation scrolling menu");
-        until(()->click("•••"));until(()->item(activity.getString(R.string.scroll_title)));
+        until(()->click("•••"));until(()->item(activity.getString(R.string.settings)));
+        until(()->item(activity.getString(R.string.scroll_title)));
         until(()->item(activity.getString(R.string.scroll_remote)));
         until(()->activity.pane.scrollMode()==TerminalPane.ScrollMode.PAGES);
-        until(()->click("•••"));until(()->item(activity.getString(R.string.scroll_title)));
+        until(()->click("•••"));until(()->item(activity.getString(R.string.settings)));
+        until(()->item(activity.getString(R.string.scroll_title)));
         until(()->item(activity.getString(R.string.scroll_auto)));
         until(()->activity.pane.scrollMode()==TerminalPane.ScrollMode.AUTO);
         stage("key order");
-        until(()->click("•••"));until(()->item(activity.getString(R.string.arrange_keys)));
+        until(()->click("•••"));until(()->item(activity.getString(R.string.settings)));
+        until(()->item(activity.getString(R.string.arrange_keys)));
         for(String key:new String[]{"/","."}){
             until(()->{
                 for(View v:views())if(v instanceof Button b&&key.contentEquals(b.getText())&&
@@ -663,7 +781,8 @@ public final class NativeSmoke extends Instrumentation {
         }
         until(this::accept);
         until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("/"));
-        until(()->click("•••"));until(()->item(activity.getString(R.string.arrange_keys)));
+        until(()->click("•••"));until(()->item(activity.getString(R.string.settings)));
+        until(()->item(activity.getString(R.string.arrange_keys)));
         until(()->click(activity.getString(R.string.reset)));until(this::accept);
         until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("."));
         stage("alerts");
@@ -737,15 +856,15 @@ public final class NativeSmoke extends Instrumentation {
         String end=activity.getString(R.string.shutdown_remove);
         if(!online)runOnMainSync(()->activity.detach(tab));
         stage("cancel shutdown");
-        until(()->menuFor(tab));until(()->item(end));until(this::cancelDialog);
+        until(()->menuFor(tab));if(online)until(()->item(activity.getString(R.string.session_manage)));until(()->item(end));until(this::cancelDialog);
         if(!recorded(tab))throw new AssertionError("removed on cancel");
         if(online){
             stage("failed shutdown retains live session");
-            until(()->menuFor(tab));until(()->item(end));until(this::accept);
+            until(()->menuFor(tab));if(online)until(()->item(activity.getString(R.string.session_manage)));until(()->item(end));until(this::accept);
             until(()->tab.ending==null&&"online".equals(tab.state)&&recorded(tab));
         }
         stage(online?"end online":"end detached");
-        until(()->menuFor(tab));until(()->item(end));until(this::accept);
+        until(()->menuFor(tab));if(online)until(()->item(activity.getString(R.string.session_manage)));until(()->item(end));until(this::accept);
         if(!online)password();
         until(()->activity.current==null&&!recorded(tab));
     }
@@ -753,6 +872,7 @@ public final class NativeSmoke extends Instrumentation {
         for(int attempt=0;attempt<4;attempt++){
             stage("device key "+attempt);
             until(()->click("•••"));
+            until(()->item(activity.getString(R.string.session_manage)));
             until(()->{
                 for(View v:views())if(v instanceof ListView list){
                     for(int i=0;i<list.getCount();i++)if(list.getItemAtPosition(i).toString().contains("ssh-copy-id"))
@@ -784,7 +904,7 @@ public final class NativeSmoke extends Instrumentation {
             stage("launch");
             launch();
             if("yes".equals(params.getString("screenTimer")))testScreenTimer();
-            if(!params.containsKey("port"))testHandedness();
+            if(!params.containsKey("port")){testSessionChoices();testHandedness();}
             else if(HandedRow.enabled(activity))toggleLayout("⚙");
             stage("locales");testLocales();
             stage("updates");UpdateChecks.verify(activity);

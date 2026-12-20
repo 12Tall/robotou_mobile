@@ -164,7 +164,7 @@
     <string name="clipboard_empty">剪貼簿沒有文字</string>
     <string name="clipboard_too_large">貼上內容過長</string>
     <string name="trust_removed">已忘記主機指紋</string>
-    <string name="help_body">點選網址或圖片、文字檔路徑，確認後點「預覽」讀取內容。也可從「連結與檔案」查看最近的輸出。\n\n主機頁：n 新增，Enter 打開，Ctrl+F / Alt+N 搜尋，F2 編輯，Delete 刪除。Ctrl+S 儲存。Alt+A 操作，Alt+K 說明。\n\n工作階段清單按 F2 重新命名，Delete 確認關閉遠端工作階段並移除記錄。斷開連線可保留遠端 robotou 和 tmux 工作階段。點終端標題改名，點狀態查看主機資訊，點工作階段切換或新增連線。齒輪選單可排序熱鍵、檢查更新、設定狀態圖示和振動。⚠ 提醒查看，✓ 完成，✕ 異常結束。遠端檔案支援 n 新增資料夾、F5 重新整理、F2 重新命名、Delete 刪除。貼上檔案先選資料夾，上傳後可貼上路徑。\n\n點 Ctrl、Shift 或 Alt 對下一鍵生效。拖動方向鍵 連續移動，輕點選擇方向。數字行隨 Shift 切換符號。在線工作階段選單可安裝本機公鑰。預設自動安裝缺失的服務端並進入 robotou。編輯主機可關閉自動安裝。\n\n點終端機開啟鍵盤，支援中文選詞。遠端支援滑鼠時可直接點按鈕。純文字選項帶編號或快捷鍵時，點選並確認發送。密碼提示時可用「終端機密碼」遮擋輸入，發送後自行按 Enter。下拉查看更早對話，上推回到後續內容。全屏程式優先用滾輪，否則翻頁。「••• → 對話捲動」可切換本機歷史或遠端翻頁，PgUp/PgDn 直接發給遠端。雙指縮放，長按選擇文字。Ctrl+Shift+C/V 複製或貼上。返回鍵離開終端但不斷開連線。\n\n勾選儲存後，應用在前台最多自動接回 5 次。主機選單可清除憑證。使用 robotou 時可重新登入接回。一般 SSH 無法保留。遠端重啟或退出 Shell 後工作階段可能結束。</string>
+    <string name="help_body">點選網址或圖片、文字檔路徑，確認後點「預覽」讀取內容。也可從「連結與檔案」查看最近的輸出。\n\n主機頁：n 新增，Enter 打開，Ctrl+F / Alt+N 搜尋，F2 編輯，Delete 刪除。Ctrl+S 儲存。Alt+A 操作，Alt+K 說明。\n\n工作階段清單按 F2 重新命名，Delete 確認關閉遠端工作階段並移除記錄。斷開連線可保留遠端 robotou 和 tmux 工作階段。點終端標題改名，點狀態查看主機資訊，點工作階段切換或新增連線。齒輪選單可排序熱鍵、檢查更新、設定狀態圖示和振動。⚠ 提醒查看，✓ 完成，✕ 異常結束。遠端檔案支援 n 新增資料夾、F5 重新整理、F2 重新命名、Delete 刪除。貼上檔案先選資料夾，上傳後可貼上路徑。\n\n點 Ctrl、Shift 或 Alt 對下一鍵生效。拖動方向鍵 連續移動，輕點選擇方向。數字行隨 Shift 切換符號。在線工作階段選單可安裝本機公鑰。預設自動安裝缺失的服務端並進入 robotou。編輯主機可關閉自動安裝。\n\n點終端機開啟鍵盤，支援中文選詞。遠端支援滑鼠時可直接點按鈕。純文字選項帶編號或快捷鍵時，點選並確認發送。密碼提示時可用「終端機密碼」遮擋輸入，發送後自行按 Enter。下拉查看更早對話，上推回到後續內容。全屏程式優先用滾輪，否則翻頁。「••• → 設定 → 對話捲動」可切換本機歷史或遠端翻頁，PgUp/PgDn 直接發給遠端。雙指縮放，長按選擇文字。Ctrl+Shift+C/V 複製或貼上。返回鍵離開終端但不斷開連線。\n\n勾選儲存後，應用在前台最多自動接回 5 次。主機選單可清除憑證。使用 robotou 時可重新登入接回。一般 SSH 無法保留。遠端重啟或退出 Shell 後工作階段可能結束。</string>
     <string name="transfer_timeout">傳輸超時</string>
     <string name="parent_folder">上級資料夾</string>
     <string name="new_item">新增</string>
@@ -212,8 +212,26 @@
     <string name="bt_left">左鍵</string>
     <string name="bt_middle">中鍵</string>
     <string name="bt_right">右鍵</string>
-    <string name="bt_help">切到「觸控板」，一手按住左鍵、中鍵或右鍵，另一手滑動即可拖曳。開啟左手模式後，觸控板移到左側。點「裝置」連線或配對。單指輕點左鍵，雙指輕點右鍵、上下滑動捲動。點兩下後按住可拖曳。Ctrl、Shift、Alt、Meta 對下一鍵生效，Fn 切換按鍵層。採用美式鍵位。離開頁面會中斷連線。</string>
+    <string name="bt_help">一手按住左鍵、中鍵或右鍵，另一手滑動即可拖曳。開啟左手模式後，觸控板移到左側。點「裝置」連線或配對。單指輕點左鍵，雙指輕點右鍵、上下滑動捲動。點兩下後按住可拖曳。Ctrl、Shift、Alt、Meta 對下一鍵生效，Fn 切換按鍵層。採用美式鍵位。離開頁面會中斷連線。</string>
     <string name="shared_name">為此 SSH 帳號同步改名</string>
     <string name="local_name">僅在本機改名</string>
     <string name="label_failed">無法儲存共用名稱</string>
+    <string name="bt_idle">藍牙模擬已關閉</string>
+    <string name="bt_role">模擬期間 Android 會暫停手機接收外接藍牙鍵鼠的功能。不會修改音訊設定或取消配對。點 ■ 或離開即可停止。</string>
+    <string name="bt_stop">停止藍牙模擬</string>
+    <string name="bt_game">手把</string>
+    <string name="bt_symbols">符號</string>
+    <string name="bt_single">連線失敗。若手機僅支援一台，請先中斷原連線。</string>
+    <string name="bt_clip">剪貼簿</string>
+    <string name="clip_offer">透過藍牙雙向傳輸文字？可在 Windows / macOS 或 Linux 安裝助手。鍵鼠與手把不需要助手。稍後可在剪貼簿查看說明。</string>
+    <string name="clip_guide">安裝說明</string>
+    <string name="clip_type">模擬美式鍵盤輸入</string>
+    <string name="clip_ascii">限單行 512 個可列印 ASCII 字元。中文或換行請用助手或 SSH。</string>
+    <string name="clip_service">藍牙助手 · Windows / Linux / macOS</string>
+    <string name="clip_push">傳送至電腦</string>
+    <string name="clip_pull">從電腦接收</string>
+    <string name="clip_invalid">僅支援非空 UTF-8 文字，最多 64 KiB。</string>
+    <string name="clip_wait">請在電腦執行助手並於 90 秒內確認。</string>
+    <string name="clip_error">已取消或失敗。請檢查桌面剪貼簿、連線和文字大小。</string>
+    <string name="session_manage">工作階段管理</string>
 </resources>

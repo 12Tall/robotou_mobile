@@ -1,10 +1,10 @@
 package io.github.robotou.ssh;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.WindowManager;
 
 /** Foreground-only idle timer. Android handles the actual screen timeout. */
@@ -14,7 +14,13 @@ final class ScreenAwake {
     private static final String KEY="screenAwakeMinutes";
     private final Activity owner;
     private final Handler main=new Handler(Looper.getMainLooper());
-    private final Runnable timeout=()->hold(false);
+    private long deadline;
+    private final Runnable timeout=new Runnable(){
+        @Override public void run(){
+            if(deadline>SystemClock.uptimeMillis())main.postAtTime(this,deadline);
+            else{deadline=0;hold(false);}
+        }
+    };
     private boolean resumed,held;
     private int minutes;
 
@@ -39,20 +45,22 @@ final class ScreenAwake {
     }
     void pause(){
         resumed=false;
-        main.removeCallbacks(timeout);
+        main.removeCallbacks(timeout);deadline=0;
         hold(false);
     }
     private void apply(){
         minutes=OPTIONS[selected()];
-        main.removeCallbacks(timeout);
+        main.removeCallbacks(timeout);deadline=0;
         hold(resumed&&minutes!=SYSTEM);
         interaction();
     }
     void interaction(){
         if(!resumed||minutes<=0)return;
         hold(true);
-        main.removeCallbacks(timeout);
-        main.postDelayed(timeout,minutes*60_000L);
+        // Pointer moves only extend the deadline. Keep one queued callback per timer.
+        boolean arm=deadline==0;
+        deadline=SystemClock.uptimeMillis()+minutes*60_000L;
+        if(arm)main.postAtTime(timeout,deadline);
     }
     private String label(int value){
         return switch(value){
@@ -64,7 +72,7 @@ final class ScreenAwake {
     void show(){
         String[] items=new String[OPTIONS.length];
         for(int i=0;i<items.length;i++)items[i]=label(OPTIONS[i]);
-        new AlertDialog.Builder(owner).setTitle(R.string.screen_awake)
+        new HandedDialog(owner).setTitle(R.string.screen_awake)
                 .setSingleChoiceItems(items,selected(),(dialog,index)->{
                     settings().edit().putInt(KEY,OPTIONS[index]).apply();
                     apply();

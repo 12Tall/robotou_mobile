@@ -216,4 +216,22 @@
     <string name="shared_name">Cambiar nombre en la cuenta SSH</string>
     <string name="local_name">Cambiar nombre local</string>
     <string name="label_failed">No se pudo guardar el nombre compartido</string>
+    <string name="bt_idle">Entrada Bluetooth apagada</string>
+    <string name="bt_role">Android pausa los teclados y ratones Bluetooth externos. El audio y las vinculaciones se mantienen. Pulsa ■ o sal para detener.</string>
+    <string name="bt_stop">Detener entrada Bluetooth</string>
+    <string name="bt_game">Mando</string>
+    <string name="bt_symbols">Símbolos</string>
+    <string name="bt_single">Error de conexión. Si solo se admite un equipo, desconecta el anterior.</string>
+    <string name="bt_clip">Portapapeles</string>
+    <string name="clip_offer">¿Intercambiar texto por Bluetooth? Instala el asistente opcional en Windows / macOS o Linux. El teclado, el ratón y el mando funcionan sin él. Guía en Portapapeles.</string>
+    <string name="clip_guide">Guía</string>
+    <string name="clip_type">Escribir con teclas US</string>
+    <string name="clip_ascii">Una línea de hasta 512 caracteres ASCII imprimibles. Para otros textos usa el asistente o SSH.</string>
+    <string name="clip_service">Asistente Bluetooth · Windows / Linux / macOS</string>
+    <string name="clip_push">Enviar al equipo</string>
+    <string name="clip_pull">Recibir del equipo</string>
+    <string name="clip_invalid">Texto UTF-8 no vacío de hasta 64 KiB.</string>
+    <string name="clip_wait">Inicia el asistente en el equipo y confirma en 90 segundos.</string>
+    <string name="clip_error">Error o cancelación. Comprueba el portapapeles, la conexión y el tamaño del texto.</string>
+    <string name="session_manage">Gestionar sesión</string>
 </resources>

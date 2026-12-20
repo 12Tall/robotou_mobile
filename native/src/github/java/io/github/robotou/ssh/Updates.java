@@ -1,6 +1,5 @@
 package io.github.robotou.ssh;
 
-import android.app.AlertDialog;
 import android.content.*;
 import android.content.pm.*;
 import android.net.Uri;
@@ -98,7 +97,7 @@ final class Updates {
         auto.setText(a.getString(R.string.check_daily));
         auto.setChecked(prefs.getBoolean("autoUpdate",true));
         auto.setOnCheckedChangeListener((v,on)->prefs.edit().putBoolean("autoUpdate",on).apply());
-        new AlertDialog.Builder(a).setTitle("robotou · "+BuildConfig.VERSION_NAME).setView(auto)
+        new HandedDialog(a).setTitle("robotou · "+BuildConfig.VERSION_NAME).setView(auto)
                 .setPositiveButton(a.getString(R.string.check_now),(d,w)->check(true))
                 .setNegativeButton(android.R.string.ok,null).show();
     }
@@ -140,7 +139,7 @@ final class Updates {
         Release r=available;
         if(downloading)return;
         if(r==null){check(true);return;}
-        new AlertDialog.Builder(a).setTitle("robotou "+r.version)
+        new HandedDialog(a).setTitle("robotou "+r.version)
                 .setMessage("GitHub · "+REPO+"\n"+android.text.format.Formatter.formatFileSize(a,r.size)+"\n"+
                         a.getString(R.string.verify_apk))
                 .setNegativeButton(android.R.string.cancel,null)

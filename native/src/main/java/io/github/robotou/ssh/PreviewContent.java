@@ -2,6 +2,8 @@ package io.github.robotou.ssh;
 
 import java.io.*;
 import java.net.HttpURLConnection;
+import java.net.URI;
+import com.termux.view.PreviewTarget;
 import java.util.Locale;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +14,12 @@ final class PreviewContent {
     static final int LIMIT=6*1024*1024;
     static final int TEXT_LIMIT=128*1024;
     private static final Pattern TITLE=Pattern.compile("(?is)<title(?:\\s[^>]{0,256})?>([^<]{1,1024})</title\\s*>");
+    private static final Pattern META=Pattern.compile("(?is)<meta\\s+([^>]{1,2048})>");
+    private static final Pattern ATTR=Pattern.compile("(?is)\\b(name|property|content)\\s*=\\s*([\"'])(.*?)\\2");
+    static final class Redirect extends IOException {
+        final String target;
+        Redirect(String target){this.target=target;}
+    }
     static final class TooLarge extends IOException {}
     final byte[] bytes;
     final String title;
@@ -23,7 +31,18 @@ final class PreviewContent {
         conn.setConnectTimeout(6000);
         conn.setReadTimeout(6000);
         conn.setUseCaches(false);
-        if(conn.getResponseCode()!=200)throw new IOException();
+        int status=conn.getResponseCode();
+        if(status==301||status==302||status==303||status==307||status==308){
+            String location=conn.getHeaderField("Location");
+            if(location!=null&&!location.isEmpty()&&location.length()<=4096){
+                try{
+                    URI next=URI.create(conn.getURL().toString()).resolve(location);
+                    if("https".equalsIgnoreCase(next.getScheme())&&PreviewTarget.web(next.toString()))
+                        throw new Redirect(next.toString());
+                }catch(IllegalArgumentException malformed){throw new IOException(malformed);}
+            }
+        }
+        if(status!=200)throw new IOException();
         String type=String.valueOf(conn.getContentType()).toLowerCase(Locale.ROOT);
         boolean html=type.startsWith("text/html")||type.startsWith("application/xhtml+xml");
         if(!html&&conn.getContentLengthLong()>LIMIT)throw new TooLarge();
@@ -52,12 +71,28 @@ final class PreviewContent {
         return value;
     }
     static String title(byte[] data) throws IOException {
-        Matcher title=TITLE.matcher(new String(data,StandardCharsets.UTF_8));
-        if(!title.find())throw new IOException();
-        String value=title.group(1).replaceAll("\\s+"," ").trim()
+        String html=new String(data,StandardCharsets.UTF_8);
+        Matcher title=TITLE.matcher(html);
+        String heading=title.find()?clean(title.group(1)):"",description="";
+        Matcher meta=META.matcher(html);
+        while(meta.find()&&(heading.isEmpty()||description.isEmpty())){
+            Matcher attr=ATTR.matcher(meta.group(1));
+            String key="",content="";
+            while(attr.find()){
+                if(attr.group(1).equalsIgnoreCase("content"))content=attr.group(3);
+                else key=attr.group(3).toLowerCase(Locale.ROOT);
+            }
+            if(heading.isEmpty()&&key.equals("og:title"))heading=clean(content);
+            if(description.isEmpty()&&(key.equals("description")||key.equals("og:description")))
+                description=clean(content);
+        }
+        if(heading.isEmpty()&&description.isEmpty())throw new IOException();
+        return heading.isEmpty()?description:description.isEmpty()?heading:heading+"\n\n"+description;
+    }
+    private static String clean(String input){
+        String value=input.replaceAll("\\s+"," ").trim()
                 .replace("&quot;","\"").replace("&#39;","'").replace("&lt;","<")
                 .replace("&gt;",">").replace("&amp;","&");
-        if(value.isEmpty()||RemoteFiles.unsafe(value))throw new IOException();
-        return value;
+        return RemoteFiles.unsafe(value)?"":value;
     }
 }

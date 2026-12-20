@@ -14,7 +14,9 @@ https://github.com/jackpal/Android-Terminal-Emulator
 The Android client uses selected terminal-emulator classes and TerminalRenderer
 from terminal-view. prepare-native.py changes TerminalEmulator.java to format
 diagnostics and mouse reports with Locale.ROOT and handle mode 1003 for wheel
-reports. A reduced cursor interface and silent diagnostic adapter replace
+reports. TerminalEmulator.java, TerminalBuffer.java and TerminalRow.java
+retain OSC 8 links across wrapping, edits and resizing. TerminalRenderer.java draws one extra row for partial history scrolling.
+A reduced cursor interface and silent diagnostic adapter replace
 local session and logging hooks. SSH provides the remote terminal.
 WcWidth credits jquast/wcwidth. See wcwidth-LICENSE.txt for the MIT terms
 and Markus Kuhn notice.

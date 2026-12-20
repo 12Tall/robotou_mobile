@@ -63,7 +63,18 @@ public final class TerminalPane extends View {
             if(start>-vt.getScreen().getActiveTranscriptRows()){
                 while(start<rows()&&vt.getScreen().getLineWrap(start-1))start++;
             }
-            return PreviewTarget.recent(vt.getSelectedText(0,start,cols()-1,rows()-1));
+            java.util.Set<String> targets=new java.util.LinkedHashSet<>();
+            for(int end=rows()-1;end>=start&&targets.size()<50;){
+                int first=end;
+                while(first>start&&vt.getScreen().getLineWrap(first-1))first--;
+                targets.addAll(PreviewTarget.recent(vt.getSelectedText(0,first,cols()-1,end)));
+                for(int y=first;y<=end&&targets.size()<50;y++)for(int x=0;x<cols()&&targets.size()<50;x++){
+                    String link=vt.linkAt(y,x);
+                    if(link!=null)targets.add(link);
+                }
+                end=first-1;
+            }
+            return new java.util.ArrayList<>(targets).subList(0,Math.min(50,targets.size()));
         }
         public void paste(String value){listener.interaction();vt.paste(value);}
         @Override public void write(byte[] bytes,int offset,int length) {
@@ -89,6 +100,7 @@ public final class TerminalPane extends View {
     private final ScaleGestureDetector zoom;
     private TerminalRenderer renderer;
     private float font,dy;
+    private int inset; // Pixels scrolled past the first visible history row.
     private boolean ctrl,shift,alt;
 
     public TerminalPane(Context c,Buffer buffer) {
@@ -118,7 +130,7 @@ public final class TerminalPane extends View {
                 tapCol=column(e);tapRow=row(e);
                 trackedTap=buffer.vt.isMouseTrackingActive();
                 tapLine=moving?null:liveLine(tapRow,tapCol);
-                tapTarget=moving||(trackedTap&&tapLine!=null)?null:targetAt(tapRow,tapCol);
+                tapTarget=moving?null:targetAt(tapRow,tapCol);
                 return true;
             }
             @Override public boolean onSingleTapUp(MotionEvent e){
@@ -153,6 +165,13 @@ public final class TerminalPane extends View {
                     case MOUSE -> line*2;
                     case HISTORY -> line;
                 };
+                if(drag==Route.HISTORY){
+                    dy+=y;
+                    int pixels=(int)dy;
+                    dy-=pixels;
+                    if(pixels!=0)localPixels(pixels);
+                    return true;
+                }
                 dy+=y;
                 int steps=(int)(dy/step);
                 dy-=steps*step;
@@ -166,7 +185,7 @@ public final class TerminalPane extends View {
                 if(multi||retired||drag!=Route.HISTORY||route()!=drag||Math.abs(vy)<Math.abs(vx))return false;
                 int height=renderer.mFontLineSpacing;
                 lastFling=0;
-                fling.fling(0,0,0,(int)-vy,0,0,(-historyRows()-buffer.top)*height,-buffer.top*height);
+                fling.fling(0,0,0,(int)-vy,0,0,(-historyRows()-buffer.top)*height-offset(),-buffer.top*height-offset());
                 postInvalidateOnAnimation();return true;
             }
         });
@@ -178,11 +197,12 @@ public final class TerminalPane extends View {
     public int rowsBack(){return -buffer.top;}
     public void scrollMode(ScrollMode mode){
         fling.forceFinished(true);drag=null;buffer.mode=mode;
-        if(mode!=ScrollMode.LOCAL)buffer.top=0;
+        if(mode!=ScrollMode.LOCAL){buffer.top=0;inset=0;}
         invalidate();
     }
     public void jump(boolean oldest){
         fling.forceFinished(true);
+        inset=0;
         buffer.top=oldest?-historyRows():0;
         invalidate();
     }
@@ -192,19 +212,23 @@ public final class TerminalPane extends View {
         if(buffer.vt.isMouseTrackingActive())return Route.MOUSE;
         return buffer.vt.isAlternateBufferActive()?Route.PAGE:Route.HISTORY;
     }
-    private void local(int rows){
-        buffer.top=Math.min(0,Math.max(-historyRows(),buffer.top+rows));
+    private int offset(){return buffer.top<0?inset:0;}
+    private void localPixels(int delta){
+        int height=renderer.mFontLineSpacing;
+        int pos=Math.max(-historyRows()*height,Math.min(0,buffer.top*height+offset()+delta));
+        buffer.top=Math.floorDiv(pos,height);
+        inset=pos-buffer.top*height;
         postInvalidateOnAnimation();
     }
     @Override public void computeScroll(){
         if(!retired&&route()==Route.HISTORY&&fling.computeScrollOffset()){
-            int pos=fling.getCurrY()/renderer.mFontLineSpacing;
-            local(pos-lastFling);lastFling=pos;
+            int pos=fling.getCurrY();
+            localPixels(pos-lastFling);lastFling=pos;
         }
     }
     private int column(MotionEvent e){return 1+(int)Math.floor(e.getX()/renderer.mFontWidth);}
     private int row(MotionEvent e){
-        return 1+(int)Math.floor((e.getY()-renderer.mFontLineSpacingAndAscent)/renderer.mFontLineSpacing);
+        return 1+(int)Math.floor((e.getY()+offset()-renderer.mFontLineSpacingAndAscent)/renderer.mFontLineSpacing);
     }
     private String liveLine(int row,int col){
         if(buffer.top!=0||buffer.mode==ScrollMode.LOCAL||row<1||row>buffer.rows()||col<1||col>buffer.cols())
@@ -212,7 +236,7 @@ public final class TerminalPane extends View {
         return buffer.vt.getSelectedText(0,row-1,buffer.cols()-1,row-1);
     }
     private String targetAt(int row,int col){
-        if(row<1||row>buffer.rows()||col<1||col>buffer.cols())return null;
+        if(row<1||row>buffer.rows()+(offset()>0?1:0)||col<1||col>buffer.cols())return null;
         int y=buffer.top+row-1,start=y,end=y;
         var screen=buffer.vt.getScreen();
         String visible=screen.getSelectedText(0,y,buffer.cols()-1,y);
@@ -229,10 +253,15 @@ public final class TerminalPane extends View {
             if(end-start>limit)return null;
         }
         if(start<y)index+=screen.getSelectedText(0,start,buffer.cols()-1,y-1).length();
-        return PreviewTarget.at(start==end?visible:screen.getSelectedText(0,start,buffer.cols()-1,end),index);
+        String target=PreviewTarget.at(start==end?visible:screen.getSelectedText(0,start,buffer.cols()-1,end),index);
+        // Printed URLs and paths take precedence over OSC 8 labels.
+        if(target!=null)return target;
+        int x=col-1;
+        if(x>0&&PromptChoice.indexAt(visible,x-1)==PromptChoice.indexAt(visible,x))x--;
+        return buffer.vt.linkAt(y,x);
     }
     private void scroll(Route target,int steps,MotionEvent event){
-        if(target==Route.HISTORY){local(steps);return;}
+        if(target==Route.HISTORY){localPixels(steps*renderer.mFontLineSpacing);return;}
         // No momentum or repeated key injection after lifting a finger in a remote TUI.
         if(target==Route.PAGE){
             buffer.write(steps<0?"\033[5~":"\033[6~");
@@ -290,6 +319,7 @@ public final class TerminalPane extends View {
     @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){fit();}
     private void fit(){
         if(getWidth()<1 || getHeight()<1)return;
+        inset=0;
         int cols=Math.min(600,(int)(getWidth()/renderer.mFontWidth));
         int rows=Math.min(300,(getHeight()-renderer.mFontLineSpacingAndAscent)/renderer.mFontLineSpacing);
         if(cols<4 || rows<2)return;
@@ -304,11 +334,17 @@ public final class TerminalPane extends View {
         invalidate();
     }
     @Override protected void onDraw(Canvas canvas){
-        renderer.render(buffer.vt,canvas,buffer.top,-1,-1,-1,-1);
+        int shift=offset();
+        if(shift>0){
+            canvas.save();
+            canvas.translate(0,-shift);
+        }
+        renderer.render(buffer.vt,canvas,buffer.top,-1,-1,-1,-1,shift>0);
+        if(shift>0)canvas.restore();
         if(buffer.top<0){
             float width=3*getResources().getDisplayMetrics().density;
             float height=Math.max(6*width,(float)getHeight()*buffer.rows()/computeVerticalScrollRange());
-            float y=(getHeight()-height)*computeVerticalScrollOffset()/historyRows();
+            float y=(getHeight()-height)*(computeVerticalScrollOffset()+(float)shift/renderer.mFontLineSpacing)/historyRows();
             canvas.drawRoundRect(getWidth()-width,y,getWidth(),y+height,width/2,width/2,thumb);
         }
     }

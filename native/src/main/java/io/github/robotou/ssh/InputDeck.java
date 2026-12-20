@@ -8,17 +8,19 @@ import android.widget.*;
 import java.util.function.BiConsumer;
 import static android.view.ViewGroup.LayoutParams.*;
 import static io.github.robotou.ssh.NativeActivity.*;
+import static io.github.robotou.ssh.HidKeyboard.FN;
 
 /** Explicit physical keys, independent of the phone IME and SSH terminal. */
 @SuppressLint("ViewConstructor") // Created with a report sink, never inflated from XML.
 final class InputDeck extends HandedRow {
     private final BluetoothInputActivity a;
     private final BiConsumer<Integer,byte[]> emit;
-    private final LinearLayout keyboard,rail,clicks;
+    private final LinearLayout keyboard,rail;
     private final Pad pad;
-    private int mods,held,buttons;
-    private boolean fn,online;
-    private static final int FN=-16;
+    private final HidKeyboard keys=new HidKeyboard();
+    private int buttons;
+    private boolean online;
+    private int[][] layout;
     private static final int[] MOUSE_MASKS={1,4,2};
     private static final int[][] KEYS={
         {41,30,31,32,33,34,35,36,37,38,39,42},
@@ -29,48 +31,50 @@ final class InputDeck extends HandedRow {
     };
     private static final int[][] EXTRA={
         {58,59,60,61,62,63,64,65,66,67,68,69},
-        {43,20,26,8,21,23,28,24,12,18,19,42},
-        {4,22,7,9,10,11,13,14,15,47,48,40},
-        {-2,29,27,6,25,5,17,16,53,73,76,75},
-        {FN,-1,-4,-8,44,41,74,77,78,57}
+        {70,71,72,73,74,75,76,77,78,101,57,42},
+        {83,84,85,86,87,88,89,90,91,92,93,94},
+        {-2,95,96,97,98,99,-16,-32,-64,-128,40,82},
+        {FN,-1,-4,-8,44,41,43,80,81,79}
     };
+    private static final int[][] SYMBOLS={
+        symbols("!@#$%^&*()_+"),
+        symbols("`~[]{}\\|-=",41,42),
+        symbols(";:'\",./<>?",43,40),
+        {-2,30,31,32,33,34,35,36,37,38,39,82},
+        {FN,-1,-4,-8,44,74,77,80,81,79}
+    };
+    private static int[] symbols(String text,int... tail){
+        int[] row=new int[text.length()+tail.length];
+        for(int i=0;i<text.length();i++)row[i]=HidKeyboard.encode(text.charAt(i));
+        System.arraycopy(tail,0,row,text.length(),tail.length);
+        return row;
+    }
     InputDeck(BluetoothInputActivity a,BiConsumer<Integer,byte[]> emit){
         super(a);this.a=a;this.emit=emit;
         // The button finger and the pointer finger belong to independent touch targets.
         setMotionEventSplittingEnabled(true);
         setPadding(a.dp(6),0,a.dp(6),a.dp(6));
+        rail=column();
+        rail.setMotionEventSplittingEnabled(true);
+        addView(rail,new LayoutParams(0,MATCH_PARENT,9));
+        int[] titles={R.string.bt_left,R.string.bt_middle,R.string.bt_right};
+        for(int i=0;i<titles.length;i++)mouseButton(rail,titles[i],MOUSE_MASKS[i]);
         keyboard=column();
         addView(keyboard,new LayoutParams(0,MATCH_PARENT,66));
-        rail=column();
-        rail.setVisibility(GONE);
-        addView(rail,new LayoutParams(0,MATCH_PARENT,12));
-        LinearLayout pointer=column();
-        pointer.setMotionEventSplittingEnabled(true);
-        LayoutParams right=new LayoutParams(0,MATCH_PARENT,34);
-        right.setMargins(a.dp(3),0,a.dp(3),0);
-        addView(pointer,right);
         pad=new Pad();
-        pointer.addView(pad,new LayoutParams(MATCH_PARENT,0,4));
-        clicks=new LinearLayout(a);
-        pointer.addView(clicks,new LayoutParams(MATCH_PARENT,0,1));
-        int[] titles={R.string.bt_left,R.string.bt_middle,R.string.bt_right};
-        for(LinearLayout group:new LinearLayout[]{rail,clicks}){
-            group.setMotionEventSplittingEnabled(true);
-            for(int i=0;i<titles.length;i++)mouseButton(group,titles[i],MOUSE_MASKS[i]);
-        }
+        LayoutParams right=new LayoutParams(0,MATCH_PARENT,25);
+        right.setMargins(a.dp(3),a.dp(2),a.dp(3),a.dp(2));
+        addView(pad,right);
+        layout=KEYS;
         render();
         setAlpha(0.56f);
     }
     private LinearLayout column(){
         LinearLayout box=new LinearLayout(a);box.setOrientation(VERTICAL);return box;
     }
-    boolean toggle(){
-        reset();
-        boolean mouse=keyboard.getVisibility()==VISIBLE;
-        keyboard.setVisibility(mouse?GONE:VISIBLE);
-        clicks.setVisibility(mouse?GONE:VISIBLE);
-        rail.setVisibility(mouse?VISIBLE:GONE);
-        return mouse;
+    void symbols(boolean show){
+        layout=show?SYMBOLS:KEYS;
+        refreshKeys();
     }
     void online(boolean value){
         if(online==value)return;
@@ -82,7 +86,7 @@ final class InputDeck extends HandedRow {
             emit.accept(HidReports.KEYBOARD,new byte[8]);
             emit.accept(HidReports.MOUSE,new byte[4]);
         }
-        mods=held=buttons=0;
+        keys.reset();buttons=0;
         pad.cancelGesture();
         refreshButtons();
         refreshKeys();
@@ -102,33 +106,15 @@ final class InputDeck extends HandedRow {
         int gap=a.dp(2);params.setMargins(gap,gap,gap,gap);
         row.addView(b,params);return b;
     }
-    private String label(int k){
-        boolean shift=(mods&2)!=0;
-        if(k>=4&&k<=29)return Character.toString((char)('A'+k-4));
-        if(k>=30&&k<=39)return (shift?"!@#$%^&*()":"1234567890").substring(k-30,k-29);
-        if(k>=58&&k<=69)return "F"+(k-57);
-        return switch(k){
-            case FN->"Fn";case -1->"Ctrl";case -2->"⇧";case -4->"Alt";case -8->"◆";
-            case 40->"↵";case 41->"Esc";case 42->"⌫";case 43->"Tab";case 44->"␣";
-            case 45->shift?"_":"-";case 46->shift?"+":"=";case 47->shift?"{":"[";
-            case 48->shift?"}":"]";case 49->shift?"|":"\\";
-            case 51->shift?":":";";case 52->shift?"\"":"'";case 53->shift?"~":"`";
-            case 54->shift?"<":",";case 55->shift?">":".";case 56->shift?"?":"/";
-            case 57->"Caps";case 73->"Ins";case 74->"Home";case 75->"PgUp";case 76->"Del";
-            case 77->"End";case 78->"PgDn";case 79->"→";case 80->"←";case 81->"↓";case 82->"↑";
-            default->throw new IllegalArgumentException();
-        };
-    }
     private void refreshKeys(){
-        int[][] layout=fn?EXTRA:KEYS;
         for(int r=0;r<keyboard.getChildCount();r++){
             LinearLayout row=(LinearLayout)keyboard.getChildAt(r);
             for(int c=0;c<row.getChildCount();c++){
                 Button b=(Button)row.getChildAt(c);
                 int k=layout[r][c];
-                boolean active=k==FN?fn:k<0?(mods & -k)!=0:k==held;
+                boolean active=k==FN?layout==EXTRA:keys.active(k);
                 b.setTag(k);
-                String text=label(k);
+                String text=HidKeyboard.label(k,layout!=SYMBOLS&&keys.shift());
                 if(!text.contentEquals(b.getText()))b.setText(text);
                 b.setTextColor(active?BG:k<0||k==40||k==41?GOLD:INK);
                 ((GradientDrawable)b.getBackground()).setColor(active?GREEN:CARD);
@@ -136,16 +122,15 @@ final class InputDeck extends HandedRow {
         }
     }
     private void press(int k){
-        if(!online||held!=0)return;
-        if(k==FN)fn=!fn;
-        else if(k<0)mods^=-k;
-        else{held=k;emit.accept(HidReports.KEYBOARD,HidReports.key(mods,k));}
+        if(k==FN){
+            reset();
+            layout=layout==EXTRA?KEYS:EXTRA;
+        }else if(online&&keys.down(k))emit.accept(HidReports.KEYBOARD,keys.report());
         refreshKeys();
     }
     private void release(int k){
-        if(k!=held||k<=0)return;
-        held=mods=0;
-        if(online)emit.accept(HidReports.KEYBOARD,new byte[8]);
+        if(!keys.up(k))return;
+        if(online)emit.accept(HidReports.KEYBOARD,keys.report());
         refreshKeys();
     }
     @SuppressLint("ClickableViewAccessibility")
@@ -155,13 +140,14 @@ final class InputDeck extends HandedRow {
             keyboard.addView(row,new LayoutParams(MATCH_PARENT,0,1));
             for(int key:keys){
                 Button b=tile(row,key==44?3f:1f);
-                if(key==-8)b.setContentDescription("Meta");
+
                 b.setOnClickListener(v->{int k=(int)v.getTag();press(k);release(k);});
                 b.setOnTouchListener((v,e)->{
                     int k=(int)v.getTag();
                     switch(e.getActionMasked()){
                         case MotionEvent.ACTION_DOWN->press(k);
-                        case MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->release(k);
+                        case MotionEvent.ACTION_UP->release(k);
+                        case MotionEvent.ACTION_CANCEL->reset();
                     }
                     return true;
                 });
@@ -177,13 +163,11 @@ final class InputDeck extends HandedRow {
         buttons|=mask;move(0,0,0);buttons&=~mask;move(0,0,0);
     }
     private void refreshButtons(){
-        for(LinearLayout group:new LinearLayout[]{rail,clicks}){
-            for(int i=0;i<group.getChildCount();i++){
-                Button b=(Button)group.getChildAt(i);
-                boolean pressed=(buttons&MOUSE_MASKS[i])!=0;
-                b.setTextColor(pressed?BG:INK);
-                ((GradientDrawable)b.getBackground()).setColor(pressed?GREEN:CARD);
-            }
+        for(int i=0;i<rail.getChildCount();i++){
+            Button b=(Button)rail.getChildAt(i);
+            boolean pressed=(buttons&MOUSE_MASKS[i])!=0;
+            b.setTextColor(pressed?BG:INK);
+            ((GradientDrawable)b.getBackground()).setColor(pressed?GREEN:CARD);
         }
     }
     @SuppressLint("ClickableViewAccessibility")
@@ -202,22 +186,26 @@ final class InputDeck extends HandedRow {
     }
     private final class Pad extends View {
         private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint grid=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float density=getResources().getDisplayMetrics().density;
         private final int slop=ViewConfiguration.get(a).getScaledTouchSlop();
-        private float x,y,x0,y0,rx,ry,wheel,lastX,lastY;
+        private float x,y,x0,y0,rx,ry,lastX,lastY;
+        private final ScrollWheel wheel=new ScrollWheel();
         private boolean two,moved,drag,finished,suppressTap;
         private long down,lastTap;
         Pad(){
             super(a);
             setContentDescription(a.getString(R.string.bt_pad));
             setBackground(surface(0xff192632));setClickable(true);
+            int step=a.dp(13);
+            Bitmap dot=Bitmap.createBitmap(step,step,Bitmap.Config.ARGB_8888);
+            paint.setColor(0xff415260);
+            new Canvas(dot).drawCircle(step/2f,step/2f,0.85f*density,paint);
+            grid.setShader(new BitmapShader(dot,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT));
             setOnClickListener(v->click(1));
         }
         @Override protected void onDraw(Canvas canvas){
-            paint.setColor(0xff415260);
-            int step=a.dp(13);
-            for(int i=step;i<getWidth()-step/2;i+=step)
-                for(int j=step;j<getHeight()-step/2;j+=step)canvas.drawCircle(i,j,0.85f*density,paint);
+            canvas.drawRect(0,0,getWidth(),getHeight(),grid);
             if(!finished&&down>0){
                 paint.setColor(0x657de1bf);canvas.drawCircle(x,y,14*density,paint);
                 paint.setColor(GREEN);canvas.drawCircle(x,y,4*density,paint);
@@ -234,7 +222,7 @@ final class InputDeck extends HandedRow {
             long now=e.getEventTime();
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN->{
-                    two=moved=finished=false;down=now;rx=ry=wheel=0;
+                    two=moved=finished=false;down=now;rx=ry=0;wheel.reset();
                     x=x0=px;y=y0=py;
                     suppressTap=buttons!=0;
                     drag=!suppressTap&&lastTap!=0&&now-lastTap<ViewConfiguration.getDoubleTapTimeout()
@@ -244,15 +232,16 @@ final class InputDeck extends HandedRow {
                 }
                 case MotionEvent.ACTION_POINTER_DOWN->{
                     if(e.getPointerCount()!=2||drag){endDrag();cancelGesture();return true;}
-                    two=true;y=y0=(py+e.getY(1))/2;
+                    two=true;y=y0=(py+e.getY(1))/2;x=x0=(px+e.getX(1))/2;
                 }
                 case MotionEvent.ACTION_MOVE->{
                     if(finished)return true;
                     if(two&&e.getPointerCount()==2){
                         py=(py+e.getY(1))/2;
-                        wheel+=(y-py)/(18*density);
-                        if(Math.abs(py-y0)>slop)moved=true;
-                        if(Math.abs(wheel)>=1){move(0,0,(int)wheel);wheel-=(int)wheel;}
+                        px=(px+e.getX(1))/2;
+                        int ticks=wheel.step((y-py)/density);
+                        if(ticks!=0||Math.hypot(px-x0,py-y0)>slop)moved=true;
+                        if(ticks!=0)move(0,0,ticks);
                     }else if(!two){
                         if(Math.hypot(px-x0,py-y0)>slop)moved=true;
                         rx+=(px-x)*1.6f/density;ry+=(py-y)*1.6f/density;

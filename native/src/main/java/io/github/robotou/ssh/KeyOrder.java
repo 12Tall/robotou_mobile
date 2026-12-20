@@ -43,7 +43,7 @@ final class KeyOrder {
         digits=load(prefs,true);keys=load(prefs,false);
         grid=a.box(false);
         ScrollView scroll=new ScrollView(a);scroll.addView(grid);
-        AlertDialog dialog=new AlertDialog.Builder(a).setTitle(a.getString(R.string.arrange_keys))
+        AlertDialog dialog=new HandedDialog(a).setTitle(a.getString(R.string.arrange_keys))
                 .setView(scroll).setNegativeButton(android.R.string.cancel,null)
                 .setNeutralButton(a.getString(R.string.reset),null)
                 .setPositiveButton(a.getString(R.string.save),(d,w)->{

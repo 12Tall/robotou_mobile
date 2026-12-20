@@ -2,7 +2,6 @@ package io.github.robotou.ssh;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.bluetooth.*;
 import android.content.*;
 import android.content.pm.ActivityInfo;
@@ -19,14 +18,31 @@ import static io.github.robotou.ssh.NativeActivity.*;
 
 /** A foreground-only classic Bluetooth HID peripheral, independent of terminal input. */
 public final class BluetoothInputActivity extends Activity {
-    private static final int PERMISSIONS=1, ENABLE=2, PAIR=3;
+    private static final int PERMISSIONS=1, ENABLE=2, PAIR=3, ADVERTISE=4;
     private final Handler main=new Handler(Looper.getMainLooper());
     private BluetoothAdapter adapter;
     private Link link;
     private TextView status;
     private Button action;
     private InputDeck deck;
-    private boolean active;
+    private GamepadView game;
+    private Button letters,symbols,controller,stop;
+    private boolean active,started;
+    private BluetoothClipboard clipboard;
+    private BluetoothDevice selected;
+    private void resetInput(){
+        clipboard.cancelTyping();
+        deck.reset();game.reset();
+    }
+    private void mode(int index){
+        resetInput();
+        deck.setVisibility(index==2?View.GONE:View.VISIBLE);
+        game.setVisibility(index==2?View.VISIBLE:View.GONE);
+        deck.symbols(index==1);
+        letters.setTextColor(index==0?GREEN:MUTE);
+        symbols.setTextColor(index==1?GREEN:MUTE);
+        controller.setTextColor(index==2?GREEN:MUTE);
+    }
     private long visibleUntil;
     private final Runnable tick=this::refresh;
     private final BroadcastReceiver radio=new BroadcastReceiver(){
@@ -58,37 +74,47 @@ public final class BluetoothInputActivity extends Activity {
         back.setTextSize(28);back.setContentDescription(getString(R.string.hosts));
         bar.addView(back,dp(44),MATCH_PARENT);
         status=new TextView(this);
-        status.setMaxLines(2);status.setTextSize(13);
+        status.setMinWidth(0);status.setMaxLines(2);status.setTextSize(13);
         status.setEllipsize(android.text.TextUtils.TruncateAt.END);
         bar.addView(status,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
         action=control("",this::manage);
         bar.addView(action);
-        Button help=control("?",()->new AlertDialog.Builder(this).setTitle(R.string.bt_title)
+        stop=control("■",()->{started=false;closeLink();refresh();});
+        stop.setContentDescription(getString(R.string.bt_stop));
+        bar.addView(stop,dp(38),MATCH_PARENT);
+        letters=control("ABC",()->mode(0));letters.setContentDescription(getString(R.string.bt_keys));
+        symbols=control("#+=",()->mode(1));symbols.setContentDescription(getString(R.string.bt_symbols));
+        controller=control(getString(R.string.bt_game),()->mode(2));
+        bar.addView(letters);bar.addView(symbols);bar.addView(controller);
+        Button clip=control(getString(R.string.bt_clip),()->{resetInput();clipboard.menu(selected);});
+        bar.addView(clip);
+        Button help=control("?",()->new HandedDialog(this).setTitle(R.string.bt_title)
                 .setMessage(R.string.bt_help)
                 .setNegativeButton(R.string.screen_awake,(d,i)->awake.show())
-                .setNeutralButton(HandedRow.label(this),(d,i)->{deck.reset();HandedRow.toggle(this);})
+                .setNeutralButton(HandedRow.label(this),(d,i)->{resetInput();HandedRow.toggle(this);})
                 .setPositiveButton(android.R.string.ok,null).show());
         help.setContentDescription(getString(R.string.help));
         bar.addView(help,dp(42),MATCH_PARENT);
-        Button mode=control(getString(R.string.bt_pad),()->{});
-        mode.setOnClickListener(v->mode.setText(deck.toggle()?R.string.bt_keys:R.string.bt_pad));
-        bar.addView(mode);
         body.addView(bar,MATCH_PARENT,dp(46));
         deck=new InputDeck(this,this::send);
         body.addView(deck,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+        game=new GamepadView(this,this::send);
+        body.addView(game,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+        clipboard=new BluetoothClipboard(this,adapter,()->selected,this::send,
+                ()->link==null||selected==null?0:link.hosts.leds(selected));
+        mode(getIntent().getBooleanExtra("game",false)?2:0);
         setContentView(body);
     }
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private Button control(String title,Runnable press){
         Button b=new Button(this,null,android.R.attr.borderlessButtonStyle);
-        b.setText(title);b.setAllCaps(false);b.setTextColor(GOLD);b.setTextSize(14);
-        b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(9),0,dp(9),0);
+        b.setText(title);b.setAllCaps(false);b.setTextColor(GOLD);b.setTextSize(13);b.setSingleLine();
+        b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(6),0,dp(6),0);
         b.setOnClickListener(v->press.run());
         return b;
     }
     private boolean granted(){
-        return Build.VERSION.SDK_INT<31 || (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PERMISSION_GRANTED
-                &&checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE)==PERMISSION_GRANTED);
+        return Build.VERSION.SDK_INT<31 || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PERMISSION_GRANTED;
     }
     private boolean enabled(){
         try{return adapter!=null&&granted()&&adapter.isEnabled();}
@@ -117,11 +143,11 @@ public final class BluetoothInputActivity extends Activity {
     }
     @Override protected void onPause(){
         awake.pause();
-        deck.reset();
+        resetInput();
         super.onPause();
     }
     @Override protected void onStop(){
-        active=false;
+        active=false;started=false;
         unregisterReceiver(radio);
         closeLink();
         main.removeCallbacksAndMessages(null);
@@ -129,7 +155,7 @@ public final class BluetoothInputActivity extends Activity {
     }
     private void startLink(){
         if(!active)return;
-        if(!enabled())closeLink();
+        if(!started||!enabled())closeLink();
         else if(link==null){
             link=new Link();
             link.start();
@@ -138,21 +164,35 @@ public final class BluetoothInputActivity extends Activity {
     }
     private void closeLink(){
         if(link!=null){
-            deck.reset();
+            releaseTarget();
             link.close();
             link=null;
         }
     }
+    private void releaseTarget(){
+        clipboard.close();
+        deck.online(false);game.online(false);
+        selected=null;
+        if(link!=null)for(int i=1;i<link.reports.length;i++)link.reports[i]=new byte[link.reports[i].length];
+    }
     private void refresh(){
         if(!active)return;
         main.removeCallbacks(tick);
-        boolean connected=link!=null&&link.host!=null&&enabled();
-        deck.online(connected);
+        BluetoothDevice current=link!=null&&link.registered&&enabled()?link.hosts.target():null;
+        if(!Objects.equals(selected,current)){
+            releaseTarget();selected=current;
+            if(current!=null)clipboard.offer(current);
+        }
+        boolean connected=selected!=null;
+        deck.online(connected);game.online(connected);
+        stop.setVisibility(started?View.VISIBLE:View.GONE);
         status.setTextColor(connected?GREEN:MUTE);
         action.setEnabled(true);
         action.setText(R.string.reconnect);
         if(adapter==null){
             status.setText(R.string.bt_unavailable);action.setEnabled(false);
+        }else if(!started){
+            status.setText(R.string.bt_idle);action.setText(R.string.bt_enable);
         }else if(!granted()){
             status.setText(R.string.bt_permission);action.setText(R.string.bt_enable);
         }else if(!enabled()){
@@ -161,9 +201,9 @@ public final class BluetoothInputActivity extends Activity {
         else if(!link.registered||link.pending!=null){
             status.setText(R.string.bt_wait);action.setEnabled(false);
         }else if(connected){
-            String label="●  "+deviceName(link.host);
+            String label="●  "+deviceName(selected)+(link.hosts.size()>1?" · "+link.hosts.size():"");
             status.setText(label);
-            action.setText(R.string.disconnect);
+            action.setText(R.string.bt_devices);
         }else{
             long seconds=(visibleUntil-SystemClock.elapsedRealtime()+999)/1000;
             String name;
@@ -176,37 +216,57 @@ public final class BluetoothInputActivity extends Activity {
             action.setText(R.string.bt_devices);
         }
     }
-    private String deviceName(BluetoothDevice device){
+    String deviceName(BluetoothDevice device){
         try{
             String name=device.getName();
             return name==null?device.getAddress():name;
         }catch(SecurityException denied){return getString(R.string.connected);}
     }
     private void manage(){
+        if(!started){
+            new HandedDialog(this).setTitle(R.string.bt_enable).setMessage(R.string.bt_role)
+                .setNegativeButton(android.R.string.cancel,null)
+                .setPositiveButton(R.string.bt_enable,(d,i)->{started=true;manage();}).show();
+            return;
+        }
         try{
-            if(!granted()){
-                requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT,
-                        Manifest.permission.BLUETOOTH_ADVERTISE},PERMISSIONS);
-            }else if(!enabled())startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE),ENABLE);
+            if(!granted())requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},PERMISSIONS);
+            else if(!enabled())startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE),ENABLE);
             else if(link==null||link.failed){closeLink();startLink();}
-            else if(link.host!=null){deck.reset();link.disconnect();}
             else{
+                resetInput();
                 Link current=link;
                 List<BluetoothDevice> devices=new ArrayList<>(adapter.getBondedDevices());
-                devices.sort(Comparator.comparing(this::deviceName));
-                String[] items=new String[devices.size()+1];
-                items[0]=getString(R.string.bt_pair);
-                for(int i=0;i<devices.size();i++)items[i+1]=deviceName(devices.get(i));
-                new AlertDialog.Builder(this).setTitle(R.string.bt_devices).setItems(items,(d,i)->{
-                    if(link!=current||!current.registered||current.host!=null)return;
-                    if(i==0)discover();
-                    else current.connect(devices.get(i-1));
+                devices.sort(Comparator.comparing((BluetoothDevice d)->!current.hosts.connected(d))
+                        .thenComparing(this::deviceName));
+                List<String> labels=new ArrayList<>();
+                List<Runnable> actions=new ArrayList<>();
+                labels.add(getString(R.string.bt_pair));actions.add(this::discover);
+                for(BluetoothDevice device:devices){
+                    boolean online=current.hosts.connected(device);
+                    String name=deviceName(device)+" · "+device.getAddress().substring(12);
+                    labels.add((device.equals(selected)?"✓ ":online?"● ":"")+name);
+                    actions.add(()->{
+                        if(current.hosts.connected(device))current.select(device);
+                        else current.connect(device);
+                    });
+                    if(online){
+                        labels.add("    "+getString(R.string.disconnect)+" · "+name);
+                        actions.add(()->current.disconnect(device));
+                    }
+                }
+                new HandedDialog(this).setTitle(R.string.bt_devices).setItems(labels.toArray(new String[0]),(d,i)->{
+                    if(link==current&&current.registered&&current.pending==null)actions.get(i).run();
                 }).show();
             }
         }catch(SecurityException|ActivityNotFoundException error){unavailable();}
     }
     private void discover(){
         try{
+            if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE)!=PERMISSION_GRANTED){
+                requestPermissions(new String[]{Manifest.permission.BLUETOOTH_ADVERTISE},ADVERTISE);
+                return;
+            }
             startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
                     .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION,120),PAIR);
         }catch(SecurityException|ActivityNotFoundException error){unavailable();}
@@ -214,9 +274,13 @@ public final class BluetoothInputActivity extends Activity {
     private void unavailable(){Toast.makeText(this,R.string.bt_unavailable,Toast.LENGTH_LONG).show();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
+        if(code==ADVERTISE){
+            if(started&&results.length>0&&results[0]==PERMISSION_GRANTED)discover();
+            return;
+        }
         if(code!=PERMISSIONS)return;
-        if(granted())startLink();
-        else new AlertDialog.Builder(this).setMessage(R.string.bt_permission)
+        if(granted())manage();
+        else new HandedDialog(this).setMessage(R.string.bt_permission)
                 .setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(R.string.settings,(d,i)->startActivity(new Intent(
                         android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -225,23 +289,24 @@ public final class BluetoothInputActivity extends Activity {
     @Override protected void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);
         if(code==PAIR&&result>0)visibleUntil=SystemClock.elapsedRealtime()+result*1000L;
+        if(code==ENABLE)started=result==RESULT_OK;
         if(code==PAIR||code==ENABLE)startLink();
     }
     private void send(int id,byte[] report){
-        if(link!=null)link.send(id,report);
+        if(link!=null&&selected!=null)link.send(selected,id,report);
     }
 
     /** A new callback instance per profile acquisition prevents stale callbacks on return. */
     private final class Link extends BluetoothHidDevice.Callback implements BluetoothProfile.ServiceListener {
         BluetoothHidDevice hid;
-        BluetoothDevice host,pending;
+        HidHosts<BluetoothDevice> hosts=new HidHosts<>();
+        BluetoothDevice pending;
         boolean registered,failed,requested;
-        byte[] keys=new byte[8],mouse=new byte[4];
-        byte leds;
+        final byte[][] reports={null,new byte[8],new byte[4],new byte[6]};
         final Runnable timeout=()->{
             if(link!=this)return;
             if(!registered)failed=true;
-            if(pending!=null){pending=null;unavailable();}
+            if(pending!=null){pending=null;connectionFailed();}
             refresh();
         };
         void start(){
@@ -255,7 +320,7 @@ public final class BluetoothInputActivity extends Activity {
             if(link!=this||!active){adapter.closeProfileProxy(profile,proxy);return;}
             hid=(BluetoothHidDevice)proxy;
             try{
-                var sdp=new BluetoothHidDeviceAppSdpSettings("robotou","Keyboard & Mouse","12Tall",
+                var sdp=new BluetoothHidDeviceAppSdpSettings("robotou","Keyboard, Mouse & Gamepad","12Tall",
                         SUBCLASS1_COMBO,HidReports.DESCRIPTOR);
                 requested=hid.registerApp(sdp,null,null,getMainExecutor(),this);
                 failed=!requested;
@@ -264,31 +329,32 @@ public final class BluetoothInputActivity extends Activity {
         }
         @Override public void onServiceDisconnected(int profile){
             if(link!=this)return;
-            host=pending=null;registered=false;failed=true;refresh();
+            pending=null;registered=false;failed=true;refresh();
         }
         @Override public void onAppStatusChanged(BluetoothDevice plugged,boolean ok){
             if(link!=this)return;
             main.removeCallbacks(timeout);
             registered=ok;failed=!ok;
-            if(!ok)host=pending=null;
+            hosts=new HidHosts<>();
+            if(!ok)pending=null;
             else try{
                 List<BluetoothDevice> connected=hid.getConnectedDevices();
-                if(!connected.isEmpty())host=connected.get(0);
+                for(BluetoothDevice device:connected)hosts.join(device);
             }catch(SecurityException denied){failed=true;}
             refresh();
         }
         @Override public void onConnectionStateChanged(BluetoothDevice device,int state){
             if(link!=this||!registered)return;
             if(state==STATE_CONNECTED){
-                if(host!=null&&!device.equals(host)){
-                    try{hid.disconnect(device);}catch(SecurityException ignored){}
-                    return;
+                hosts.join(device);
+                if(device.equals(pending)){
+                    pending=null;main.removeCallbacks(timeout);
+                    select(device);
                 }
-                host=device;pending=null;main.removeCallbacks(timeout);visibleUntil=0;
-                keys=new byte[8];mouse=new byte[4];
+                visibleUntil=0;
             }else if(state==STATE_DISCONNECTED){
-                if(device.equals(host))host=null;
-                if(device.equals(pending)){pending=null;main.removeCallbacks(timeout);}
+                hosts.leave(device);
+                if(device.equals(pending)){pending=null;main.removeCallbacks(timeout);connectionFailed();}
             }
             refresh();
         }
@@ -299,49 +365,65 @@ public final class BluetoothInputActivity extends Activity {
             try{
                 if(hid.connect(device)){pending=device;main.postDelayed(timeout,15000);refresh();return;}
             }catch(SecurityException ignored){}
+            connectionFailed();
+        }
+        void connectionFailed(){
+            Toast.makeText(BluetoothInputActivity.this,hosts.size()>0?R.string.bt_single:R.string.bt_unavailable,
+                    Toast.LENGTH_LONG).show();
+        }
+        void select(BluetoothDevice device){
+            if(!hosts.connected(device)||device.equals(selected))return;
+            releaseTarget();
+            hosts.select(device);refresh();
+        }
+        void disconnect(BluetoothDevice device){
+            if(device.equals(selected))resetInput();
+            try{if(hid.disconnect(device))return;}catch(SecurityException ignored){}
             unavailable();
         }
-        void disconnect(){
-            try{if(hid.disconnect(host))return;}catch(SecurityException ignored){}
-            closeLink();startLink();
-        }
-        void send(int id,byte[] data){
-            if(!registered||host==null)return;
+        void send(BluetoothDevice device,int id,byte[] data){
+            if(!registered||!hosts.connected(device))return;
             try{
-                if(hid.sendReport(host,id,data)){
-                    if(id==HidReports.KEYBOARD)keys=data;
-                    else mouse=HidReports.mouse(data[0],0,0,0);
+                if(hid.sendReport(device,id,data)){
+                    reports[id]=id==HidReports.MOUSE?HidReports.mouse(data[0],0,0,0):data;
                     return;
                 }
             }catch(SecurityException ignored){}
-            main.post(()->{if(link==this&&host!=null){closeLink();startLink();unavailable();}});
+            main.post(()->{
+                if(link==this&&device.equals(selected)){
+                    hosts.leave(device);refresh();unavailable();
+                }
+            });
         }
         @Override public void onGetReport(BluetoothDevice device,byte type,byte id,int size){
-            if(link!=this||!device.equals(host))return;
+            if(link!=this||!hosts.connected(device))return;
             byte[] report=null;
-            if(type==REPORT_TYPE_INPUT)report=id==1?keys:id==2?mouse:null;
-            if(type==REPORT_TYPE_OUTPUT&&id==1)report=new byte[]{leds};
+            if(type==REPORT_TYPE_INPUT&&id>0&&id<reports.length)
+                report=device.equals(selected)?reports[id]:new byte[reports[id].length];
+            if(type==REPORT_TYPE_OUTPUT&&id==1)report=new byte[]{hosts.leds(device)};
             try{
                 if(report==null)hid.reportError(device,ERROR_RSP_INVALID_RPT_ID);
                 else hid.replyReport(device,type,id,report);
             }catch(SecurityException ignored){}
         }
         @Override public void onSetReport(BluetoothDevice device,byte type,byte id,byte[] data){
-            if(link!=this||!device.equals(host))return;
+            if(link!=this||!hosts.connected(device))return;
             boolean ok=type==REPORT_TYPE_OUTPUT&&id==1&&data.length==1;
-            if(ok)leds=data[0];
+            if(ok)hosts.leds(device,data[0]);
             try{hid.reportError(device,ok?ERROR_RSP_SUCCESS:ERROR_RSP_UNSUPPORTED_REQ);}
             catch(SecurityException ignored){}
+        }
+        @Override public void onInterruptData(BluetoothDevice device,byte id,byte[] data){
+            if(link==this&&id==1&&data.length==1)hosts.leds(device,data[0]);
         }
         void close(){
             main.removeCallbacks(timeout);
             if(hid==null)return;
             try{
-                if(host!=null)hid.disconnect(host);
                 if(requested)hid.unregisterApp();
             }catch(SecurityException ignored){}
             adapter.closeProfileProxy(HID_DEVICE,hid);
-            host=pending=null;
+            pending=null;
         }
     }
 }
