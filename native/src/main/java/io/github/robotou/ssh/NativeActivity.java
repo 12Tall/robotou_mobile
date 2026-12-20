@@ -187,8 +187,8 @@ public final class NativeActivity extends SshActivity {
         brand.setAutoSizeTextTypeUniformWithConfiguration(14,23,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         expand(header,brand);
         Button settings=button("⚙",()->menu("robotou · "+BuildConfig.VERSION_NAME,
-                new String[]{getString(R.string.arrange_keys),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.support_title)},
-                this::arrange,updates::settings,this::alertSettings,this::help,this::support));
+                new String[]{getString(R.string.arrange_keys),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title)},
+                this::arrange,updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support));
         settings.setContentDescription(getString(R.string.settings));header.addView(settings);
         Button add=button(getString(R.string.host_add_short),()->edit(null));
         add.setBackground(fill(GOLD));add.setTextColor(BG);
@@ -717,7 +717,7 @@ public final class NativeActivity extends SshActivity {
         Button pad=button("",()->new AlertDialog.Builder(this).setTitle(hint)
             .setItems(DirectionPad.LABELS,(d,i)->{if(current==s)pane.key(DirectionPad.CODES[i],0);}).show());
         pad.setContentDescription(hint);pad.setBackground(new DirectionIcon());
-        pad.setOnTouchListener(new DirectionPad(dp(18),code->pane.key(code,0)));
+        pad.setOnTouchListener(new DirectionPad(this,code->pane.key(code,0)));
         row.addView(pad,dp(48),dp(48));
         for(String key:KeyOrder.load(store,false)){
             Button b=switch(key){
@@ -1076,7 +1076,29 @@ public final class NativeActivity extends SshActivity {
             case "forgot" -> toast(getString(R.string.trust_removed));
         }
     }
-    private void openGitHub(String url){
+    private void licenses(){
+        String[] files={"NOTICE.txt","termux-LICENSE.md","GPL-3.0-only.txt","Apache-2.0.txt",
+                "wcwidth-LICENSE.txt","jsch-LICENSE.txt","JZlib-LICENSE.txt","jBCrypt-LICENSE.txt","bc-LICENSE.txt"};
+        String[] titles={"NOTICE · robotou Mobile","Termux v0.118.3","GPL-3.0-only","Apache-2.0",
+                "wcwidth","JSch 2.28.9","JZlib","jBCrypt","Bouncy Castle 1.83"};
+        new AlertDialog.Builder(this).setTitle(R.string.licenses).setItems(titles,(dialog,i)->{
+            try(var reader=new java.io.InputStreamReader(getAssets().open(files[i]),java.nio.charset.StandardCharsets.UTF_8)){
+                StringBuilder content=new StringBuilder();
+                char[] buffer=new char[4096];
+                int n;
+                while((n=reader.read(buffer))!=-1)content.append(buffer,0,n);
+                AlertDialog notice=new AlertDialog.Builder(this).setTitle(titles[i]).setMessage(content.toString())
+                        .setNegativeButton(android.R.string.ok,null).show();
+                TextView message=notice.findViewById(android.R.id.message);
+                message.setTextIsSelectable(true);
+                android.text.util.Linkify.addLinks(message,android.text.util.Linkify.WEB_URLS);
+            }catch(java.io.IOException error){toast(getString(R.string.failed));}
+        }).show();
+    }
+    private void privacy(){
+        openLink("https://raw.githubusercontent.com/12Tall/robotou_mobile/main/PRIVACY.txt");
+    }
+    void openLink(String url){
         try{
             startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url)));
         }catch(android.content.ActivityNotFoundException missing){
@@ -1087,13 +1109,12 @@ public final class NativeActivity extends SshActivity {
         LinearLayout content=box(false);
         content.setPadding(dp(12),0,dp(12),dp(8));
         content.addView(text(getString(R.string.support_message),14,INK));
-        content.addView(button(getString(R.string.github_sponsors),()->openGitHub("https://github.com/sponsors/12Tall")));
         RadioGroup methods=new RadioGroup(this);
         methods.setOrientation(LinearLayout.HORIZONTAL);
-        RadioButton alipay=new RadioButton(this),wechat=new RadioButton(this);
-        alipay.setId(View.generateViewId());wechat.setId(View.generateViewId());
-        alipay.setText(R.string.alipay);wechat.setText(R.string.wechat_pay);
-        expand(methods,alipay);expand(methods,wechat);
+        RadioButton alipay=new RadioButton(this),paypal=new RadioButton(this);
+        alipay.setId(View.generateViewId());paypal.setId(View.generateViewId());
+        alipay.setText(R.string.alipay);paypal.setText(R.string.paypal);
+        expand(methods,paypal);expand(methods,alipay);
         content.addView(methods);
         ImageView code=new ImageView(this);
         code.setAdjustViewBounds(true);
@@ -1101,18 +1122,17 @@ public final class NativeActivity extends SshActivity {
         content.addView(code,MATCH_PARENT,WRAP_CONTENT);
         methods.setOnCheckedChangeListener((group,id)->{
             boolean ali=id==alipay.getId();
-            code.setContentDescription(ali?alipay.getText():wechat.getText());
+            code.setContentDescription(ali?alipay.getText():paypal.getText());
             android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();
             options.inSampleSize=ali?2:1;
             code.setImageBitmap(android.graphics.BitmapFactory.decodeResource(getResources(),
-                    ali?R.drawable.support_alipay:R.drawable.support_wechat,options));
+                    ali?R.drawable.support_alipay:R.drawable.support_paypal,options));
         });
-        methods.check(alipay.getId());
+        methods.check(paypal.getId());
         ScrollView scroll=new ScrollView(this);scroll.addView(content);
         new AlertDialog.Builder(this).setTitle(R.string.support_title)
             .setView(scroll)
-            .setNegativeButton(android.R.string.cancel,null)
-            .setPositiveButton(R.string.open_github,(dialog,which)->openGitHub(Updates.PROJECT+"#support")).show();
+            .setNegativeButton(android.R.string.ok,null).show();
     }
     private void help(){
         String body=getString(R.string.help_body);

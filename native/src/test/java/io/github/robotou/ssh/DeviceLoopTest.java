@@ -148,7 +148,7 @@ public class DeviceLoopTest {
                 "-e","sftp",new java.io.File(RemoteFilesTest.SFTP).canExecute()?"yes":"no",
                 "-e","capture","yes".equals(System.getenv("ROBOTOU_CAPTURE_FIXTURE"))?"yes":"no",
                 "-e","auto",automatic?"yes":"no","-e","stream",sustained?"yes":"no",
-                "io.github.robotou.ssh.nativeui.test/io.github.robotou.ssh.NativeSmoke")
+                BuildConfig.APPLICATION_ID+".test/io.github.robotou.ssh.NativeSmoke")
                 .redirectErrorStream(true).redirectOutput(status.toFile()).start();
             int cuts=0;
             long limit=System.nanoTime()+TimeUnit.SECONDS.toNanos(sustained?300:120);

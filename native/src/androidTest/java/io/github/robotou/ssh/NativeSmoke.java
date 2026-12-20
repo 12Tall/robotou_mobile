@@ -124,13 +124,17 @@ public final class NativeSmoke extends Instrumentation {
         pane.toggleShift();pane.key(KeyEvent.KEYCODE_TAB,0);
         pane.toggleCtrl();pane.toggleShift();pane.key(KeyEvent.KEYCODE_DPAD_LEFT,0);
         pane.toggleCtrl();pane.type("c");
-        DirectionPad pad=new DirectionPad(10,code->pane.key(code,0));
+        DirectionPad pad=new DirectionPad(activity,code->pane.key(code,0));
         Button button=new Button(activity);
         int[] taps={0};
         button.setOnClickListener(v->taps[0]++);
-        for(int[] event:new int[][]{{MotionEvent.ACTION_DOWN,0},{MotionEvent.ACTION_MOVE,21},{MotionEvent.ACTION_UP,21},
-                {MotionEvent.ACTION_DOWN,0},{MotionEvent.ACTION_CANCEL,0},{MotionEvent.ACTION_DOWN,0},{MotionEvent.ACTION_UP,1}}){
-            MotionEvent e=MotionEvent.obtain(0,0,event[0],event[1],0,0);
+        for(int[] event:new int[][]{
+                {MotionEvent.ACTION_DOWN,0,0},{MotionEvent.ACTION_UP,24,50},
+                {MotionEvent.ACTION_DOWN,0,100},{MotionEvent.ACTION_MOVE,128,110},
+                {MotionEvent.ACTION_MOVE,192,120},{MotionEvent.ACTION_MOVE,224,220},{MotionEvent.ACTION_UP,224,230},
+                {MotionEvent.ACTION_DOWN,0,300},{MotionEvent.ACTION_CANCEL,0,310},
+                {MotionEvent.ACTION_DOWN,0,400},{MotionEvent.ACTION_UP,1,410}}){
+            MotionEvent e=MotionEvent.obtain(0,event[2],event[0],activity.dp(event[1]),0,0);
             pad.onTouch(button,e);
             e.recycle();
         }
@@ -208,7 +212,7 @@ public final class NativeSmoke extends Instrumentation {
         if(!click("Alt")||!activity.pane.alt()||!click("Alt")||activity.pane.alt())
             throw new AssertionError("Alt toggle");
         if(!click("Shift")||!click("!")||activity.pane.shift())throw new AssertionError("shift");
-        float step=activity.getResources().getDisplayMetrics().density*19;
+        float step=activity.dp(33);
         for(int[] dir:new int[][]{{0,-1},{0,1},{-1,0},{1,0}}){
             for(int a:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP}){
                 float d=a==MotionEvent.ACTION_DOWN?0:step;
@@ -507,19 +511,6 @@ public final class NativeSmoke extends Instrumentation {
                 throw new AssertionError("missing choice "+item[0]);
         }
     }
-    private void testUpdates() throws Exception {
-        String json="[{\"tag_name\":\"android-v0.4.10\",\"prerelease\":true,\"assets\":[{\"name\":\"robotou-android-0.4.10.apk\","
-            +"\"browser_download_url\":\"https://github.com/12Tall/robotou_mobile/releases/download/android-v0.4.10/robotou-android-0.4.10.apk\","
-            +"\"size\":9999,\"state\":\"uploaded\",\"digest\":\"sha256:"+String.format("%064d",0)+"\"}]}]";
-        if(Updates.latest(json.replace("robotou_mobile","robotou"),"0.4.9")!=null||
-                Updates.latest(json,"0.4.9")==null||Updates.latest(json,"0.4.10")!=null||
-                Updates.latest(json.replace("github.com","example.org"),"0.4.1")!=null||
-                Updates.latest(json.replace("sha256","wrong"),"0.4.1")!=null||
-                Updates.latest(json.replace("prerelease","draft"),"0.4.1")!=null)
-            throw new AssertionError();
-        if(Updates.verified(activity.getPackageManager(),activity.getPackageName(),
-            new java.io.File(activity.getApplicationInfo().sourceDir),BuildConfig.VERSION_NAME))throw new AssertionError("same build");
-    }
     private boolean recorded(NativeActivity.Tab tab){
         return activity.getSharedPreferences("library",0).getString("data","").contains(tab.id);
     }
@@ -579,12 +570,22 @@ public final class NativeSmoke extends Instrumentation {
             stage("launch");
             launch();
             stage("locales");testLocales();
-            stage("updates");testUpdates();
+            stage("updates");UpdateChecks.verify(activity);
             stage("keystore");
             testStore();
-            stage("support");
+            stage("licenses");
             until(()->click("⚙"));
-            until(()->item(activity.getString(R.string.support_title)));
+            String licenses=activity.getString(R.string.licenses);
+            until(()->item(licenses));
+            until(()->item("NOTICE · robotou Mobile"));
+            until(()->{
+                for(View view:views())if(view instanceof TextView tv &&
+                        tv.getText().toString().contains("Termux v0.118.3") &&
+                        tv.getText().toString().contains("JSch 2.28.9"))return cancelDialog();
+                return false;
+            });
+            stage("privacy");
+            until(()->click("⚙"));
             String[] destination={null};
             ActivityMonitor monitor=new ActivityMonitor(){
                 @Override public ActivityResult onStartActivity(Intent intent){
@@ -595,11 +596,14 @@ public final class NativeSmoke extends Instrumentation {
             };
             addMonitor(monitor);
             try{
-                until(()->click(activity.getString(R.string.github_sponsors)));
-                if(!"https://github.com/sponsors/12Tall".equals(destination[0]))
-                    throw new AssertionError("GitHub Sponsors destination");
+                until(()->item(activity.getString(R.string.privacy_policy)));
+                if(!"https://raw.githubusercontent.com/12Tall/robotou_mobile/main/PRIVACY.txt".equals(destination[0]))
+                    throw new AssertionError("privacy policy destination");
             }finally{removeMonitor(monitor);}
-            for(int method:new int[]{R.string.alipay,R.string.wechat_pay}){
+            stage("support");
+            until(()->click("⚙"));
+            until(()->item(activity.getString(R.string.support_title)));
+            for(int method:new int[]{R.string.paypal,R.string.alipay}){
                 String label=activity.getString(method);
                 until(()->{
                     for(View v:views())if(v instanceof RadioButton b && label.contentEquals(b.getText())){

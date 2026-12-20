@@ -1,0 +1,14 @@
+<resources>
+    <string name="check_daily">Проверять GitHub ежедневно</string>
+    <string name="check_now">Проверить</string>
+    <string name="downloading">Скачивание… %1$s</string>
+    <string name="update_available">Доступно обновление %1$s</string>
+    <string name="update_busy">Обработка…</string>
+    <string name="checking_updates">Проверка обновлений…</string>
+    <string name="up_to_date">Обновлений нет</string>
+    <string name="update_check_failed">Ошибка проверки GitHub</string>
+    <string name="verify_apk">Проверить APK и открыть системный установщик.</string>
+    <string name="download_update">Скачать</string>
+    <string name="no_installer">Установщик недоступен</string>
+    <string name="update_failed">Ошибка скачивания или проверки APK</string>
+</resources>

@@ -4,25 +4,25 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.5.0 预发布版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.5.0) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.5.1 预发布版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.5.1) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
-0.5.0 是移动端独立仓库的首个预发布版，新增平板侧栏、终端新键位、十种界面语言、打赏入口和独立更新源。
+**GitHub 版**　0.5.1 降低了方向键拖动灵敏度。使用 0.5.0 时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.5.1.apk` 覆盖安装。
 
-**从 0.4.3 升级**　旧版只检查上游仓库，请手动下载本仓库的 `robotou-android-0.5.0.apk` 覆盖安装。升级后会从本仓库检查更新。
+**Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
 ## Support
 
-所有功能免费，打赏完全自愿，不解锁额外功能。可在「⚙ → 支持 robotou」或「Alt+K → 支持 robotou」切换查看两张打赏码，无需联网加载图片。
+请作者喝杯咖啡，谢谢！
 
-[GitHub Sponsors](https://github.com/sponsors/12Tall) · [支付宝打赏码](native/src/main/res/drawable-nodpi/support_alipay.jpg) · [微信打赏码](native/src/main/res/drawable-nodpi/support_wechat.jpg)
+[PayPal](native/src/main/res/drawable-nodpi/support_paypal.png) · [支付宝](native/src/main/res/drawable-nodpi/support_alipay.jpg)
 
-点击应用里的 **GitHub Sponsors** 可访问 [@12Tall](https://github.com/12Tall) 的赞助入口。赞助尚未开放时，GitHub 会转到作者主页。应用内不收集付款资料。
+## 反馈
 
 也欢迎给项目点星，或在 [Issues](https://github.com/12Tall/robotou_mobile/issues) 提交复现步骤、机型和系统版本。请移除账号、主机名、密钥和终端中的隐私信息。
 
 ## 终端与平板
 
-以下操作适用于 0.5.0。
+以下操作适用于 0.5.1。
 
 - 点终端输入区弹出软键盘。点带编号的文本选项仍会先要求确认。滚动、缩放和长按不会唤起键盘。
 - 上排左端固定 Esc，数字行可横滑。下排左侧依次是 Tab、Ctrl、Shift、Alt，中间是方向键，右侧可横滑。窄屏上左侧也能单独横滑。
@@ -51,14 +51,14 @@ git diff
 
 将 `REF` 设为后续上游 Android 标签或提交。工具只比较两个提交中的 `android/` 子树，不读取上游未提交内容。
 仅支持有共同基线的后续版本。工作区有改动、文件不在允许范围或补丁冲突时停止应用。工具不会提交、推送或自动发布。
-独立端的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
+GitHub 版的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 安装 0.5.0
+## 安装 0.5.1
 
 Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.5.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.5.0) 的 `robotou-android-0.5.0.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.5.1](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.5.1) 的 `robotou-android-0.5.1.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
 使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
@@ -82,7 +82,7 @@ Android 13 及以上可在系统的应用语言设置中单独选择 robotou Nat
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.5.0 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.5.1 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
@@ -116,11 +116,11 @@ Android 13 及以上可在系统的应用语言设置中单独选择 robotou Nat
 - 点「上传」选本机文件。剪贴板含可读的内容 URI 时，点「粘贴」上传第一项，先选目录，再确认名称。纯文本沿用粘贴预览。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.5.0 见[终端与平板](#终端与平板)。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.5.1 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 
-每天回到前台时自动检查一次 GitHub。发现较新的 Android 版本后，主机页显示提示。「⚙ → 检查更新」可关闭或手动检查。
+GitHub 版回到前台时每天最多自动检查一次本仓库。发现较新的 Android 版本后，主机页显示提示。「⚙ → 检查更新」可关闭或手动检查。
 确认下载后，客户端核对大小、SHA-256、包名、版本名、递增的版本号与签名，再交给 Android 系统安装器确认。系统可能要求允许此来源安装。
 调试包与发布包的签名不同，无法相互覆盖。安装包校验失败时不会交给系统。
 
@@ -223,7 +223,7 @@ Android 15 x86_64 KVM 模拟器通过主机表单、无效端口校验、中文�
 | 远程文件 | n 新建目录，Enter 打开，F5 刷新，F2 重命名，Delete 确认删除，Esc 关闭 |
 | 会话 | 顶栏「会话」切换，双指缩放字号。点终端输入，数字和右侧热键可分别横滑，常用键包括 `.`、`/`、`-` 和 `:` |
 | 对话 | 下拉查看更早的消息。PgUp / PgDn 发送给远端，「••• → 对话滚动」可换模式 |
-| 方向键 | 在四向图标上向上下左右拖动，拖得越远移动越多。轻点打开单步方向选择，取消不发送 |
+| 方向键 | 沿一个方向拖动 32 dp 走一步，连续输入至少间隔 90 毫秒。轻点可选方向单步移动 |
 | 组合键 | Ctrl、Shift 和 Alt 各对下一键生效，再点取消。Shift 可输入大写字母、切换数字行符号，或与 Tab、方向键组合 |
 | 终端 | Esc 发给远端。长按或 Ctrl+Shift+C 进入文本选择，Ctrl+Shift+V 预览粘贴 |
 | 截屏 | 主机列表和终端支持系统截屏。密码和私钥口令弹窗保留截屏保护。分享前请检查终端输出是否包含敏感信息 |
@@ -248,7 +248,7 @@ adb shell am instrument -w io.github.robotou.ssh.nativeui.test/io.github.robotou
 上面的调试构建使用本机调试签名。构建未签名的发布 APK 可运行 `./gradlew :native:assembleRelease :native:lintRelease`。
 发布签名由维护者在仓库外完成。请勿将签名文件或密码写入项目。
 
-默认仪器测试检查 GitHub Sponsors 链接、打赏码切换、语言匹配与回退、主机指纹显示、启动、Keystore、表单校验、取消、组合键、拖动和终端解析。以下命令在 Linux x86_64 上启动临时回环 SSH，使用独立测试模拟器。
+默认仪器测试检查 隐私政策链接、打赏码切换、语言匹配与回退、主机指纹显示、启动、Keystore、表单校验、取消、组合键、拖动和终端解析。以下命令在 Linux x86_64 上启动临时回环 SSH，使用独立测试模拟器。
 请将测试模拟器序列号替换成 `adb devices` 显示的值。测试会在模拟器内留下临时主机记录。不要用于日常设备。
 
 ```sh
@@ -288,7 +288,7 @@ echo "PID=$$"; sleep 30; echo "finished PID=$$"; date
 ## 范围与依赖
 
 两版共用 JSch 和 Bouncy Castle。原生版使用 [Termux v0.118.3](https://github.com/termux/termux-app/tree/v0.118.3) 的 Java 终端解析和 Canvas 绘制代码。
-不需要在手机安装 Termux。未打包 Termux 本地 Shell、JNI 和进程管理代码。依赖说明和许可见 APK assets。
+不需要在手机安装 Termux。未打包 Termux 本地 Shell、JNI 和进程管理代码。在「设置 → 第三方许可与来源」离线查阅条款，或查看[第三方声明](THIRD_PARTY.md)。
 旧版使用 WebView 和本地 xterm.js。在同一仿真环境中，系统 WebView 124 和 133 均出现过崩溃。
 主机指纹按地址和端口保存。密码、私钥和口令由 Android 原生界面处理。最多同时连接 8 个会话。
 

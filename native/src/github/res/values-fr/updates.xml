@@ -1,0 +1,14 @@
+<resources>
+    <string name="check_daily">Vérifier GitHub chaque jour</string>
+    <string name="check_now">Vérifier</string>
+    <string name="downloading">Téléchargement… %1$s</string>
+    <string name="update_available">Mise à jour disponible %1$s</string>
+    <string name="update_busy">En cours…</string>
+    <string name="checking_updates">Recherche de mises à jour…</string>
+    <string name="up_to_date">Aucune mise à jour</string>
+    <string name="update_check_failed">Échec de la vérification GitHub</string>
+    <string name="verify_apk">Vérifier l’APK et ouvrir le programme d’installation du système.</string>
+    <string name="download_update">Télécharger</string>
+    <string name="no_installer">Installation indisponible</string>
+    <string name="update_failed">Échec du téléchargement ou de la vérification de l’APK</string>
+</resources>

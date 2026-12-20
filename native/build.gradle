@@ -2,16 +2,22 @@ plugins {
     id 'com.android.application' version '8.10.1'
 }
 
+def distribution = providers.gradleProperty('distribution').orElse('github').get()
+if (!(distribution in ['github','play'])) throw new GradleException('Use -Pdistribution=github or play')
+def play = distribution == 'play'
+if (play) layout.buildDirectory.set(file('build/play'))
+
 android {
     namespace 'io.github.robotou.ssh'
-    compileSdk 35
+    compileSdk = play ? 36 : 35
     packaging.resources.excludes += 'META-INF/versions/*/OSGI-INF/MANIFEST.MF'
     defaultConfig {
-        applicationId 'io.github.robotou.ssh.nativeui'
+        applicationId = play ? 'io.github.robotou.ssh.play' : 'io.github.robotou.ssh.nativeui'
+        manifestPlaceholders = [appLabel: play ? 'robotou SSH' : 'robotou Native']
         minSdk 28
-        targetSdk 35
-        versionCode 9
-        versionName '0.5.0'
+        targetSdk = play ? 36 : 35
+        versionCode 10
+        versionName '0.5.1'
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
     }
     buildFeatures { buildConfig true }
@@ -19,10 +25,17 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    if (!play) {
+        sourceSets.debug.manifest.srcFile 'src/github/AndroidManifest.xml'
+        sourceSets.release.manifest.srcFile 'src/github/AndroidManifest.xml'
+    }
+    sourceSets.androidTest.java.srcDir "src/${distribution}Test/java"
     sourceSets.main {
+        java.srcDir "src/${distribution}/java"
         java.srcDirs += ['../app/src/main/java','vendor/vt']
         java.exclude '**/MainActivity.java'
         res.srcDir '../app/src/main/res'
+        if (!play) res.srcDir 'src/github/res'
         assets.srcDirs += ['vendor/assets',layout.buildDirectory.dir('nativeAssets')]
     }
 }

@@ -3,6 +3,7 @@ package io.github.robotou.ssh;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.widget.Button;
 import java.util.function.IntConsumer;
 
@@ -12,11 +13,17 @@ final class DirectionPad implements View.OnTouchListener {
     static final int[] CODES={KeyEvent.KEYCODE_DPAD_LEFT,KeyEvent.KEYCODE_DPAD_UP,
             KeyEvent.KEYCODE_DPAD_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT};
     private final IntConsumer send;
-    private final int step;
+    private static final int REPEAT_MS=90;
+    private final int step,slop;
+    private long nextStep;
     private float x,y;
     private boolean active,moved;
 
-    DirectionPad(int step,IntConsumer send){this.step=step;this.send=send;}
+    DirectionPad(NativeActivity a,IntConsumer send){
+        step=a.dp(32);
+        slop=ViewConfiguration.get(a).getScaledTouchSlop();
+        this.send=send;
+    }
 
     @Override public boolean onTouch(View view,MotionEvent event){
         Button button=(Button)view;
@@ -25,23 +32,24 @@ final class DirectionPad implements View.OnTouchListener {
         switch(event.getActionMasked()){
             case MotionEvent.ACTION_DOWN -> {
                 x=event.getX();y=event.getY();
-                active=true;moved=false;
+                active=true;moved=false;nextStep=0;
                 button.setPressed(true);
             }
             case MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP -> {
                 if(!active)return true;
                 float dx=event.getX()-x,dy=event.getY()-y;
                 boolean horizontal=Math.abs(dx)>Math.abs(dy);
-                float distance=horizontal?dx:dy;
-                int count=(int)(Math.abs(distance)/step);
-                if(count>0){
-                    int i=horizontal?(dx<0?0:3):(dy<0?1:2);
-                    moved=true;
-                    if(button.getBackground() instanceof DirectionIcon icon)icon.point(i);
-                    for(int n=0;n<Math.min(count,12);n++)send.accept(CODES[i]);
-                    float rest=distance%step;
-                    x=event.getX()-(horizontal?rest:0);
-                    y=event.getY()-(horizontal?0:rest);
+                float distance=Math.max(Math.abs(dx),Math.abs(dy));
+                if(distance>slop)moved=true;
+                if(distance>=step){
+                    // Drop excess distance rather than replaying a fast swipe on release.
+                    moved=true;x=event.getX();y=event.getY();
+                    if(event.getEventTime()>=nextStep){
+                        int i=horizontal?(dx<0?0:3):(dy<0?1:2);
+                        nextStep=event.getEventTime()+REPEAT_MS;
+                        if(button.getBackground() instanceof DirectionIcon icon)icon.point(i);
+                        send.accept(CODES[i]);
+                    }
                 }
                 if(event.getActionMasked()==MotionEvent.ACTION_UP){
                     reset(button);

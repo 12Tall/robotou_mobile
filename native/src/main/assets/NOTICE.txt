@@ -1,8 +1,38 @@
-The terminal emulator and TerminalRenderer are from the terminal-emulator and
-terminal-view libraries of Termux v0.118.3, derived from Android Terminal
-Emulator by Jack Palevich and contributors. See termux-LICENSE.md and
-Apache-2.0.txt. Source: https://github.com/termux/termux-app/tree/v0.118.3
-Only the Java terminal components are used. No local shell is started.
-Robotou integration changes: diagnostic formatting in TerminalEmulator.java uses
-Locale.ROOT. A reduced cursor interface and silent diagnostic adapter replace
-the local Android session and logging hooks.
+robotou Mobile · Third-party notices / 第三方声明
+
+以下许可适用于相应第三方组件。本清单未对 robotou Mobile 或独立服务端另行授予许可。
+The following terms apply to their respective components. This notice grants
+no new license for robotou Mobile or the separately bundled server.
+
+Termux v0.118.3
+https://github.com/termux/termux-app/tree/v0.118.3
+The repository specifies GPL-3.0-only with exceptions. See termux-LICENSE.md
+and GPL-3.0-only.txt. The Android Terminal Emulator code by Jack Palevich
+and contributors is under Apache-2.0. See Apache-2.0.txt.
+https://github.com/jackpal/Android-Terminal-Emulator
+
+The Android client uses selected terminal-emulator classes and TerminalRenderer
+from terminal-view. prepare-native.py changes TerminalEmulator.java to format
+diagnostics and mouse reports with Locale.ROOT and handle mode 1003 for wheel
+reports. A reduced cursor interface and silent diagnostic adapter replace
+local session and logging hooks. SSH provides the remote terminal.
+WcWidth credits jquast/wcwidth. See wcwidth-LICENSE.txt for the MIT terms
+and Markus Kuhn notice.
+https://github.com/jquast/wcwidth
+
+JSch 2.28.9 · BSD-style terms
+https://github.com/mwiede/jsch
+See jsch-LICENSE.txt, JZlib-LICENSE.txt and jBCrypt-LICENSE.txt.
+
+Bouncy Castle bcprov-jdk18on 1.83 · Bouncy Castle license
+https://www.bouncycastle.org/about/license/
+See bc-LICENSE.txt.
+
+robotou v0.8.1 · Linux x86_64 and aarch64
+https://github.com/12Tall/robotou/releases/tag/v0.8.1
+https://github.com/12Tall/robotou/tree/v0.8.1
+The original archives are transferred for remote setup. No top-level
+license was found in this upstream release.
+
+Android source and build scripts / 移动端源码及构建脚本
+https://github.com/12Tall/robotou_mobile/releases
