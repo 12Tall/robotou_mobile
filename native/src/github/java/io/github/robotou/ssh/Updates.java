@@ -18,6 +18,8 @@ final class Updates {
     private static final String BASE=PROJECT+"/releases/download/";
     private static final String APK="application/vnd.android.package-archive";
     private static final int LIMIT=128*1024*1024;
+    // A side-by-side preview cannot install an update signed for the main package.
+    private static final boolean PREVIEW=BuildConfig.APPLICATION_ID.endsWith(".preview");
     private final NativeActivity a;
     private final SharedPreferences prefs;
     private boolean checking,downloading;
@@ -93,6 +95,7 @@ final class Updates {
         throw new IOException();
     }
     void settings(){
+        if(PREVIEW){a.openLink(PROJECT+"/releases");return;}
         CheckBox auto=new CheckBox(a);
         auto.setText(a.getString(R.string.check_daily));
         auto.setChecked(prefs.getBoolean("autoUpdate",true));
@@ -103,6 +106,7 @@ final class Updates {
     }
     private String cachedVersion(){return prefs.getString("available","");}
     void attach(LinearLayout body){
+        if(PREVIEW)return;
         banner=a.button("",this::prompt);body.addView(banner);display();
     }
     private void display(){
@@ -113,6 +117,7 @@ final class Updates {
         banner.setText(label);
     }
     void check(boolean manual){
+        if(PREVIEW)return;
         long age=System.currentTimeMillis()-prefs.getLong("checked",0);
         if(!manual&&(!prefs.getBoolean("autoUpdate",true)||(age>=0&&age<86400000L)))return;
         if(checking||downloading){if(manual)a.toast(a.getString(R.string.update_busy));return;}

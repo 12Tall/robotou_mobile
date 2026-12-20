@@ -23,6 +23,14 @@ The [build script](prepare-native.py) verifies the Termux archive and selects ni
 
 The bundled Linux archives run on user-selected remote hosts. No project license file was found at the root of v0.8.1 or in the release archives. Confirm redistribution rights separately. This inventory does not audit every library linked into those binaries.
 
+## 设备工具 / Device tools
+
+- [usb-serial-for-android 3.12.0](https://github.com/mik3y/usb-serial-for-android/tree/3.12.0) 提供 Android 端 USB 串口驱动。Android USB serial drivers, [MIT](native/src/main/assets/usb-serial-LICENSE.txt).
+- [jSerialComm 2.11.4](https://github.com/Fazecast/jSerialComm/tree/v2.11.4) 仅随电脑助手分发。Desktop serial access, copyright Fazecast, Inc., distributed under the [Apache-2.0](native/src/main/assets/Apache-2.0.txt) option.
+- [ZXing core 3.5.3](https://github.com/zxing/zxing/tree/zxing-3.5.3/core) 用于生成和离线识别二维码，适用 [Apache-2.0](native/src/main/assets/Apache-2.0.txt)。The desktop helper generates QR codes and Android decodes them locally.
+- The desktop helper uses Bouncy Castle bcprov, bcpkix and bcutil 1.83 for ephemeral certificates. See [license](app/src/main/assets/bc-LICENSE.txt).
+- 免安装包内的 Eclipse Temurin 17 保留运行时中的 legal 目录。The bundled runtime retains its own legal notices and license terms. [Temurin source and release archives](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21.1%2B2) · [OpenJDK source](https://github.com/openjdk/jdk17u).
+
 ## 旧版与开发工具 / Legacy client and tooling
 
 旧版 WebView 客户端也使用 JSch、Bouncy Castle 及上述服务端。它还使用 MIT 许可的 [xterm.js 6.0.0](https://www.npmjs.com/package/@xterm/xterm/v/6.0.0) 与 [addon-fit 0.11.0](https://www.npmjs.com/package/@xterm/addon-fit/v/0.11.0)。[旧版构建脚本](app/build.gradle)复制这两个包的 LICENSE 到应用资源。原生版未打包 xterm.js。

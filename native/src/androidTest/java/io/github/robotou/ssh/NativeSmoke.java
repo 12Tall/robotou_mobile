@@ -204,16 +204,156 @@ public final class NativeSmoke extends Instrumentation {
             return cancel.performClick();
         });
     }
+    private void captureMirror(String name) throws Exception {
+        Thread.sleep(400);
+        android.graphics.Bitmap frame=getUiAutomation().takeScreenshot();
+        try(var out=activity.openFileOutput(name+".png",0)){
+            frame.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);
+        }finally{frame.recycle();}
+    }
+    private void toggleExperiments(boolean enable) throws Exception {
+        stage("About · seven taps");
+        until(()->click("⚙"));
+        until(()->item(activity.getString(R.string.about_app)));
+        until(()->{
+            if(!BuildConfig.HAS_EXPERIMENTS){
+                for(View v:views())if(v instanceof Button b&&BuildConfig.VERSION_NAME.contentEquals(b.getText())){
+                    if(b.isClickable())throw new AssertionError("unexpected Play switch");
+                    return accept();
+                }
+                return false;
+            }
+            if(!click(BuildConfig.VERSION_NAME))return false;
+            for(int i=1;i<6;i++)if(!click(BuildConfig.VERSION_NAME))throw new AssertionError("version");
+            if(NativeActivity.experiments(activity)==enable)throw new AssertionError("early toggle");
+            if(!click(BuildConfig.VERSION_NAME))throw new AssertionError("seventh tap");
+            return true;
+        });
+        until(()->activity.hasWindowFocus());
+        runOnMainSync(()->{
+            boolean expected=enable&&BuildConfig.HAS_EXPERIMENTS;
+            if(NativeActivity.experiments(activity)!=expected)throw new AssertionError("toggle failed");
+            for(int label:new int[]{R.string.tool_mirror,R.string.serial_title})
+                if(views().stream().anyMatch(v->v instanceof Button b&&activity.getString(label).contentEquals(b.getText()))!=expected)
+                    throw new AssertionError("incorrect entry visibility");
+        });
+    }
+    // Only the GitHub build contains the serial console and its strings.
+    private String serialLabel(String name){
+        int id=activity.getResources().getIdentifier("serial_"+name,"string",activity.getPackageName());
+        if(id==0)throw new AssertionError("Missing serial label "+name);
+        return activity.getString(id);
+    }
+    private void serialPage(String pin) throws Exception {
+        stage("Serial tools");
+        if(pin!=null)captureMirror("tools");
+        ActivityMonitor monitor=addMonitor("io.github.robotou.ssh.SerialActivity",null,false);
+        until(()->click(activity.getString(R.string.serial_title)));
+        android.app.Activity page=waitForMonitorWithTimeout(monitor,6000);
+        removeMonitor(monitor);
+        if(page==null)throw new AssertionError("serial page");
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&serialLabel("otg_help").contentEquals(t.getText())));
+        if(pin!=null){
+            until(()->click(page.getString(R.string.connect)));
+            until(()->views().stream().anyMatch(v->v instanceof TextView t&&serialLabel("missing").contentEquals(t.getText())));
+            until(()->click(serialLabel("pc")));
+            until(()->click(page.getString(R.string.connect)));
+            until(()->{
+                for(View v:views())if(v instanceof EditText field&&field.getHint()!=null){
+                    if("192.168.1.10".contentEquals(field.getHint()))field.setText("10.0.2.2");
+                    if("ABCD 1234 EF56 7890".contentEquals(field.getHint()))field.setText(pin);
+                }
+                return accept();
+            });
+            stage("Serial send");
+            until(()->{
+                for(View v:views())if(v instanceof EditText e&&serialLabel("hint").contentEquals(e.getHint())){
+                    e.setText("status");
+                    for(View b:views())if(b instanceof Button btn&&serialLabel("send").contentEquals(btn.getText())&&btn.isEnabled())
+                        return btn.performClick();
+                }
+                return false;
+            });
+            until(()->views().stream().anyMatch(v->v instanceof TextView t&&t.getText().toString().contains("TX › status")
+                    &&t.getText().toString().contains("RX ‹ Ready")));
+            captureMirror("serial");
+            until(()->click(page.getString(R.string.disconnect)));
+        }
+        runOnMainSync(page::finish);
+        until(()->activity.hasWindowFocus());
+    }
+    private void networkPage(String pin) throws Exception {
+        if(tablet())return;
+        stage("network input");
+        ActivityMonitor monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
+        boolean mirror="yes".equals(params.getString("mirror"));
+        until(()->click(activity.getString(mirror?R.string.tool_mirror:R.string.net_keys)));
+        BluetoothInputActivity page=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
+        removeMonitor(monitor);
+        if(page==null)throw new AssertionError("network page");
+        until(()->{
+            List<EditText> fields=new ArrayList<>();
+            for(View v:views())if(v instanceof EditText field && field.getContext()!=activity)fields.add(field);
+            if(fields.size()!=2)return false;
+            fields.get(0).setText("127.0.0.1");
+            fields.get(1).setText("1234");
+            if(!accept()||fields.get(1).getError()==null)throw new AssertionError("invalid endpoint");
+            return true;
+        });
+        if(pin!=null){
+            for(String code:new String[]{(pin.startsWith("0")?"1":"0")+pin.substring(1),pin}){
+                until(()->{
+                    for(View v:views())if(v instanceof EditText field&&field.getHint()!=null){
+                        if("192.168.1.10".contentEquals(field.getHint()))field.setText("10.0.2.2");
+                        if("ABCD 1234 EF56 7890".contentEquals(field.getHint()))field.setText(code);
+                    }
+                    return accept();
+                });
+                if(!code.equals(pin)){
+                    stage("network reject wrong pin");
+                    until(()->views().stream().anyMatch(v->v instanceof TextView t&&page.getString(R.string.net_error).contentEquals(t.getText())));
+                    until(()->click(page.getString(R.string.bt_devices)));
+                }
+            }
+            stage("network input connected");
+            if(mirror){
+                stage("mirror visible");
+                until(()->views().stream().anyMatch(v->v instanceof MirrorPanel panel&&panel.hasFrame()));
+                if("yes".equals(params.getString("capture")))captureMirror("mirror");
+                until(()->click("⌨"));
+                if("yes".equals(params.getString("capture")))captureMirror("mirror-typing");
+                until(()->click("#+="));
+                until(()->click("ABC"));
+            }else{
+                until(()->views().stream().anyMatch(v->v instanceof TextView t&&t.getText().toString().contains("10.0.2.2")&&t.getText().toString().endsWith(" ms")));
+            }
+            until(()->click("A")||click("a"));
+            until(()->click(page.getString(R.string.bt_left)));
+            Thread.sleep(200);
+            if(mirror){
+                runOnMainSync(page::onBackPressed);
+                until(()->click("2×"));
+                until(()->click("1×"));
+                until(()->click("■"));
+                until(()->views().stream().noneMatch(v->v instanceof MirrorPanel));
+            }
+        }else{
+            until(()->click(page.getString(android.R.string.cancel)));
+        }
+        runOnMainSync(page::finish);
+        until(()->activity.hasWindowFocus());
+        checkOrientation("return from network");
+    }
     private void bluetoothPage() throws Exception {
         stage("Bluetooth entry and orientation");
         if(tablet()){
             runOnMainSync(()->{
-                if(click(activity.getString(R.string.bt_title)))throw new AssertionError("phone-only action");
+                if(click(activity.getString(R.string.tool_bt)))throw new AssertionError("phone-only action");
             });
             return;
         }
         ActivityMonitor monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
-        until(()->click(activity.getString(R.string.bt_title)));
+        until(()->click(activity.getString(R.string.tool_bt)));
         BluetoothInputActivity page=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
         removeMonitor(monitor);
         if(page==null)throw new AssertionError("Bluetooth page");
@@ -1150,8 +1290,21 @@ public final class NativeSmoke extends Instrumentation {
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
             stage("launch");
             launch();
+            if(NativeActivity.experiments(activity))toggleExperiments(false);
+            if(params.containsKey("serialPin")||"yes".equals(params.getString("mirror")))toggleExperiments(true);
+            if(params.containsKey("serialPin")){
+                serialPage(params.getString("serialPin"));
+                result.putString("serial","ok");finish(-1,result);return;
+            }
+            if(params.containsKey("networkPin")){
+                networkPage(params.getString("networkPin"));
+                result.putString("network","ok");finish(-1,result);return;
+            }
             if("yes".equals(params.getString("screenTimer")))testScreenTimer();
-            if(!params.containsKey("port")){testOrientation();testSessionChoices();testHandedness();}
+            if(!params.containsKey("port")){testOrientation();testSessionChoices();
+                toggleExperiments(true);
+                if(BuildConfig.HAS_EXPERIMENTS){serialPage(null);toggleExperiments(false);}
+                networkPage(null);testHandedness();}
             else if(HandedRow.enabled(activity))toggleLayout("⚙");
             stage("locales");testLocales();
             stage("updates");UpdateChecks.verify(activity);

@@ -16,10 +16,11 @@ import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static android.view.ViewGroup.LayoutParams.*;
 import static io.github.robotou.ssh.NativeActivity.*;
 
-/** A foreground-only classic Bluetooth HID peripheral, independent of terminal input. */
+/** Foreground input deck. A session uses either Bluetooth HID or a paired LAN helper. */
 public final class BluetoothInputActivity extends Activity {
     private static final int PERMISSIONS=1, ENABLE=2, PAIR=3, ADVERTISE=4;
     private final Handler main=new Handler(Looper.getMainLooper());
+    private NetworkInput network;
     private BluetoothAdapter adapter;
     private Link link;
     private TextView status;
@@ -56,8 +57,11 @@ public final class BluetoothInputActivity extends Activity {
         super.onCreate(state);
         if(getResources().getConfiguration().smallestScreenWidthDp<600)
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-        BluetoothManager manager=getSystemService(BluetoothManager.class);
-        adapter=manager==null?null:manager.getAdapter();
+        boolean lan=getIntent().getBooleanExtra("network",false);
+        if(!lan){
+            BluetoothManager manager=getSystemService(BluetoothManager.class);
+            adapter=manager==null?null:manager.getAdapter();
+        }
         LinearLayout body=new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setBackgroundColor(BG);
@@ -101,8 +105,17 @@ public final class BluetoothInputActivity extends Activity {
         body.addView(game,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
         clipboard=new BluetoothClipboard(this,adapter,()->selected,this::send,
                 ()->link==null||selected==null?0:link.hosts.leds(selected));
-        mode(getIntent().getBooleanExtra("game",false)?2:0);
+        if(lan){
+            controller.setVisibility(View.GONE);clip.setVisibility(View.GONE);
+            network=new NetworkInput(this,status,action,stop,deck,body,bar);
+            if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::onBackPressed);
+        }
+        mode(!lan&&getIntent().getBooleanExtra("game",false)?2:0);
         setContentView(body);
+    }
+    @Override public void onBackPressed(){
+        if(network==null||!network.collapse())super.onBackPressed();
     }
     void keyFeedback(View source){
         if(keyVibration)source.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -127,9 +140,9 @@ public final class BluetoothInputActivity extends Activity {
         body.addView(vibration,MATCH_PARENT,WRAP_CONTENT);
         TextView instructions=new TextView(context);
         instructions.setTextSize(16);
-        instructions.setText(R.string.bt_help);
+        instructions.setText(network!=null?R.string.net_help:R.string.bt_help);
         body.addView(instructions);
-        dialog.setTitle(R.string.bt_title).setView(scroll)
+        dialog.setTitle(network!=null?R.string.net_title:R.string.bt_title).setView(scroll)
                 .setNegativeButton(R.string.screen_awake,(d,i)->awake.show())
                 .setNeutralButton(HandedRow.label(this),(d,i)->{resetInput();HandedRow.toggle(this);})
                 .setPositiveButton(android.R.string.ok,null).show();
@@ -165,6 +178,7 @@ public final class BluetoothInputActivity extends Activity {
     @Override protected void onStart(){
         super.onStart();
         active=true;
+        if(network!=null){network.choose();return;}
         IntentFilter filter=new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
         if(Build.VERSION.SDK_INT>=33)registerReceiver(radio,filter,RECEIVER_EXPORTED);
         else registerReceiver(radio,filter);
@@ -177,7 +191,7 @@ public final class BluetoothInputActivity extends Activity {
     }
     @Override protected void onStop(){
         active=false;started=false;
-        unregisterReceiver(radio);
+        if(network!=null)network.close();else unregisterReceiver(radio);
         closeLink();
         main.removeCallbacksAndMessages(null);
         super.onStop();
@@ -304,6 +318,9 @@ public final class BluetoothInputActivity extends Activity {
     private void unavailable(){Toast.makeText(this,R.string.bt_unavailable,Toast.LENGTH_LONG).show();}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
+        if(code==PairDialog.CAMERA&&network!=null){
+            network.permission(results.length>0&&results[0]==PERMISSION_GRANTED);return;
+        }
         if(code==ADVERTISE){
             if(started&&results.length>0&&results[0]==PERMISSION_GRANTED)discover();
             return;
@@ -323,7 +340,8 @@ public final class BluetoothInputActivity extends Activity {
         if(code==PAIR||code==ENABLE)startLink();
     }
     private void send(int id,byte[] report){
-        if(link!=null&&selected!=null)link.send(selected,id,report);
+        if(network!=null)network.send(id,report);
+        else if(link!=null&&selected!=null)link.send(selected,id,report);
     }
 
     /** A new callback instance per profile acquisition prevents stale callbacks on return. */

@@ -239,4 +239,20 @@
     <string name="clip_wait">Helfer am Computer starten und innerhalb von 90 Sekunden bestätigen.</string>
     <string name="clip_error">Abgebrochen oder fehlgeschlagen. Zwischenablage, Verbindung und Textgröße prüfen.</string>
     <string name="session_manage">Sitzung verwalten</string>
+    <string name="net_scan">QR scannen</string>
+    <string name="net_help">Robotou am PC öffnen. Dasselbe LAN oder USB-Tethering verwenden. QR-Code scannen oder IP und 16-stelligen Code eingeben.</string>
+    <string name="net_invalid">IP und Code prüfen oder erneut scannen.</string>
+    <string name="net_confirm">Nur bei gleicher Nummer auf %1$s bestätigen.</string>
+    <string name="net_error">Netzwerk, Code und Bestätigung am PC prüfen.</string>
+    <string name="mirror_title">Hauptbildschirm spiegeln und steuern</string>
+    <string name="mirror_zoom">Gesamtansicht oder Zeiger-Zoom</string>
+    <string name="toolbox">Tools</string>
+    <string name="tool_bt">BT-Eingabe</string>
+    <string name="tool_game">BT-Gamepad</string>
+    <string name="net_keys">USB / WLAN</string>
+    <string name="about_app">Über</string>
+    <string name="experiments_on">Experimentelle Tools aktiviert</string>
+    <string name="experiments_off">Experimentelle Tools deaktiviert</string>
+    <string name="tool_mirror">PC-Bild</string>
+    <string name="serial_title">Seriell</string>
 </resources>

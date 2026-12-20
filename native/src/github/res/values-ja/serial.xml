@@ -1,0 +1,16 @@
+<resources>
+    <string name="serial_pc">PC ポート</string>
+    <string name="serial_echo">エコー</string>
+    <string name="serial_clear">消去</string>
+    <string name="serial_send">送信</string>
+    <string name="serial_none">なし</string>
+    <string name="serial_hint">文字列または16進数</string>
+    <string name="serial_otg_help">OTG でシリアル機器を直接接続。PC は不要です。</string>
+    <string name="serial_pc_help">LAN または USB テザリングで接続し、PC 側でポートを選択します。</string>
+    <string name="serial_missing">対応ポートなし。OTG ケーブルと機器を確認してください。</string>
+    <string name="serial_denied">USB の許可がありません</string>
+    <string name="serial_confirm">番号を照合し、PC 側でポートを選択して許可してください。</string>
+    <string name="serial_error">ポート、権限、ボーレートを確認してください。</string>
+    <string name="serial_busy">送信待ちが上限です</string>
+    <string name="serial_invalid">1～4096 バイト。16進数は2桁ずつ入力してください。</string>
+</resources>

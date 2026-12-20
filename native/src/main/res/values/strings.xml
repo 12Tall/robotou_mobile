@@ -239,4 +239,23 @@
     <string name="clip_wait">Run the clipboard helper on your computer and confirm within 90 seconds.</string>
     <string name="clip_error">Transfer failed or cancelled. Check the desktop clipboard, connection and text size.</string>
     <string name="session_manage">Manage session</string>
+    <string name="net_scan">Scan QR</string>
+    <string name="net_help">Open Robotou on your computer. Use the same LAN or turn on USB tethering with a data cable. Scan the QR or enter the computer IP and 16-digit pairing code.</string>
+    <string name="net_invalid">Check the IP and pairing code or try scanning again.</string>
+    <string name="net_confirm">Allow input on %1$s only if both screens show this number.</string>
+    <string name="net_error">Check the network, pairing code and computer approval.</string>
+    <string name="net_title" translatable="false">Wi-Fi / USB</string>
+    <string name="net_peer" translatable="false">● %1$s</string>
+    <string name="net_latency" translatable="false">● %1$s · %2$d ms</string>
+    <string name="mirror_title">Mirror and control the main screen</string>
+    <string name="mirror_zoom">Toggle full view or follow the pointer</string>
+    <string name="toolbox">Tools</string>
+    <string name="tool_bt">BT input</string>
+    <string name="tool_game">BT gamepad</string>
+    <string name="net_keys">USB / Wi-Fi input</string>
+    <string name="about_app">About</string>
+    <string name="experiments_on">Experimental tools enabled</string>
+    <string name="experiments_off">Experimental tools disabled</string>
+    <string name="tool_mirror">PC mirror</string>
+    <string name="serial_title">Serial console</string>
 </resources>

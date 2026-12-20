@@ -1,5 +1,5 @@
 robotou SSH / robotou Native 隐私政策
-开发者 12Tall · 生效日期 2026-12-20
+开发者 12Tall · 生效日期 2026-12-21
 
 适用范围
 本政策适用于 robotou Mobile 的 Google Play 版 robotou SSH 和 GitHub 版 robotou Native。应用没有开发者账号系统、广告或分析 SDK。开发者不运营中转服务器，不接收你的 SSH 登录信息、终端内容或传输的文件，也不出售个人数据。
@@ -19,6 +19,11 @@ robotou SSH / robotou Native 隐私政策
 在线修改 robotou 终端名称时，应用通过 SSH 将新名称发送给主机。同一账号的客户端可以看到它。新版服务端在终端结束时清理名称。兼容旧版时，记录会保存在远端 ~/.robotou/session-labels-v1/，需在主机上单独删除。请勿在名称中放入秘密。
 手机蓝牙输入页面读取已配对设备的名称和地址，用于选择连接目标。应用在本机保存由地址生成的标记，避免重复显示安装提示。键盘、鼠标和手柄操作只发送给当前选中的蓝牙目标，不记录这些输入。停止或退出后释放连接。可在系统设置取消配对及撤销权限。
 
+可选的网络键鼠、电脑镜像和串口调试
+在支持此功能的版本中，打开配对窗口后，手机会短暂监听本地助手的广播并显示候选局域网地址。扫码时才请求相机权限，二维码图像在本机处理，不保存或上传。也可手动输入地址和配对码。连接双方会看到对方的网络地址。电脑确认后，手机通过加密连接发送键鼠事件，并接收大写锁定状态和延迟回显。普通键鼠和蓝牙模式不传画面。若选择电脑镜像并在电脑上单独同意，助手将整个主屏幕（包括可见通知）和光标位置加密发送给该手机，直到停止共享。应用和助手不保存画面、不记录按键、不监控剪贴板。停止或离开控制页会断开连接。可在系统设置中撤销相机权限。
+
+串口调试默认直连。经 Android 授权后，应用在本机读写所选 USB 串口设备。切换到电脑串口时，需在电脑助手选择串口并同意，串口收发内容经加密连接传输，此模式不传桌面画面或键鼠事件。应用和助手不保存串口日志，手机显示最近的收发内容，关闭页面后清除。
+
 跨设备剪贴板按次操作。选择发送或模拟键入时，应用读取手机剪贴板文本，确认后通过当前蓝牙连接或选定的 SSH 会话发送。可选的电脑助手通过独立蓝牙连接收发文本，每次需电脑确认。接收的文本在手机确认复制后才会写入剪贴板。应用和助手不在后台监控剪贴板，不把剪贴板内容写入日志。系统剪贴板、历史记录或目标应用可能留存内容。
 
 更新、反馈和自愿支持
@@ -33,7 +38,7 @@ https://github.com/12Tall/robotou_mobile/issues
 
 
 Privacy policy for robotou SSH and robotou Native
-Developer 12Tall · Effective December 20, 2026
+Developer 12Tall · Effective December 21, 2026
 
 Scope
 This policy covers robotou SSH on Google Play and robotou Native on GitHub, both part of robotou Mobile. There is no developer account system, advertising or analytics SDK. The developer operates no relay, receives no SSH credentials, terminal content or transferred files and does not sell personal data.
@@ -52,6 +57,11 @@ Visible addresses and OSC 8 link destinations are detected locally. No site is c
 Optional shared labels and Bluetooth input
 Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. New servers remove it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.
 The Bluetooth input screen reads paired device names and addresses for selection and stores a local address-derived flag to avoid repeated setup prompts. It sends keyboard, pointer and gamepad events only to the selected Bluetooth host and does not log them. Stopping or leaving disconnects. You can unpair devices and revoke permissions in system settings.
+
+Optional network input, desktop mirroring and serial access
+In builds with this feature, the pairing dialog briefly listens for local helper announcements and shows candidate addresses. Only QR scanning requests camera access. Images are decoded on the device and never stored or uploaded. Manual pairing works without the camera. Each endpoint sees the peer network address. After desktop approval, an encrypted connection carries keyboard and mouse events, Caps Lock status and latency echoes. The helper applies input to the current desktop. Bluetooth and ordinary network input do not transmit the screen. Selecting PC mirror and consenting on the computer shares the entire main screen, including visible notifications, and cursor position over the encrypted connection until stopped. The app and helper do not save frames, log keystrokes or monitor the clipboard. Stopping or leaving the controls disconnects. You can revoke camera access in system settings.
+
+The serial console defaults to local access to the USB device you authorize in Android. In PC port mode the computer user selects and approves a port. The encrypted connection carries serial data only, without screen sharing or input control. Neither app writes a serial log. The phone shows recent messages in memory until the console is closed.
 
 Clipboard transfers are manual. Choosing to send or type reads local text, then confirmation sends it over the selected Bluetooth connection or SSH session. The optional desktop helper uses a separate Bluetooth connection with confirmation on the computer for each exchange. Incoming text replaces the phone clipboard only when you choose Copy. The app and helper do not monitor the clipboard in the background or log its contents. Clipboard history, operating systems or receiving apps may retain content.
 

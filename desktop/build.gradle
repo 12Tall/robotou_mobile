@@ -1,0 +1,35 @@
+plugins { id 'application' }
+application {
+    mainClass = 'io.github.robotou.remote.Assistant'
+    applicationName = 'robotou-remote'
+}
+java { sourceCompatibility = JavaVersion.VERSION_17 }
+dependencies {
+    implementation 'com.fazecast:jSerialComm:2.11.4'
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'org.bouncycastle:bcpkix-jdk18on:1.83'
+    testImplementation 'junit:junit:4.13.2'
+}
+distributions.main.contents {
+    from('../app/src/main/assets/bc-LICENSE.txt') { into 'licenses' }
+    from('../native/src/main/assets/Apache-2.0.txt') { into 'licenses' }
+    from('../THIRD_PARTY.md') { into 'licenses' }
+}
+tasks.register('packageAssistant', Exec) {
+    dependsOn installDist
+    def out = file('build/portable')
+    def windows = System.getProperty('os.name').startsWith('Windows')
+    doFirst { delete file('build/portable/Robotou'), file('build/portable/Robotou.app') }
+    commandLine new File(System.getProperty('java.home'), 'bin/jpackage' + (windows ? '.exe' : '')),
+        '--type', 'app-image', '--name', 'Robotou', '--dest', out,
+        '--input', file('build/install/robotou-remote'), '--main-jar', 'lib/desktop.jar',
+        '--main-class', application.mainClass.get(),
+        '--add-modules', 'java.desktop,java.naming,java.sql,jdk.crypto.ec,jdk.unsupported'
+}
+sourceSets.main.java.srcDir '../shared/src/main/java'
+tasks.register('phoneFixture', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.robotou.remote.PhoneFixture'
+    args file('build/fixture-pin')
+}

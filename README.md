@@ -4,9 +4,9 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.7.3 预发布版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.3) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.8.0 预发布版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
-**GitHub 版**　0.7.3 在手机上将主机页和所有终端会话锁定为竖屏。蓝牙键鼠和手柄仍使用横屏，平板跟随系统旋转。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.7.3.apk` 覆盖安装。
+**GitHub 版**　0.8.0 在手机上将主机页和所有终端会话锁定为竖屏。蓝牙键鼠和手柄仍使用横屏，平板跟随系统旋转。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.0.apk` 覆盖安装。
 
 **Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
@@ -20,7 +20,7 @@
 
 也欢迎给项目点星，或在 [Issues](https://github.com/12Tall/robotou_mobile/issues) 提交复现步骤、机型和系统版本。请移除账号、主机名、密钥和终端中的隐私信息。
 
-## 0.7.3 · CLI 预览、会话、蓝牙输入与剪贴板
+## 0.8.0 · CLI 预览、会话、蓝牙输入与剪贴板
 
 手机蓝牙键鼠需要系统支持蓝牙 HID Device，尚待真机与电脑配对验证。
 
@@ -44,7 +44,9 @@
 
 鼠标键、键盘和触控板在同一页，双手操作无需切换界面。
 
-1. 从主机页点「蓝牙键盘与鼠标」「手柄」或「剪贴板」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
+**USB / Wi-Fi 键鼠**　从 [0.8.0 预发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) 下载并解压对应平台的 robotou-remote 电脑助手。用普通数据线开启 USB 网络共享，或接入同一局域网。手机在工具箱点「USB / Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
+
+1. 从主机页点「蓝牙键鼠」、「蓝牙手柄」或「剪贴板」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
 2. 「设备 → 配对新设备」临时允许被发现。在电脑选择手机并核对配对码。已配对的设备可直接选择。✓ 是当前输入目标，● 是其他在线设备。只向一个目标发送。能否同时保持多台连接取决于手机的经典蓝牙 HID Device 实现。如果只允许一台，先从列表断开原设备。若电脑沿用旧键鼠描述且识别不到手柄，可在系统中手动重新配对。
 3. 左边为左、中、右键，中间为键盘，右边为触控板。按住任一鼠标键，另一只手可反复滑动拖拽。单指轻点左键，双指轻点右键、上下滑动滚动。双击按住也能拖动。左手模式交换两侧。
 4. ABC、#+= 和 Fn 切换美式字母、符号和扩展键区。支持 F1–F12、导航、小键盘、锁定键、截图和最多六个普通键同时按下。轻点修饰键对下一组按键生效。实际字符由电脑输入法和键盘布局决定。
@@ -100,11 +102,11 @@ git diff
 GitHub 版的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 安装 0.7.3
+## 安装 0.8.0
 
 Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.7.3](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.7.3) 的 `robotou-android-0.7.3.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.8.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) 的 `robotou-android-0.8.0.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
 使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
@@ -128,7 +130,7 @@ Android 13 及以上可在系统的应用语言设置中单独选择 robotou Nat
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.7.3 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.0 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
@@ -162,7 +164,7 @@ Android 13 及以上可在系统的应用语言设置中单独选择 robotou Nat
 - 点「上传」选本机文件。剪贴板含可读的内容 URI 时，点「粘贴」上传第一项，先选目录，再确认名称。纯文本沿用粘贴预览。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.7.3 见[终端与平板](#终端与平板)。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.0 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 

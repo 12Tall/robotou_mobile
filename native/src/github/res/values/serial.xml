@@ -1,0 +1,18 @@
+<resources>
+    <string name="serial_hex" translatable="false">HEX</string>
+    <string name="serial_8n1" translatable="false">8N1</string>
+    <string name="serial_pc">PC port</string>
+    <string name="serial_echo">Echo</string>
+    <string name="serial_clear">Clear</string>
+    <string name="serial_send">Send</string>
+    <string name="serial_none">None</string>
+    <string name="serial_hint">Text or hex bytes</string>
+    <string name="serial_otg_help">Connect a USB serial device via OTG. No computer needed.</string>
+    <string name="serial_pc_help">Use the desktop helper over LAN or USB tethering. Choose a port on the computer.</string>
+    <string name="serial_missing">No supported port. Check the OTG cable and device.</string>
+    <string name="serial_denied">USB access denied</string>
+    <string name="serial_confirm">Match both codes, then choose a port on the computer and allow serial access.</string>
+    <string name="serial_error">Connection failed. Check the port, permissions and baud rate.</string>
+    <string name="serial_busy">Queue full</string>
+    <string name="serial_invalid">Use 1–4096 bytes or complete hex pairs.</string>
+</resources>

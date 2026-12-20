@@ -1,0 +1,16 @@
+<resources>
+    <string name="serial_pc">Port du PC</string>
+    <string name="serial_echo">Écho</string>
+    <string name="serial_clear">Effacer</string>
+    <string name="serial_send">Envoi</string>
+    <string name="serial_none">Aucun</string>
+    <string name="serial_hint">Texte ou octets hex</string>
+    <string name="serial_otg_help">Connexion série directe via OTG, sans PC.</string>
+    <string name="serial_pc_help">Connectez-vous via LAN ou partage USB et choisissez le port sur le PC.</string>
+    <string name="serial_missing">Aucun port compatible. Vérifiez le câble OTG et le périphérique.</string>
+    <string name="serial_denied">Accès USB refusé</string>
+    <string name="serial_confirm">Vérifiez les codes, sélectionnez le port sur le PC et autorisez la connexion.</string>
+    <string name="serial_error">Vérifiez le port, les droits et le débit.</string>
+    <string name="serial_busy">File pleine</string>
+    <string name="serial_invalid">1–4096 octets ou paires hex complètes.</string>
+</resources>

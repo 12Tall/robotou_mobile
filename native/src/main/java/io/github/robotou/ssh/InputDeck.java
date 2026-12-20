@@ -18,6 +18,7 @@ final class InputDeck extends HandedRow {
     private final Runnable feedback;
     private final LinearLayout keyboard,rail;
     private final Pad pad;
+    private LinearLayout mirrorRail;
     private final HidKeyboard keys=new HidKeyboard();
     private int buttons;
     private boolean online,caps;
@@ -55,11 +56,8 @@ final class InputDeck extends HandedRow {
         // The button finger and the pointer finger belong to independent touch targets.
         setMotionEventSplittingEnabled(true);
         setPadding(a.dp(6),0,a.dp(6),a.dp(6));
-        rail=column();
-        rail.setMotionEventSplittingEnabled(true);
+        rail=mouseColumn();
         addView(rail,new LayoutParams(0,MATCH_PARENT,9));
-        int[] titles={R.string.bt_left,R.string.bt_middle,R.string.bt_right};
-        for(int i=0;i<titles.length;i++)mouseButton(rail,titles[i],MOUSE_MASKS[i]);
         keyboard=column();
         addView(keyboard,new LayoutParams(0,MATCH_PARENT,66));
         pad=new Pad();
@@ -181,9 +179,30 @@ final class InputDeck extends HandedRow {
         buttons|=mask;move(0,0,0);buttons&=~mask;move(0,0,0);
         feedback.run();
     }
+    private LinearLayout mouseColumn(){
+        LinearLayout column=column();
+        column.setMotionEventSplittingEnabled(true);
+        int[] titles={R.string.bt_left,R.string.bt_middle,R.string.bt_right};
+        for(int i=0;i<titles.length;i++)mouseButton(column,titles[i],MOUSE_MASKS[i]);
+        return column;
+    }
+    LinearLayout mirrorButtons(){
+        if(mirrorRail==null)mirrorRail=mouseColumn();
+        return mirrorRail;
+    }
+    boolean pointer(MotionEvent event){return pad.onTouchEvent(event);}
+    void keyboardOnly(boolean value){
+        reset();symbols(false);
+        rail.setVisibility(value?GONE:VISIBLE);
+        pad.setVisibility(value?GONE:VISIBLE);
+    }
     private void refreshButtons(){
-        for(int i=0;i<rail.getChildCount();i++){
-            Button b=(Button)rail.getChildAt(i);
+        refreshButtons(rail);
+        if(mirrorRail!=null)refreshButtons(mirrorRail);
+    }
+    private void refreshButtons(LinearLayout column){
+        for(int i=0;i<column.getChildCount();i++){
+            Button b=(Button)column.getChildAt(i);
             boolean pressed=(buttons&MOUSE_MASKS[i])!=0;
             b.setTextColor(pressed?BG:INK);
             ((GradientDrawable)b.getBackground()).setColor(pressed?GREEN:CARD);

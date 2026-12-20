@@ -239,4 +239,20 @@
     <string name="clip_wait">請在電腦執行助手並於 90 秒內確認。</string>
     <string name="clip_error">已取消或失敗。請檢查桌面剪貼簿、連線和文字大小。</string>
     <string name="session_manage">工作階段管理</string>
+    <string name="net_scan">掃碼</string>
+    <string name="net_help">開啟電腦端 Robotou 助手。連上同一區域網路，或使用傳輸線開啟 USB 網路共用。掃碼或輸入電腦 IP 和 16 位配對碼。</string>
+    <string name="net_invalid">請檢查 IP 和配對碼，或重新掃碼。</string>
+    <string name="net_confirm">請在 %1$s 核對數字，一致時才允許控制。</string>
+    <string name="net_error">請檢查網路、配對碼和電腦端確認。</string>
+    <string name="mirror_title">鏡像並控制電腦主螢幕</string>
+    <string name="mirror_zoom">切換完整畫面與跟隨滑鼠放大</string>
+    <string name="toolbox">工具箱</string>
+    <string name="tool_bt">藍牙鍵鼠</string>
+    <string name="tool_game">藍牙手把</string>
+    <string name="net_keys">USB / Wi-Fi 鍵鼠</string>
+    <string name="about_app">關於</string>
+    <string name="experiments_on">已開啟電腦鏡像和序列埠偵錯</string>
+    <string name="experiments_off">已隱藏電腦鏡像和序列埠偵錯</string>
+    <string name="tool_mirror">電腦鏡像</string>
+    <string name="serial_title">序列埠偵錯</string>
 </resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="serial_pc">电脑串口</string>
+    <string name="serial_echo">回显</string>
+    <string name="serial_clear">清屏</string>
+    <string name="serial_send">发送</string>
+    <string name="serial_none">无</string>
+    <string name="serial_hint">输入文本或十六进制字节</string>
+    <string name="serial_otg_help">用 OTG 线直连串口设备，无需电脑。</string>
+    <string name="serial_pc_help">用局域网或 USB 网络共享连接助手，在电脑上选串口。</string>
+    <string name="serial_missing">未发现支持的串口，请检查 OTG 线和设备。</string>
+    <string name="serial_denied">未获 USB 访问权限</string>
+    <string name="serial_confirm">核对两端数字，在电脑上选择串口并允许读写。</string>
+    <string name="serial_error">连接失败，请检查端口、权限和波特率。</string>
+    <string name="serial_busy">发送队列已满</string>
+    <string name="serial_invalid">请输入 1–4096 字节，HEX 需成对输入。</string>
+</resources>

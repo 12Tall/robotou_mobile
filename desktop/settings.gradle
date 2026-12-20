@@ -1,0 +1,3 @@
+// Standalone builds of the desktop companion do not need the Android SDK.
+rootProject.name = 'desktop'
+dependencyResolutionManagement { repositories { mavenCentral() } }

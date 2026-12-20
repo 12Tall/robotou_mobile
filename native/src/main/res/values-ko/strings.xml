@@ -239,4 +239,20 @@
     <string name="clip_wait">컴퓨터에서 도우미를 실행하고 90초 안에 확인하세요.</string>
     <string name="clip_error">실패 또는 취소되었습니다. 클립보드, 연결, 텍스트 크기를 확인하세요.</string>
     <string name="session_manage">세션 관리</string>
+    <string name="net_scan">QR 스캔</string>
+    <string name="net_help">PC에서 Robotou를 열고 같은 LAN 또는 USB 테더링으로 연결하세요. QR 코드를 스캔하거나 PC IP와 16자리 코드를 입력하세요.</string>
+    <string name="net_invalid">IP와 코드를 확인하거나 다시 스캔하세요.</string>
+    <string name="net_confirm">%1$s에 같은 숫자가 표시될 때만 허용하세요.</string>
+    <string name="net_error">네트워크, 코드 및 PC 승인을 확인하세요.</string>
+    <string name="mirror_title">주 화면 미러링 및 제어</string>
+    <string name="mirror_zoom">전체 화면과 포인터 확대 전환</string>
+    <string name="toolbox">도구</string>
+    <string name="tool_bt">블루투스 입력</string>
+    <string name="tool_game">BT 게임패드</string>
+    <string name="net_keys">USB / Wi-Fi 입력</string>
+    <string name="about_app">앱 정보</string>
+    <string name="experiments_on">실험 기능 켜짐</string>
+    <string name="experiments_off">실험 기능 꺼짐</string>
+    <string name="tool_mirror">PC 미러링</string>
+    <string name="serial_title">직렬 통신</string>
 </resources>

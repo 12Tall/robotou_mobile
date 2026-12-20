@@ -1,0 +1,16 @@
+<resources>
+    <string name="serial_pc">電腦序列埠</string>
+    <string name="serial_echo">回顯</string>
+    <string name="serial_clear">清除</string>
+    <string name="serial_send">傳送</string>
+    <string name="serial_none">無</string>
+    <string name="serial_hint">輸入文字或十六進位元組</string>
+    <string name="serial_otg_help">用 OTG 線直連序列埠裝置，無需電腦。</string>
+    <string name="serial_pc_help">用區域網路或 USB 網路共享連接助手，在電腦上選擇序列埠。</string>
+    <string name="serial_missing">未發現支援的序列埠，請檢查 OTG 線和裝置。</string>
+    <string name="serial_denied">未獲 USB 存取權限</string>
+    <string name="serial_confirm">核對兩端數字，在電腦上選擇序列埠並允許讀寫。</string>
+    <string name="serial_error">連線失敗，請檢查連接埠、權限和鮑率。</string>
+    <string name="serial_busy">傳送佇列已滿</string>
+    <string name="serial_invalid">請輸入 1–4096 位元組，HEX 需成對輸入。</string>
+</resources>

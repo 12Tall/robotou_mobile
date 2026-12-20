@@ -239,4 +239,20 @@
     <string name="clip_wait">Inicia el asistente en el equipo y confirma en 90 segundos.</string>
     <string name="clip_error">Error o cancelación. Comprueba el portapapeles, la conexión y el tamaño del texto.</string>
     <string name="session_manage">Gestionar sesión</string>
+    <string name="net_scan">Escanear</string>
+    <string name="net_help">Abra Robotou en el PC. Use la misma LAN o la conexión compartida por USB. Escanee el QR o introduzca la IP y el código de 16 caracteres.</string>
+    <string name="net_invalid">Revise la IP y el código o escanee de nuevo.</string>
+    <string name="net_confirm">Autorice en %1$s solo si coincide el número.</string>
+    <string name="net_error">Compruebe la red, el código y la confirmación del PC.</string>
+    <string name="mirror_title">Duplicar y controlar la pantalla principal</string>
+    <string name="mirror_zoom">Alternar vista completa o zoom en el puntero</string>
+    <string name="toolbox">Útiles</string>
+    <string name="tool_bt">Teclado BT</string>
+    <string name="tool_game">Mando BT</string>
+    <string name="net_keys">USB / Wi-Fi</string>
+    <string name="about_app">Acerca de</string>
+    <string name="experiments_on">Herramientas experimentales activadas</string>
+    <string name="experiments_off">Herramientas experimentales desactivadas</string>
+    <string name="tool_mirror">Pantalla PC</string>
+    <string name="serial_title">Puerto serie</string>
 </resources>

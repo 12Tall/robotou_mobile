@@ -239,4 +239,20 @@
     <string name="clip_wait">Запустите помощник на компьютере и подтвердите в течение 90 секунд.</string>
     <string name="clip_error">Ошибка или отмена. Проверьте буфер обмена, подключение и размер текста.</string>
     <string name="session_manage">Управление сеансом</string>
+    <string name="net_scan">Сканировать</string>
+    <string name="net_help">Откройте Robotou на ПК. Используйте общую сеть или USB-модем. Сканируйте QR или введите IP и код из 16 символов.</string>
+    <string name="net_invalid">Проверьте IP и код или сканируйте ещё раз.</string>
+    <string name="net_confirm">Разрешите ввод на %1$s только при совпадении чисел.</string>
+    <string name="net_error">Проверьте сеть, код и разрешение на ПК.</string>
+    <string name="mirror_title">Дублировать и управлять основным экраном</string>
+    <string name="mirror_zoom">Весь экран или увеличение у указателя</string>
+    <string name="toolbox">Сервис</string>
+    <string name="tool_bt">Ввод BT</string>
+    <string name="tool_game">Геймпад BT</string>
+    <string name="net_keys">USB / Wi-Fi</string>
+    <string name="about_app">О программе</string>
+    <string name="experiments_on">Экспериментальные функции включены</string>
+    <string name="experiments_off">Экспериментальные функции выключены</string>
+    <string name="tool_mirror">Экран ПК</string>
+    <string name="serial_title">COM-порт</string>
 </resources>

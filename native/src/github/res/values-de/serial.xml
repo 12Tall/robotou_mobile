@@ -1,0 +1,16 @@
+<resources>
+    <string name="serial_pc">PC-Port</string>
+    <string name="serial_echo">Echo</string>
+    <string name="serial_clear">Leeren</string>
+    <string name="serial_send">Senden</string>
+    <string name="serial_none">Ohne</string>
+    <string name="serial_hint">Text oder Hex-Bytes</string>
+    <string name="serial_otg_help">Serielles Gerät direkt über OTG verbinden. Kein PC nötig.</string>
+    <string name="serial_pc_help">Über LAN oder USB-Tethering verbinden und am PC den Port wählen.</string>
+    <string name="serial_missing">Kein passender Port. OTG-Kabel und Gerät prüfen.</string>
+    <string name="serial_denied">USB-Zugriff verweigert</string>
+    <string name="serial_confirm">Codes prüfen, am PC Port wählen und Zugriff erlauben.</string>
+    <string name="serial_error">Port, Berechtigung und Baudrate prüfen.</string>
+    <string name="serial_busy">Warteschlange voll</string>
+    <string name="serial_invalid">1–4096 Bytes oder vollständige Hex-Paare.</string>
+</resources>

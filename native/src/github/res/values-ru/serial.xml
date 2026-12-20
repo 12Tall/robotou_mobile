@@ -1,0 +1,16 @@
+<resources>
+    <string name="serial_pc">Порт ПК</string>
+    <string name="serial_echo">Эхо</string>
+    <string name="serial_clear">Очистить</string>
+    <string name="serial_send">Послать</string>
+    <string name="serial_none">Нет</string>
+    <string name="serial_hint">Текст или HEX</string>
+    <string name="serial_otg_help">Подключите устройство через OTG без ПК.</string>
+    <string name="serial_pc_help">Подключитесь по сети или через USB-модем и выберите порт на ПК.</string>
+    <string name="serial_missing">Нет подходящих портов. Проверьте кабель OTG и устройство.</string>
+    <string name="serial_denied">Нет доступа к USB</string>
+    <string name="serial_confirm">Сверьте коды, выберите порт на ПК и разрешите доступ.</string>
+    <string name="serial_error">Проверьте порт, права и скорость.</string>
+    <string name="serial_busy">Очередь заполнена</string>
+    <string name="serial_invalid">1–4096 байт или полные пары HEX.</string>
+</resources>

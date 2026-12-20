@@ -239,4 +239,20 @@
     <string name="clip_wait">请在电脑运行剪贴板助手，90 秒内确认本次传输。</string>
     <string name="clip_error">传输失败或已取消。请检查桌面剪贴板、连接和文本大小。</string>
     <string name="session_manage">会话管理</string>
+    <string name="net_scan">扫码</string>
+    <string name="net_help">打开电脑端 Robotou 助手。连接同一局域网，或用数据线开启 USB 网络共享。扫码或输入电脑 IP 和 16 位配对码。</string>
+    <string name="net_invalid">请核对 IP 和配对码，或重新扫码。</string>
+    <string name="net_confirm">请在 %1$s 上核对数字，一致时才允许控制。</string>
+    <string name="net_error">请检查网络、配对码和电脑端确认。</string>
+    <string name="mirror_title">镜像并控制电脑主屏幕</string>
+    <string name="mirror_zoom">切换完整画面与跟随鼠标放大</string>
+    <string name="toolbox">工具箱</string>
+    <string name="tool_bt">蓝牙键鼠</string>
+    <string name="tool_game">蓝牙手柄</string>
+    <string name="net_keys">USB / Wi-Fi 键鼠</string>
+    <string name="about_app">关于</string>
+    <string name="experiments_on">已开启电脑镜像和串口调试</string>
+    <string name="experiments_off">已隐藏电脑镜像和串口调试</string>
+    <string name="tool_mirror">电脑镜像</string>
+    <string name="serial_title">串口调试</string>
 </resources>

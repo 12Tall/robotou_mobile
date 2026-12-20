@@ -16,9 +16,16 @@ android {
         manifestPlaceholders = [appLabel: play ? 'robotou SSH' : 'robotou Native']
         minSdk 28
         targetSdk = play ? 36 : 35
-        versionCode 15
-        versionName '0.7.3'
+        versionCode 16
+        versionName '0.8.0'
+        buildConfigField 'boolean', 'HAS_EXPERIMENTS', (!play).toString()
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
+    }
+    buildTypes.debug {
+        if (providers.gradleProperty('networkPreview').isPresent()) {
+            applicationIdSuffix '.preview'
+            manifestPlaceholders.appLabel = 'Robotou Preview'
+        }
     }
     buildFeatures { buildConfig true }
     compileOptions {
@@ -32,6 +39,7 @@ android {
     sourceSets.androidTest.java.srcDir "src/${distribution}Test/java"
     sourceSets.main {
         java.srcDir "src/${distribution}/java"
+        java.srcDir '../shared/src/main/java'
         java.srcDirs += ['../app/src/main/java','vendor/vt']
         java.exclude '**/MainActivity.java'
         res.srcDir '../app/src/main/res'
@@ -58,6 +66,8 @@ preBuild.dependsOn nativeAssets
 dependencies {
     testImplementation "junit:junit:4.13.2"
     testImplementation "org.apache.sshd:sshd-core:2.16.0"
+    if (!play) implementation('com.github.mik3y:usb-serial-for-android:3.12.0') { transitive = false }
+    implementation 'com.google.zxing:core:3.5.3'
     implementation 'com.github.mwiede:jsch:2.28.9'
     implementation 'org.bouncycastle:bcprov-jdk18on:1.83'
 }

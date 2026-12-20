@@ -208,29 +208,32 @@ public final class NativeActivity extends SshActivity {
         brand.setAutoSizeTextTypeUniformWithConfiguration(14,23,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         expand(header,brand);
         Button settings=button("⚙",()->menu("robotou · "+BuildConfig.VERSION_NAME,
-                new String[]{getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title)},
-                this::arrange,()->HandedRow.toggle(this),awake::show,updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support));
+                new String[]{getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title),getString(R.string.about_app)},
+                this::arrange,()->HandedRow.toggle(this),awake::show,updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support,this::about));
         settings.setContentDescription(getString(R.string.settings));header.addView(settings);
         Button add=button(getString(R.string.host_add_short),()->edit(null));
         add.setBackground(fill(GOLD));add.setTextColor(BG);
         header.addView(add);
+        LinearLayout tools=box(false);
+        Button toggle=button(getString(R.string.toolbox),()->{
+            boolean open=tools.getVisibility()!=View.VISIBLE;
+            tools.setVisibility(open?View.VISIBLE:View.GONE);
+            store.edit().putBoolean("toolsExpanded",open).apply();
+        });
+        header.addView(toggle,header.indexOfChild(settings));
         body.addView(header);
-        if(phone()){
-            LinearLayout tools=controls();
-            Button remote=button(getString(R.string.bt_title),()->bluetooth(false));
-            Button game=button(getString(R.string.bt_game),()->bluetooth(true));
-            Button clip=button(getString(R.string.bt_clip),this::clipboardHosts);
-            for(Button b:new Button[]{remote,game,clip}){
-                b.setTextColor(GREEN);b.setBackground(fill(CARD));b.setMaxLines(2);b.setPadding(dp(3),0,dp(3),0);
-                b.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-                LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(44),b==remote?1.65f:1);
-                p.setMargins(dp(2),0,dp(2),0);
-                tools.addView(b,p);
-            }
-            LinearLayout.LayoutParams row=new LinearLayout.LayoutParams(MATCH_PARENT,dp(44));
-            row.topMargin=dp(8);
-            body.addView(tools,row);
-        }
+        if(experiments(this)){
+            if(phone())toolRow(tools,new int[]{R.string.tool_bt,R.string.tool_game,R.string.bt_clip},
+                    ()->bluetooth(false),()->bluetooth(true),this::clipboardHosts);
+            toolRow(tools,new int[]{R.string.net_keys,R.string.tool_mirror,R.string.serial_title},
+                    ()->network(false),()->network(true),()->startActivity(new android.content.Intent()
+                            .setClassName(this,"io.github.robotou.ssh.SerialActivity")));
+        }else if(phone()){
+            toolRow(tools,new int[]{R.string.tool_bt,R.string.net_keys},()->bluetooth(false),()->network(false));
+            toolRow(tools,new int[]{R.string.tool_game,R.string.bt_clip},()->bluetooth(true),this::clipboardHosts);
+        }else toolRow(tools,new int[]{R.string.net_keys},()->network(false));
+        tools.setVisibility(store.getBoolean("toolsExpanded",true)?View.VISIBLE:View.GONE);
+        body.addView(tools);
         updates.attach(body);
         filter=input(getString(R.string.search_hosts),"",InputType.TYPE_CLASS_TEXT);
         filter.setVisibility(hosts.isEmpty()?View.GONE:View.VISIBLE);
@@ -1023,6 +1026,49 @@ public final class NativeActivity extends SshActivity {
     boolean matches(Tab s,SshConnection ssh){
         return !isFinishing()&&!isDestroyed()&&current==s&&"online".equals(s.state)&&connection(s.id)==ssh&&trusted(ssh);
     }
+    static boolean experiments(android.content.Context context){
+        return BuildConfig.HAS_EXPERIMENTS&&context.getSharedPreferences("library",MODE_PRIVATE)
+                .getBoolean("experimentalTools",false);
+    }
+    private void about(){
+        Button version=button(BuildConfig.VERSION_NAME,()->{});
+        AlertDialog dialog=new HandedDialog(this).setTitle(getString(R.string.about_app)+" · robotou")
+                .setView(version).setPositiveButton(android.R.string.ok,null).create();
+        if(BuildConfig.HAS_EXPERIMENTS){
+            version.setOnClickListener(new View.OnClickListener(){
+                int taps;
+                long last;
+                @Override public void onClick(View v){
+                    long now=SystemClock.elapsedRealtime();
+                    if(now-last>1500)taps=0;
+                    last=now;
+                    if(++taps!=7)return;
+                    boolean enabled=!experiments(NativeActivity.this);
+                    SharedPreferences.Editor edit=store.edit().putBoolean("experimentalTools",enabled);
+                    if(enabled)edit.putBoolean("toolsExpanded",true);
+                    edit.apply();
+                    dialog.dismiss();home();
+                    toast(getString(enabled?R.string.experiments_on:R.string.experiments_off));
+                }
+            });
+        }else version.setClickable(false);
+        dialog.show();
+    }
+    private void toolRow(LinearLayout group,int[] labels,Runnable... actions){
+        LinearLayout row=controls();
+        for(int i=0;i<labels.length;i++){
+            Button b=button(getString(labels[i]),actions[i]);
+            b.setTextColor(GREEN);b.setBackground(fill(CARD));b.setSingleLine();b.setPadding(dp(2),0,dp(2),0);
+            b.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(46),1);
+            p.setMargins(dp(2),dp(5),dp(2),0);row.addView(b,p);
+        }
+        group.addView(row);
+    }
+    private void network(boolean mirror){
+        startActivity(new android.content.Intent(this,BluetoothInputActivity.class)
+                .putExtra("network",true).putExtra("mirror",mirror));
+    }
     private void bluetooth(boolean game){
         startActivity(new android.content.Intent(this,BluetoothInputActivity.class).putExtra("game",game));
     }
@@ -1354,9 +1400,9 @@ public final class NativeActivity extends SshActivity {
     }
     private void licenses(){
         String[] files={"NOTICE.txt","termux-LICENSE.md","GPL-3.0-only.txt","Apache-2.0.txt",
-                "wcwidth-LICENSE.txt","jsch-LICENSE.txt","JZlib-LICENSE.txt","jBCrypt-LICENSE.txt","bc-LICENSE.txt"};
+                "wcwidth-LICENSE.txt","jsch-LICENSE.txt","JZlib-LICENSE.txt","jBCrypt-LICENSE.txt","bc-LICENSE.txt","usb-serial-LICENSE.txt"};
         String[] titles={"NOTICE · robotou Mobile","Termux v0.118.3","GPL-3.0-only","Apache-2.0",
-                "wcwidth","JSch 2.28.9","JZlib","jBCrypt","Bouncy Castle 1.83"};
+                "wcwidth","JSch 2.28.9","JZlib","jBCrypt","Bouncy Castle 1.83","usb-serial-for-android 3.12.0"};
         new HandedDialog(this).setTitle(R.string.licenses).setItems(titles,(dialog,i)->{
             try(var reader=new java.io.InputStreamReader(getAssets().open(files[i]),java.nio.charset.StandardCharsets.UTF_8)){
                 StringBuilder content=new StringBuilder();
