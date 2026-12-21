@@ -287,6 +287,8 @@ New installations use bundled v0.8.1 static Linux builds for x86_64 and ARM64. T
 | Remove record | Forget the phone shortcut. Save the full session name first. |
 | Run `exit` | Exit the shell. Native sessions are released when the shell ends. |
 
+If a robotou or tmux session is missing, tap **Resume** to retry or **New session** to use the same host and terminal mode. If the session picker opens, choose **＋ New terminal**. The original record stays on the phone. The app never creates a replacement automatically or replays commands.
+
 The phone stores hosts, trusted fingerprints, persistent session IDs and optional encrypted credentials. It does not save output or queue input for replay. Check the outcome of any command submitted around a disconnect. Plain SSH tasks can end on disconnection. Reboots, process cleanup or tmux settings can also end persistent sessions.
 
 ## Shortcut reference

@@ -271,6 +271,7 @@ function mount(s) {
     }
   },{passive:false});
 }
+const canStartNew = s => s?.state==='missing' && s.keep && s.started;
 function updateShell() {
   const s = current;
   if (!s) return;
@@ -282,6 +283,7 @@ function updateShell() {
     ? t('连接已断开。重新登录以接回原会话。','Disconnected. Sign in to resume the same session.')
     : strings[s.state] || strings.offline;
   $('#retry').hidden = connected(s);
+  $('#new-session').hidden = !canStartNew(s);
   $('#retry').textContent = s.keep && s.started ? resume : t('连接','Connect');
 }
 function openTab(s) {
@@ -293,9 +295,9 @@ function openTab(s) {
   if (s.state==='online') s.term.focus();
   else if (s.state==='offline') connect(s);
 }
-function start(h) {
+function start(h,mode=h.mode) {
   if (sessions.filter(connected).length>=8) return toast(strings.busy);
-  const s={id:uuid(),hostId:h.id,mode:h.mode,keep:h.mode!=='plain',state:'offline',started:false};
+  const s={id:uuid(),hostId:h.id,mode,keep:mode!=='plain',state:'offline',started:false};
   sessions.unshift(s);
   openTab(s);
 }
@@ -391,6 +393,10 @@ $('#switch').onclick=()=>menu(switcher,'',[
   ['＋  '+newSession,library]
 ]);
 $('#retry').onclick=()=>connect(current);
+$('#new-session').textContent=newSession;
+$('#new-session').onclick=()=>{
+  if (canStartNew(current)) start(hostFor(current),current.mode);
+};
 const keys = [['Esc','\x1b'],['Ctrl'],['Tab','\t'],['←','D'],['↑','A'],['↓','B'],['→','C'],
   [t('粘贴','Paste'),paste],[t('复制','Copy'),copy],['^C','\x03'],['/','/'],['-','-'],['|','|'],['~','~']];
 for (const [label,value] of keys) {

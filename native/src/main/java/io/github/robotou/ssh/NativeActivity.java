@@ -77,6 +77,7 @@ public final class NativeActivity extends SshActivity {
         Tab(JSONObject h,String id,String mode){host=h;this.id=id;this.mode=mode;}
         boolean active(){return switch(state){case "waiting","connecting","installing","opening","online","ending" -> true;default -> false;};}
         boolean persistent(){return !mode.equals("plain");}
+        boolean canStartNew(){return started && persistent() && "missing".equals(state) && ending==null;}
         String label(){return !alias.isEmpty()?alias:title(host)+"  ·  "+(remote.isEmpty()?id.substring(27):remote.startsWith("robotou-phone-")?remote.substring(remote.length()-5):remote);}
     }
     private final List<JSONObject> hosts=new ArrayList<>();
@@ -99,7 +100,7 @@ public final class NativeActivity extends SshActivity {
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
     private Updates updates;
-    private Button retry,ctrl,shift,alt,tabsButton;
+    private Button retry,newSession,ctrl,shift,alt,tabsButton;
     private long lastBuzz=-3000;
     private final Map<Button,String> printable=new LinkedHashMap<>();
     private final Set<String> installingKeys=new HashSet<>();
@@ -228,7 +229,7 @@ public final class NativeActivity extends SshActivity {
             current.buffer=null;
             if(!current.started||!current.persistent())records.remove(current);
         }
-        current=null;pane=null;keyboard=null;ctrl=shift=alt=null;printable.clear();retry=null;status=null;
+        current=null;pane=null;keyboard=null;ctrl=shift=alt=null;printable.clear();retry=null;newSession=null;status=null;
         root.removeAllViews();
     }
     private boolean phone(){return getResources().getConfiguration().smallestScreenWidthDp<600;}
@@ -657,8 +658,11 @@ public final class NativeActivity extends SshActivity {
         };
     }
     void start(JSONObject h){
+        start(h,h.optString("mode",ROBOTOU));
+    }
+    private void start(JSONObject h,String mode){
         if(records.stream().filter(Tab::active).count()>=8){toast(getString(R.string.connection_limit));return;}
-        Tab s=new Tab(h,id(),h.optString("mode",ROBOTOU));records.add(0,s);open(s);
+        Tab s=new Tab(h,id(),mode);records.add(0,s);open(s);
     }
     private TerminalPane.Buffer createBuffer(Tab s){
         return new TerminalPane.Buffer(new TerminalPane.Listener(){
@@ -798,7 +802,12 @@ public final class NativeActivity extends SshActivity {
         pane=new TerminalPane(this,s.buffer);
         pane.setContentDescription(getString(R.string.remote_terminal));
         expand(page,pane);
-        retry=button(getString(R.string.reconnect),()->{if(s.waiting()||s.automatic)stopRetry(s);else open(s);});page.addView(retry);
+        LinearLayout recovery=controls();
+        retry=button(getString(R.string.reconnect),()->{if(s.waiting()||s.automatic)stopRetry(s);else open(s);});
+        newSession=button(getString(R.string.new_session),()->{
+            if(current==s && s.canStartNew())start(s.host,s.mode);
+        });
+        expand(recovery,retry);expand(recovery,newSession);page.addView(recovery);
         keyboard=box(false);
         // Allow a full down stroke from the lower chevron before reaching Android navigation.
         keyboard.setPadding(0,0,0,dp(DirectionPad.BOTTOM_SPACE_DP));
@@ -1401,6 +1410,7 @@ public final class NativeActivity extends SshActivity {
         status.setTextColor(current.state.equals("online")?palette.highlight:palette.mute);
         boolean pending=current.waiting()||current.automatic;
         retry.setVisibility(current.active()&&!pending?View.GONE:View.VISIBLE);
+        newSession.setVisibility(current.canStartNew()?View.VISIBLE:View.GONE);
         retry.setText(pending?getString(R.string.stop_retry):current.started&&current.persistent()?getString(R.string.resume):getString(R.string.reconnect));
     }
     private Tab find(String id){for(Tab s:records)if(s.id.equals(id))return s;return null;}
