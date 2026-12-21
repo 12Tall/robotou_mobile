@@ -5,6 +5,7 @@
     <string name="trust">Trust and continue</string>
     <string name="fingerprint">Verify host key</string>
     <string name="confirm">%1$s\n\n%2$s\n\nCheck this fingerprint with the administrator before trusting this host.</string>
+    <string name="copied_range">Copied · Characters %1$d · Lines %2$d</string>
     <string name="copied">Copied</string>
     <string name="paste">Paste into %1$s?</string>
     <string name="paste_action">Paste</string>

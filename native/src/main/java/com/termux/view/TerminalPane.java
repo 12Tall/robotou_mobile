@@ -8,6 +8,8 @@ import android.text.InputType;
 import android.text.Selection;
 import android.view.*;
 import android.widget.OverScroller;
+import android.widget.Magnifier;
+import io.github.robotou.ssh.R;
 import android.view.inputmethod.*;
 import com.termux.terminal.KeyHandler;
 import com.termux.terminal.TerminalEmulator;
@@ -39,6 +41,13 @@ public final class TerminalPane extends View {
         final Listener listener;
         final TerminalEmulator vt;
         private int top;
+        private TerminalSelection selection;
+        private int liveTop;
+        private void finishSelection(){
+            if(selection==null)return;
+            selection=null;
+            top=liveTop;
+        }
         private ScrollMode mode=ScrollMode.AUTO;
         // Share the heap with up to eight terminals. A wide row also holds per-cell styles.
         static final int HISTORY=(int)Math.max(2000,Math.min(10000,Runtime.getRuntime().maxMemory()/8/4/1600));
@@ -53,8 +62,14 @@ public final class TerminalPane extends View {
         public void append(byte[] bytes) {
             boolean alt=vt.isAlternateBufferActive();
             vt.append(bytes,bytes.length);
-            if(alt!=vt.isAlternateBufferActive())top=0;
-            if (top<0) top=Math.max(-vt.getScreen().getActiveTranscriptRows(),top-vt.getScrollCounter());
+            int scrolled=vt.getScrollCounter();
+            // Keep parsing output and answering terminal queries on the live screen.
+            // The selection has a separate viewport and stable rows until dismissed.
+            int follow=selection==null?top:liveTop;
+            if(alt!=vt.isAlternateBufferActive())follow=0;
+            else if(follow<0)follow=Math.max(-vt.getScreen().getActiveTranscriptRows(),follow-scrolled);
+            if(selection==null)top=follow;
+            else liveTop=follow;
             vt.clearScrollCounter();
         }
         public int cols(){return vt.mColumns;}
@@ -105,6 +120,28 @@ public final class TerminalPane extends View {
     private Route drag;
     private int lastFling;
     private boolean multi,trackedTap;
+    private ActionMode selectionMenu;
+    private static final int SELECT_LINES=1;
+    private Magnifier magnifier;
+    private float dragX,dragY;
+    private boolean edgePending;
+    private final Runnable edgeScroll=new Runnable(){
+        @Override public void run(){
+            edgePending=false;
+            if(!selecting||!dragged||buffer.selection==null)return;
+            float band=Math.min(getHeight()/4f,32*getResources().getDisplayMetrics().density);
+            float depth=dragY<band?dragY-band:Math.max(0,dragY-getHeight()+band);
+            if(depth==0||band==0)return;
+            int before=buffer.top;
+            localPixels((depth<0?-1:1)*renderer.mFontLineSpacing);
+            if(buffer.top==before)return;
+            extendSelection();
+            edgePending=true;
+            postDelayed(this,Math.max(34,145-(int)(110*Math.abs(depth)/band)));
+        }
+    };
+    private boolean selecting,adjustingStart,dragged;
+    private float downX,downY,handleDx,handleDy;
     private int tapRow,tapCol;
     private String tapLine,tapTarget;
     private final ScaleGestureDetector zoom;
@@ -170,7 +207,9 @@ public final class TerminalPane extends View {
                 buffer.listener.choice(line,key);
                 return true;
             }
-            @Override public void onLongPress(MotionEvent e){buffer.listener.copy();}
+            @Override public void onLongPress(MotionEvent e){
+                if(!multi&&!retired&&!zoom.isInProgress())beginSelection(e);
+            }
             @Override public boolean onScroll(MotionEvent e,MotionEvent next,float x,float y){
                 if(multi||zoom.isInProgress()||retired||drag!=route())return true;
                 // Finger down reveals older messages, as on a local scroll view.
@@ -207,15 +246,158 @@ public final class TerminalPane extends View {
         // A quick second tap (e.g. after Cancel) is a new click, not a zoom gesture.
         gestures.setOnDoubleTapListener(null);
     }
+    public String selectedText(){
+        return buffer.selection==null?null:buffer.selection.text();
+    }
+    public boolean clearSelection(){
+        if(buffer.selection==null&&selectionMenu==null)return false;
+        endDrag();
+        buffer.finishSelection();
+        if(selectionMenu!=null)selectionMenu.finish();
+        invalidate();
+        return true;
+    }
+    private int cellX(float x){
+        return Math.max(0,Math.min(buffer.cols()-1,(int)(x/renderer.mFontWidth)));
+    }
+    private int cellY(float y){
+        int row=(int)Math.floor((y+offset()-renderer.mFontLineSpacingAndAscent)/renderer.mFontLineSpacing);
+        return Math.max(-historyRows(),Math.min(buffer.rows()-1,buffer.top+row));
+    }
+    private float edgeX(boolean start){
+        TerminalSelection range=buffer.selection;
+        return (start?range.firstColumn():range.lastColumn()+1)*renderer.mFontWidth;
+    }
+    private float edgeY(boolean start){
+        TerminalSelection range=buffer.selection;
+        int row=start?range.firstRow():range.lastRow()+1;
+        return (row-buffer.top)*renderer.mFontLineSpacing+renderer.mFontLineSpacingAndAscent-offset();
+    }
+    private float handleY(boolean start){
+        float radius=7*getResources().getDisplayMetrics().density;
+        return Math.max(radius,Math.min(getHeight()-radius,edgeY(start)+(start?-radius:radius)));
+    }
+    private void drawHandle(Canvas canvas,boolean start){
+        float x=edgeX(start),y=edgeY(start),radius=7*getResources().getDisplayMetrics().density;
+        if(y<0||y>getHeight())return;
+        float other=y+(start?1:-1)*renderer.mFontLineSpacing;
+        canvas.drawRect(x-radius/6,Math.min(y,other),x+radius/6,Math.max(y,other),thumb);
+        canvas.drawCircle(x,handleY(start),radius,thumb);
+    }
+    private void beginSelection(MotionEvent e){
+        // Route the rest of this gesture locally, including the eventual finger lift.
+        MotionEvent cancel=MotionEvent.obtain(e);
+        cancel.setAction(MotionEvent.ACTION_CANCEL);
+        gestures.onTouchEvent(cancel);zoom.onTouchEvent(cancel);cancel.recycle();
+        tapLine=tapTarget=null;drag=null;
+        downX=e.getX();downY=e.getY();
+        handleDx=handleDy=0;
+        selecting=true;dragged=false;
+        buffer.liveTop=buffer.top;
+        buffer.selection=new TerminalSelection(buffer.vt.getScreen(),buffer.cols(),buffer.rows(),cellX(downX),cellY(downY));
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        invalidate();
+    }
+    private void showSelectionMenu(){
+        if(selectionMenu!=null){
+            selectionMenu.invalidateContentRect();
+            selectionMenu.hide(0);
+            return;
+        }
+        selectionMenu=startActionMode(new ActionMode.Callback2(){
+            @Override public boolean onCreateActionMode(ActionMode mode,Menu menu){
+                menu.add(Menu.NONE,android.R.id.copy,0,android.R.string.copy)
+                        .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                menu.add(Menu.NONE,SELECT_LINES,1,R.string.select_line)
+                        .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                return true;
+            }
+            @Override public boolean onPrepareActionMode(ActionMode mode,Menu menu){return false;}
+            @Override public void onGetContentRect(ActionMode mode,View view,android.graphics.Rect out){
+                if(buffer.selection==null)return;
+                int top=(int)Math.max(0,edgeY(true)),bottom=(int)Math.min(getHeight(),edgeY(false));
+                boolean single=buffer.selection.firstRow()==buffer.selection.lastRow();
+                out.set(single?(int)edgeX(true):0,top,single?(int)edgeX(false):getWidth(),bottom);
+            }
+            @Override public boolean onActionItemClicked(ActionMode mode,MenuItem item){
+                if(buffer.selection==null)return false;
+                if(item.getItemId()==SELECT_LINES){
+                    buffer.selection.selectLines();
+                    mode.invalidateContentRect();
+                    invalidate();
+                }else buffer.listener.copy();
+                return true;
+            }
+            @Override public void onDestroyActionMode(ActionMode mode){
+                endDrag();selectionMenu=null;buffer.finishSelection();invalidate();
+            }
+        },ActionMode.TYPE_FLOATING);
+    }
+    private void endDrag(){
+        removeCallbacks(edgeScroll);edgePending=false;
+        if(magnifier!=null){magnifier.dismiss();magnifier=null;}
+    }
+    @SuppressWarnings("deprecation") // Android 9 exposes only the original constructor.
+    private void extendSelection(){
+        float x=Math.max(0,Math.min(getWidth()-1,dragX+handleDx));
+        float y=Math.max(0,Math.min(getHeight()-1,dragY+handleDy));
+        buffer.selection.extend(cellX(x),cellY(y));
+        invalidate();
+        if(isAttachedToWindow()){
+            if(magnifier==null)magnifier=new Magnifier(this);
+            magnifier.show(x,y);
+        }
+    }
+    private void selectionTouch(MotionEvent e){
+        int action=e.getActionMasked();
+        if(action==MotionEvent.ACTION_CANCEL||e.getPointerCount()>1||buffer.selection==null){
+            clearSelection();
+            if(action==MotionEvent.ACTION_CANCEL||action==MotionEvent.ACTION_UP)selecting=false;
+            return;
+        }
+        float x=e.getX(),y=e.getY();
+        if(action==MotionEvent.ACTION_DOWN){
+            selecting=true;dragged=false;downX=x;downY=y;
+            double first=Math.hypot(x-edgeX(true),y-handleY(true));
+            double last=Math.hypot(x-edgeX(false),y-handleY(false));
+            if(Math.min(first,last)>24*getResources().getDisplayMetrics().density){
+                clearSelection();
+                return;
+            }
+            adjustingStart=first<last;
+            // Keep the endpoint under its handle even when grabbed off center.
+            handleDx=edgeX(adjustingStart)-x+(adjustingStart?0.5f:-0.5f)*renderer.mFontWidth;
+            handleDy=edgeY(adjustingStart)-y+(adjustingStart?0.5f:-0.5f)*renderer.mFontLineSpacing;
+        }else if(action==MotionEvent.ACTION_MOVE){
+            if(!dragged){
+                if(Math.hypot(x-downX,y-downY)<ViewConfiguration.get(getContext()).getScaledTouchSlop())return;
+                dragged=true;
+                if(selectionMenu!=null)buffer.selection.grab(adjustingStart);
+                else buffer.selection.startAt(cellX(downX),cellY(downY));
+            }
+            if(selectionMenu!=null)selectionMenu.hide(ActionMode.DEFAULT_HIDE_DURATION);
+            dragX=x;dragY=y;
+            extendSelection();
+            if(!edgePending){edgePending=true;postDelayed(edgeScroll,120);}
+        }else if(action==MotionEvent.ACTION_UP){
+            endDrag();
+            selecting=false;
+            showSelectionMenu();
+        }
+    }
     public ScrollMode scrollMode(){return buffer.mode;}
-    public int historyRows(){return buffer.vt.getScreen().getActiveTranscriptRows();}
+    public int historyRows(){
+        return (buffer.selection==null?buffer.vt.getScreen():buffer.selection.screen).getActiveTranscriptRows();
+    }
     public int rowsBack(){return -buffer.top;}
     public void scrollMode(ScrollMode mode){
+        clearSelection();
         fling.forceFinished(true);drag=null;buffer.mode=mode;
         if(mode!=ScrollMode.LOCAL){buffer.top=0;inset=0;}
         invalidate();
     }
     public void jump(boolean oldest){
+        clearSelection();
         fling.forceFinished(true);
         inset=0;
         buffer.top=oldest?-historyRows():0;
@@ -290,6 +472,7 @@ public final class TerminalPane extends View {
     }
     @Override public boolean onGenericMotionEvent(MotionEvent event){
         if(!retired&&event.getActionMasked()==MotionEvent.ACTION_SCROLL){
+            if(buffer.selection!=null)return true;
             float amount=event.getAxisValue(MotionEvent.AXIS_VSCROLL);
             if(amount!=0){
                 fling.forceFinished(true);
@@ -327,6 +510,8 @@ public final class TerminalPane extends View {
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     @Override public boolean onTouchEvent(MotionEvent e){
         if(retired)return false;
+        if(e.getActionMasked()==MotionEvent.ACTION_DOWN)selecting=false;
+        if(selecting||buffer.selection!=null){selectionTouch(e);return true;}
         if(e.getPointerCount()>1)multi=true;
         zoom.onTouchEvent(e);gestures.onTouchEvent(e);
         if(e.getActionMasked()==MotionEvent.ACTION_CANCEL||e.getActionMasked()==MotionEvent.ACTION_UP)tapLine=null;
@@ -334,6 +519,7 @@ public final class TerminalPane extends View {
     }
     @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){fit();}
     private void fit(){
+        clearSelection();
         if(getWidth()<1 || getHeight()<1)return;
         inset=0;
         int cols=Math.min(600,(int)(getWidth()/renderer.mFontWidth));
@@ -356,8 +542,13 @@ public final class TerminalPane extends View {
             canvas.translate(0,-shift);
         }
         canvas.drawColor(buffer.vt.mColors.mCurrentColors[TextStyle.COLOR_INDEX_BACKGROUND]);
-        renderer.render(buffer.vt,canvas,buffer.top,-1,-1,-1,-1,shift>0);
+        TerminalSelection range=buffer.selection;
+        if(range==null){
+            renderer.render(buffer.vt,canvas,buffer.top,-1,-1,-1,-1,shift>0);
+        }else renderer.render(buffer.vt,canvas,buffer.top,range.firstRow(),range.lastRow(),
+                range.firstColumn(),range.lastColumn(),shift>0,range.screen);
         if(shift>0)canvas.restore();
+        if(range!=null){drawHandle(canvas,true);drawHandle(canvas,false);}
         if(buffer.top<0){
             float width=3*getResources().getDisplayMetrics().density;
             float height=Math.max(6*width,(float)getHeight()*buffer.rows()/computeVerticalScrollRange());
@@ -387,6 +578,7 @@ public final class TerminalPane extends View {
         writeInput(alt?"\033"+value:value);
     }
     private void writeInput(String value){
+        clearSelection();
         fling.forceFinished(true);
         clearModifiers();
         if(buffer.top!=0){buffer.top=0;invalidate();}
@@ -395,6 +587,7 @@ public final class TerminalPane extends View {
         buffer.write(value);
     }
     public boolean key(int code,int mods){
+        if(code==KeyEvent.KEYCODE_ESCAPE&&clearSelection())return true;
         if(alt)mods|=KeyHandler.KEYMOD_ALT;
         if(ctrl)mods|=KeyHandler.KEYMOD_CTRL;
         if(shift)mods|=KeyHandler.KEYMOD_SHIFT;
@@ -422,7 +615,14 @@ public final class TerminalPane extends View {
     }
     private boolean retired;
     private int imeGeneration;
-    public void retire(){retired=true;fling.forceFinished(true);clearModifiers();}
+    @Override protected void onDetachedFromWindow(){clearSelection();super.onDetachedFromWindow();}
+    public void releaseInput(){
+        imeGeneration++;
+        clearSelection();
+        fling.forceFinished(true);
+        clearModifiers();
+    }
+    public void retire(){retired=true;releaseInput();}
     @Override public boolean onCheckIsTextEditor(){return true;}
     @Override public InputConnection onCreateInputConnection(EditorInfo out){
         // Visible-password and no-suggestions modes disable CJK candidate input on some IMEs.

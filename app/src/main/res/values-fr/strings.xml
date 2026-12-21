@@ -5,6 +5,7 @@
     <string name="trust">Faire confiance et continuer</string>
     <string name="fingerprint">Vérifier la clé de l’hôte</string>
     <string name="confirm">%1$s\n\n%2$s\n\nVérifiez cette empreinte auprès de l’administrateur avant de faire confiance à l’hôte.</string>
+    <string name="copied_range">Copié · %1$d caractères · %2$d lignes</string>
     <string name="copied">Copié</string>
     <string name="paste">Coller dans %1$s ?</string>
     <string name="paste_action">Coller</string>

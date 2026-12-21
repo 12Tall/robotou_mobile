@@ -5,6 +5,7 @@
     <string name="trust">Доверять и продолжить</string>
     <string name="fingerprint">Проверить ключ сервера</string>
     <string name="confirm">%1$s\n\n%2$s\n\nСверьте отпечаток с администратором, прежде чем доверять серверу.</string>
+    <string name="copied_range">Скопировано · %1$d симв. · %2$d стр.</string>
     <string name="copied">Скопировано</string>
     <string name="paste">Вставить в %1$s?</string>
     <string name="paste_action">Вставить</string>

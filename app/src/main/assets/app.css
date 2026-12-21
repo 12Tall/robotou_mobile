@@ -66,6 +66,13 @@ footer button{flex:1}
 #panes{flex:1;min-height:0;position:relative}
 .pane{position:absolute;inset:6px 5px 0}
 .xterm{height:100%}
+.selection-bar,.selection-lens{position:absolute;z-index:10;background:#212b36;border-radius:13px;box-shadow:0 2px 10px #0008}
+.selection-handle{position:absolute;z-index:9;width:34px;height:34px;transform:translate(-50%,-50%);touch-action:none}
+.selection-handle::after{content:"";position:absolute;inset:10px;background:var(--mint);border-radius:50%}
+.selection-bar{right:8px;top:8px}
+.selection-bar.bottom{top:auto;bottom:8px}
+.selection-lens{pointer-events:none;white-space:pre;font:22px monospace;padding:9px 12px}
+.selection-lens mark{background:var(--mint);color:var(--bg)}
 #keys{flex:none;display:flex;overflow-x:auto;gap:4px;padding:5px;background:var(--bg);scrollbar-width:none}
 #keys button{background:#212b36;flex:1 0 44px;min-width:max-content;padding:0 8px;font:600 15px monospace;border-radius:9px}
 #keys button:active,#keys button.active{background:var(--accent);color:#18120d}

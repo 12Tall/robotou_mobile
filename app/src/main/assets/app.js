@@ -227,6 +227,194 @@ function fit(s) {
     s.cols=cols;s.rows=rows;
   }
 }
+// xterm's mouse selection works with a pointer. Touch needs an explicit hold
+// before taking over from ordinary scrolling, taps and two-finger zoom.
+function touchSelection(s) {
+  const {pane,term}=s, screen=pane.querySelector('.xterm-screen');
+  const action=button(t('复制','Copy'),copy,'primary selection-copy');
+  const bar=element('div',null,'selection-bar'), lens=element('div',null,'selection-lens');
+  const whole=button(t('选整行','Select line'),()=>{
+    const range=term.getSelectionPosition();
+    if (!range) return;
+    const buffer=term.buffer.active;
+    let first=range.start.y,last=range.end.y-(range.end.x===0?1:0);
+    while (first>0 && buffer.getLine(first)?.isWrapped) first--;
+    while (buffer.getLine(last+1)?.isWrapped) last++;
+    term.select(0,first,(last-first+1)*term.cols);
+    placeHandles();
+  },'selection-line');
+  bar.hidden=lens.hidden=true;
+  bar.onpointerdown=e=>e.preventDefault();
+  bar.append(action,whole);
+  const start=element('span',null,'selection-handle start'), end=element('span',null,'selection-handle end');
+  start.hidden=end.hidden=true;
+  pane.append(bar,lens,start,end);
+  let timer,origin,anchor,edgeTimer,drag,offset;
+  // Withhold ACKs while selecting. SSH permits at most 12 outstanding chunks.
+  const pending=[];
+  function write(bytes) { term.write(bytes,()=>{if (s.term===term) send('ack',s.id);}); }
+  s.output=bytes=>{
+    if (anchor || !bar.hidden) pending.push(bytes);
+    else write(bytes);
+  };
+  function flush() {
+    bar.hidden=start.hidden=end.hidden=true;
+    for (const bytes of pending.splice(0)) write(bytes);
+  }
+  function pointAt(x,y) {
+    const line=term.buffer.active.getLine(y);
+    const left=x>0&&line?.getCell(x)?.getWidth()===0?x-1:x;
+    const right=left+(line?.getCell(left)?.getWidth()===2?1:0);
+    return {line,left,right,y};
+  }
+  function endpoints() {
+    const range=term.getSelectionPosition();
+    if (!range) return;
+    const last=range.end.y*term.cols+range.end.x-1;
+    return [pointAt(range.start.x,range.start.y),pointAt(last%term.cols,Math.floor(last/term.cols))];
+  }
+  function placeHandles() {
+    const ends=endpoints();
+    if (!ends || bar.hidden) return;
+    const r=screen.getBoundingClientRect(), box=pane.getBoundingClientRect();
+    for (const [i,handle] of [start,end].entries()) {
+      const row=ends[i].y-term.buffer.active.viewportY;
+      handle.hidden=row<0 || row>=term.rows;
+      const x=(i?ends[i].right+1:ends[i].left)*r.width/term.cols;
+      const y=(row+i)*r.height/term.rows+(i?7:-7);
+      handle.style.left=r.left-box.left+Math.max(8,Math.min(r.width-8,x))+'px';
+      handle.style.top=r.top-box.top+Math.max(8,Math.min(r.height-8,y))+'px';
+    }
+  }
+  function cell(touch) {
+    const r=screen.getBoundingClientRect(), {cols,rows}=term, buffer=term.buffer.active;
+    const x=Math.max(0,Math.min(cols-1,Math.floor((touch.clientX-r.left)*cols/r.width)));
+    const y=buffer.viewportY+Math.max(0,Math.min(rows-1,Math.floor((touch.clientY-r.top)*rows/r.height)));
+    return pointAt(x,y);
+  }
+  function select(a,b) {
+    const first=Math.min(a.y*term.cols+a.left,b.y*term.cols+b.left);
+    const last=Math.max(a.y*term.cols+a.right,b.y*term.cols+b.right);
+    term.select(first%term.cols,Math.floor(first/term.cols),last-first+1);
+  }
+  function wordAt(point) {
+    const {cols}=term,buffer=term.buffer.active;
+    const glyph=i=>buffer.getLine(Math.floor(i/cols))?.getCell(i%cols);
+    const joined=i=>i%cols!==0 || buffer.getLine(i/cols)?.isWrapped;
+    const word=i=>{
+      const c=glyph(i);
+      return c?.getWidth()===0 || /^[^\s"'`<>“”‘’「」。，；！？]/u.test(c?.getChars()||'');
+    };
+    let a=point.y*cols+point.left,b=point.y*cols+point.right;
+    if (word(a)) {
+      while (a>0 && joined(a) && word(a-1) && b-a<65535) a--;
+      while (joined(b+1) && word(b+1) && b-a<65535) b++;
+      while (a<b && '([{（【'.includes(glyph(a).getChars())) a++;
+      while (b>a && glyph(b).getWidth() && '.,;:!）】'.includes(glyph(b).getChars())) b--;
+      const close=glyph(b).getChars(),pair=')]}'.indexOf(close);
+      if (b>a && close && pair>=0) {
+        let balance=0;
+        for (let i=a;i<=b;i++) {
+          const c=glyph(i).getChars();
+          if (c==='([{'[pair]) balance++;
+          if (c===close) balance--;
+        }
+        while (balance<0 && b>a && glyph(b).getChars()===close) {b--;balance++;}
+      }
+    }
+    term.select(a%cols,Math.floor(a/cols),b-a+1);
+  }
+  function adjust() {
+    const point=cell(drag);
+    select(anchor,point);
+    const r=screen.getBoundingClientRect();
+    const context=(a,b)=>point.line?.translateToString(false,a,b)||'';
+    lens.replaceChildren(context(Math.max(0,point.left-4),point.left),
+      element('mark',context(point.left,point.right+1)||' '),context(point.right+1,point.right+5));
+    lens.hidden=false;
+    lens.style.top=Math.max(0,drag.clientY-r.top<85?drag.clientY-r.top+32:drag.clientY-r.top-80)+'px';
+    lens.style.left=Math.max(0,Math.min(r.width-lens.offsetWidth,drag.clientX-r.left-lens.offsetWidth/2))+'px';
+  }
+  function edge() {
+    edgeTimer=null;
+    if (!drag || !anchor) return;
+    const r=screen.getBoundingClientRect(), y=drag.clientY-r.top, band=Math.min(36,r.height/4);
+    const depth=y<band?y-band:Math.max(0,y-r.height+band);
+    if (!depth) return;
+    const before=term.buffer.active.viewportY;
+    term.scrollLines(Math.sign(depth));
+    if (before===term.buffer.active.viewportY) return;
+    adjust();
+    edgeTimer=setTimeout(edge,Math.max(35,145-110*Math.abs(depth)/band));
+  }
+  function stopDrag() {
+    clearTimeout(edgeTimer);
+    edgeTimer=drag=offset=null;lens.hidden=true;
+  }
+  function reset() {
+    clearTimeout(timer);
+    stopDrag();
+    anchor=origin=null;
+    term.clearSelection();
+    flush();
+  }
+  s.resetSelection=reset;
+  term.onResize(reset);
+  term.onSelectionChange(()=>{if (!term.hasSelection() && !anchor) flush();});
+  pane.addEventListener('contextmenu',e=>{
+    if (origin || anchor || !bar.hidden) { e.preventDefault(); e.stopPropagation(); }
+  },true);
+  pane.addEventListener('touchstart',e=>{
+    if (bar.contains(e.target)) return;
+    if (e.touches.length===1 && (e.target===start || e.target===end)) {
+      const ends=endpoints();
+      if (!ends) return reset();
+      e.preventDefault();e.stopPropagation();
+      const i=e.target===start?0:1, handle=ends[i], r=screen.getBoundingClientRect();
+      origin=e.touches[0];
+      anchor=ends[1-i];
+      offset={
+        x:r.left+((i?handle.right:handle.left)+0.5)*r.width/term.cols-origin.clientX,
+        y:r.top+(handle.y-term.buffer.active.viewportY+0.5)*r.height/term.rows-origin.clientY
+      };
+      return;
+    }
+    reset();
+    if (e.touches.length!==1) return;
+    origin=e.touches[0];
+    timer=setTimeout(()=>{
+      if (s!==current || s.term!==term) return;
+      anchor=cell(origin);
+      wordAt(anchor);
+    },450);
+  },{capture:true,passive:false});
+  pane.addEventListener('touchmove',e=>{
+    if (!origin || e.touches.length!==1) return;
+    const touch=e.touches[0];
+    if (!anchor) {
+      if (Math.hypot(touch.clientX-origin.clientX,touch.clientY-origin.clientY)>8) reset();
+      return;
+    }
+    e.preventDefault();e.stopPropagation();
+    bar.hidden=start.hidden=end.hidden=true;
+    drag=offset?{clientX:touch.clientX+offset.x,clientY:touch.clientY+offset.y}:touch;
+    adjust();
+    if (!edgeTimer) edgeTimer=setTimeout(edge,120);
+  },{capture:true,passive:false});
+  pane.addEventListener('touchend',e=>{
+    clearTimeout(timer);
+    origin=null;
+    if (!anchor) return;
+    e.preventDefault();e.stopPropagation();
+    stopDrag();
+    bar.classList.toggle('bottom',anchor.y-term.buffer.active.viewportY<term.rows/2);
+    bar.hidden=!term.hasSelection();
+    anchor=null;
+    if (bar.hidden) flush();
+    else placeHandles();
+  },{capture:true,passive:false});
+  pane.addEventListener('touchcancel',reset,true);
+}
 function mount(s) {
   s.pane = element('div',null,'pane');
   $('#panes').append(s.pane);
@@ -236,9 +424,11 @@ function mount(s) {
   s.fit = new FitAddon.FitAddon();
   s.term.loadAddon(s.fit);
   s.term.open(s.pane);
+  touchSelection(s);
   // Ignore remote clipboard control sequences. Clipboard access requires a local action.
   s.term.parser.registerOscHandler(52,()=>true);
   s.term.onData(data=>{
+    if (s.term.hasSelection()) s.resetSelection();
     if (s.state!=='online') return;
     if (ctrl && s===current && data.length===1) {
       const code = data.toUpperCase().charCodeAt(0);
@@ -314,6 +504,7 @@ function connect(s) {
     resume:s.resuming,cols:s.term.cols,rows:s.term.rows});
 }
 function dispose(s) {
+  s.resetSelection?.();s.resetSelection=s.output=null;
   s.term?.dispose();
   s.pane?.remove();
   s.term=null;s.pane=null;s.fit=null;
@@ -321,6 +512,7 @@ function dispose(s) {
   s.cols=s.rows=0;
 }
 function hideTerminal(s) {
+  s.resetSelection();
   s.term.blur();
   s.pane.hidden=true;
   // A detached session resumes from the server's snapshot. Keep its identity
@@ -372,6 +564,7 @@ function showHelp() {
 function back() {
   if (actions.open) actions.close();
   else if (sheet.open) sheet.close();
+  else if (current?.term?.hasSelection()) current.resetSelection();
   else if (current) library();
   else if (query.value) {query.value='';render();}
   else send('background','');
@@ -382,8 +575,10 @@ function paste() {
 function copy() {
   if (!current) return;
   const data = current.term.getSelection();
-  if (!data) return toast(t('请先选择终端文本','Select terminal text first.'));
-  send('copy',current.id,{data});
+  if (!data) return toast(t('长按终端文字后拖动选择','Hold terminal text, then drag to select.'));
+  if (data.length>65536) return toast(t('请选择较短的文本','Select a smaller range.'));
+  send('copy',current.id,{data,selection:true});
+  current.resetSelection();
 }
 $('#back').onclick=library;
 $('#help').onclick=showHelp;
@@ -401,9 +596,10 @@ const keys = [['Esc','\x1b'],['Ctrl'],['Tab','\t'],['←','D'],['↑','A'],['↓
   [t('粘贴','Paste'),paste],[t('复制','Copy'),copy],['^C','\x03'],['/','/'],['-','-'],['|','|'],['~','~']];
 for (const [label,value] of keys) {
   const b = button(label,()=>{
+    if (label==='Esc' && current?.term?.hasSelection()) return current.resetSelection();
     if (current?.state!=='online') return;
     if (typeof value==='function') return value();
-    current.term.focus();
+    current.resetSelection();current.term.focus();
     if (label==='Ctrl') return resetCtrl(!ctrl);
     const arrow = ['A','B','C','D'].includes(value);
     const prefix = current.term.modes.applicationCursorKeysMode?'\x1bO':'\x1b[';
@@ -453,8 +649,7 @@ function receive([event,id,value]) {
     if (s!==current && !connected(s)) dispose(s);
     persist();render();
   } else if (event==='output' && s.term) {
-    const terminal=s.term;
-    terminal.write(terminalBytes(value),()=>{if(s.term===terminal) send('ack',id);});
+    s.output(terminalBytes(value));
   } else if (event==='paste' && current===s && s.state==='online') s.term.paste(value);
 }
 window.addEventListener('message',e=>{
@@ -472,6 +667,9 @@ document.addEventListener('keydown',e=>{
     if (e.ctrlKey && key==='s' && sheet.open) {e.preventDefault();form.requestSubmit();}
     if (key==='escape') {e.preventDefault();back();}
     return;
+  }
+  if (key==='escape' && current?.term?.hasSelection()) {
+    e.preventDefault();e.stopPropagation();current.resetSelection();return;
   }
   if (e.altKey && key==='a') {
     e.preventDefault();e.stopPropagation();

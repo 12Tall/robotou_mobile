@@ -109,6 +109,7 @@
     <string name="send_key">Send key %1$s?</string>
     <string name="choice_warning">Sends this key without Enter. The program may act immediately.</string>
     <string name="terminal_changed">Terminal changed. Nothing sent.</string>
+    <string name="select_line">Select line</string>
     <string name="select_text">Hold to select text</string>
     <string name="copy_all">Copy all</string>
     <string name="smaller_range">Select a smaller range</string>
@@ -230,7 +231,7 @@
     <string name="bt_middle">Middle</string>
     <string name="bt_right">Right</string>
     <string name="bt_key_vibration">Vibrate on key press</string>
-    <string name="bt_help">Initiate the connection here. In Devices, choose a paired computer or use Find a computer. Confirm matching numbers on both devices. Wait for HID before typing. Select a computer under Devices to switch or rename it. A check mark identifies the active computer. If HID appears but input does not work, wait for setup to finish before choosing Devices → Reconnect from phone. If pairing prompts repeat, cancel and check both pairing records. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
+    <string name="bt_help">Slide up or down on the middle button to scroll. Tap for a middle click. Initiate the connection here. In Devices, choose a paired computer or use Find a computer. Confirm matching numbers on both devices. Wait for HID before typing. Select a computer under Devices to switch or rename it. A check mark identifies the active computer. If HID appears but input does not work, wait for setup to finish before choosing Devices → Reconnect from phone. If pairing prompts repeat, cancel and check both pairing records. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
     <string name="shared_name">Rename for this SSH account</string>
     <string name="local_name">Rename on this device</string>
     <string name="label_failed">Could not save the shared name</string>
@@ -296,4 +297,29 @@
     <string name="bt_pair_connect">Pair and connect</string>
     <string name="bt_connect_error">Could not connect. Check the computer and try again from this phone.</string>
     <string name="bt_system_pair">Pair your computer in this phone’s Bluetooth settings. Return here, select the computer and connect.</string>
+    <string name="find_terminal">Search terminal</string>
+    <string name="find_prev">Previous match</string>
+    <string name="find_next">Next match</string>
+    <string name="find_none">No matches</string>
+    <string name="transfer_retry">Retry</string>
+    <string name="transfer_eta">%1$s left</string>
+    <string name="quick_keys">Quick keys</string>
+    <string name="quick_hint">Tap to send. Hold a button to change its shortcut.</string>
+    <string name="quick_undo">Undo</string>
+    <string name="quick_redo">Redo</string>
+    <string name="quick_switch">Switch window</string>
+    <string name="find_count" translatable="false">%1$d / %2$d</string>
+    <string name="split_open">Split terminal</string>
+    <string name="split_close">Exit split view</string>
+    <string name="split_need_two">Connect a second session to use split view.</string>
+    <string name="split_divider">Drag to resize. Tap to reset.</string>
+    <string name="edit_remote">Edit text</string>
+    <string name="review_changes">Review changes</string>
+    <string name="no_changes">No changes</string>
+    <string name="discard_changes">Discard changes?</string>
+    <string name="edit_unsupported">Use UTF-8 text up to 128 KiB with consistent line endings.</string>
+    <string name="edit_server">Cannot safely replace this file. Check permissions and server support for POSIX rename.</string>
+    <string name="edit_conflict">The remote file changed. Copy your edits and reopen the file.</string>
+    <string name="edit_disconnected">Disconnected. Copy your draft before closing.</string>
+    <string name="edit_saved">File saved</string>
 </resources>

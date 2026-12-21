@@ -16,12 +16,13 @@ import static io.github.robotou.ssh.RemoteFiles.*;
 
 final class RemoteBrowser {
     private final NativeActivity a;
+    private RemoteEditor editor;
     private final Tab tab;
     private final SshConnection ssh;
     private final AlertDialog dialog;
     private final TextView path,status;
     private final ListView list;
-    private final Button up,upload,mkdir,refresh;
+    private final Button up,upload,mkdir,refresh,retry;
     private String dir,download;
     private Uri clip;
     private int picker;
@@ -29,9 +30,19 @@ final class RemoteBrowser {
     private final Handler main=new Handler(Looper.getMainLooper());
     private volatile Thread worker;
     private volatile RemoteFiles channel;
-    private long lastUpdate;
+    private final ProgressBar bar;
+    private boolean transferring,expired;
     private final Runnable timeout=this::timedOut;
-    private void timedOut(){if(worker!=null){close();a.toast(a.getString(R.string.transfer_timeout));}}
+    private void timedOut(){
+        if(worker==null)return;
+        if(!transferring){close();a.toast(a.getString(R.string.transfer_timeout));return;}
+        // Wait for the previous attempt to release its streams before allowing a retry.
+        expired=true;
+        status.setText(R.string.transfer_timeout);
+        worker.interrupt();
+        RemoteFiles current=channel;
+        if(current!=null)new Thread(current::close,"sftp-timeout").start();
+    }
 
     RemoteBrowser(NativeActivity a,Tab tab,SshConnection ssh,Uri clip,String selected){
         this.a=a;this.tab=tab;this.ssh=ssh;this.clip=clip;
@@ -49,7 +60,12 @@ final class RemoteBrowser {
             else bar.addView(b);
         }
         body.addView(bar);
-        status=a.text("",13,palette.mute);status.setMaxLines(4);body.addView(status);
+        LinearLayout info=a.controls();
+        status=a.text("",13,palette.mute);status.setMaxLines(4);a.expand(info,status);
+        retry=a.button(a.getString(R.string.transfer_retry),()->{});
+        retry.setVisibility(View.GONE);info.addView(retry);body.addView(info);
+        this.bar=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);
+        this.bar.setVisibility(View.GONE);body.addView(this.bar);
         list=new ListView(a);body.addView(list,new LinearLayout.LayoutParams(-1,a.dp(320)));
         list.setOnItemClickListener((p,v,i,id)->{if(ready()){
             Entry e=entries.get(i);
@@ -75,7 +91,14 @@ final class RemoteBrowser {
     }
     private boolean validSession(){return dialog.isShowing()&&a.matches(tab,ssh);}
     private boolean ready(){return validSession()&&worker==null&&picker==0&&dir!=null;}
-    void close(){dialog.dismiss();cancel();}
+    void close(){
+        if(editor!=null){
+            if(a.isFinishing()||a.isDestroyed())editor.close();
+            else editor.disconnect();
+            editor=null;
+        }
+        dialog.dismiss();cancel();
+    }
     private void cancel(){
         main.removeCallbacks(timeout);
         Thread thread=worker;worker=null;
@@ -90,20 +113,30 @@ final class RemoteBrowser {
         mkdir.setEnabled(enabled&&dir!=null);
         list.setEnabled(enabled&&dir!=null);
     }
-    private void progress(long bytes){
-        long now=SystemClock.elapsedRealtime();
-        if(now-lastUpdate<250)return;
-        lastUpdate=now;
+    private void progress(TransferMeter meter,long bytes,long size){
+        if(!meter.sample(SystemClock.elapsedRealtime(),bytes))return;
+        int percent=meter.percent(size);
+        long speed=meter.speed,seconds=meter.seconds(size);
         Thread current=Thread.currentThread();
         main.post(()->{
-            if(current!=worker)return;
+            if(current!=worker||expired)return;
             main.removeCallbacks(timeout);main.postDelayed(timeout,60000);
-            status.setText(Formatter.formatFileSize(a,bytes));
+            bar.setIndeterminate(percent<0);
+            if(percent>=0)bar.setProgress(percent);
+            String display=Formatter.formatFileSize(a,bytes);
+            if(percent>=0)display+=" / "+Formatter.formatFileSize(a,size)+" · "+percent+"%";
+            display+=" · "+Formatter.formatFileSize(a,speed)+"/s";
+            if(seconds>0)display+=" · "+a.getString(R.string.transfer_eta,android.text.format.DateUtils.formatElapsedTime(seconds));
+            status.setText(display);
         });
     }
     private interface Task {Runnable run(RemoteFiles files) throws Exception;}
-    private void run(Task task){
+    private void run(Task task){run(task,false);}
+    private void run(Task task,boolean transfer){
         if(!validSession()||worker!=null||picker!=0)return;
+        retry.setVisibility(View.GONE);retry.setOnClickListener(null);
+        expired=false;transferring=transfer;
+        bar.setIndeterminate(true);bar.setVisibility(transfer?View.VISIBLE:View.GONE);
         controls(false);status.setText(a.getString(R.string.transfer_busy));
         main.postDelayed(timeout,60000);
         worker=new Thread(()->{
@@ -112,10 +145,16 @@ final class RemoteBrowser {
             String error=a.getString(R.string.sftp_failed);
             try(RemoteFiles files=new RemoteFiles(ssh.onlineSession())){
                 channel=files;
-                if(current!=worker)return;
+                if(current!=worker||current.isInterrupted())return;
                 files.connect();
-                if(current!=worker||!a.trusted(ssh))return;
+                if(current!=worker||current.isInterrupted()||!a.trusted(ssh))return;
                 success=task.run(files);
+            }catch(RemoteDocument.Conflict conflict){
+                error=a.getString(R.string.edit_conflict);
+            }catch(RemoteDocument.Unsupported unsupported){
+                error=a.getString(R.string.edit_server);
+            }catch(PreviewContent.TooLarge large){
+                error=a.getString(R.string.edit_unsupported);
             }catch(java.nio.file.FileAlreadyExistsException exists){
                 error=a.getString(R.string.name_exists);
             }catch(Exception ignored){
@@ -127,11 +166,17 @@ final class RemoteBrowser {
                     if(current!=worker)return;
                     main.removeCallbacks(timeout);worker=null;
                     if(!validSession()){close();return;}
+                    bar.setVisibility(View.GONE);
                     controls(true);
                     if(done!=null)done.run();
                     else{
                         if(dir==null)tab.directory="";
-                        status.setText(failure);
+                        status.setText(expired?a.getString(R.string.transfer_timeout):failure);
+                        if(editor!=null)editor.state(false,failure);
+                        if(transfer&&!failure.equals(a.getString(R.string.name_exists))){
+                            retry.setVisibility(View.VISIBLE);
+                            retry.setOnClickListener(v->{if(ready())run(task,true);});
+                        }
                     }
                 });
             }
@@ -173,9 +218,28 @@ final class RemoteBrowser {
     private void actions(Entry e){
         String rename=a.getString(R.string.rename),remove=a.getString(R.string.delete),paste=a.getString(R.string.paste_path);
         String name=join(dir,e.name);
-        if(e.regular)a.menu(e.name,new String[]{a.getString(R.string.preview),a.getString(R.string.download),paste,rename,remove},
-                ()->{if(validSession())a.showPreview(tab,name,true);},()->pick(e.name),()->paste(name),()->rename(e),()->delete(e));
+        if(e.regular)a.menu(e.name,new String[]{a.getString(R.string.preview),a.getString(R.string.edit_remote),a.getString(R.string.download),paste,rename,remove},
+                ()->{if(validSession())a.showPreview(tab,name,true);},()->edit(name),()->pick(e.name),()->paste(name),()->rename(e),()->delete(e));
         else a.menu(e.name,new String[]{paste,rename,remove},()->paste(name),()->rename(e),()->delete(e));
+    }
+    private void edit(String path){
+        run(f->{
+            RemoteDocument doc;
+            try{doc=f.document(path);}
+            catch(RemoteDocument.Conflict conflict){throw conflict;}
+            catch(IOException invalid){return ()->status.setText(R.string.edit_unsupported);}
+            return ()->editor=new RemoteEditor(a,this,doc);
+        });
+    }
+    void editorClosed(RemoteEditor page){if(editor==page)editor=null;}
+    void save(RemoteEditor page,String value){
+        if(!ready()||editor!=page){page.disconnect();return;}
+        run(f->{
+            f.replace(page.original,value);
+            return ()->{
+                editor=null;page.close();a.toast(a.getString(R.string.edit_saved));load(dir);
+            };
+        });
     }
     private void rename(Entry e){
         a.prompt(a.getString(R.string.rename),a.getString(R.string.name),e.name,value->{
@@ -200,6 +264,7 @@ final class RemoteBrowser {
     }
     private void pick(String name){
         if(!ready())return;
+        retry.setVisibility(View.GONE);retry.setOnClickListener(null);
         download=name;
         Intent intent=new Intent(name==null?Intent.ACTION_OPEN_DOCUMENT:Intent.ACTION_CREATE_DOCUMENT)
                 .setType(name==null?"*/*":"application/octet-stream").addCategory(Intent.CATEGORY_OPENABLE);
@@ -218,21 +283,30 @@ final class RemoteBrowser {
         String full=join(dir,download);
         run(f->{
             try(OutputStream out=a.getContentResolver().openOutputStream(uri,"wt")){
-                f.download(full,out,this::progress);
+                if(out==null)throw new IOException();
+                TransferMeter meter=new TransferMeter(SystemClock.elapsedRealtime());
+                f.download(full,out,(bytes,size)->progress(meter,bytes,size));
             }
             return ()->status.setText(a.getString(R.string.downloaded));
-        });
+        },true);
     }
     private void prepare(Uri uri){
         if(!ready())return;
         String destination=dir;
+        transferring=false;retry.setVisibility(View.GONE);retry.setOnClickListener(null);
         controls(false);main.postDelayed(timeout,30000);
         worker=new Thread(()->{
             Thread current=Thread.currentThread();
             String name=null;
-            try(Cursor c=a.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
-                if(c!=null&&c.moveToFirst())name=c.getString(0);
+            long size=-1;
+            try(Cursor c=a.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE},null,null,null)){
+                if(c!=null&&c.moveToFirst()){
+                    int label=c.getColumnIndex(OpenableColumns.DISPLAY_NAME),length=c.getColumnIndex(OpenableColumns.SIZE);
+                    if(label>=0)name=c.getString(label);
+                    if(length>=0&&!c.isNull(length))size=c.getLong(length);
+                }
             }catch(RuntimeException ignored){}
+            long total=size;
             String initial=name!=null&&valid(name)?name:"upload-"+System.currentTimeMillis();
             main.post(()->{
                 if(current!=worker||!validSession())return;
@@ -241,10 +315,12 @@ final class RemoteBrowser {
                     if(!valid(value))return false;
                     run(f->{
                         try(InputStream in=a.getContentResolver().openInputStream(uri)){
-                            f.upload(destination,value,in,this::progress);
+                            if(in==null)throw new IOException();
+                            TransferMeter meter=new TransferMeter(SystemClock.elapsedRealtime());
+                            f.upload(destination,value,in,bytes->progress(meter,bytes,total));
                         }
                         return ()->uploaded(join(destination,value));
-                    });
+                    },true);
                     return true;
                 });
             });

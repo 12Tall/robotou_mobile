@@ -5,6 +5,7 @@
     <string name="trust">Confiar e continuar</string>
     <string name="fingerprint">Verificar chave do servidor</string>
     <string name="confirm">%1$s\n\n%2$s\n\nConfirme a impressão digital com o administrador antes de confiar no servidor.</string>
+    <string name="copied_range">Copiado · %1$d caracteres · %2$d linhas</string>
     <string name="copied">Copiado</string>
     <string name="paste">Colar em %1$s?</string>
     <string name="paste_action">Colar</string>

@@ -37,7 +37,7 @@ public class DeviceLoopTest {
         Assume.assumeTrue(serial!=null && serial.matches("emulator-[0-9]+"));
         Path dir=tmp.getRoot().toPath();
         if(keyLogin){
-            Files.write(Files.createDirectory(dir.resolve("tree-fixture")).resolve("leaf.txt"),"leaf preview".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.write(Files.createDirectory(dir.resolve("docs")).resolve("guide.txt"),"leaf preview".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             Files.write(dir.resolve("report.md"),"SFTP preview · 你好".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             Files.write(dir.resolve("selected.jsonl"),("{\"payload\":{\"type\":\"image_generation_call\",\"result\":\""+
                     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"}}\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -60,6 +60,17 @@ public class DeviceLoopTest {
                         masked) stty -echo; printf 'test hidden input'; read -r answer; stty echo
                                 if [ "$answer" = '中文42!' ]; then echo 'hidden input ok'; else echo 'unexpected input'; fi;;
                         check) echo "$$" > "$HOME/verified"; echo "connected $$";;
+                        retry-upload) touch "$HOME/.fail-next-sftp"; echo "transfer fault armed";;
+                        report)
+                            printf '\\033[?1049h\\033[2J\\033[H\\033[1;32mandroid\\033[0m:\\033[36m~\\033[0m $ ./task report\\n\\n'
+                            printf '\\033[1;36mAPI test results\\033[0m\\n'
+                            printf '\\033[32mPASS\\033[0m    /status        12 ms\\n'
+                            printf '\\033[32mPASS\\033[0m    /projects      21 ms\\n'
+                            printf '\\033[32mPASS\\033[0m    /search        18 ms\\n\\n'
+                            printf 'Summary    ~/report.md\\nChart      ~/plot.png\\nGuide      ~/docs/guide.txt\\n\\n'
+                            printf '\\033[32mReport ready\\033[0m\\n'
+                            read -r dismiss
+                            printf '\\033[?1049l';;
                         stream) n=0
                             while [ "$n" -lt 120 ]; do
                                 awk 'BEGIN {for(i=0;i<300;i++)print "terminal-row",i,"abcdefghij"}'
@@ -141,7 +152,9 @@ public class DeviceLoopTest {
                 printf '\\033[?1049l\\033[H1. Allow once'
                 IFS= read -r -n 1 digit || exit 13
                 [[ "$digit" == 1 ]] || exit 14
-                printf '\\033[Hother session [Y/n] '
+                printf '\\033[2J\\033[H\\033[36m$ tail -f api.log\\033[0m\\n\\n'
+                printf '14:02:11  GET /status     200\\n14:02:12  GET /projects   200\\n14:02:13  GET /search     200\\n\\n'
+                printf 'other session [Y/n] '
                 dd bs=1 count=1 of=/dev/null 2>/dev/null
                 exit 0
                 """));

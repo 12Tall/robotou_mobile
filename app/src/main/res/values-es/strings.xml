@@ -5,6 +5,7 @@
     <string name="trust">Confiar y continuar</string>
     <string name="fingerprint">Verificar clave del servidor</string>
     <string name="confirm">%1$s\n\n%2$s\n\nConfirma esta huella con el administrador antes de confiar en el servidor.</string>
+    <string name="copied_range">Copiado · %1$d caracteres · %2$d líneas</string>
     <string name="copied">Copiado</string>
     <string name="paste">¿Pegar en %1$s?</string>
     <string name="paste_action">Pegar</string>

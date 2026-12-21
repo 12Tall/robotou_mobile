@@ -5,6 +5,7 @@
     <string name="trust">신뢰하고 계속</string>
     <string name="fingerprint">호스트 키 확인</string>
     <string name="confirm">%1$s\n\n%2$s\n\n신뢰하기 전에 관리자에게 이 지문을 확인하세요.</string>
+    <string name="copied_range">복사됨 · %1$d자 · %2$d줄</string>
     <string name="copied">복사됨</string>
     <string name="paste">%1$s에 붙여넣을까요?</string>
     <string name="paste_action">붙여넣기</string>

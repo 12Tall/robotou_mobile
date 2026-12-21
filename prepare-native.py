@@ -69,10 +69,49 @@ with zipfile.ZipFile(io.BytesIO(archive)) as z:
     void setChar(int column, int row, int codePoint, long style, int link) {""")
             data = data.replace(b'.setChar(column, codePoint, style);', b'.setChar(column, codePoint, style, link);')
             data = data.replace(b'codePoint, styleAtCol);', b'codePoint, styleAtCol, oldLine.linkAt(currentOldCol));')
+            # A selection owns a stable row table. Live output only clones a row
+            # the first time it changes, including style-only and soft-wrap edits.
+            data = data.replace(b'public TerminalBuffer(int columns, int totalRows, int screenRows) {', b"""
+    private TerminalBuffer(TerminalBuffer live) {
+        mColumns = live.mColumns;
+        mTotalRows = live.mTotalRows;
+        mScreenRows = live.mScreenRows;
+        mScreenFirstRow = live.mScreenFirstRow;
+        mActiveTranscriptRows = live.mActiveTranscriptRows;
+        mLines = live.mLines.clone();
+        for (TerminalRow row : mLines) if (row != null) row.shared = true;
+    }
+    public TerminalBuffer snapshot() { return new TerminalBuffer(this); }
+    private TerminalRow writable(int index) {
+        TerminalRow row = allocateFullLineIfNecessary(index);
+        if (row.shared) mLines[index] = row = new TerminalRow(row);
+        return row;
+    }
+    public TerminalBuffer(int columns, int totalRows, int screenRows) {""")
+            for original, replacement in [
+                (b'mLines[externalToInternalRow(row)].mLineWrap =', b'writable(externalToInternalRow(row)).mLineWrap ='),
+                (b'mLines[blankRow].clear(style)', b'writable(blankRow).clear(style)'),
+                (b'allocateFullLineIfNecessary(externalToInternalRow(dy + y2)).copyInterval', b'writable(externalToInternalRow(dy + y2)).copyInterval'),
+                (b'allocateFullLineIfNecessary(row).setChar', b'writable(row).setChar'),
+                (b'TerminalRow line = mLines[externalToInternalRow(y)];', b'TerminalRow line = writable(externalToInternalRow(y));'),
+            ]:
+                if original not in data:
+                    raise SystemExit('Unexpected terminal mutation site: ' + original.decode())
+                data = data.replace(original, replacement)
         if out.name == 'TerminalRow.java':
             # Track only leading cells, including the leading cell of wide characters.
             data = data.replace(b'final long[] mStyle;', b"""final long[] mStyle;
     private int[] links;
+    boolean shared;
+    TerminalRow(TerminalRow row) {
+        mColumns = row.mColumns;
+        mText = row.mText.clone();
+        mSpaceUsed = row.mSpaceUsed;
+        mStyle = row.mStyle.clone();
+        mLineWrap = row.mLineWrap;
+        mHasNonOneWidthOrSurrogateChars = row.mHasNonOneWidthOrSurrogateChars;
+        links = row.links == null ? null : row.links.clone();
+    }
     int linkAt(int column) {
         return links == null || column >= mColumns ? 0 : links[column];
     }""")
@@ -97,6 +136,14 @@ with zipfile.ZipFile(io.BytesIO(archive)) as z:
             data = data.replace(b'int selectionX2) {', b'int selectionX2, boolean partialRow) {')
             data = data.replace(b'final int endRow = topRow + mEmulator.mRows;',
                                 b'final int endRow = topRow + mEmulator.mRows + (partialRow && topRow < 0 ? 1 : 0);')
+            data = data.replace(b'int selectionX2, boolean partialRow) {', b"""int selectionX2, boolean partialRow) {
+        render(mEmulator, canvas, topRow, selectionY1, selectionY2, selectionX1, selectionX2, partialRow, null);
+    }
+    public final void render(TerminalEmulator mEmulator, Canvas canvas, int topRow,
+            int selectionY1, int selectionY2, int selectionX1, int selectionX2, boolean partialRow, TerminalBuffer snapshot) {""")
+            data = data.replace(b'final TerminalBuffer screen = mEmulator.getScreen();',
+                                b'final TerminalBuffer screen = snapshot == null ? mEmulator.getScreen() : snapshot;')
+            data = data.replace(b'final boolean cursorVisible = ', b'final boolean cursorVisible = snapshot == null && ')
             # Keep the terminal grid intact, including cursor and background cells.
             # Apply any glyph fitting only to the text after the rectangles are drawn.
             start = data.index(b'        mes = mes / mFontWidth;')

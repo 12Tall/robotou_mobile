@@ -103,12 +103,13 @@ final class RemoteFiles implements AutoCloseable {
             if(cleanup)try{channel.rm(literal(tmp));}catch(SftpException ignored){}
         }
     }
-    void download(String path,OutputStream out,LongConsumer progress) throws Exception {
+    interface DownloadProgress {void update(long bytes,long size);}
+    void download(String path,OutputStream out,DownloadProgress progress) throws Exception {
         String src=literal(path);
         SftpATTRS attrs=channel.lstat(src);
         if(!attrs.isReg())throw new IOException();
         try(InputStream in=channel.get(src)){
-            if(copy(in,out,progress)!=attrs.getSize())throw new IOException();
+            if(copy(in,out,n->progress.update(n,attrs.getSize()))!=attrs.getSize())throw new IOException();
         }
     }
     String expand(String path)throws SftpException,IOException{
@@ -135,6 +136,51 @@ final class RemoteFiles implements AutoCloseable {
                 pos+=count;
             }
             return data;
+        }
+    }
+    RemoteDocument document(String path)throws Exception{
+        String src=literal(expand(path));
+        SftpATTRS attrs=channel.lstat(src);
+        if(!attrs.isReg()||(attrs.getPermissions()&07000)!=0)throw new RemoteDocument.Unsupported();
+        if(attrs.getSize()>PreviewContent.TEXT_LIMIT)throw new PreviewContent.TooLarge();
+        try(InputStream in=channel.get(src)){
+            byte[] data=PreviewContent.read(in,PreviewContent.TEXT_LIMIT,false);
+            if(data.length!=attrs.getSize())throw new RemoteDocument.Conflict();
+            return new RemoteDocument(path,data,attrs.getUId(),attrs.getGId(),
+                    attrs.getPermissions()&0777,attrs.getMTime());
+        }
+    }
+    void replace(RemoteDocument original,String edited)throws Exception{
+        // JSch uses the OpenSSH atomic rename extension when version 1 is advertised.
+        if((original.mode&0200)==0||!"1".equals(channel.getExtension("posix-rename@openssh.com")))
+            throw new RemoteDocument.Unsupported();
+        byte[] data=original.encode(edited);
+        String path=original.path;
+        if(!original.same(document(path)))throw new RemoteDocument.Conflict();
+        String tmp=path.substring(0,path.lastIndexOf('/')+1)+".robotou-"+UUID.randomUUID()+".part";
+        String staged=literal(tmp);
+        requireNew(tmp);
+        boolean cleanup=false;
+        try{
+            // Only an empty file exists before the staging permissions are private.
+            channel.put(new ByteArrayInputStream(new byte[0]),staged);
+            cleanup=true;
+            channel.chmod(0600,staged);
+            SftpATTRS attrs=channel.lstat(staged);
+            if(!attrs.isReg()||attrs.getUId()!=original.owner||attrs.getGId()!=original.group
+                    ||(attrs.getPermissions()&07777)!=0600)throw new RemoteDocument.Unsupported();
+            channel.put(new ByteArrayInputStream(data),staged);
+            try(InputStream in=channel.get(staged)){
+                if(!Arrays.equals(data,PreviewContent.read(in,PreviewContent.TEXT_LIMIT,false)))throw new IOException();
+            }
+            channel.chmod(original.mode,staged);
+            if((channel.lstat(staged).getPermissions()&07777)!=original.mode)throw new IOException();
+            if(!original.same(document(path)))throw new RemoteDocument.Conflict();
+            if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+            channel.rename(staged,literal(path));
+            cleanup=false;
+        }finally{
+            if(cleanup)try{channel.rm(staged);}catch(SftpException ignored){}
         }
     }
     byte[] preview(String path) throws Exception {

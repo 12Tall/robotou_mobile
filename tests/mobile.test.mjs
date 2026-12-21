@@ -207,3 +207,95 @@ test('both WebView decoders preserve arbitrary bytes at SSH chunk boundaries',as
     return fast&&check();
   }),true);
 });
+
+test('hold and drag terminal cells to copy only the selected text',async t=>{
+  const page=await phone(t,'zh-CN',360);
+  await save(page);
+  await page.tap('#hosts button:first-child');
+  await page.waitForFunction(()=>trace.some(x=>x.action==='ack'));
+  await page.evaluate(()=>new Promise(done=>current.term.write('\r\npre 中文\r\nnext line',done)));
+  const client=await page.context().newCDPSession(page);
+  const grid=await page.evaluate(()=>{
+    const r=current.pane.querySelector('.xterm-screen').getBoundingClientRect();
+    return {x:r.left,y:r.top,w:r.width/current.term.cols,h:r.height/current.term.rows};
+  });
+  const touch=(type,x,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:
+    [{x:grid.x+(x+0.5)*grid.w,y:grid.y+(y+0.5)*grid.h}]});
+  await touch('touchStart',5,1);
+  await page.waitForFunction(()=>current.term.getSelection()==='中文',null,{timeout:3000});
+  await touch('touchMove',3,2);
+  await touch('touchEnd');
+  assert.equal(await page.evaluate(()=>current.term.getSelection()),'中文\nnext');
+  const handle=await page.locator('.selection-handle.end').boundingBox();
+  assert.ok(handle);
+  const hx=handle.x+handle.width/2,hy=handle.y+handle.height/2;
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:hx,y:hy}]});
+  await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:hx+5*grid.w,y:hy}]});
+  await touch('touchEnd');
+  assert.equal(await page.evaluate(()=>current.term.getSelection()),'中文\nnext line');
+  await page.locator('.selection-copy').tap({timeout:3000});
+  await page.waitForFunction(()=>trace.some(x=>x.action==='copy'),null,{timeout:3000});
+  assert.deepEqual(await page.evaluate(()=>trace.filter(x=>['copy','data'].includes(x.action)).map(x=>[x.action,x.data])),
+    [['copy','中文\nnext line']]);
+  assert.equal(await page.evaluate(()=>current.term.hasSelection()),false);
+  await touch('touchStart',3,0);
+  await page.waitForFunction(()=>current.term.getSelection()==='robotou',null,{timeout:3000});
+  await touch('touchEnd');
+  await page.keyboard.press('Control+Shift+c');
+  await page.waitForFunction(()=>trace.filter(x=>x.action==='copy').length===2,null,{timeout:3000});
+  assert.equal(await page.evaluate(()=>trace.filter(x=>x.action==='copy').at(-1).data),'robotou');
+  await page.evaluate(()=>new Promise(done=>current.term.write('\x1b[?1000h\x1b[?1006h',done)));
+  await touch('touchStart',3,2);
+  await page.waitForFunction(()=>current.term.getSelection()==='next',null,{timeout:3000});
+  await touch('touchMove',5,1);
+  await touch('touchEnd');
+  assert.equal(await page.evaluate(()=>current.term.getSelection()),'中文\nnext');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(()=>current.term.hasSelection()),false);
+  assert.equal(await page.isVisible('.selection-copy'),false);
+  assert.equal(await page.isVisible('.selection-handle.end'),false);
+  assert.equal(await page.evaluate(()=>trace.filter(x=>x.action==='copy').length),2);
+  assert.equal(await page.evaluate(()=>trace.filter(x=>x.action==='data').length),0);
+  await touch('touchStart',2,0);
+  await touch('touchMove',2,6);
+  await touch('touchEnd');
+  assert.equal(await page.isVisible('.selection-copy'),false);
+});
+
+test('touch selection freezes updates and expands a wrapped command to its logical line',async t=>{
+  const page=await phone(t,'en-US',390);
+  await save(page);
+  await page.tap('#hosts button:first-child');
+  await page.waitForFunction(()=>trace.some(x=>x.action==='ack'));
+  const path='/var/log/projects/mobile/builds/2026/12/test-runner/logs/report.txt';
+  const line='cat "'+path+'"';
+  await page.evaluate(value=>new Promise(done=>current.term.write('\r\n'+value+'\r\n',done)),line);
+  const client=await page.context().newCDPSession(page);
+  const grid=await page.evaluate(()=>{
+    const r=current.pane.querySelector('.xterm-screen').getBoundingClientRect();
+    return {x:r.left,y:r.top,w:r.width/current.term.cols,h:r.height/current.term.rows};
+  });
+  const touch=(type,x,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:
+    [{x:grid.x+(x+0.5)*grid.w,y:grid.y+(y+0.5)*grid.h}]});
+  await touch('touchStart',4,2);
+  await page.waitForFunction(expected=>current.term.getSelection()===expected,path,{timeout:3000});
+  await touch('touchEnd');
+  await page.evaluate(()=>receive(['output',current.id,btoa('\x1b[2;1HCHANGED')]));
+  await page.locator('.selection-line').tap({timeout:3000});
+  assert.equal(await page.evaluate(()=>current.term.getSelection()),line);
+  await page.locator('.selection-copy').tap({timeout:3000});
+  await page.waitForFunction(()=>trace.filter(x=>x.action==='ack').length===2,null,{timeout:3000});
+  assert.equal(await page.evaluate(()=>trace.find(x=>x.action==='copy').data),line);
+  assert.equal(await page.evaluate(()=>current.term.buffer.active.getLine(1).translateToString().slice(0,7)),'CHANGED');
+  await page.evaluate(()=>new Promise(done=>current.term.write('\r\n'+'log row\r\n'.repeat(100),done)));
+  const before=await page.evaluate(()=>current.term.buffer.active.viewportY);
+  await touch('touchStart',2,6);
+  await page.waitForFunction(()=>current.term.hasSelection(),null,{timeout:3000});
+  await touch('touchMove',2,0);
+  await page.waitForFunction(y=>current.term.buffer.active.viewportY<y-2,before,{timeout:3000});
+  assert.equal(await page.isVisible('.selection-lens'),true);
+  await touch('touchEnd');
+  assert.equal(await page.isVisible('.selection-lens'),false);
+  await page.evaluate(()=>back());
+  assert.equal(await page.evaluate(()=>current.term.hasSelection()),false);
+});

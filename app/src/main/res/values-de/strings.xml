@@ -5,6 +5,7 @@
     <string name="trust">Vertrauen und fortfahren</string>
     <string name="fingerprint">Hostschlüssel prüfen</string>
     <string name="confirm">%1$s\n\n%2$s\n\nVor dem Vertrauen den Fingerabdruck mit der Administration abgleichen.</string>
+    <string name="copied_range">Kopiert · %1$d Zeichen · %2$d Zeilen</string>
     <string name="copied">Kopiert</string>
     <string name="paste">In %1$s einfügen?</string>
     <string name="paste_action">Einfügen</string>

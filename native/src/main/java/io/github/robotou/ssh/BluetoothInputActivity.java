@@ -115,6 +115,11 @@ public final class BluetoothInputActivity extends Activity {
             letters=control("ABC",()->mode(false));letters.setContentDescription(getString(R.string.bt_keys));
             symbols=control("#+=",()->mode(true));symbols.setContentDescription(getString(R.string.bt_symbols));
             bar.addView(letters);bar.addView(symbols);
+            if(!lan&&!gadget){
+                Button quick=control("⚡",()->new QuickKeys(this,deck).show());
+                quick.setContentDescription(getString(R.string.quick_keys));
+                bar.addView(quick,dp(42),MATCH_PARENT);
+            }
             stick=pointerOption(R.string.pad_drag,false);
             trackpad=pointerOption(R.string.pad_touchpad,true);
             bar.addView(stick);bar.addView(trackpad);

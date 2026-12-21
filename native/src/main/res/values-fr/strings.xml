@@ -109,6 +109,7 @@
     <string name="send_key">Envoyer la touche %1$s ?</string>
     <string name="choice_warning">Envoie uniquement cette touche sans Entrée. L’action peut être immédiate.</string>
     <string name="terminal_changed">Terminal modifié. Aucun envoi.</string>
+    <string name="select_line">Sélectionner la ligne</string>
     <string name="select_text">Appui long pour sélectionner du texte</string>
     <string name="copy_all">Tout copier</string>
     <string name="smaller_range">Réduisez la sélection</string>
@@ -229,7 +230,7 @@
     <string name="bt_middle">Milieu</string>
     <string name="bt_right">Droit</string>
     <string name="bt_key_vibration">Vibrer à chaque pression</string>
-    <string name="bt_help">Dans Appareils, sélectionnez ou recherchez l’ordinateur depuis le téléphone. Vérifiez l’association et attendez que HID et le nom de l’ordinateur apparaissent. Si HID apparaît mais que rien ne répond, choisissez Appareils → Reconnecter depuis le téléphone. Maintenez un bouton et faites glisser un doigt de l’autre main. En mode gaucher, le pavé est à gauche. Ouvrez Appareils pour vous connecter. Touchez pour cliquer, utilisez deux doigts pour le clic droit et le défilement. Touchez deux fois et maintenez pour glisser. Caps verrouille les majuscules. Touchez Shift pour une combinaison ou maintenez la touche pour plusieurs. Fn change de niveau. Quitter déconnecte.</string>
+    <string name="bt_help">Faites glisser le bouton du milieu vers le haut ou le bas pour faire défiler. Touchez-le pour un clic du milieu. Dans Appareils, sélectionnez ou recherchez l’ordinateur depuis le téléphone. Vérifiez l’association et attendez que HID et le nom de l’ordinateur apparaissent. Si HID apparaît mais que rien ne répond, choisissez Appareils → Reconnecter depuis le téléphone. Maintenez un bouton et faites glisser un doigt de l’autre main. En mode gaucher, le pavé est à gauche. Ouvrez Appareils pour vous connecter. Touchez pour cliquer, utilisez deux doigts pour le clic droit et le défilement. Touchez deux fois et maintenez pour glisser. Caps verrouille les majuscules. Touchez Shift pour une combinaison ou maintenez la touche pour plusieurs. Fn change de niveau. Quitter déconnecte.</string>
     <string name="shared_name">Renommer pour le compte SSH</string>
     <string name="local_name">Renommer sur cet appareil</string>
     <string name="label_failed">Échec du partage du nom</string>
@@ -292,4 +293,28 @@
     <string name="bt_pair_connect">Associer et connecter</string>
     <string name="bt_connect_error">Échec de connexion. Vérifiez l’ordinateur et réessayez depuis le téléphone.</string>
     <string name="bt_system_pair">Associez l’ordinateur dans les paramètres Bluetooth du téléphone. Revenez ici, sélectionnez-le et connectez-vous.</string>
+    <string name="find_terminal">Rechercher dans le terminal</string>
+    <string name="find_prev">Résultat précédent</string>
+    <string name="find_next">Résultat suivant</string>
+    <string name="find_none">Aucun résultat</string>
+    <string name="transfer_retry">Réessayer</string>
+    <string name="transfer_eta">Temps restant estimé %1$s</string>
+    <string name="quick_keys">Raccourcis</string>
+    <string name="quick_hint">Touchez pour envoyer. Maintenez pour modifier le raccourci.</string>
+    <string name="quick_undo">Annuler</string>
+    <string name="quick_redo">Rétablir</string>
+    <string name="quick_switch">Changer de fenêtre</string>
+    <string name="split_open">Diviser le terminal</string>
+    <string name="split_close">Quitter la vue divisée</string>
+    <string name="split_need_two">Connectez une deuxième session.</string>
+    <string name="split_divider">Faites glisser pour redimensionner ou touchez pour réinitialiser.</string>
+    <string name="edit_remote">Modifier le texte</string>
+    <string name="review_changes">Vérifier les modifications</string>
+    <string name="no_changes">Aucun changement</string>
+    <string name="discard_changes">Abandonner les modifications ?</string>
+    <string name="edit_unsupported">Texte UTF-8 de 128 Kio maximum avec fins de ligne uniformes.</string>
+    <string name="edit_server">Remplacement impossible. Vérifiez les permissions et la prise en charge de POSIX rename.</string>
+    <string name="edit_conflict">Le fichier distant a changé. Copiez vos modifications et rouvrez le fichier.</string>
+    <string name="edit_disconnected">Connexion perdue. Copiez votre brouillon avant de fermer.</string>
+    <string name="edit_saved">Fichier enregistré</string>
 </resources>

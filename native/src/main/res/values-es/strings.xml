@@ -109,6 +109,7 @@
     <string name="send_key">¿Enviar tecla %1$s?</string>
     <string name="choice_warning">Solo envía esta tecla sin Enter. La acción puede ser inmediata.</string>
     <string name="terminal_changed">Cambió la terminal. No se envió nada.</string>
+    <string name="select_line">Elegir línea</string>
     <string name="select_text">Mantén pulsado para seleccionar texto</string>
     <string name="copy_all">Copiar todo</string>
     <string name="smaller_range">Selecciona menos texto</string>
@@ -229,7 +230,7 @@
     <string name="bt_middle">Central</string>
     <string name="bt_right">Derecho</string>
     <string name="bt_key_vibration">Vibrar al pulsar una tecla</string>
-    <string name="bt_help">En Equipos, elige o busca el equipo desde el teléfono. Verifica la vinculación y espera a ver HID y el nombre del equipo. Si aparece HID pero el equipo no responde, elige Equipos → Reconectar desde el teléfono. Para arrastrar, mantén pulsado un botón y desliza el dedo de la otra mano. En modo para zurdos, el panel queda a la izquierda. Conecta desde Equipos. Toca para hacer clic, usa dos dedos para clic derecho y desplazamiento. Toca dos veces y mantén para arrastrar. Caps activa o desactiva las mayúsculas. Toca Shift para una combinación o mantenla pulsada para varias. Fn cambia de capa. Salir desconecta.</string>
+    <string name="bt_help">Arrastra el botón central hacia arriba o abajo para desplazarte. Toca para hacer clic central. En Equipos, elige o busca el equipo desde el teléfono. Verifica la vinculación y espera a ver HID y el nombre del equipo. Si aparece HID pero el equipo no responde, elige Equipos → Reconectar desde el teléfono. Para arrastrar, mantén pulsado un botón y desliza el dedo de la otra mano. En modo para zurdos, el panel queda a la izquierda. Conecta desde Equipos. Toca para hacer clic, usa dos dedos para clic derecho y desplazamiento. Toca dos veces y mantén para arrastrar. Caps activa o desactiva las mayúsculas. Toca Shift para una combinación o mantenla pulsada para varias. Fn cambia de capa. Salir desconecta.</string>
     <string name="shared_name">Cambiar nombre en la cuenta SSH</string>
     <string name="local_name">Cambiar nombre local</string>
     <string name="label_failed">No se pudo guardar el nombre compartido</string>
@@ -292,4 +293,28 @@
     <string name="bt_pair_connect">Vincular y conectar</string>
     <string name="bt_connect_error">No se pudo conectar. Revisa el equipo y vuelve a intentarlo desde el teléfono.</string>
     <string name="bt_system_pair">Vincula el equipo en los ajustes de Bluetooth del teléfono. Vuelve aquí, elige el equipo y conecta.</string>
+    <string name="find_terminal">Buscar en terminal</string>
+    <string name="find_prev">Anterior</string>
+    <string name="find_next">Siguiente</string>
+    <string name="find_none">Sin resultados</string>
+    <string name="transfer_retry">Reintentar</string>
+    <string name="transfer_eta">Quedan %1$s</string>
+    <string name="quick_keys">Atajos</string>
+    <string name="quick_hint">Toca para enviar. Mantén pulsado para cambiar el atajo.</string>
+    <string name="quick_undo">Deshacer</string>
+    <string name="quick_redo">Rehacer</string>
+    <string name="quick_switch">Cambiar ventana</string>
+    <string name="split_open">Dividir terminal</string>
+    <string name="split_close">Salir de vista dividida</string>
+    <string name="split_need_two">Conecta otra sesión primero.</string>
+    <string name="split_divider">Arrastra para ajustar o toca para restablecer.</string>
+    <string name="edit_remote">Editar texto</string>
+    <string name="review_changes">Revisar cambios</string>
+    <string name="no_changes">Sin cambios</string>
+    <string name="discard_changes">¿Descartar cambios?</string>
+    <string name="edit_unsupported">Usa texto UTF-8 de hasta 128 KiB con finales de línea uniformes.</string>
+    <string name="edit_server">No se puede reemplazar el archivo de forma segura. Revisa los permisos y la compatibilidad con POSIX rename.</string>
+    <string name="edit_conflict">El archivo remoto cambió. Copia tus cambios y vuelve a abrirlo.</string>
+    <string name="edit_disconnected">Sin conexión. Copia el borrador antes de cerrar.</string>
+    <string name="edit_saved">Archivo guardado</string>
 </resources>

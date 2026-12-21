@@ -29,6 +29,9 @@ public class RemoteFilesTest {
         server.setSubsystemFactories(Collections.singletonList(new SubsystemFactory(){
             public String getName(){return "sftp";}
             public Command createSubsystem(ChannelSession channel) throws IOException {
+                // Only the device transfer test arms this one-shot interruption.
+                if(Files.deleteIfExists(Path.of(home,".fail-next-sftp")))
+                    return new ProcessShellFactory("/bin/false","/bin/false").createShell(channel);
                 return new ProcessShellFactory(SFTP,SFTP,"-d",home).createShell(channel);
             }
         }));
@@ -75,7 +78,12 @@ public class RemoteFilesTest {
                 },n->{}));
                 assertEquals(1,files.list(dir).size());
                 ByteArrayOutputStream copy=new ByteArrayOutputStream();
-                files.download(path,copy,n->{});
+                long[] received={0};
+                files.download(path,copy,(n,size)->{
+                    assertTrue(n>received[0]&&n<=size);
+                    assertEquals(expected.length,size);received[0]=n;
+                });
+                assertEquals(expected.length,received[0]);
                 assertArrayEquals(expected,copy.toByteArray());
                 assertArrayEquals(expected,files.preview(path));
                 assertArrayEquals(expected,files.preview("~"+path.substring(home.length())));
@@ -88,6 +96,38 @@ public class RemoteFilesTest {
                 assertThrows(PreviewContent.TooLarge.class,()->files.preview(oversized.toString()));
                 assertThrows(IOException.class,()->files.sessionTail(oversized.toString()));
                 Files.delete(oversized);
+                Path note=Path.of(dir,"notes ?*.txt");
+                Files.write(note,"\ufeffone\r\n二\r\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                Files.setPosixFilePermissions(note,java.nio.file.attribute.PosixFilePermissions.fromString("rw-r-----"));
+                RemoteDocument doc=files.document(note.toString());
+                assertEquals("one\n二\n",doc.text);
+                assertTrue(doc.changes("one\nthree\n").contains("− 二\n+ three\n"));
+                files.replace(doc,"one\nthree\n");
+                assertEquals("\ufeffone\r\nthree\r\n",new String(Files.readAllBytes(note),java.nio.charset.StandardCharsets.UTF_8));
+                assertEquals("rw-r-----",java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(note)));
+                Files.setPosixFilePermissions(note,java.nio.file.attribute.PosixFilePermissions.fromString("r--r-----"));
+                RemoteDocument readOnly=files.document(note.toString());
+                assertThrows(RemoteDocument.Unsupported.class,()->files.replace(readOnly,"overwrite"));
+                Files.setPosixFilePermissions(note,java.nio.file.attribute.PosixFilePermissions.fromString("rw-r-----"));
+                RemoteDocument previous=files.document(note.toString());
+                var stamp=Files.getLastModifiedTime(note);
+                Files.write(note,"\ufeffone\r\nother\r\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                Files.setLastModifiedTime(note,stamp);
+                assertThrows(RemoteDocument.Conflict.class,()->files.replace(previous,"overwritten"));
+                assertEquals("\ufeffone\r\nother\r\n",new String(Files.readAllBytes(note),java.nio.charset.StandardCharsets.UTF_8));
+                Files.write(note,"".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                files.replace(files.document(note.toString()),"中文");
+                assertEquals("中文",new String(Files.readAllBytes(note),java.nio.charset.StandardCharsets.UTF_8));
+                assertThrows(PreviewContent.TooLarge.class,()->files.replace(files.document(note.toString()),"中".repeat(50000)));
+                Files.write(note,"a\r\nb\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                assertThrows(RemoteDocument.Unsupported.class,()->files.document(note.toString()));
+                Files.write(note,new byte[]{0,1,-1});
+                assertThrows(IOException.class,()->files.document(note.toString()));
+                Path linked=Files.createSymbolicLink(Path.of(dir,"shortcut"),note);
+                assertThrows(RemoteDocument.Unsupported.class,()->files.document(linked.toString()));
+                Files.delete(linked);
+                Files.delete(note);
+                assertEquals(1,files.list(dir).size());
                 Path log=Path.of(home,"selected.jsonl");
                 try(RandomAccessFile file=new RandomAccessFile(log.toFile(),"rw")){
                     file.seek(123);

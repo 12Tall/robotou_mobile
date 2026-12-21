@@ -5,6 +5,7 @@
     <string name="trust">信任并继续</string>
     <string name="fingerprint">核对主机指纹</string>
     <string name="confirm">%1$s\n\n%2$s\n\n请先向管理员核对指纹，确认一致后再信任此主机。</string>
+    <string name="copied_range">已复制 %1$d 个字符，共 %2$d 行</string>
     <string name="copied">已复制</string>
     <string name="paste">粘贴到 %1$s？</string>
     <string name="paste_action">粘贴</string>

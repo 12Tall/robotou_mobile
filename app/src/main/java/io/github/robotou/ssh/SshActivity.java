@@ -153,7 +153,13 @@ abstract class SshActivity extends Activity {
                 String text = m.getString("data");
                 if (!text.isEmpty() && text.length() <= 65536) {
                     clipboard.setPrimaryClip(ClipData.newPlainText("robotou", text));
-                    if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
+                    if (m.optBoolean("selection")) {
+                        int lines = 1;
+                        for (int i = 0; i < text.length(); i++) if (text.charAt(i) == '\n') lines++;
+                        Toast.makeText(this, getString(R.string.copied_range, text.codePointCount(0, text.length()), lines),
+                                Toast.LENGTH_SHORT).show();
+                        getWindow().getDecorView().performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+                    } else if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
                 }
             }
             case "background" -> moveTaskToBack(true);

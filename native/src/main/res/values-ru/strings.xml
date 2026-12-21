@@ -109,6 +109,7 @@
     <string name="send_key">Отправить клавишу %1$s?</string>
     <string name="choice_warning">Будет отправлена только эта клавиша без Enter. Действие может выполниться сразу.</string>
     <string name="terminal_changed">Терминал изменился. Ничего не отправлено.</string>
+    <string name="select_line">Выбрать строку</string>
     <string name="select_text">Удерживайте для выделения текста</string>
     <string name="copy_all">Копировать всё</string>
     <string name="smaller_range">Уменьшите выделение</string>
@@ -229,7 +230,7 @@
     <string name="bt_middle">Средняя</string>
     <string name="bt_right">Правая</string>
     <string name="bt_key_vibration">Вибрация при нажатии клавиш</string>
-    <string name="bt_help">В разделе «Устройства» на телефоне выберите или найдите компьютер. Проверьте сопряжение и дождитесь появления HID и имени компьютера. Если отображается HID, но компьютер не реагирует, выберите Устройства → Подключиться заново с телефона. Удерживайте кнопку одной рукой и ведите пальцем другой по тачпаду. В режиме для левшей тачпад слева. Подключитесь в меню устройств. Касание для щелчка, два пальца для правой кнопки и прокрутки. Двойное касание с удержанием для перетаскивания. Caps переключает регистр букв. Коснитесь Shift для одного сочетания или удерживайте для нескольких. Fn меняет слой. Выход отключает устройство.</string>
+    <string name="bt_help">Для прокрутки проведите по средней кнопке вверх или вниз. Коснитесь для среднего щелчка. В разделе «Устройства» на телефоне выберите или найдите компьютер. Проверьте сопряжение и дождитесь появления HID и имени компьютера. Если отображается HID, но компьютер не реагирует, выберите Устройства → Подключиться заново с телефона. Удерживайте кнопку одной рукой и ведите пальцем другой по тачпаду. В режиме для левшей тачпад слева. Подключитесь в меню устройств. Касание для щелчка, два пальца для правой кнопки и прокрутки. Двойное касание с удержанием для перетаскивания. Caps переключает регистр букв. Коснитесь Shift для одного сочетания или удерживайте для нескольких. Fn меняет слой. Выход отключает устройство.</string>
     <string name="shared_name">Переименовать для аккаунта SSH</string>
     <string name="local_name">Переименовать на этом устройстве</string>
     <string name="label_failed">Не удалось сохранить общее имя</string>
@@ -292,4 +293,28 @@
     <string name="bt_pair_connect">Создать пару и подключить</string>
     <string name="bt_connect_error">Не удалось подключиться. Проверьте компьютер и повторите попытку с телефона.</string>
     <string name="bt_system_pair">Создайте пару в настройках Bluetooth телефона. Вернитесь сюда, выберите компьютер и подключитесь.</string>
+    <string name="find_terminal">Поиск в терминале</string>
+    <string name="find_prev">Назад</string>
+    <string name="find_next">Вперёд</string>
+    <string name="find_none">Нет совпадений</string>
+    <string name="transfer_retry">Повторить</string>
+    <string name="transfer_eta">Осталось около %1$s</string>
+    <string name="quick_keys">Быстрые действия</string>
+    <string name="quick_hint">Нажмите для отправки. Удерживайте для изменения сочетания.</string>
+    <string name="quick_undo">Отменить</string>
+    <string name="quick_redo">Повторить</string>
+    <string name="quick_switch">Сменить окно</string>
+    <string name="split_open">Разделить терминал</string>
+    <string name="split_close">Закрыть разделение</string>
+    <string name="split_need_two">Подключите второй сеанс.</string>
+    <string name="split_divider">Перетащите для изменения ширины или нажмите для сброса.</string>
+    <string name="edit_remote">Изменить текст</string>
+    <string name="review_changes">Проверить изменения</string>
+    <string name="no_changes">Изменений нет</string>
+    <string name="discard_changes">Отменить изменения?</string>
+    <string name="edit_unsupported">Текст UTF-8 до 128 КиБ с единым форматом конца строк.</string>
+    <string name="edit_server">Невозможно безопасно заменить файл. Проверьте права и поддержку POSIX rename.</string>
+    <string name="edit_conflict">Файл изменён. Скопируйте правки и откройте файл заново.</string>
+    <string name="edit_disconnected">Соединение прервано. Скопируйте черновик перед закрытием.</string>
+    <string name="edit_saved">Файл сохранён</string>
 </resources>

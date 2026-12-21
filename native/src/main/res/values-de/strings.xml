@@ -109,6 +109,7 @@
     <string name="send_key">Taste senden %1$s?</string>
     <string name="choice_warning">Nur diese Taste ohne Enter senden. Die Aktion kann sofort starten.</string>
     <string name="terminal_changed">Terminal geändert. Nichts gesendet.</string>
+    <string name="select_line">Zeile auswählen</string>
     <string name="select_text">Gedrückt halten, um Text zu markieren</string>
     <string name="copy_all">Alles kopieren</string>
     <string name="smaller_range">Weniger auswählen</string>
@@ -229,7 +230,7 @@
     <string name="bt_middle">Mitte</string>
     <string name="bt_right">Rechts</string>
     <string name="bt_key_vibration">Bei Tastendruck vibrieren</string>
-    <string name="bt_help">Wähle oder suche den Computer unter Geräte auf dem Handy. Bestätige die Kopplung und warte auf HID und den Computernamen. Wenn HID angezeigt wird, aber Eingaben fehlen, wähle Geräte → Vom Handy neu verbinden. Zum Ziehen eine Taste halten und mit der anderen Hand wischen. Im Linkshändermodus liegt das Touchpad links. Unter Geräte verbinden. Tippen für Linksklick, zwei Finger für Rechtsklick und Scrollen. Doppeltippen und halten zum Ziehen. Caps schaltet die Großschreibung um. Shift antippen für eine Eingabe oder für mehrere gedrückt halten. Fn wechselt die Ebene. Verlassen trennt die Verbindung.</string>
+    <string name="bt_help">Auf der mittleren Taste nach oben oder unten ziehen, um zu scrollen. Zum Mittelklick antippen. Wähle oder suche den Computer unter Geräte auf dem Handy. Bestätige die Kopplung und warte auf HID und den Computernamen. Wenn HID angezeigt wird, aber Eingaben fehlen, wähle Geräte → Vom Handy neu verbinden. Zum Ziehen eine Taste halten und mit der anderen Hand wischen. Im Linkshändermodus liegt das Touchpad links. Unter Geräte verbinden. Tippen für Linksklick, zwei Finger für Rechtsklick und Scrollen. Doppeltippen und halten zum Ziehen. Caps schaltet die Großschreibung um. Shift antippen für eine Eingabe oder für mehrere gedrückt halten. Fn wechselt die Ebene. Verlassen trennt die Verbindung.</string>
     <string name="shared_name">Name für das SSH-Konto ändern</string>
     <string name="local_name">Nur lokal umbenennen</string>
     <string name="label_failed">Name konnte nicht geteilt werden</string>
@@ -292,4 +293,28 @@
     <string name="bt_pair_connect">Koppeln und verbinden</string>
     <string name="bt_connect_error">Verbindung fehlgeschlagen. Prüfe den Computer und versuche es vom Handy erneut.</string>
     <string name="bt_system_pair">Kopple den Computer in den Bluetooth-Einstellungen des Handys. Kehre zurück, wähle ihn aus und verbinde dich.</string>
+    <string name="find_terminal">Terminal durchsuchen</string>
+    <string name="find_prev">Vorheriger Treffer</string>
+    <string name="find_next">Nächster Treffer</string>
+    <string name="find_none">Keine Treffer</string>
+    <string name="transfer_retry">Erneut versuchen</string>
+    <string name="transfer_eta">Noch etwa %1$s</string>
+    <string name="quick_keys">Tastenkürzel</string>
+    <string name="quick_hint">Zum Senden tippen. Zum Ändern die Taste gedrückt halten.</string>
+    <string name="quick_undo">Rückgängig</string>
+    <string name="quick_redo">Wiederholen</string>
+    <string name="quick_switch">Fenster wechseln</string>
+    <string name="split_open">Terminal teilen</string>
+    <string name="split_close">Teilung beenden</string>
+    <string name="split_need_two">Zuerst eine zweite Sitzung verbinden.</string>
+    <string name="split_divider">Ziehen zum Anpassen, tippen zum Zurücksetzen</string>
+    <string name="edit_remote">Text bearbeiten</string>
+    <string name="review_changes">Änderungen prüfen</string>
+    <string name="no_changes">Keine Änderungen</string>
+    <string name="discard_changes">Änderungen verwerfen?</string>
+    <string name="edit_unsupported">UTF-8-Text bis 128 KiB mit einheitlichen Zeilenenden verwenden.</string>
+    <string name="edit_server">Sicheres Ersetzen nicht möglich. Rechte und POSIX-Rename auf dem Server prüfen.</string>
+    <string name="edit_conflict">Datei wurde geändert. Änderungen kopieren und Datei neu öffnen.</string>
+    <string name="edit_disconnected">Verbindung getrennt. Entwurf vor dem Schließen kopieren.</string>
+    <string name="edit_saved">Datei gespeichert</string>
 </resources>

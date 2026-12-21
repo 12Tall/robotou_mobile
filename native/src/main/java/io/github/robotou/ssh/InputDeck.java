@@ -25,6 +25,10 @@ final class InputDeck extends HandedRow {
     private final HidKeyboard keys=new HidKeyboard();
     final HoldPointer pointer=new HoldPointer();
     private int buttons;
+    private final ScrollWheel middleWheel=new ScrollWheel();
+    private boolean middlePending,middleScrolling;
+    private float middleY;
+    private final boolean bluetoothMouse;
     private boolean online,caps,touchpad;
     private int[][] layout;
     private static final String KEYCAPS="keycaps";
@@ -92,6 +96,7 @@ final class InputDeck extends HandedRow {
         // The button finger and the pointer finger belong to independent touch targets.
         setMotionEventSplittingEnabled(true);
         setPadding(a.dp(6),0,a.dp(6),a.dp(6));
+        bluetoothMouse=!a.getIntent().getBooleanExtra("usbHid",false)&&!a.getIntent().getBooleanExtra("network",false);
         rail=mouseColumn();
         addView(rail,new LayoutParams(0,MATCH_PARENT,9));
         keyboard=column();
@@ -117,6 +122,13 @@ final class InputDeck extends HandedRow {
         if(!value){caps=false;reset();}
         online=value;setAlpha(online?1f:0.56f);
     }
+    boolean shortcut(int chord){
+        if(!bluetoothMouse||!online||!QuickKeys.valid(chord))return false;
+        emit.accept(HidReports.KEYBOARD,HidReports.key(chord>>8,chord&255));
+        emit.accept(HidReports.KEYBOARD,new byte[8]);
+        feedback.run();
+        return true;
+    }
     void leds(int value){
         boolean locked=online&&(value&HidKeyboard.CAPS_LED)!=0;
         if(caps==locked)return;
@@ -128,7 +140,7 @@ final class InputDeck extends HandedRow {
             emit.accept(HidReports.KEYBOARD,new byte[8]);
             emit.accept(HidReports.MOUSE,new byte[4]);
         }
-        keys.reset();buttons=0;
+        keys.reset();buttons=0;middlePending=middleScrolling=false;middleWheel.reset();
         pad.cancelGesture();
         refreshButtons();
         refreshKeys();
@@ -290,10 +302,50 @@ final class InputDeck extends HandedRow {
     private void refreshButtons(LinearLayout column){
         for(int i=0;i<column.getChildCount();i++){
             Button b=(Button)column.getChildAt(i);
-            boolean pressed=(buttons&MOUSE_MASKS[i])!=0;
+            boolean pressed=(buttons&MOUSE_MASKS[i])!=0||i==1&&(middlePending||middleScrolling);
             b.setTextColor(pressed?palette.bg:palette.ink);
             ((GradientDrawable)b.getBackground()).setColor(pressed?palette.highlight:palette.card);
         }
+    }
+    // Do not press the host middle button until we know this is a click
+    // or a chord with the pad. A press alone activates autoscroll in browsers.
+    private void holdMiddle(){
+        if(!middlePending)return;
+        middlePending=false;
+        buttons|=4;
+        move(0,0,0);
+    }
+    private void middleMotion(float y){
+        if(!middlePending&&!middleScrolling)return;
+        int ticks=middleWheel.step((middleY-y)/getResources().getDisplayMetrics().density);
+        middleY=y;
+        if(ticks==0)return;
+        middlePending=false;middleScrolling=true;
+        move(0,0,ticks);
+    }
+    private void middleTouch(MotionEvent e){
+        int action=e.getActionMasked();
+        switch(action){
+            case MotionEvent.ACTION_DOWN->{
+                middlePending=true;middleScrolling=false;middleWheel.reset();middleY=e.getY();
+                pad.suppressTap=true;pad.lastTap=0;
+                if(pad.fingerDown)holdMiddle();
+                feedback.run();
+            }
+            case MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP->{
+                for(int i=0;i<e.getHistorySize();i++)middleMotion(e.getHistoricalY(i));
+                middleMotion(e.getY());
+                if(action==MotionEvent.ACTION_MOVE)return;
+                holdMiddle();
+            }
+            case MotionEvent.ACTION_CANCEL,MotionEvent.ACTION_POINTER_DOWN->{}
+            default->{return;}
+        }
+        if(action!=MotionEvent.ACTION_DOWN){
+            middlePending=middleScrolling=false;
+            if((buttons&4)!=0){buttons&=~4;move(0,0,0);}
+        }
+        refreshButtons();
     }
     @SuppressLint("ClickableViewAccessibility")
     private void mouseButton(LinearLayout row,int title,int mask){
@@ -301,6 +353,7 @@ final class InputDeck extends HandedRow {
         b.setOnClickListener(v->click(mask));
         b.setOnTouchListener((v,e)->{
             if(!online)return true;
+            if(bluetoothMouse&&mask==4){middleTouch(e);return true;}
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN->{buttons|=mask;pad.suppressTap=true;pad.lastTap=0;}
                 case MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->buttons&=~mask;
@@ -318,7 +371,7 @@ final class InputDeck extends HandedRow {
         private final int slop=ViewConfiguration.get(a).getScaledTouchSlop();
         private float x,y,x0,y0,rx,ry,lastX,lastY;
         private final ScrollWheel wheel=new ScrollWheel();
-        private boolean two,moved,drag,finished,suppressTap,joystick;
+        private boolean two,moved,drag,finished,suppressTap,joystick,fingerDown;
         private long down,lastTap;
         private final Runnable repeat=new Runnable(){
             @Override public void run(){
@@ -361,7 +414,8 @@ final class InputDeck extends HandedRow {
             }
         }
         @Override protected void onDetachedFromWindow(){cancelGesture();super.onDetachedFromWindow();}
-        void cancelGesture(){stopJoystick();finished=true;lastTap=0;drag=false;invalidate();}
+        void cancelGesture(){
+            fingerDown=false;stopJoystick();finished=true;lastTap=0;drag=false;invalidate();}
         private void endDrag(){
             if(drag){drag=false;move(0,0,0);}
         }
@@ -383,9 +437,10 @@ final class InputDeck extends HandedRow {
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN->{
                     stopJoystick();
+                    fingerDown=true;holdMiddle();
                     two=moved=finished=false;down=now;rx=ry=0;wheel.reset();
                     x=x0=px;y=y0=py;
-                    suppressTap=buttons!=0;
+                    suppressTap=buttons!=0||middleScrolling;
                     drag=!suppressTap&&lastTap!=0&&now-lastTap<ViewConfiguration.getDoubleTapTimeout()
                             &&Math.hypot(x-lastX,y-lastY)<a.dp(32);
                     if(drag){move(0,0,0);feedback.run();}
@@ -430,6 +485,7 @@ final class InputDeck extends HandedRow {
                     endDrag();finished=true;
                 }
                 case MotionEvent.ACTION_UP->{
+                    fingerDown=false;
                     if(!finished&&!two&&!joystick&&(drag||buttons!=0))trace(px,py);
                     stopJoystick();
                     if(!suppressTap&&!finished&&!drag&&!moved&&!two&&now-down<300){

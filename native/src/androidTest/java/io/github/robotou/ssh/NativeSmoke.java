@@ -46,7 +46,16 @@ public final class NativeSmoke extends Instrumentation {
         return all;
     }
     private boolean click(String label){
-        for(View v:views())if(v instanceof TextView text && !(v instanceof EditText)&&label.contentEquals(text.getText())){
+        return click(views(),label);
+    }
+    private boolean clickOn(android.app.Activity page,String label){
+        if(!page.hasWindowFocus())return false;
+        List<View> shown=new ArrayList<>();
+        collect(page.getWindow().getDecorView(),shown);
+        return click(shown,label);
+    }
+    private boolean click(List<View> shown,String label){
+        for(View v:shown)if(v instanceof TextView text && !(v instanceof EditText)&&label.contentEquals(text.getText())){
             while(!v.isClickable() && v.getParent() instanceof View parent)v=parent;
             return v.isEnabled()&&v.performClick();
         }
@@ -322,16 +331,22 @@ public final class NativeSmoke extends Instrumentation {
         if(page==null)throw new AssertionError("Bluetooth gamepad page");
         until(()->page.hasWindowFocus()&&buttonShown(R.string.bt_enable));
         runOnMainSync(()->{
-            if(views().stream().noneMatch(GamepadView.class::isInstance)
-                    ||views().stream().anyMatch(InputDeck.class::isInstance)||buttonShown(R.string.usb_check))
+            // Windows from the preceding Wi-Fi activity may still be animating out.
+            List<View> shown=new ArrayList<>();
+            collect(page.getWindow().getDecorView(),shown);
+            if(shown.stream().noneMatch(GamepadView.class::isInstance)
+                    ||shown.stream().anyMatch(InputDeck.class::isInstance)
+                    ||shown.stream().anyMatch(v->v instanceof Button b&&page.getString(R.string.usb_check).contentEquals(b.getText())))
                 throw new AssertionError("wrong controller");
             checkGamepad(page);
         });
         if("yes".equals(params.getString("capture")))captureMirror("bt-game");
-        until(()->click("?"));
+        stage("Bluetooth gamepad help");
+        until(()->clickOn(page,"?"));
         until(()->views().stream().anyMatch(v->v instanceof TextView t&&page.getString(R.string.bt_game_help).contentEquals(t.getText())));
         until(this::accept);
-        until(()->page.hasWindowFocus()&&click(page.getString(R.string.bt_enable)));
+        stage("Bluetooth gamepad enable prompt");
+        until(()->clickOn(page,page.getString(R.string.bt_enable)));
         until(()->views().stream().anyMatch(v->v instanceof TextView t&&page.getString(R.string.bt_role).contentEquals(t.getText())));
         if("yes".equals(params.getString("hidRegister")))checkRegistration(page,"gamepad");
         else until(this::cancelDialog);
@@ -516,6 +531,21 @@ public final class NativeSmoke extends Instrumentation {
         // The first visit enables feedback and the left-handed visit restores the default.
         boolean wasEnabled=HandedRow.enabled(page);
         checkBluetoothAlias(page,wasEnabled);
+        stage("quick key customization");
+        until(()->click("⚡"));
+        until(()->views().stream().anyMatch(v->v instanceof Button b&&b.getText().toString().endsWith("Ctrl+C")&&b.performLongClick()));
+        until(()->{
+            for(View v:views())if(v instanceof CheckBox box&&"Meta".contentEquals(box.getText())){
+                box.setChecked(true);return accept();
+            }
+            return false;
+        });
+        stage("restore quick key");
+        until(()->views().stream().anyMatch(v->v instanceof Button b&&"Ctrl+Meta+C".contentEquals(b.getText())&&b.performLongClick()));
+        until(()->click(page.getString(R.string.reset)));
+        until(()->views().stream().anyMatch(v->v instanceof Button b&&b.getText().toString().endsWith("Ctrl+C")));
+        until(this::cancelDialog);
+        until(page::hasWindowFocus);
         until(()->click("?"));
         stage("independent keyboard layouts");
         Keycaps previous=Keycaps.US;
@@ -591,7 +621,13 @@ public final class NativeSmoke extends Instrumentation {
             deck.syncOrder();
             deck.findViewWithTag(6).performClick();
             if(!reports.isEmpty()||taps[0]!=0)throw new AssertionError("offline input");
+            if(deck.shortcut(0x106)||!reports.isEmpty())throw new AssertionError("offline shortcut");
             deck.online(true);
+            if(!deck.shortcut(0x106)||!deck.shortcut(0x42b)||deck.shortcut(-1)||
+                    !Arrays.deepEquals(new byte[][]{HidReports.key(1,6),new byte[8],
+                            HidReports.key(4,43),new byte[8]},reports.toArray()))
+                throw new AssertionError("shortcut reports");
+            reports.clear();taps[0]=0;
             checkCapsAndShift(deck,reports);
             if(taps[0]!=6*perPress)throw new AssertionError("keyboard vibration "+taps[0]);
             checkPhysicalKeys(deck,reports);
@@ -630,6 +666,8 @@ public final class NativeSmoke extends Instrumentation {
 
             taps[0]=0;
             deck.touchpad(true);
+            middleWheel(deck,reports);
+            taps[0]=0;
             twoHands(deck,reports);
             deck.reset();
             if(taps[0]!=6*perPress)throw new AssertionError("vibration on drag "+taps[0]);
@@ -824,6 +862,34 @@ public final class NativeSmoke extends Instrumentation {
         shift.dispatchTouchEvent(up);up.recycle();
         if(shift.isSelected()||!"a".contentEquals(letter.getText())
                 ||!Arrays.equals(reports.get(reports.size()-1),new byte[8]))throw new AssertionError("release Shift");
+    }
+    private void middleWheel(InputDeck deck,List<byte[]> reports){
+        int exact=View.MeasureSpec.EXACTLY;
+        deck.measure(View.MeasureSpec.makeMeasureSpec(1200,exact),View.MeasureSpec.makeMeasureSpec(600,exact));
+        deck.layout(0,0,1200,600);
+        reports.clear();
+        fingers(deck,MotionEvent.ACTION_DOWN,300,0);
+        fingers(deck,MotionEvent.ACTION_MOVE,299,0);
+        fingers(deck,MotionEvent.ACTION_UP,299,0);
+        if(!Arrays.deepEquals(new byte[][]{HidReports.mouse(4,0,0,0),new byte[4]},reports.toArray()))
+            throw new AssertionError("middle click");
+        reports.clear();
+        fingers(deck,MotionEvent.ACTION_DOWN,300,0);
+        fingers(deck,MotionEvent.ACTION_MOVE,120,0);
+        fingers(deck,MotionEvent.ACTION_MOVE,450,0);
+        fingers(deck,MotionEvent.ACTION_UP,450,0);
+        if(reports.size()!=2||reports.get(0)[3]<=0||reports.get(1)[3]>=0)
+            throw new AssertionError("middle wheel direction");
+        for(byte[] report:reports)if(report[0]!=0||report[1]!=0||report[2]!=0)
+            throw new AssertionError("wheel must not click or move");
+        reports.clear();
+        fingers(deck,MotionEvent.ACTION_DOWN,300,0);
+        fingers(deck,MotionEvent.ACTION_CANCEL,300,0);
+        if(!reports.isEmpty())throw new AssertionError("cancelled middle click");
+        fingers(deck,MotionEvent.ACTION_DOWN,300,0);
+        deck.online(false);deck.online(true);reports.clear();
+        fingers(deck,MotionEvent.ACTION_UP,300,0);
+        if(!reports.isEmpty())throw new AssertionError("stale middle release");
     }
     private void twoHands(InputDeck deck,List<byte[]> reports){
         int exact=View.MeasureSpec.EXACTLY;
@@ -1220,6 +1286,119 @@ public final class NativeSmoke extends Instrumentation {
             pane.dispatchTouchEvent(e);e.recycle();
         }
     }
+    private void selectionTouch(long start,int action,int col,int row){
+        TerminalPane pane=activity.pane;
+        TerminalPane.Buffer buffer=activity.current.buffer;
+        MotionEvent event=MotionEvent.obtain(start,android.os.SystemClock.uptimeMillis(),action,
+                (col+0.5f)*pane.getWidth()/buffer.cols(),(row+0.5f)*pane.getHeight()/buffer.rows(),0);
+        pane.dispatchTouchEvent(event);event.recycle();
+    }
+    private void selectText() throws Exception {
+        stage("terminal text selection");
+        runOnMainSync(()->{
+            NativeActivity.Tab tab=new NativeActivity.Tab(new org.json.JSONObject(),UUID.randomUUID().toString(),"plain");
+            tab.state="connecting";
+            activity.open(tab);
+        });
+        until(()->activity.pane.getWidth()>0);
+        long start=android.os.SystemClock.uptimeMillis();
+        runOnMainSync(()->{
+            activity.current.buffer.append("\033[?1000h\033[?1006hpre 中文\r\nnext line tail\r\nunused".getBytes(StandardCharsets.UTF_8));
+            selectionTouch(start,MotionEvent.ACTION_DOWN,5,0);
+        });
+        Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+250);
+        runOnMainSync(()->{
+            if(!"中文".equals(activity.pane.selectedText()))throw new AssertionError("long press selection");
+            selectionTouch(start,MotionEvent.ACTION_MOVE,3,1);
+            selectionTouch(start,MotionEvent.ACTION_UP,3,1);
+            if(!"中文\nnext".equals(activity.pane.selectedText()))throw new AssertionError("drag selection");
+        });
+        waitForIdleSync();
+        runOnMainSync(()->{
+            long adjust=android.os.SystemClock.uptimeMillis();
+            selectionTouch(adjust,MotionEvent.ACTION_DOWN,4,0);
+            selectionTouch(adjust,MotionEvent.ACTION_MOVE,0,0);
+            selectionTouch(adjust,MotionEvent.ACTION_UP,0,0);
+            if(!"pre 中文\nnext".equals(activity.pane.selectedText()))throw new AssertionError("start handle");
+            selectionTouch(adjust,MotionEvent.ACTION_DOWN,4,2);
+            selectionTouch(adjust,MotionEvent.ACTION_MOVE,9,2);
+            selectionTouch(adjust,MotionEvent.ACTION_UP,9,2);
+            if(!"pre 中文\nnext line".equals(activity.pane.selectedText()))throw new AssertionError("end handle");
+        });
+        Thread.sleep(600);
+        runOnMainSync(()->{
+            if(!click(activity.getString(android.R.string.copy)))throw new AssertionError("floating copy action");
+        });
+        waitForIdleSync();
+        runOnMainSync(()->{
+            android.content.ClipData clip=activity.getSystemService(android.content.ClipboardManager.class).getPrimaryClip();
+            if(clip==null||!"pre 中文\nnext line".contentEquals(clip.getItemAt(0).getText())||activity.pane.selectedText()!=null)
+                throw new AssertionError("copy selected text only");
+        });
+        long again=android.os.SystemClock.uptimeMillis();
+        runOnMainSync(()->selectionTouch(again,MotionEvent.ACTION_DOWN,1,1));
+        Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+250);
+        runOnMainSync(()->{
+            selectionTouch(again,MotionEvent.ACTION_UP,1,1);
+            if(!"next".equals(activity.pane.selectedText()))throw new AssertionError("second selection");
+            activity.current.buffer.append("\033[2;1Hlive".getBytes(StandardCharsets.UTF_8));
+            if(!"next".equals(activity.pane.selectedText())||!activity.current.buffer.text().contains("live line"))
+                throw new AssertionError("selection changed on live redraw");
+        });
+        Thread.sleep(550);
+        runOnMainSync(()->{
+            if(!click(activity.getString(R.string.select_line))||!"next line tail".equals(activity.pane.selectedText()))
+                throw new AssertionError("whole line");
+            activity.onBackPressed();
+            if(activity.current==null||activity.pane.selectedText()!=null)throw new AssertionError("cancel selection");
+            activity.current.buffer.append("sample line\r\n".repeat(120).getBytes(StandardCharsets.UTF_8));
+        });
+        long edge=android.os.SystemClock.uptimeMillis();
+        runOnMainSync(()->selectionTouch(edge,MotionEvent.ACTION_DOWN,3,5));
+        Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+200);
+        runOnMainSync(()->selectionTouch(edge,MotionEvent.ACTION_MOVE,2,0));
+        Thread.sleep(550);
+        runOnMainSync(()->{
+            if(activity.pane.rowsBack()<2)throw new AssertionError("edge autoscroll");
+            selectionTouch(edge,MotionEvent.ACTION_UP,2,0);
+            if(!click("Esc")||activity.pane.selectedText()!=null)throw new AssertionError("cancel with toolbar Esc");
+        });
+        stage("terminal search and copy");
+        runOnMainSync(()->activity.dispatchKeyEvent(new KeyEvent(0,0,KeyEvent.ACTION_DOWN,
+                KeyEvent.KEYCODE_F,0,KeyEvent.META_CTRL_ON|KeyEvent.META_SHIFT_ON)));
+        findQuery("SAMPLE",120);
+        runOnMainSync(()->activity.current.buffer.append("sample line\r\n".getBytes(StandardCharsets.UTF_8)));
+        matchStep(R.string.find_prev,119,120);
+        matchStep(R.string.find_next,120,120);
+        until(()->views().stream().anyMatch(v->v instanceof Button b&&b.getRootView()!=activity.getWindow().getDecorView()
+                &&activity.getString(R.string.copy).contentEquals(b.getText())&&b.performClick()));
+        until(()->{
+            var clip=activity.getSystemService(android.content.ClipboardManager.class).getPrimaryClip();
+            return clip!=null&&"sample".contentEquals(clip.getItemAt(0).getText());
+        });
+        until(this::cancelDialog);
+        until(activity::hasWindowFocus);
+        runOnMainSync(activity::home);
+    }
+    private void findQuery(String needle,int total) throws Exception {
+        until(()->{
+            for(View v:views())if(v instanceof EditText f&&f.getHint()!=null&&
+                    activity.getString(R.string.find_terminal).contentEquals(f.getHint())){
+                f.setText(needle);return true;
+            }
+            return false;
+        });
+        waitMatches(total,total);
+    }
+    private void waitMatches(int index,int total)throws Exception{
+        until(()->views().stream().anyMatch(v->v instanceof TextView label
+                &&activity.getString(R.string.find_count,index,total).contentEquals(label.getText())));
+    }
+    private void matchStep(int description,int index,int total)throws Exception{
+        until(()->views().stream().anyMatch(v->v instanceof Button b&&b.getContentDescription()!=null
+                &&activity.getString(description).contentEquals(b.getContentDescription())&&b.performClick()));
+        waitMatches(index,total);
+    }
     private void scrollTest(){
         StringBuilder sent=new StringBuilder();
         List<String> targets=new ArrayList<>();
@@ -1301,6 +1480,78 @@ public final class NativeSmoke extends Instrumentation {
         pane.retire();swipe(pane,-240);
         if(!sent.toString().equals("\033[5~"))throw new AssertionError("retired");
     }
+    private void splitSession(NativeActivity.Tab first,NativeActivity.Tab other)throws Exception{
+        stage("split two live terminals");
+        until(()->click("◫"));
+        until(()->item(other.label()+"\n"+NativeActivity.address(other.host)));
+        until(()->views().stream().filter(TerminalPane.class::isInstance).count()==2);
+        TerminalPane left=activity.pane;
+        int initial=left.getWidth();
+        runOnMainSync(()->{
+            View handle=views().stream().filter(v->v instanceof Button b&&"⋮".contentEquals(b.getText())).findFirst().orElseThrow();
+            long time=android.os.SystemClock.uptimeMillis();
+            for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP}){
+                MotionEvent event=MotionEvent.obtain(time,time+20,action,action==MotionEvent.ACTION_DOWN?10:150,50,0);
+                handle.dispatchTouchEvent(event);event.recycle();
+            }
+        });
+        until(()->left.getWidth()>initial);
+        if("yes".equals(params.getString("capture"))){
+            runOnMainSync(()->left.getWindowInsetsController().hide(android.view.WindowInsets.Type.ime()));
+            until(()->!left.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime()));
+            runOnMainSync(()->left.type("report\r"));
+            until(()->contains("Report ready"));
+            captureMirror("split");
+            runOnMainSync(()->left.type("\r"));
+            until(()->contains("test session"));
+        }
+        stage("split input isolation");
+        runOnMainSync(()->{
+            if(!click("⋮"))throw new AssertionError("reset split");
+            var input=left.onCreateInputConnection(new android.view.inputmethod.EditorInfo());
+            left.toggleCtrl();
+            TerminalPane right=(TerminalPane)views().stream().filter(v->v instanceof TerminalPane&&v!=left).findFirst().orElseThrow();
+            View cell=(View)right.getParent();
+            long time=android.os.SystemClock.uptimeMillis();
+            for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}){
+                MotionEvent event=MotionEvent.obtain(time,time+10,action,50,150,0);
+                cell.dispatchTouchEvent(event);event.recycle();
+            }
+            if(activity.current!=other||activity.pane!=right||right.ctrl()||input.commitText("stale",1))
+                throw new AssertionError("input crossed terminals");
+            activity.open(first);
+            if(activity.pane!=left||left.ctrl())throw new AssertionError("restore focus");
+            activity.onBackPressed();
+        });
+        until(()->activity.current==first&&views().stream().filter(TerminalPane.class::isInstance).count()==1);
+        if(!other.state.equals("online"))throw new AssertionError("split disconnected");
+    }
+    private void editGuide()throws Exception{
+        stage("edit remote UTF-8 file");
+        until(()->treeRow("guide.txt",true));
+        until(()->item(activity.getString(R.string.edit_remote)));
+        until(()->{
+            for(View v:views())if(v instanceof EditText field&&"leaf preview".contentEquals(field.getText())){
+                field.setText("# API reference\n\nGET /status\nGET /projects\nGET /search\n\n状态正常\n");
+                return true;
+            }
+            return false;
+        });
+        until(()->click(activity.getString(R.string.review_changes)));
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&t.getText().toString().contains("− leaf preview")
+                &&t.getText().toString().contains("+ GET /status")));
+        if("yes".equals(params.getString("capture")))captureMirror("edit-review");
+        stage("commit reviewed SFTP edit");
+        until(()->click(activity.getString(R.string.save)));
+        until(()->views().stream().noneMatch(v->v instanceof EditText field&&field.getText().toString().contains("GET /status")));
+        until(this::cancelDialog);
+        until(activity::hasWindowFocus);
+        until(()->treeRow("guide.txt",true));
+        until(()->item(activity.getString(R.string.preview)));
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&t.getText().toString().contains("状态正常")));
+        until(this::cancelDialog);
+        waitForIdleSync();until(this::cancelDialog);
+    }
     private void switching() throws Exception {
         stage("second host");
         NativeActivity.Tab first=activity.current;
@@ -1358,6 +1609,7 @@ public final class NativeSmoke extends Instrumentation {
             });
         }
         until(()->activity.current==first&&contains("test session"));
+        if(tablet())splitSession(first,other);
         runOnMainSync(()->{
             if(activity.pane.shift()||activity.matches(other,activity.connection(other.id)))throw new AssertionError();
             activity.open(other);
@@ -1397,13 +1649,19 @@ public final class NativeSmoke extends Instrumentation {
         });
         until(()->click("☰"));until(()->click("☰"));
         until(()->clickSidebar(activity.getString(R.string.files)));
-        until(()->treeRow("tree-fixture",true));
+        until(()->treeRow("docs",true));
         runOnMainSync(()->{
             if(!firstControl("↻"))throw new AssertionError("file tree refresh placement");
         });
-        until(()->treeRow("leaf.txt",false));
-        captureTerminal("fixture-tree.png");
-        until(()->treeRow("leaf.txt",true));
+        until(()->treeRow("guide.txt",false));
+        if("yes".equals(params.getString("capture"))){
+            runOnMainSync(()->activity.pane.type("report\r"));
+            until(()->contains("Report ready"));
+            captureTerminal("fixture-tree.png");
+            runOnMainSync(()->activity.pane.type("\r"));
+            until(()->contains("test session"));
+        }else captureTerminal("fixture-tree.png");
+        until(()->treeRow("guide.txt",true));
         stage("preview from tablet file tree");
         until(()->item(activity.getString(R.string.preview)));
         until(()->{
@@ -1412,8 +1670,10 @@ public final class NativeSmoke extends Instrumentation {
         });
         waitForIdleSync();
         until(this::cancelDialog);
-        until(()->treeRow("tree-fixture",true));
-        until(()->!treeRow("leaf.txt",false));
+        until(activity::hasWindowFocus);
+        editGuide();
+        until(()->treeRow("docs",true));
+        until(()->!treeRow("guide.txt",false));
         // The file menu remembers its parent. Return to home for the clipboard upload.
         until(()->clickSidebar("~"));
         until(()->{
@@ -1490,8 +1750,9 @@ public final class NativeSmoke extends Instrumentation {
         stage("compact session actions");
         until(()->click("•••"));
         until(()->{
-            for(View v:views())if(v instanceof ListView list&&list.getCount()==7){
-                for(int i=0;i<7;i++)if(activity.getString(R.string.shutdown_remove).equals(list.getItemAtPosition(i)))
+            for(View v:views())if(v instanceof ListView list&&list.getCount()==8
+                    &&activity.getString(R.string.find_terminal).equals(list.getItemAtPosition(2))){
+                for(int i=0;i<list.getCount();i++)if(activity.getString(R.string.shutdown_remove).equals(list.getItemAtPosition(i)))
                     throw new AssertionError("shutdown beside disconnect");
                 return item(activity.getString(R.string.rename_session));
             }
@@ -1568,12 +1829,16 @@ public final class NativeSmoke extends Instrumentation {
             until(()->firstControl(activity.getString(R.string.send_here)));
             until(()->click(activity.getString(R.string.send_here)));
             stage("confirm upload");
+            runOnMainSync(()->activity.pane.type("retry-upload\r"));
+            until(()->contains("transfer fault armed"));
             until(()->{
                 for(View v:views())if(v instanceof EditText f){
                     f.setText("sample image.png");return accept();
                 }
                 return false;
             });
+            stage("retry failed SFTP transfer");
+            until(()->click(activity.getString(R.string.transfer_retry)));
             stage("paste path");
             until(()->click(activity.getString(R.string.paste_path)));
             until(()->contains("sample image.png'"));
@@ -1758,6 +2023,108 @@ public final class NativeSmoke extends Instrumentation {
             resolver.delete(uri,null,null);
         }
     }
+    // Render actual app screens with fictional data on a dedicated preview AVD.
+    private org.json.JSONObject galleryHost(int i) throws Exception {
+        String[] names={"Studio","Home Lab","Build Server"};
+        return new org.json.JSONObject().put("id","demo"+i).put("name",names[i])
+                .put("host",new String[]{"studio.example.org","lab.example.org","ci.example.org"}[i])
+                .put("user","lin").put("port",22).put("mode",i==1?"tmux":"robotou");
+    }
+    private void gallery() throws Exception {
+        if(!BuildConfig.DEBUG||!getTargetContext().getPackageName().endsWith(".preview"))
+            throw new AssertionError("dedicated preview AVD only");
+        var store=getTargetContext().getSharedPreferences("library",0);
+        var hosts=new org.json.JSONArray();
+        for(int i=0;i<3;i++)hosts.put(galleryHost(i));
+        var records=new org.json.JSONArray();
+        for(int i=0;i<2;i++)records.put(new org.json.JSONObject().put("host","demo"+i)
+                .put("id",Integer.toString(i+1).repeat(32)).put("alias",i==0?"API · Studio":"Logs · Home Lab")
+                .put("mode",i==0?"robotou":"tmux"));
+        String data=store.getString("data",null);
+        String demo=new org.json.JSONObject().put("hosts",hosts).put("records",records).toString();
+        if(demo.equals(data))data=null; // Recover an interrupted gallery run.
+        if(data!=null&&!new org.json.JSONObject(data).optString("hosts","[]").equals("[]"))
+            throw new AssertionError("empty preview profile required");
+        store.edit().putString("data",demo).commit();
+        try{
+            launch();
+            until(()->activity.hasWindowFocus()&&buttonShown(R.string.toolbox));
+            stage("hosts");captureMirror("hosts");
+            until(()->click("⚙"));until(()->item(activity.getString(R.string.arrange_keys)));
+            stage("shortcuts");captureMirror("shortcuts");
+            until(this::cancelDialog);
+            until(()->activity.hasWindowFocus()&&click("⚙"));
+            until(()->item(activity.getString(R.string.app_theme)));
+            stage("themes");captureMirror("themes");
+            until(this::cancelDialog);
+            until(activity::hasWindowFocus);
+            stage("gamepad");
+            ActivityMonitor monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
+            until(()->click(activity.getString(R.string.bt_game)));
+            var game=waitForMonitorWithTimeout(monitor,8000);removeMonitor(monitor);
+            until(()->game.hasWindowFocus()&&game.getResources().getConfiguration().orientation==
+                    android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+            captureMirror("gamepad");
+            runOnMainSync(game::finish);
+            until(activity::hasWindowFocus);
+            stage("quick keys");
+            monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
+            until(()->click(activity.getString(R.string.tool_bt)));
+            var keys=waitForMonitorWithTimeout(monitor,8000);removeMonitor(monitor);
+            until(()->keys.hasWindowFocus()&&keys.getResources().getConfiguration().orientation==
+                    android.content.res.Configuration.ORIENTATION_LANDSCAPE&&click("⚡"));
+            Thread.sleep(600);captureMirror("quick-keys");
+            until(this::cancelDialog);
+            runOnMainSync(keys::finish);
+            until(activity::hasWindowFocus);
+            stage("wifi");
+            monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
+            until(()->click(activity.getString(R.string.net_keys)));
+            var net=waitForMonitorWithTimeout(monitor,8000);removeMonitor(monitor);
+            until(()->views().stream().filter(v->v instanceof EditText&&v.getContext()!=activity).count()==2);
+            until(()->net.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+            Thread.sleep(1000);
+            captureMirror("wifi");
+            runOnMainSync(net::finish);
+            until(()->activity.hasWindowFocus()&&activity.getResources().getConfiguration().orientation==
+                    android.content.res.Configuration.ORIENTATION_PORTRAIT);
+            stage("terminal");
+            NativeActivity.Tab tab=new NativeActivity.Tab(galleryHost(0),"3".repeat(32),"robotou");
+            tab.alias="API · Studio";tab.state="online";tab.started=true;
+            runOnMainSync(()->activity.open(tab));
+            until(()->activity.pane.getWidth()>0);
+            runOnMainSync(()->{
+                String prompt="\033[1;32mlin@studio\033[0m:\033[36m~/api\033[0m $ ";
+                String text=prompt+"git status -sb\r\n## main...origin/main\r\n\r\n"+
+                    prompt+"./test.sh\r\n\033[32mPASS\033[0m  api / status      12 ms\r\n"+
+                    "\033[32mPASS\033[0m  api / projects    21 ms\r\n\033[32mPASS\033[0m  api / search      18 ms\r\n"+
+                    "\r\n\033[1m3 tests passed\033[0m\r\n\r\n"+prompt+"pwd\r\n/home/lin/api\r\n\r\n"+
+                    prompt+"ls docs\r\n\033[36mimages\033[0m   guide.md   api.md\r\n\r\n"+
+                    prompt+"./report.sh\r\n\033[1;36mCoverage report\033[0m\r\n"+
+                    "Lines      96.2%   1241 / 1290\r\nBranches   93.8%    244 / 260\r\n\r\n"+
+                    "Report   /home/lin/api/report.md\r\nGraph    /home/lin/api/coverage.png\r\n"+
+                    "Docs     https://example.org/api\r\n\r\n"+prompt;
+                tab.buffer.append(text.getBytes(StandardCharsets.UTF_8));
+                activity.pane.invalidate();
+            });
+            captureMirror("terminal");
+            long start=android.os.SystemClock.uptimeMillis();
+            runOnMainSync(()->selectionTouch(start,MotionEvent.ACTION_DOWN,6,11));
+            Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+350);
+            runOnMainSync(()->selectionTouch(start,MotionEvent.ACTION_UP,6,11));
+            Thread.sleep(400);
+            captureMirror("selection");
+            runOnMainSync(()->activity.pane.clearSelection());
+            until(()->click("•••"));captureMirror("session-menu");
+            until(()->item(activity.getString(R.string.preview_list)));
+            captureMirror("links");
+            until(this::cancelDialog);
+            until(()->activity.hasWindowFocus()&&click("•••"));
+            until(()->item(activity.getString(R.string.find_terminal)));
+            findQuery("PASS",4);matchStep(R.string.find_prev,3,4);
+            captureMirror("find");
+        }finally{store.edit().putString("data",data).commit();}
+    }
     private void examples() throws Exception {
         if(!BuildConfig.DEBUG||!getTargetContext().getPackageName().endsWith(".preview"))
             throw new AssertionError("examples require a dedicated preview AVD");
@@ -1917,6 +2284,9 @@ public final class NativeSmoke extends Instrumentation {
         try{
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
             stage("launch");
+            if("yes".equals(params.getString("gallery"))){
+                gallery();result.putString("gallery","ok");finish(-1,result);return;
+            }
             launch();
             if("yes".equals(params.getString("examples"))){
                 examples();result.putString("examples","ok");finish(-1,result);return;
@@ -2042,6 +2412,7 @@ public final class NativeSmoke extends Instrumentation {
             runOnMainSync(this::inputTest);
             if(!fixture)directionPicker(false);
             stage("scrolling");runOnMainSync(this::scrollTest);
+            if(!fixture)selectText();
             stage("terminal parser");
             TerminalPane.Buffer sample=new TerminalPane.Buffer(new TerminalPane.Listener(){
                 public void write(byte[] data){}
@@ -2057,7 +2428,14 @@ public final class NativeSmoke extends Instrumentation {
             if(fixture){
                 stage("open");
                 if(keyLogin)setScreen(activity.getString(R.string.screen_minutes,15),true);
-                until(()->click(name));
+                // Older test sessions can push the new host outside the ListView viewport.
+                until(()->{
+                    if(click(name))return true;
+                    for(View v:views())if(v instanceof EditText search&&search.getHint()!=null
+                            &&activity.getString(R.string.search_hosts).contentEquals(search.getHint())
+                            &&!name.contentEquals(search.getText()))search.setText(name);
+                    return false;
+                });
                 password();
                 stage("verify fixture host");
                 until(()->click(activity.getString(R.string.trust)));

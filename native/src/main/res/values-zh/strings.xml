@@ -109,6 +109,7 @@
     <string name="send_key">发送按键 %1$s？</string>
     <string name="choice_warning">只发送此键，不回车。程序可能立即执行该选择。</string>
     <string name="terminal_changed">终端已变化，未发送</string>
+    <string name="select_line">选整行</string>
     <string name="select_text">长按选择文本</string>
     <string name="copy_all">全部复制</string>
     <string name="smaller_range">文本过长，请选择一部分</string>
@@ -229,7 +230,7 @@
     <string name="bt_middle">中键</string>
     <string name="bt_right">右键</string>
     <string name="bt_key_vibration">按键振动</string>
-    <string name="bt_help">由手机主动连接电脑。在「设备」选择已配对的电脑，或点「搜索电脑」并在两端核对配对码。顶部显示 HID 后再输入。在「设备」里选择电脑可切换或重命名，✓ 表示当前电脑。已显示 HID 但电脑没反应时，先等电脑完成连接，再试「设备 → 由手机重连」。若两端再次要求配对，请取消并检查两端配对记录。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
+    <string name="bt_help">按住中键上下拖动可滚动，轻点仍是中键单击。 由手机主动连接电脑。在「设备」选择已配对的电脑，或点「搜索电脑」并在两端核对配对码。顶部显示 HID 后再输入。在「设备」里选择电脑可切换或重命名，✓ 表示当前电脑。已显示 HID 但电脑没反应时，先等电脑完成连接，再试「设备 → 由手机重连」。若两端再次要求配对，请取消并检查两端配对记录。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
     <string name="shared_name">为此 SSH 账号同步改名</string>
     <string name="local_name">仅在本机改名</string>
     <string name="label_failed">共享名称保存失败</string>
@@ -292,4 +293,28 @@
     <string name="bt_pair_connect">配对并连接</string>
     <string name="bt_connect_error">连接失败，请检查电脑蓝牙后从手机重试</string>
     <string name="bt_system_pair">请在手机系统蓝牙设置里选择电脑并完成配对，返回后选择该电脑，点「由手机连接」。</string>
+    <string name="find_terminal">搜索终端</string>
+    <string name="find_prev">上一处</string>
+    <string name="find_next">下一处</string>
+    <string name="find_none">无匹配结果</string>
+    <string name="transfer_retry">重试</string>
+    <string name="transfer_eta">预计剩余 %1$s</string>
+    <string name="quick_keys">快捷操作</string>
+    <string name="quick_hint">轻点发送组合键，长按按钮可修改快捷键。</string>
+    <string name="quick_undo">撤销</string>
+    <string name="quick_redo">重做</string>
+    <string name="quick_switch">切换窗口</string>
+    <string name="split_open">终端分屏</string>
+    <string name="split_close">退出分屏</string>
+    <string name="split_need_two">请先连接第二个会话，再开启分屏。</string>
+    <string name="split_divider">拖动调整宽度，轻点恢复等宽</string>
+    <string name="edit_remote">编辑文本</string>
+    <string name="review_changes">查看改动</string>
+    <string name="no_changes">内容没有变化</string>
+    <string name="discard_changes">放弃改动？</string>
+    <string name="edit_unsupported">仅支持 128 KiB 以内、换行格式一致的 UTF-8 文本。</string>
+    <string name="edit_server">无法安全替换文件，请检查文件权限和服务器的 POSIX 重命名支持。</string>
+    <string name="edit_conflict">远端文件已变更。请复制修改内容后重新打开文件。</string>
+    <string name="edit_disconnected">连接已断开，关闭前请复制草稿。</string>
+    <string name="edit_saved">文件已保存</string>
 </resources>

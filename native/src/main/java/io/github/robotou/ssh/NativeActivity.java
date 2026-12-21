@@ -106,6 +106,8 @@ public final class NativeActivity extends SshActivity {
     private final Set<String> installingKeys=new HashSet<>();
     Tab current;
     TerminalPane pane;
+    private Button splitToggle;
+    private SplitTerminals split;
 
     int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     private static String id(){return UUID.randomUUID().toString().replace("-","");}
@@ -215,7 +217,9 @@ public final class NativeActivity extends SshActivity {
         clearSide();
         sidebar=sideContent=null;sideToggle=sessionTab=fileTab=null;
         if(browser!=null){browser.close();browser=null;}
-        if(pane!=null)pane.retire();
+        splitToggle=null;
+        if(split!=null){split.retire();split=null;}
+        else if(pane!=null)pane.retire();
     }
     @Override protected void onDestroy(){
         retirePane();
@@ -733,8 +737,23 @@ public final class NativeActivity extends SshActivity {
         menu.setNeutralButton(R.string.cli_images,(d,i)->showPreview(s,"",false))
                 .setNegativeButton(android.R.string.cancel,null).show();
     }
+    private void findText(){
+        if(current==null||current.buffer==null||pane==null)return;
+        String selected=pane.selectedText();
+        String seed=selected!=null&&selected.length()<=256&&!selected.contains("\n")?selected:"";
+        pane.clearSelection();
+        new TerminalFind(this,current.buffer.text(),seed,
+                value->action(json("action","copy","data",value,"selection",true)));
+    }
     private void copyText(Tab s){
         if(s.buffer==null)return;
+        String selected=pane.selectedText();
+        if(selected!=null){
+            if(selected.length()>65536){toast(getString(R.string.smaller_range));return;}
+            if(!selected.isEmpty())action(json("action","copy","data",selected,"selection",true));
+            pane.clearSelection();
+            return;
+        }
         TextView view=text(s.buffer.text(),14,palette.ink);
         view.setMaxLines(Integer.MAX_VALUE);view.setEllipsize(null);view.setTextIsSelectable(true);view.setTypeface(Typeface.MONOSPACE);
         ScrollView scroll=new ScrollView(this);scroll.addView(view);
@@ -767,6 +786,9 @@ public final class NativeActivity extends SshActivity {
     void open(Tab s){
         if(s.ending!=null){toast(stateLabel(s));return;}
         if(current==s&&s.active())return;
+        if(split!=null&&split.contains(s)&&"online".equals(s.state)){
+            focusSplit(s,split.view(s));return;
+        }
         renderSession(s,true);
     }
     private void renderSession(Tab s,boolean connect){
@@ -792,20 +814,22 @@ public final class NativeActivity extends SshActivity {
         bar.addView(sideToggle);
         Button back=button("‹",this::home);back.setContentDescription(getString(R.string.hosts));back.setTextSize(28);bar.addView(back);
         heading=text(s.label(),16,palette.ink);heading.setSingleLine();heading.setEllipsize(TextUtils.TruncateAt.MIDDLE);info.addView(heading);
-        heading.setOnClickListener(v->rename(s));
-        info.setOnLongClickListener(v->{hostInfo(s);return true;});
+        heading.setOnClickListener(v->rename(current));
+        info.setOnLongClickListener(v->{hostInfo(current);return true;});
         status=text("",12,palette.mute);status.setSingleLine();info.addView(status);expand(bar,info);
-        status.setOnClickListener(v->hostInfo(s));
-        heading.setOnLongClickListener(v->{hostInfo(s);return true;});
-        tabsButton=button(getString(R.string.tabs),this::switcher);bar.addView(tabsButton);bar.addView(button("•••",()->sessionMenu(s)));page.addView(bar);
+        status.setOnClickListener(v->hostInfo(current));
+        heading.setOnLongClickListener(v->{hostInfo(current);return true;});
+        splitToggle=button("◫",this::toggleSplit);
+        splitToggle.setTextSize(23);bar.addView(splitToggle);
+        tabsButton=button(getString(R.string.tabs),this::switcher);bar.addView(tabsButton);bar.addView(button("•••",()->sessionMenu(current)));page.addView(bar);
         if((connect&&!s.active())||s.buffer==null)s.buffer=createBuffer(s);
         pane=new TerminalPane(this,s.buffer);
         pane.setContentDescription(getString(R.string.remote_terminal));
         expand(page,pane);
         LinearLayout recovery=controls();
-        retry=button(getString(R.string.reconnect),()->{if(s.waiting()||s.automatic)stopRetry(s);else open(s);});
+        retry=button(getString(R.string.reconnect),()->{if(current.waiting()||current.automatic)stopRetry(current);else open(current);});
         newSession=button(getString(R.string.new_session),()->{
-            if(current==s && s.canStartNew())start(s.host,s.mode);
+            if(current.canStartNew())start(current.host,current.mode);
         });
         expand(recovery,retry);expand(recovery,newSession);page.addView(recovery);
         keyboard=box(false);
@@ -817,12 +841,58 @@ public final class NativeActivity extends SshActivity {
         if(connect&&!s.active())activate(s);else update();
         pane.requestFocus();
     }
+    private boolean canSplit(){
+        var config=getResources().getConfiguration();
+        return config.smallestScreenWidthDp>=600&&config.screenWidthDp>=600;
+    }
+    private void toggleSplit(){
+        if(split!=null){renderSession(current,false);return;}
+        Tab first=current;
+        List<Tab> targets=new ArrayList<>();
+        for(Tab tab:records)if(tab!=first&&"online".equals(tab.state)&&tab.buffer!=null)targets.add(tab);
+        if(targets.isEmpty()){toast(getString(R.string.split_need_two));return;}
+        String[] names=new String[targets.size()];
+        for(int i=0;i<targets.size();i++){
+            Tab tab=targets.get(i);
+            names[i]=tab.label()+"\n"+address(tab.host);
+        }
+        new HandedDialog(this).setTitle(R.string.split_open).setItems(names,(d,i)->{
+            if(current==first)startSplit(targets.get(i));
+        }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void startSplit(Tab other){
+        if(!canSplit()||split!=null||current==other||!records.contains(other)||other.buffer==null
+                ||!"online".equals(other.state)||!"online".equals(current.state))return;
+        LinearLayout page=(LinearLayout)pane.getParent();
+        int position=page.indexOfChild(pane);
+        pane.releaseInput();
+        page.removeView(pane);
+        other.unread=false;
+        split=new SplitTerminals(this,other);
+        page.addView(split,position,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+        pane.requestFocus();
+        update();
+    }
+    void focusSplit(Tab tab,TerminalPane view){
+        if(split==null||!split.contains(tab)||tab==current||!"online".equals(tab.state))return;
+        pane.releaseInput();
+        current=tab;pane=view;tab.unread=false;
+        keyboard.removeAllViews();
+        addKeyboard(keyboard,tab);
+        update();
+        view.requestFocus();
+    }
+    private void collapseSplit(){
+        Tab other=split.other();
+        renderSession("online".equals(current.state)||!"online".equals(other.state)?current:other,false);
+    }
     @Override public void onConfigurationChanged(android.content.res.Configuration config){
         super.onConfigurationChanged(config);
         if(root!=null&&!getResources().getConfiguration().getLocales().equals(shownLocales))refreshAppearance();
         updateOrientation();
         refreshTools();
-        updateSide();
+        if(split!=null&&!canSplit())collapseSplit();
+        else updateSide();
     }
     private void clearSide(){
         sideRows=null;
@@ -836,8 +906,10 @@ public final class NativeActivity extends SshActivity {
     }
     private void updateSide(){
         if(sidebar==null)return;
-        android.content.res.Configuration c=getResources().getConfiguration();
-        boolean tablet=c.smallestScreenWidthDp>=600 && c.screenWidthDp>=600;
+        splitToggle.setVisibility(canSplit()&&"online".equals(current.state)?View.VISIBLE:View.GONE);
+        splitToggle.setText(split==null?"◫":"×");
+        splitToggle.setContentDescription(getString(split==null?R.string.split_open:R.string.split_close));
+        boolean tablet=canSplit()&&split==null;
         sideToggle.setVisibility(tablet?View.VISIBLE:View.GONE);
         sidebar.setVisibility(tablet&&!sideHidden?View.VISIBLE:View.GONE);
         if(!tablet||sideHidden){clearSide();return;}
@@ -1377,10 +1449,18 @@ public final class NativeActivity extends SshActivity {
             }
             // A session row needs Open. The active terminal already has the session open.
             boolean here=s==current;
+            if(here){
+                menu(title,new String[]{getString(R.string.preview_list),getString(R.string.remote_files),
+                    getString(R.string.find_terminal),getString(R.string.bt_clip),rename,getString(R.string.settings),
+                    getString(R.string.session_manage),detach},
+                    ()->previewList(s),()->files(s,null),this::findText,()->clipboard(s),()->rename(s),
+                    ()->sessionSettings(s),()->sessionManagement(s),disconnect);
+                return;
+            }
             menu(title,new String[]{
-                getString(here?R.string.preview_list:R.string.open),getString(R.string.remote_files),
+                getString(R.string.open),getString(R.string.remote_files),
                 getString(R.string.bt_clip),rename,getString(R.string.settings),getString(R.string.session_manage),detach},
-                here?()->previewList(s):()->open(s),()->files(s,null),()->clipboard(s),()->rename(s),
+                ()->open(s),()->files(s,null),()->clipboard(s),()->rename(s),
                 ()->sessionSettings(s),()->sessionManagement(s),disconnect);
         }
     }
@@ -1394,6 +1474,12 @@ public final class NativeActivity extends SshActivity {
     }
     private void update(){
         if(current==null){render();return;}
+        if(split!=null){
+            if(!"online".equals(current.state)||!"online".equals(split.other().state)){
+                collapseSplit();return;
+            }
+            split.refresh();
+        }
         updateSide();
         heading.setText(current.label());
         String indicator="";
@@ -1424,6 +1510,7 @@ public final class NativeActivity extends SshActivity {
                 if(next!=Signal.NONE)signal(s,next);
                 else if(s.signals.watching()&&s.signals.returned(s.buffer.cursorLine()))signal(s,Signal.DONE);
                 if(s==current)pane.postInvalidateOnAnimation();
+                else if(split!=null&&split.contains(s))split.view(s).postInvalidateOnAnimation();
                 else if(!s.unread){s.unread=true;update();}
             }
         }finally{consumed(id);}
@@ -1537,6 +1624,9 @@ public final class NativeActivity extends SshActivity {
     @Override public boolean dispatchKeyEvent(KeyEvent e){
         if(e.getAction()==KeyEvent.ACTION_DOWN && e.getRepeatCount()==0){
             int code=e.getKeyCode();
+            if(current!=null&&e.isCtrlPressed()&&e.isShiftPressed()&&code==KeyEvent.KEYCODE_F){
+                findText();return true;
+            }
             if(e.isAltPressed()&&code==KeyEvent.KEYCODE_K){help();return true;}
             if(e.isAltPressed()&&code==KeyEvent.KEYCODE_A){
                 Object focused=getCurrentFocus()==null?null:getCurrentFocus().getTag();
@@ -1566,6 +1656,8 @@ public final class NativeActivity extends SshActivity {
         return super.dispatchKeyEvent(e);
     }
     @Override public void onBackPressed(){
+        if(pane!=null&&pane.clearSelection())return;
+        if(split!=null){collapseSplit();return;}
         if(current!=null)home();
         else if(filter.length()>0)filter.setText("");
         else moveTaskToBack(true);
