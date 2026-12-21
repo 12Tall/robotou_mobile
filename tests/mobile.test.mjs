@@ -96,6 +96,23 @@ test('narrow phone, reconnect, special keys, detach and resume after app restart
   await page.evaluate(id=>reply('state',id,'missing'),open.id);
   await page.waitForSelector('#retry');
   assert.match(await page.textContent('#notice'),/找不到原会话/);
+  await page.tap('#retry');
+  await page.waitForFunction(()=>trace.filter(x=>x.action==='ack').length===2);
+  assert.deepEqual(await page.evaluate(()=>trace.filter(x=>x.action==='open').map(x=>[x.id,x.resume,x.remote])),
+    Array(2).fill([open.id,true,'desktop-'+open.id]));
+  await page.evaluate(id=>reply('state',id,'missing'),open.id);
+  await page.waitForSelector('#new-session');
+  assert.equal(await page.evaluate(()=>trace.filter(x=>x.action==='open').length),2);
+  await page.tap('#new-session');
+  await page.waitForFunction(()=>trace.filter(x=>x.action==='ack').length===3);
+  const fresh=await page.evaluate(()=>trace.filter(x=>x.action==='open').at(-1));
+  assert.notEqual(fresh.id,open.id);
+  assert.deepEqual([fresh.host,fresh.user,fresh.port,fresh.mode,fresh.resume,fresh.remote],
+    [open.host,open.user,open.port,'robotou',false,undefined]);
+  assert.equal(await page.isVisible('#new-session'),false);
+  assert.equal(await page.evaluate(()=>trace.some(x=>x.action==='data')),false);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('robotou.v1')).sessions.map(s=>s.id)),
+    [fresh.id,...JSON.parse(state).sessions.map(s=>s.id)]);
 });
 test('English, cancel, search, plain SSH and no automatic fallback',async t=>{
   const page=await phone(t,'en-US',320);
@@ -115,6 +132,7 @@ test('English, cancel, search, plain SSH and no automatic fallback',async t=>{
   await page.evaluate(()=>reply('state',trace.find(x=>x.action==='open').id,'noTmux'));
   await page.waitForSelector('#retry');
   assert.match(await page.textContent('#notice'),/tmux unavailable/);
+  assert.equal(await page.isVisible('#new-session'),false);
   await page.tap('#back');
   await page.tap('#hosts .icon');
   await page.getByRole('button',{name:'Edit host',exact:true}).click();
@@ -127,8 +145,8 @@ test('English, cancel, search, plain SSH and no automatic fallback',async t=>{
   await page.reload();
   assert.equal(await page.locator('#sessions .row').count(),0);
 });
-test('v0.1 records keep tmux while new sessions default to robotou',async t=>{
-  const page=await phone(t,'zh-CN',390);
+test('missing tmux session keeps its mode even if the host defaults to robotou',async t=>{
+  const page=await phone(t,'en-US',320);
   await page.evaluate(()=>localStorage.setItem('robotou.v1',JSON.stringify({
     hosts:[{id:'a',host:'box',user:'me',port:22,keep:true}],
     sessions:[{id:'1'.repeat(32),hostId:'a',keep:true,started:true}]
@@ -137,11 +155,19 @@ test('v0.1 records keep tmux while new sessions default to robotou',async t=>{
   await page.waitForFunction(()=>!!port);
   await page.tap('#sessions button:first-child');
   await page.waitForFunction(()=>trace.some(x=>x.action==='ack'));
+  for (const state of ['offline','authFailed','changed','missing']) {
+    await page.evaluate(value=>reply('state',current.id,value),state);
+    await page.waitForFunction(value=>current.state===value,state);
+    assert.equal(await page.isVisible('#new-session'),state==='missing');
+  }
+  assert.ok(await page.evaluate(()=>document.querySelector('#notice').scrollWidth<=innerWidth));
+  await page.tap('#new-session');
+  await page.waitForFunction(()=>trace.filter(x=>x.action==='ack').length===2);
   await page.tap('#back');
   await page.tap('#hosts button:first-child');
-  await page.waitForFunction(()=>trace.filter(x=>x.action==='ack').length===2);
+  await page.waitForFunction(()=>trace.filter(x=>x.action==='ack').length===3);
   assert.deepEqual(await page.evaluate(()=>trace.filter(x=>x.action==='open').map(x=>[x.mode,x.resume])),
-     [['tmux',true],['robotou',false]]);
+     [['tmux',true],['tmux',false],['robotou',false]]);
 });
 
 test('release hidden offline terminals, retain live tabs and resume the same shell',async t=>{
