@@ -20,6 +20,7 @@
     <string name="preview_list">連結與檔案</string>
     <string name="preview_external">在外部開啟</string>
     <string name="preview_empty">最近的輸出中找不到連結或支援的檔案路徑</string>
+    <string name="image_changed">遠端圖片已變更，請重新開啟預覽。</string>
     <string name="preview_failed">無法預覽，請檢查位址、格式或連線。</string>
     <string name="preview_large">超出預覽限制。圖片最大 6 MiB，文字最大 128 KiB。</string>
     <string name="global_settings">全域設定</string>

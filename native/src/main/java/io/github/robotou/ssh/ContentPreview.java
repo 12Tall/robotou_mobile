@@ -23,6 +23,7 @@ final class ContentPreview {
     private final AlertDialog dialog;
     private final Handler main=new Handler(Looper.getMainLooper());
     private volatile RemoteFiles files;
+    private volatile RemoteImage remote;
     private volatile HttpURLConnection http;
     private Thread worker;
     private boolean stopped;
@@ -51,7 +52,7 @@ final class ContentPreview {
         dialog.show();
         Button preview=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         if(preview!=null)preview.setOnClickListener(v->load());
-        if(fromFileMenu&&uri==null)load();
+        if(fromFileMenu&&uri==null)frame.post(this::load);
     }
     private View details(String message){return details(message,null);}
     private View details(String message,String next){
@@ -74,11 +75,13 @@ final class ContentPreview {
                 ?a.dp(Math.min(520,a.getResources().getConfiguration().screenHeightDp*2/3)):WRAP_CONTENT);
     }
     private void load(){
-        if(worker!=null||stopped)return;
+        if(worker!=null||stopped||!dialog.isShowing())return;
         if(uri==null&&!a.matches(tab,ssh)){a.toast(a.getString(R.string.connect_first));return;}
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(View.GONE);
         display(a.text(a.getString(R.string.loading),16,palette.mute));
-        main.postDelayed(timeout,15000);
+        int width=frame.getWidth()>0?frame.getWidth():a.getResources().getDisplayMetrics().widthPixels;
+        int height=a.dp(Math.min(520,a.getResources().getConfiguration().screenHeightDp*2/3));
+        main.postDelayed(timeout,25000);
         worker=new Thread(()->{
             try{
                 byte[] data;
@@ -87,7 +90,21 @@ final class ContentPreview {
                         files=f;
                         if(Thread.currentThread().isInterrupted())return;
                         f.connect();
-                        data=f.preview(target);
+                        try{data=f.preview(target);}
+                        catch(PreviewContent.TooLarge large){
+                            if(!ROBOTOU.equals(tab.mode)||!target.toLowerCase(java.util.Locale.ROOT)
+                                    .matches(".*\\.(?:png|jpe?g|gif)"))throw large;
+                            String full=f.expand(target),home=f.home();
+                            RemoteImage tiles=new RemoteImage(ssh.onlineSession(),home,full);
+                            remote=tiles;
+                            if(Thread.currentThread().isInterrupted()){tiles.close();return;}
+                            RemoteImage.Frame first=tiles.read(ImageTiles.View.fit(width,height),null);
+                            ImageTiles.Box source=first.shape().crop();
+                            PreviewImage.Source overview=new PreviewImage.Source(first.bitmap(),null,
+                                    source.width(),source.height(),1);
+                            finish(()->new PreviewImage(a,overview,target,tiles,this::failed));
+                            return;
+                        }
                     }finally{files=null;}
                 }else{
                     HttpURLConnection conn=(HttpURLConnection)uri.toURL().openConnection();
@@ -144,6 +161,12 @@ final class ContentPreview {
             display(content.get());
         });
     }
+    private void failed(Exception failure){
+        if(stopped||!dialog.isShowing())return;
+        if(!a.matches(tab,ssh)){close();return;}
+        stop();
+        display(details(a.getString(failure instanceof RemoteImage.Changed?R.string.image_changed:R.string.preview_failed)));
+    }
     void close(){stop();dialog.dismiss();}
     private void stop(){
         if(stopped)return;
@@ -152,7 +175,9 @@ final class ContentPreview {
         if(worker!=null)worker.interrupt();
         HttpURLConnection conn=http;
         RemoteFiles channel=files;
-        if(conn!=null||channel!=null)new Thread(()->{
+        RemoteImage tiles=remote;
+        if(conn!=null||channel!=null||tiles!=null)new Thread(()->{
+            if(tiles!=null)tiles.close();
             if(conn!=null)conn.disconnect();
             if(channel!=null)channel.close();
         },"close-preview").start();

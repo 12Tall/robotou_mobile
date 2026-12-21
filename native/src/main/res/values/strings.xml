@@ -20,6 +20,7 @@
     <string name="preview_list">Links and files</string>
     <string name="preview_external">Open externally</string>
     <string name="preview_empty">No links or supported paths in recent output</string>
+    <string name="image_changed">The remote image changed. Reopen the preview.</string>
     <string name="preview_failed">Cannot preview this content. Check the address, format or connection.</string>
     <string name="preview_large">Preview limit exceeded. Images up to 6 MiB and text up to 128 KiB.</string>
     <string name="global_settings">Global settings</string>

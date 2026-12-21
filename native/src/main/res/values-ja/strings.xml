@@ -20,6 +20,7 @@
     <string name="preview_list">リンクとファイル</string>
     <string name="preview_external">外部で開く</string>
     <string name="preview_empty">最近の出力にリンクや対応するパスがありません</string>
+    <string name="image_changed">リモート画像が変更されました。プレビューを開き直してください。</string>
     <string name="preview_failed">プレビューできません。アドレス、形式、接続を確認してください。</string>
     <string name="preview_large">上限を超えました。画像は 6 MiB、テキストは 128 KiB までです。</string>
     <string name="global_settings">全体設定</string>

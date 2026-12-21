@@ -26,6 +26,9 @@ final class PreviewImage extends View {
     }
 
     private final Source source;
+    private final RemoteImage remote;
+    private final java.util.function.Consumer<Exception> failed;
+    private RemoteImage.Frame base;
     private final ImageViewport viewport;
     private final Rect original;
     private Rect detailBounds;
@@ -40,7 +43,11 @@ final class PreviewImage extends View {
     private int generation;
 
     PreviewImage(Context context,Source image,String label){
+        this(context,image,label,null,null);
+    }
+    PreviewImage(Context context,Source image,String label,RemoteImage remote,java.util.function.Consumer<Exception> failed){
         super(context);
+        this.remote=remote;this.failed=failed;
         source=image;
         viewport=new ImageViewport(image.width(),image.height());
         original=new Rect(0,0,image.width(),image.height());
@@ -69,17 +76,45 @@ final class PreviewImage extends View {
     private void changed(){
         invalidate();
         ui.removeCallbacks(update);
-        if(!unsupported&&source.sample()>1&&isAttachedToWindow())ui.postDelayed(update,70);
+        if(!unsupported&&(remote!=null||source.sample()>1)&&isAttachedToWindow())ui.postDelayed(update,70);
     }
     private void requestDetail(){
         if(busy||unsupported||!isAttachedToWindow())return;
         ImageViewport.Region area=viewport.region();
-        if(area==null||area.sample()>=source.sample()){
+        if(area==null||(remote==null?area.sample()>=source.sample():viewport.scale<=viewport.fit)){
+            base=null;
             detailArea=null;detail=null;invalidate();return;
         }
         if(area.equals(detailArea))return;
         int token=generation;
         busy=true;
+        if(remote!=null){
+            RemoteImage.Frame old=base;
+            new Thread(()->{
+                try{
+                    RemoteImage.Frame result=remote.read(ImageTiles.View.detail(area),old);
+                    ui.post(()->{
+                        busy=false;
+                        if(token!=generation||!isAttachedToWindow()){result.bitmap().recycle();return;}
+                        if(!area.equals(viewport.region())||viewport.scale<=viewport.fit){
+                            result.bitmap().recycle();changed();return;
+                        }
+                        ImageTiles.Box crop=result.shape().crop();
+                        base=result;
+                        detailArea=area;
+                        detailBounds=new Rect(crop.x(),crop.y(),crop.right(),crop.bottom());
+                        detail=result.bitmap();
+                        invalidate();
+                    });
+                }catch(Exception error){
+                    ui.post(()->{
+                        busy=false;
+                        if(token==generation&&isAttachedToWindow())failed.accept(error);
+                    });
+                }
+            },"remote-image-region").start();
+            return;
+        }
         new Thread(()->{
             Bitmap decoded=null;
             try{decoded=source.region(area);}
@@ -104,7 +139,7 @@ final class PreviewImage extends View {
     @Override protected void onAttachedToWindow(){super.onAttachedToWindow();changed();}
     @Override protected void onDetachedFromWindow(){
         generation++;ui.removeCallbacks(update);
-        detail=null;detailArea=null;
+        base=null;detail=null;detailArea=null;
         super.onDetachedFromWindow();
     }
     @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){

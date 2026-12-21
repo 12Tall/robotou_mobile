@@ -1,5 +1,5 @@
 robotou SSH / robotou Native 隐私政策
-开发者 12Tall · 生效日期 2026-12-21
+开发者 12Tall · 生效日期 2026-12-22
 
 适用范围
 本政策适用于 robotou Mobile 的 Google Play 版 robotou SSH 和 GitHub 版 robotou Native。应用没有开发者账号系统、广告或分析 SDK。开发者不运营中转服务器，不接收你的 SSH 登录信息、终端内容或传输的文件，也不出售个人数据。
@@ -18,7 +18,7 @@ OTP 密钥管理
 应用按你的复制、粘贴及文件选择操作读写剪贴板和文件，使用 SFTP 传输文件。系统文件提供方、远端主机和管理员可能按各自的规则留存文件、会话和日志。请核对主机指纹并只连接可信主机。
 
 链接与文件预览
-终端在本机识别可见地址和 OSC 8 文字链接的目标，不自动访问网站。选择预览 HTTPS 链接后，手机直接请求该地址，目标站点可以看到网络地址、请求路径和查询参数。选择外部打开会把链接交给系统处理。远端文件通过当前 SSH 连接的 SFTP 读取。应用不保存预览文件或单独的预览历史。
+终端在本机识别可见地址和 OSC 8 文字链接的目标，不自动访问网站。选择预览 HTTPS 链接后，手机直接请求该地址，目标站点可以看到网络地址、请求路径和查询参数。选择外部打开会把链接交给系统处理。远端文件通过当前 SSH 连接的 SFTP 读取。选择预览超过 6 MiB 的远端图片时，支持分块预览的 Robotou 服务端可通过同一 SSH 连接接收文件路径、视口大小、缩放和平移位置及上一视图的文件版本，返回可见区域的图块。应用不保存预览文件或单独的预览历史。
 CLI 图片编号不会触发自动读取。选择目录后通过 SFTP 列出该目录。远端会话文件可能包含私密消息，只有选择并确认具体的 JSONL 文件后，才读取其末尾最多 12 MiB，在手机内存中提取内嵌图片。应用不会打开记录中的其他文件或访问其中的网址。语言、主题和键盘布局偏好保存在本机。
 
 可选的会话名称共享和蓝牙输入
@@ -48,7 +48,7 @@ https://github.com/12Tall/robotou_mobile/issues
 
 
 Privacy policy for robotou SSH and robotou Native
-Developer 12Tall · Effective December 21, 2026
+Developer 12Tall · Effective December 22, 2026
 
 Scope
 This policy covers robotou SSH on Google Play and robotou Native on GitHub, both part of robotou Mobile. There is no developer account system, advertising or analytics SDK. The developer operates no relay, receives no SSH credentials, terminal content or transferred files and does not sell personal data.
@@ -67,7 +67,7 @@ The app connects directly over SSH to hosts you choose and may reconnect accordi
 The app accesses clipboard content and files for copy, paste and file operations you initiate and uses SFTP for transfers. System file providers, hosts and their administrators may retain files, sessions and logs under their own policies. Check fingerprints and connect only to trusted hosts.
 
 Links and file previews
-Visible addresses and OSC 8 link destinations are detected locally. No site is contacted automatically. Choosing to preview an HTTPS link sends a direct request from your phone. The destination can see your network address, request path and query parameters. Opening externally passes the link to Android. Remote files use SFTP over the current SSH connection. The app does not save preview files or a separate preview history.
+Visible addresses and OSC 8 link destinations are detected locally. No site is contacted automatically. Choosing to preview an HTTPS link sends a direct request from your phone. The destination can see your network address, request path and query parameters. Opening externally passes the link to Android. Remote files use SFTP over the current SSH connection. When you choose to preview a remote image larger than 6 MiB, a compatible Robotou server can receive the file path, viewport size, zoom, pan position and previous file version over that connection and return tiles for the visible area. The app does not save preview files or a separate preview history.
 A CLI image number never triggers a remote read. Choosing a folder lists it over SFTP. Session files may contain private messages. Only after you select and confirm a specific JSONL file does the app read up to the last 12 MiB to extract embedded images in memory. It does not open files or visit links mentioned in the log. Language, theme and keyboard preferences stay on the device.
 
 Optional shared labels and Bluetooth input

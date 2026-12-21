@@ -2279,6 +2279,87 @@ public final class NativeSmoke extends Instrumentation {
         until(()->otpText(page.getString(R.string.otp_empty)));
         runOnMainSync(reopened::finish);
     }
+    private static void pixels(RemoteImage.Frame frame,int left,int top){
+        android.graphics.Bitmap b=frame.bitmap();
+        if(b.getWidth()!=960||b.getHeight()!=540)throw new AssertionError("dimensions");
+        int[] row=new int[960];
+        for(int y=0;y<540;y++){
+            b.getPixels(row,0,960,0,y,960,1);
+            for(int x=0;x<960;x++){
+                int seed=((y+top)*3840+x+left)*0x45d9f3b;
+                if(row[x]!=(0xff000000|((seed^(seed>>>16))*0x45d9f3b)))throw new AssertionError("pixel");
+            }
+        }
+    }
+    private void imageLoop()throws Exception{
+        String name="~/4k sample.png";
+        com.jcraft.jsch.Session session=activity.connection(activity.current.id).onlineSession();
+        String home;
+        try(RemoteFiles files=new RemoteFiles(session)){
+            files.connect();home=files.home();
+            try{files.preview(name);throw new AssertionError("unbounded read");}
+            catch(PreviewContent.TooLarge expected){}
+        }
+        stage("image loop legacy");
+        try(RemoteImage legacy=new RemoteImage(session,home,home+"/4k sample.png")){
+            legacy.read(ImageTiles.View.fit(960,540),null);
+            throw new AssertionError("legacy accepted");
+        }catch(PreviewContent.TooLarge expected){}
+        stage("image loop interrupted stream");
+        try(RemoteImage cut=new RemoteImage(session,home,home+"/4k sample.png")){
+            cut.read(ImageTiles.View.fit(960,540),null);
+            throw new AssertionError("cut accepted");
+        }catch(java.io.IOException|com.jcraft.jsch.JSchException expected){}
+        stage("image loop overview");
+        try(RemoteImage remote=new RemoteImage(session,home,home+"/4k sample.png")){
+            long start=android.os.SystemClock.elapsedRealtime();
+            RemoteImage.Frame fit=remote.read(ImageTiles.View.fit(960,540),null);
+            long elapsed=android.os.SystemClock.elapsedRealtime()-start;
+            if(fit.shape().crop().width()!=3840||fit.shape().crop().height()!=2160)throw new AssertionError();
+            stage("image loop fit "+elapsed+"ms "+fit.bytes()+" bytes");
+            RemoteImage.Frame initial=remote.read(new ImageTiles.View(960,540,1000,480,270),null);
+            pixels(initial,0,0);
+            stage("image loop pan from "+initial.bytes());
+            RemoteImage.Frame pan=remote.read(new ImageTiles.View(960,540,1000,672,270),initial);
+            if(!pan.reused()||pan.bytes()>=initial.bytes()/2)throw new AssertionError("pan");
+            pixels(pan,192,0);
+            RemoteImage.Frame diagonal=remote.read(new ImageTiles.View(960,540,1000,600,400),pan);
+            pixels(diagonal,120,130);
+            String peak=java.nio.file.Files.readAllLines(java.nio.file.Paths.get("/proc/self/status")).stream()
+                    .filter(line->line.startsWith("VmHWM:")).findFirst().orElse("");
+            stage("image loop pan "+pan.bytes()+" diagonal "+diagonal.bytes()+" "+peak);
+            com.jcraft.jsch.ChannelSftp change=(com.jcraft.jsch.ChannelSftp)session.openChannel("sftp");
+            try{
+                change.connect(8000);change.setMtime(home+"/4k sample.png",123456);
+            }finally{change.disconnect();}
+            try{remote.read(initial.view(),diagonal);throw new AssertionError("accepted stale image");}
+            catch(RemoteImage.Changed expected){}
+        }
+        stage("image loop dialog");
+        runOnMainSync(()->activity.showPreview(activity.current,name,true));
+        until(()->views().stream().anyMatch(v->v instanceof PreviewImage&&v.getWidth()>0&&v.performClick()));
+        stage("image loop drag and switch");
+        runOnMainSync(()->{
+            for(View v:views())if(v instanceof PreviewImage){
+                long start=android.os.SystemClock.uptimeMillis();
+                for(int i=0;i<=101;i++){
+                    int action=i==0?MotionEvent.ACTION_DOWN:i==101?MotionEvent.ACTION_UP:MotionEvent.ACTION_MOVE;
+                    MotionEvent e=MotionEvent.obtain(start,start+i,action,v.getWidth()*.8f-i*2,v.getHeight()/2f,0);
+                    v.dispatchTouchEvent(e);e.recycle();
+                }
+            }
+        });
+        Thread.sleep(160);
+        runOnMainSync(()->activity.showPreview(activity.current,"~/other.txt",false));
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&"~/other.txt".contentEquals(t.getText())));
+        Thread.sleep(500);
+        runOnMainSync(()->{
+            if(views().stream().anyMatch(v->v instanceof PreviewImage))throw new AssertionError("stale image");
+        });
+        until(this::cancelDialog);
+        until(activity::hasWindowFocus);
+        stage("image loop done");
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
@@ -2466,6 +2547,7 @@ public final class NativeSmoke extends Instrumentation {
                 stage("wait for shell");
                 until(()->contains("test session") && activity.pane.getWidth()>0);
                 checkOrientation("live session");
+                if("yes".equals(params.getString("imageLoop")))imageLoop();
                 String profile=activity.current.host.optString("id");
                 if(activity.credentials.has(profile)!=automatic)throw new AssertionError("opt in");
                 if(!"robotou".equals(activity.current.mode) || activity.current.remote.isEmpty()

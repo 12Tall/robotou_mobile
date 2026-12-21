@@ -1,6 +1,6 @@
 package io.github.robotou.ssh;
 
-import java.io.IOException;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -28,6 +28,34 @@ public class DeviceLoopTest {
 
     @Test public void deviceKeyLogin() throws Exception { exercise(false,false,true); }
 
+    private static void chunk(DataOutputStream out,String type,byte[] bytes)throws IOException{
+        java.util.zip.CRC32 crc=new java.util.zip.CRC32();
+        crc.update(type.getBytes(java.nio.charset.StandardCharsets.US_ASCII));crc.update(bytes);
+        out.writeInt(bytes.length);out.writeBytes(type);out.write(bytes);out.writeInt((int)crc.getValue());
+    }
+    // A reproducible RGB test pattern without java.desktop in the Android test classpath.
+    private static void largePng(Path path)throws IOException{
+        try(DataOutputStream out=new DataOutputStream(Files.newOutputStream(path))){
+            out.writeLong(0x89504e470d0a1a0aL);
+            chunk(out,"IHDR",java.nio.ByteBuffer.allocate(13).putInt(3840).putInt(2160)
+                    .put((byte)8).put((byte)2).array());
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            try(java.util.zip.DeflaterOutputStream z=new java.util.zip.DeflaterOutputStream(bytes)){
+                byte[] row=new byte[1+3840*3];
+                for(int y=0;y<2160;y++){
+                    for(int x=0;x<3840;x++){
+                        int seed=(y*3840+x)*0x45d9f3b;
+                        int rgb=(seed^(seed>>>16))*0x45d9f3b;
+                        row[3*x+1]=(byte)(rgb>>16);row[3*x+2]=(byte)(rgb>>8);row[3*x+3]=(byte)rgb;
+                    }
+                    z.write(row);
+                    if(bytes.size()>65536){chunk(out,"IDAT",bytes.toByteArray());bytes.reset();}
+                }
+            }
+            chunk(out,"IDAT",bytes.toByteArray());chunk(out,"IEND",new byte[0]);
+        }
+    }
+
     private void exercise(boolean automatic,boolean sustained) throws Exception {
         exercise(automatic,sustained,false);
     }
@@ -43,6 +71,15 @@ public class DeviceLoopTest {
                     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"}}\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             Files.write(dir.resolve("plot.png"),Base64.getDecoder().decode(
                     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
+        }
+        String imageServer=System.getenv("ROBOTOU_TEST_IMAGE_SERVER");
+        boolean images=imageServer!=null&&!automatic&&!keyLogin;
+        if(images){
+            assertTrue(Files.isExecutable(Path.of(imageServer)));
+            Path png=dir.resolve("4k sample.png");
+            largePng(png);
+            assertTrue(Files.size(png)>PreviewContent.LIMIT);
+            System.out.println("Image fixture bytes "+Files.size(png));
         }
         Path task=dir.resolve("task");
         Files.write(task, """
@@ -86,7 +123,7 @@ public class DeviceLoopTest {
         assertTrue(task.toFile().setExecutable(true,true));
         String home=dir.toString();
         SshServer server=SshServer.setUpDefaultServer();
-        if(keyLogin && new java.io.File(RemoteFilesTest.SFTP).canExecute())
+        if((keyLogin||images) && new java.io.File(RemoteFilesTest.SFTP).canExecute())
             RemoteFilesTest.fixture(server,home);
         server.setHost("127.0.0.1");
         server.setPort(0);
@@ -106,9 +143,18 @@ public class DeviceLoopTest {
                 return Files.readAllLines(authorized).contains(entry+" robotou-android");
             }catch(IOException missing){return false;}
         });
-        AtomicInteger shutdowns=new AtomicInteger();
+        AtomicInteger shutdowns=new AtomicInteger(),imageStreams=new AtomicInteger();
         AtomicInteger attaches=new AtomicInteger(),deployments=new AtomicInteger();
         server.setCommandFactory((channel,command)->{
+            if(images&&command.equals(RemoteImage.COMMAND)){
+                // One legacy daemon, one interrupted stream, then the image-capable fixture.
+                int attempt=imageStreams.incrementAndGet();
+                if(attempt==1)return new ProcessShellFactory("env",List.of("/usr/bin/env","-i","HOME="+home,
+                        "ROBOTOU_SERVER_DIR="+home+"/run","PATH=/usr/bin:/bin","/bin/sh","-c",command)).createShell(channel);
+                if(attempt==2)return new ProcessShellFactory("/bin/false","/bin/false").createShell(channel);
+                return new ProcessShellFactory("env",List.of("/usr/bin/env","-i","HOME="+home,
+                        "ROBOTOU_SERVER_DIR="+home+"/images","PATH=/usr/bin:/bin",imageServer,"server","stdio")).createShell(channel);
+            }
             var match=java.util.regex.Pattern.compile("server attach '(robotou-phone-[a-f0-9]{32})'").matcher(command);
             boolean pty=match.find() && (command.equals(RobotouServer.attach(match.group(1),false)) ||
                 command.equals(RobotouServer.attach(match.group(1),true)));
@@ -167,6 +213,7 @@ public class DeviceLoopTest {
             probe=new ProcessBuilder("adb","-s",serial,"shell","am","instrument","-w","-r",
                 "-e","port",Integer.toString(server.getPort()),"-e","testValue",pass,
                 "-e","other",Integer.toString(second.getPort()),
+                "-e","imageLoop",images?"yes":"no",
                 "-e","keyLogin",keyLogin?"yes":"no",
                 "-e","sftp",new java.io.File(RemoteFilesTest.SFTP).canExecute()?"yes":"no",
                 "-e","capture","yes".equals(System.getenv("ROBOTOU_CAPTURE_FIXTURE"))?"yes":"no",
@@ -184,6 +231,7 @@ public class DeviceLoopTest {
                 Thread.sleep(100);
             }
             String result=readText(status);
+            if(images)result.lines().filter(line->line.contains("image loop")||line.contains("failure=")).forEach(System.out::println);
             String stage=result.lines().filter(line->line.startsWith("INSTRUMENTATION_STATUS: stage="))
                 .reduce((a,b)->b).orElse("no stage");
             assertFalse(stage,probe.isAlive());
@@ -217,6 +265,12 @@ public class DeviceLoopTest {
             if(probe!=null && probe.isAlive())probe.destroy();
             if(keyLogin)second.stop(true);
             server.stop(true);
+            if(images){
+                ProcessBuilder stop=new ProcessBuilder(imageServer,"server","stop");
+                stop.environment().put("HOME",home);
+                stop.environment().put("ROBOTOU_SERVER_DIR",home+"/images");
+                stop.start().waitFor(10,TimeUnit.SECONDS);
+            }
             Path robotou=dir.resolve(".robotou/bin/robotou");
             if(Files.isExecutable(robotou)){
                 ProcessBuilder stop=new ProcessBuilder(robotou.toString(),"server","stop");

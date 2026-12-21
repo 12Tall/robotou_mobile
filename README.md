@@ -4,9 +4,9 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.8.12 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.12) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.8.13 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.13) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
-**GitHub 版**　0.8.12 支持长按选字复制、搜索终端输出和平板双终端分屏。SFTP 可编辑远程文本、查看传输进度并重试。蓝牙键鼠新增中键滑动滚屏和自定义快捷键。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.12.apk` 覆盖安装。
+**GitHub 版**　0.8.13 支持双击图片切换到原像素，双指缩放、拖动查看细节。连接支持分块预览的 Robotou 服务端时，还可按需查看超过 6 MiB 的远程大图。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.13.apk` 覆盖安装。
 
 **Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
@@ -86,7 +86,9 @@ OTP 示例账号和蓝牙键鼠。点「设备」可选择要连接的电脑。
 - 远端路径支持 `/tmp/plot.png`、`~/report.md` 等常见图片、文档和源码文件。路径有空格时可用引号包住。通过当前连接的 SFTP 读取，`~/` 对应 SFTP 主目录。也可在文件管理器或平板文件树选文件后点「预览」。
 - 点 Codex、Claude Code 等终端里的 `[Image #1]`。若文字带有受支持的 `file://` 链接，先核对远端路径。只有编号时，选择附近的图片路径、浏览远端目录或输入完整路径。相对路径按当前文件浏览目录或 SFTP 主目录补全，可能和命令的工作目录不同。
 - 在「••• → 链接与文件 → CLI 图片」也可手动选择原图或远端会话文件。确认后仅从所选 `.jsonl` 的末尾 12 MiB 中提取内嵌图片，最多 12 张、合计 6 MiB。不同会话可能重复使用同一编号。只有编号、数据库引用或已删除的路径时，无法还原原图。
-- 图片支持双指缩放和拖动。双击大图可在适应窗口与原像素之间切换。支持局部解码的图片会从已下载的数据中读取可见区域的细节，无需再次下载。图片最多 6 MiB，超大图片或不支持局部解码的格式可能只显示缩略图或无法打开。文本最多 128 KiB，Markdown 与代码显示原文。不解析终端内嵌图片协议。
+- **查看细节**　双击大图可在适应窗口与原像素之间切换，也可双指缩放、单指拖动。6 MiB 以内的图片使用本地解码。支持局部解码的格式会从已下载的数据中读取细节，无需再次下载。文本最多 128 KiB，Markdown 与代码显示原文。不解析终端内嵌图片协议。
+- **远程大图**　Robotou 会话在服务端声明 `scoped-files` 和 `image-preview-v1` 时，支持预览主目录内超过 6 MiB、最大 64 MiB 的 PNG、JPEG 和 GIF 首帧。图片最多 3200 万像素，每边最多 32768 像素。先读取适应窗口的概览，放大后只传输可见区域的 PNG 图块。若支持 `image-pan-v1`，原像素平移时可复用重叠区域。图片发生变化时，请重新打开预览。
+- 此功能要求 SFTP 和 Robotou 报告相同的用户主目录，路径不能经过符号链接。服务端仍可能读取并解码整张图片。内置的 v0.8.1 服务端、未声明能力的旧服务端、普通 SSH、tmux 和网页图片保留 6 MiB 上限。应用不会为了预览自动升级远端服务。
 - 预览网址时手机直接访问目标站点。链接可能包含临时令牌，打开或复制前请核对。
 
 ### 左手模式与保持亮屏
@@ -106,7 +108,7 @@ OTP 示例账号和蓝牙键鼠。点「设备」可选择要连接的电脑。
 
 **USB 键鼠和 USB 手柄**　电脑无需安装助手。手机系统必须事先提供可写的 [USB HID Gadget 接口](docs/usb-hid.md)。多数原厂未 Root 手机没有开放该接口。键鼠与手柄按各自节点的写入权限分别显示。系统配置变化后，重新展开工具箱即可检测。
 
-**Wi-Fi 键鼠**　从 [0.8.12 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.12) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
+**Wi-Fi 键鼠**　从 [0.8.13 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.13) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
 
 1. 从主机页点「蓝牙键鼠」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
 2. **从手机发起连接。** 已配对时，点「设备 → 电脑名称 → 由手机连接」。首次配对时，先让电脑可被发现，再在手机点「设备 → 搜索电脑」，选中电脑，点「配对并连接」，核对两端数字。Android 12 及以上需允许「附近的设备」。Android 9–11 或无法扫描时，从手机系统蓝牙设置配对，返回后选择电脑连接。
@@ -222,11 +224,11 @@ git diff
 GitHub 版的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 安装 0.8.12
+## 安装 0.8.13
 
 Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.8.12](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.12) 的 `robotou-android-0.8.12.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.8.13](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.13) 的 `robotou-android-0.8.13.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
 使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
@@ -249,7 +251,7 @@ Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView�
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.12 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.13 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
@@ -284,7 +286,7 @@ Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView�
 - **传输进度**　上传和下载时显示已传大小和速度。文件大小已知时还会显示进度条、百分比和预计剩余时间。连接仍有效时，传输失败可点「重试」，从头传输同一文件。下载重试会重新写入已选的本地文件。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.12 见[终端与平板](#终端与平板)。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.13 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 
@@ -422,6 +424,10 @@ adb shell am instrument -w io.github.robotou.ssh.nativeui.test/io.github.robotou
 ```sh
 ROBOTOU_TEST_AVD=emulator-5582 ./gradlew :native:testDebugUnitTest --tests '*DeviceLoopTest*' --rerun-tasks
 ```
+
+另设 `ROBOTOU_TEST_IMAGE_SERVER` 为支持分块预览的 Linux 服务端可执行文件绝对路径，可在 `DeviceLoopTest.manualResume` 中启用大图测试。需要本机的 `/usr/lib/openssh/sftp-server`。测试生成 3840 × 2160 的 PNG，逐像素核对三个原像素视口，并在 JUnit XML 中记录图块字节数、概览耗时和应用进程峰值驻留内存。
+
+0.8.13 的一次 Android 15 模拟器回环测试使用[服务端提交 06876f2](https://github.com/12Tall/robotou/commit/06876f29b2da672b72f421d7d34f69d77ac70036)。24,897,566 字节的图片从建立预览通道到解码 960 × 540 概览用时 1.22 秒。原像素视口向右移动 192 像素后，图块数据从 1,556,678 降至 311,744 字节。进程峰值驻留内存约 261 MiB，包含测试代码和其他界面。数据未计入 SSH 开销，真机和公网表现可能不同。
 
 下列命令构建旧版 WebView 客户端并测试共用 SSH 连接层。需另装 Node.js 和 npm。
 

@@ -875,6 +875,7 @@ public final class NativeActivity extends SshActivity {
     }
     void focusSplit(Tab tab,TerminalPane view){
         if(split==null||!split.contains(tab)||tab==current||!"online".equals(tab.state))return;
+        closePreview();
         pane.releaseInput();
         current=tab;pane=view;tab.unread=false;
         keyboard.removeAllViews();

@@ -20,6 +20,7 @@
     <string name="preview_list">링크 및 파일</string>
     <string name="preview_external">외부에서 열기</string>
     <string name="preview_empty">최근 출력에 링크 또는 지원되는 경로가 없습니다</string>
+    <string name="image_changed">원격 이미지가 변경되었습니다. 미리보기를 다시 여세요.</string>
     <string name="preview_failed">미리보기를 열 수 없습니다. 주소, 형식 또는 연결을 확인하세요.</string>
     <string name="preview_large">미리보기 한도를 초과했습니다. 이미지 6 MiB, 텍스트 128 KiB까지 지원합니다.</string>
     <string name="global_settings">전체 설정</string>

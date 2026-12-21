@@ -20,6 +20,7 @@
     <string name="preview_list">Ссылки и файлы</string>
     <string name="preview_external">Открыть во внешнем приложении</string>
     <string name="preview_empty">В недавнем выводе нет ссылок и поддерживаемых путей</string>
+    <string name="image_changed">Изображение изменилось. Откройте предпросмотр ещё раз.</string>
     <string name="preview_failed">Просмотр недоступен. Проверьте адрес, формат или подключение.</string>
     <string name="preview_large">Превышен лимит. Изображения до 6 МиБ, текст до 128 КиБ.</string>
     <string name="global_settings">Общие настройки</string>

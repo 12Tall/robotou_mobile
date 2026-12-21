@@ -20,6 +20,7 @@
     <string name="preview_list">Links e arquivos</string>
     <string name="preview_external">Abrir externamente</string>
     <string name="preview_empty">Nenhum link ou caminho compatível na saída recente</string>
+    <string name="image_changed">A imagem remota mudou. Abra a prévia novamente.</string>
     <string name="preview_failed">Prévia indisponível. Verifique o endereço, o formato ou a conexão.</string>
     <string name="preview_large">Limite excedido. Imagens até 6 MiB e texto até 128 KiB.</string>
     <string name="global_settings">Configurações gerais</string>

@@ -20,6 +20,7 @@
     <string name="preview_list">Liens et fichiers</string>
     <string name="preview_external">Ouvrir à l’extérieur</string>
     <string name="preview_empty">Aucun lien ou chemin compatible dans la sortie récente</string>
+    <string name="image_changed">L’image distante a changé. Rouvrez l’aperçu.</string>
     <string name="preview_failed">Aperçu indisponible. Vérifiez l’adresse, le format ou la connexion.</string>
     <string name="preview_large">Limite dépassée. Images jusqu’à 6 Mio et texte jusqu’à 128 Kio.</string>
     <string name="global_settings">Paramètres généraux</string>

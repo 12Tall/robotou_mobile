@@ -20,6 +20,7 @@
     <string name="preview_list">Links und Dateien</string>
     <string name="preview_external">Extern öffnen</string>
     <string name="preview_empty">Keine Links oder unterstützten Pfade in der letzten Ausgabe</string>
+    <string name="image_changed">Das Bild wurde geändert. Öffnen Sie die Vorschau erneut.</string>
     <string name="preview_failed">Vorschau nicht verfügbar. Adresse, Format oder Verbindung prüfen.</string>
     <string name="preview_large">Vorschau zu groß. Bilder bis 6 MiB und Text bis 128 KiB.</string>
     <string name="global_settings">Globale Einstellungen</string>

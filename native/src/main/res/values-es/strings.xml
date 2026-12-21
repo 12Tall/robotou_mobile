@@ -20,6 +20,7 @@
     <string name="preview_list">Enlaces y archivos</string>
     <string name="preview_external">Abrir fuera de la aplicación</string>
     <string name="preview_empty">No hay enlaces ni rutas compatibles en la salida reciente</string>
+    <string name="image_changed">La imagen remota ha cambiado. Vuelve a abrir la vista previa.</string>
     <string name="preview_failed">Vista previa no disponible. Comprueba la dirección, el formato o la conexión.</string>
     <string name="preview_large">Límite de vista previa superado. Imágenes hasta 6 MiB y texto hasta 128 KiB.</string>
     <string name="global_settings">Ajustes generales</string>
