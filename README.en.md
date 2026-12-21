@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.13](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.13) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.14](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.14) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · In 0.8.13, double-tap an image for original pixels, pinch to zoom and drag to pan. With a compatible Robotou server, preview remote images larger than 6 MiB on demand. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.13.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · In 0.8.14, panning a zoomed remote image can reuse pixels already on screen to reduce transfers. This requires a server with `image-pan-scaled-v1`. Double-tap for original pixels, pinch to zoom and drag to pan. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.14.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -87,7 +87,7 @@ Tap a visible URL or remote path, check the full address and choose **Preview** 
 - Tap `[Image #1]` in Codex, Claude Code or another CLI. Review the remote path if the label includes a supported `file://` link. For a bare number, choose a nearby image, browse remote folders or enter a path. Relative paths use the current file browser directory or SFTP home, which can differ from the shell directory.
 - **••• → Links and files → CLI images** also lets you select an original image or a remote session file. After confirmation the app looks for embedded images in the last 12 MiB of the selected `.jsonl` file, up to 12 images and 6 MiB total. Numbers can repeat across sessions. A number, database reference or deleted path alone cannot restore the image.
 - **Inspect details** · Pinch to zoom, drag to pan or double-tap to switch between fit and original pixels. For images up to 6 MiB, supported formats decode the visible region from the existing download. Text is limited to 128 KiB. Markdown and code appear as plain text. Inline graphics protocols are unsupported.
-- **Large remote images** · In Robotou sessions, servers advertising `scoped-files` and `image-preview-v1` can preview PNG, JPEG and the first frame of GIF files over 6 MiB and up to 64 MiB under your home directory. The source limit is 32 million pixels and 32768 pixels per side. The client fetches an overview first, then PNG tiles for the visible area. With `image-pan-v1`, panning at original size reuses overlapping pixels. Reopen the preview if the file changes.
+- **Large remote images** · In Robotou sessions, servers advertising `scoped-files` and `image-preview-v1` can preview PNG, JPEG and the first frame of GIF files over 6 MiB and up to 64 MiB under your home directory. The source limit is 32 million pixels and 32768 pixels per side. The client fetches an overview first, then PNG tiles for the visible area. With `image-pan-v1`, panning at original size reuses overlapping pixels. With `image-pan-scaled-v1`, this also works at a fixed manual zoom level. Reopen the preview if the file changes.
 - SFTP and Robotou must report the same home directory. Paths with symbolic links are unsupported. The server may still read and decode the entire source. The bundled v0.8.1 server, older servers without these capabilities, plain SSH, tmux and web previews retain the 6 MiB limit. Previewing a file never automatically upgrades the server.
 - Your phone contacts the destination directly when you request a web preview. Check links for temporary tokens before opening or copying them.
 
@@ -108,7 +108,7 @@ Switch Bluetooth input between paired computers. Only one receives input at a ti
 
 **USB input and USB gamepad**　The computer needs no helper. The phone must already expose writable [USB HID Gadget interfaces](docs/usb-hid.md#english). Most stock phones do not. Each USB tool appears only when its own nodes are writable. Reopen Tools to check again.
 
-**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.13](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.13). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
+**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.14](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.14). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
 
 1. Open **BT input** from the hosts screen. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. **Connect from the phone.** For paired computers, choose **Devices → computer name → Connect from phone**. For a new computer, make it discoverable, open **Devices → Find a computer** on the phone, select the computer, tap **Pair and connect** and check that both numbers match. Allow Nearby devices on Android 12 or later. On Android 9–11 or if scanning is unavailable, pair in the phone’s Bluetooth settings, then return to select and connect.
@@ -222,9 +222,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.8.13
+## Installing 0.8.14
 
-Download `robotou-android-0.8.13.apk` from [android-v0.8.13](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.13) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+Download `robotou-android-0.8.14.apk` from [android-v0.8.14](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.14) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -245,7 +245,7 @@ The legacy WebView interface supports Chinese and English.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.8.13 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.8.14 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -276,7 +276,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Transfer progress** · Uploads and downloads show bytes transferred and speed. When size is known, a progress bar shows the percentage and estimated time remaining. If a transfer fails while still connected, **Retry** restarts the file from the beginning. A download retry rewrites the chosen local file.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.13.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.14.
 
 ### Updates
 
@@ -398,6 +398,10 @@ ROBOTOU_TEST_AVD=emulator-5582 ./gradlew :native:testDebugUnitTest --tests '*Dev
 Set `ROBOTOU_TEST_IMAGE_SERVER` to the absolute path of an image-capable Linux server binary to activate the optional `DeviceLoopTest.manualResume` image checks. They require `/usr/lib/openssh/sftp-server`. The test generates a 3840 × 2160 PNG, checks three original-size viewports pixel by pixel and logs tile bytes, overview time and peak process RSS in the JUnit XML.
 
 One Android 15 emulator loopback run for 0.8.13 used [server commit 06876f2](https://github.com/12Tall/robotou/commit/06876f29b2da672b72f421d7d34f69d77ac70036) and a 24,897,566-byte PNG. Opening the preview channel and decoding the 960 × 540 overview took 1.22 seconds. Panning right by 192 original pixels reduced tile data from 1,556,678 to 311,744 bytes. Peak process RSS was about 261 MiB including instrumentation and other screens. Byte counts exclude SSH overhead. Physical devices and remote networks may differ.
+
+**Physical device check** · On a Linux x86_64 host prepared for the native build, connect an Android 10 or newer test device with USB debugging authorized. Run `tools/check-image-device.sh SERIAL /path/to/robotou` with the device serial. The script installs Robotou Image Test and its instrumentation separately, then connects to the local SSH fixture over a temporary ADB reverse port. Test host records remain in the isolated app. After a successful run, the script writes a report in Chinese to `native/build/reports/image-check/` with results for 2,048 sampled pixels after dragging, timing and transfer sizes.
+
+[Upstream #324](https://github.com/12Tall/robotou/pull/324) at a96e6c5 also supports `image-pan-scaled-v1`. The client can reuse overlapping pixels at the same zoom. At 50% and 33.3%, the test compares each pixel of the incremental and complete viewports and reports tile bytes for both. Earlier servers continue to send the full scaled viewport.
 
 For the legacy WebView app and shared SSH layer, install Node.js and npm as well.
 

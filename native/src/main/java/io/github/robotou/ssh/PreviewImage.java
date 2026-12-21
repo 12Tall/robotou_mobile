@@ -31,7 +31,7 @@ final class PreviewImage extends View {
     private RemoteImage.Frame base;
     private final ImageViewport viewport;
     private final Rect original;
-    private Rect detailBounds;
+    private RectF detailBounds;
     private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
     private final ScaleGestureDetector pinch;
     private final GestureDetector drag;
@@ -99,10 +99,9 @@ final class PreviewImage extends View {
                         if(!area.equals(viewport.region())||viewport.scale<=viewport.fit){
                             result.bitmap().recycle();changed();return;
                         }
-                        ImageTiles.Box crop=result.shape().crop();
                         base=result;
                         detailArea=area;
-                        detailBounds=new Rect(crop.x(),crop.y(),crop.right(),crop.bottom());
+                        detailBounds=result.bounds();
                         detail=result.bitmap();
                         invalidate();
                     });
@@ -130,7 +129,7 @@ final class PreviewImage extends View {
                 if(result==null){unsupported=true;return;}
                 if(!area.equals(viewport.region())){result.recycle();changed();return;}
                 detailArea=area;
-                detailBounds=rect(area);
+                detailBounds=new RectF(rect(area));
                 detail=result;
                 invalidate();
             });
@@ -153,6 +152,7 @@ final class PreviewImage extends View {
     @Override protected void onDraw(Canvas canvas){
         canvas.translate(viewport.left,viewport.top);
         canvas.scale(viewport.scale,viewport.scale);
+        canvas.clipRect(original);
         paint.setFilterBitmap(viewport.scale<1);
         // Transparent pixels in a detail tile must not reveal the blurred overview.
         int saved=canvas.save();

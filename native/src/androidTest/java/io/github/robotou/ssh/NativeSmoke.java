@@ -2279,6 +2279,10 @@ public final class NativeSmoke extends Instrumentation {
         until(()->otpText(page.getString(R.string.otp_empty)));
         runOnMainSync(reopened::finish);
     }
+    private static int fixturePixel(int x,int y){
+        int seed=(y*3840+x)*0x45d9f3b;
+        return 0xff000000|((seed^(seed>>>16))*0x45d9f3b);
+    }
     private static void pixels(RemoteImage.Frame frame,int left,int top){
         android.graphics.Bitmap b=frame.bitmap();
         if(b.getWidth()!=960||b.getHeight()!=540)throw new AssertionError("dimensions");
@@ -2286,9 +2290,58 @@ public final class NativeSmoke extends Instrumentation {
         for(int y=0;y<540;y++){
             b.getPixels(row,0,960,0,y,960,1);
             for(int x=0;x<960;x++){
-                int seed=((y+top)*3840+x+left)*0x45d9f3b;
-                if(row[x]!=(0xff000000|((seed^(seed>>>16))*0x45d9f3b)))throw new AssertionError("pixel");
+                if(row[x]!=fixturePixel(x+left,y+top))throw new AssertionError("pixel");
             }
+        }
+    }
+    private void scaledPan(RemoteImage remote,int zoom)throws Exception{
+        ImageTiles.View first=new ImageTiles.View(960,540,zoom,1100,740);
+        ImageTiles.View shifted=new ImageTiles.View(960,540,zoom,1484,740);
+        RemoteImage.Frame base=remote.read(first,null);
+        RemoteImage.Frame pan=remote.read(shifted,base);
+        RemoteImage.Frame full=remote.read(shifted,null);
+        if(!pan.bitmap().sameAs(full.bitmap()))throw new AssertionError("scaled pixels");
+        if(pan.reused()&&pan.bytes()>=full.bytes())throw new AssertionError("scaled bytes");
+        stage("image loop scale "+zoom+" reused "+pan.reused()+" bytes "+pan.bytes()+"/"+full.bytes());
+        // Pan back from an odd-sized edge, checking both pixels and drawing origin.
+        ImageTiles.View edge=new ImageTiles.View(381,215,zoom,3840,2160);
+        RemoteImage.Frame corner=remote.read(edge,null);
+        ImageTiles.View inset=new ImageTiles.View(385,217,zoom,3840-193000/zoom-19,2160-109000/zoom-17);
+        RemoteImage.Frame delta=remote.read(inset,corner);
+        RemoteImage.Frame check=remote.read(inset,null);
+        if(!delta.bitmap().sameAs(check.bitmap())||!delta.bounds().equals(check.bounds()))
+            throw new AssertionError("scaled edge");
+        if(delta.reused()&&(delta.grid()==null||Math.abs(delta.bounds().left*zoom/1000-delta.grid().x())>.001f))
+            throw new AssertionError("sampling grid");
+    }
+    // Check the composited View instead of only the network decoder. A newly
+    // uncovered strip must eventually contain original rather than sampled pixels.
+    private static boolean drawnPatch(PreviewImage image,int offset){
+        int w=image.getWidth(),h=image.getHeight();
+        int x=offset==0?w/2-16:w-40,y=h/2-16;
+        android.graphics.Bitmap sample=android.graphics.Bitmap.createBitmap(32,32,android.graphics.Bitmap.Config.ARGB_8888);
+        try{
+            android.graphics.Canvas canvas=new android.graphics.Canvas(sample);
+            canvas.translate(-x,-y);
+            image.draw(canvas);
+            // The center can lie between two pixel centers for an odd dialog size.
+            int left=(3840-w)/2+x+offset,top=(2160-h)/2+y;
+            for(int sx=left-1;sx<=left+1;sx++)for(int sy=top-1;sy<=top+1;sy++){
+                if(sample.getPixel(0,0)!=fixturePixel(sx,sy))continue;
+                for(int j=0;j<32;j++)for(int i=0;i<32;i++)
+                    if(sample.getPixel(i,j)!=fixturePixel(sx+i,sy+j))return false;
+                return true;
+            }
+            return false;
+        }finally{sample.recycle();}
+    }
+    private static void dragImage(PreviewImage image,int dx){
+        long start=android.os.SystemClock.uptimeMillis();
+        for(int i=0;i<=101;i++){
+            int action=i==0?MotionEvent.ACTION_DOWN:i==101?MotionEvent.ACTION_UP:MotionEvent.ACTION_MOVE;
+            float x=image.getWidth()/2f+dx*(.5f-Math.min(i,100)/100f);
+            MotionEvent e=MotionEvent.obtain(start,start+i,action,x,image.getHeight()/2f,0);
+            image.dispatchTouchEvent(e);e.recycle();
         }
     }
     private void imageLoop()throws Exception{
@@ -2328,6 +2381,8 @@ public final class NativeSmoke extends Instrumentation {
             String peak=java.nio.file.Files.readAllLines(java.nio.file.Paths.get("/proc/self/status")).stream()
                     .filter(line->line.startsWith("VmHWM:")).findFirst().orElse("");
             stage("image loop pan "+pan.bytes()+" diagonal "+diagonal.bytes()+" "+peak);
+            scaledPan(remote,500);
+            scaledPan(remote,333);
             com.jcraft.jsch.ChannelSftp change=(com.jcraft.jsch.ChannelSftp)session.openChannel("sftp");
             try{
                 change.connect(8000);change.setMtime(home+"/4k sample.png",123456);
@@ -2337,18 +2392,30 @@ public final class NativeSmoke extends Instrumentation {
         }
         stage("image loop dialog");
         runOnMainSync(()->activity.showPreview(activity.current,name,true));
-        until(()->views().stream().anyMatch(v->v instanceof PreviewImage&&v.getWidth()>0&&v.performClick()));
-        stage("image loop drag and switch");
-        runOnMainSync(()->{
-            for(View v:views())if(v instanceof PreviewImage){
-                long start=android.os.SystemClock.uptimeMillis();
-                for(int i=0;i<=101;i++){
-                    int action=i==0?MotionEvent.ACTION_DOWN:i==101?MotionEvent.ACTION_UP:MotionEvent.ACTION_MOVE;
-                    MotionEvent e=MotionEvent.obtain(start,start+i,action,v.getWidth()*.8f-i*2,v.getHeight()/2f,0);
-                    v.dispatchTouchEvent(e);e.recycle();
+        PreviewImage[] dialog=new PreviewImage[1];
+        until(()->{
+            for(View v:views())if(v instanceof PreviewImage image&&image.getWidth()>=128&&image.getHeight()>=64){
+                // Keep the test at 1:1 even on very high resolution tablets where
+                // the preview deliberately limits a single bitmap to 4M pixels.
+                if(image.getWidth()>1920||image.getHeight()>1600){
+                    ViewGroup.LayoutParams lp=image.getLayoutParams();
+                    lp.width=Math.min(1920,image.getWidth());lp.height=Math.min(1600,image.getHeight());
+                    image.setLayoutParams(lp);return false;
                 }
+                dialog[0]=image;
+                return image.performClick();
             }
+            return false;
         });
+        PreviewImage image=dialog[0];
+        stage("image loop rendered center");
+        until(()->drawnPatch(image,0));
+        int dx=Math.min(image.getWidth()/2,240);
+        stage("image loop rendered strip");
+        runOnMainSync(()->dragImage(image,dx));
+        until(()->drawnPatch(image,dx));
+        stage("image loop rendered pixels 2048/2048 drag "+dx);
+        runOnMainSync(()->dragImage(image,-dx));
         Thread.sleep(160);
         runOnMainSync(()->activity.showPreview(activity.current,"~/other.txt",false));
         until(()->views().stream().anyMatch(v->v instanceof TextView t&&"~/other.txt".contentEquals(t.getText())));
@@ -2358,7 +2425,9 @@ public final class NativeSmoke extends Instrumentation {
         });
         until(this::cancelDialog);
         until(activity::hasWindowFocus);
-        stage("image loop done");
+        String peak=java.nio.file.Files.readAllLines(java.nio.file.Paths.get("/proc/self/status")).stream()
+                .filter(line->line.startsWith("VmHWM:")).findFirst().orElse("");
+        stage("image loop done "+peak);
     }
     @Override public void onStart(){
         Bundle result=new Bundle();
@@ -2498,7 +2567,8 @@ public final class NativeSmoke extends Instrumentation {
                 List<EditText> fields=new ArrayList<>();
                 for(View v:views())if(v instanceof EditText field && field.getRootView()!=activity.getWindow().getDecorView())fields.add(field);
                 if(fields.size()!=4)return false;
-                fields.get(0).setText("10.0.2.2");fields.get(1).setText("android");fields.get(2).setText("65536");
+                String host=BuildConfig.APPLICATION_ID.endsWith(".imagecheck.preview")?"127.0.0.1":"10.0.2.2";
+                fields.get(0).setText(host);fields.get(1).setText("android");fields.get(2).setText("65536");
                 accept();
                 if(fields.get(2).getError()==null)return false;
                 if(!fixture){for(View v:views())if(v.getId()==android.R.id.button2)return v.performClick();return false;}

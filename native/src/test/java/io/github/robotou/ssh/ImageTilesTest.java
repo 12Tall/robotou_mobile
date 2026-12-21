@@ -20,11 +20,41 @@ public class ImageTilesTest {
         vp.resize(961,541);vp.toggle(120,30);vp.move(-9000,-9000);
         assertEquals(new Box(2879,1619,961,541),View.detail(vp.region()).shape(3840,2160).crop());
     }
+    @Test public void reuseRequiresMatchingManualScaleAndCapability(){
+        View fit=View.fit(960,540);
+        View nativeSize=new View(960,540,1000,640,320);
+        View half=new View(960,540,500,640,320);
+        assertFalse(fit.canReuse(fit,true,true));
+        assertFalse(half.canReuse(nativeSize,true,true));
+        assertFalse(half.canReuse(half,true,false));
+        assertFalse(nativeSize.canReuse(nativeSize,false,true));
+        assertTrue(nativeSize.canReuse(nativeSize,true,false));
+        assertTrue(half.canReuse(new View(480,270,500,900,500),false,true));
+    }
+    @Test public void scaledPanUsesOutputCoordinatesAndClampsToLastPixel()throws Exception{
+        View start=new View(960,540,500,960,540);
+        View next=new View(960,540,500,1344,540);
+        Box a=start.shape(3840,2160).grid(3840,2160,500);
+        Box b=next.shape(3840,2160).grid(3840,2160,500);
+        assertEquals(new Box(192,0,768,540),a.intersect(b));
+        int[] count={0};
+        missing(b,a.intersect(b),(x,y,w,h)->{
+            assertEquals(768,x);assertEquals(192,w);count[0]+=w*h;
+        });
+        assertEquals(192*540,count[0]);
+        for(int z:new int[]{333,500,666,999,1000}){
+            View edge=new View(103,71,z,371,251);
+            Shape shape=edge.shape(371,251);
+            Box grid=shape.grid(371,251,z);
+            assertEquals((371*z+500)/1000,grid.right());
+            assertEquals((251*z+500)/1000,grid.bottom());
+        }
+    }
     @Test public void panCoversEachNewPixelOnce()throws Exception{
         Box v=new Box(300,225,960,540);
         for(Box old:new Box[]{new Box(20,340,960,540),new Box(940,35,960,540),v,new Box(1650,250,960,540)}){
             boolean[] seen=new boolean[v.width()*v.height()];
-            missing(new Shape(v,v.width(),v.height()),v.intersect(old),(x,y,w,h)->{
+            missing(v,v.intersect(old),(x,y,w,h)->{
                 assertTrue(w<=512&&h<=512);
                 for(int j=y;j<y+h;j++)for(int i=x;i<x+w;i++){
                     int k=j*v.width()+i;assertFalse(seen[k]);seen[k]=true;

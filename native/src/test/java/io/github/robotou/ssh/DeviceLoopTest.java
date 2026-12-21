@@ -60,9 +60,43 @@ public class DeviceLoopTest {
         exercise(automatic,sustained,false);
     }
 
+    private static String adbCommand(String serial,String... args)throws Exception{
+        List<String> command=new ArrayList<>(List.of("adb","-s",serial));
+        command.addAll(Arrays.asList(args));
+        Process adb=new ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.INHERIT).start();
+        try{
+            assertTrue("adb "+args[0]+" timeout",adb.waitFor(15,TimeUnit.SECONDS));
+            String reply=new String(adb.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8).trim();
+            assertEquals(reply,0,adb.exitValue());
+            return reply;
+        }finally{if(adb.isAlive())adb.destroy();}
+    }
+
+    private record ImagePort(String serial,String port) implements AutoCloseable {
+        static ImagePort open(String serial,int port)throws Exception{
+            adbCommand(serial,"wait-for-device");
+            // Ask for the fixture's exact ephemeral port on both ends and never
+            // replace an existing mapping. Avoid device-dependent tcp:0 handling.
+            adbCommand(serial,"reverse","--no-rebind","tcp:"+port,"tcp:"+port);
+            return new ImagePort(serial,Integer.toString(port));
+        }
+        @Override public void close()throws Exception{
+            adbCommand(serial,"wait-for-device");
+            adbCommand(serial,"reverse","--remove","tcp:"+port);
+        }
+    }
+
     private void exercise(boolean automatic,boolean sustained,boolean keyLogin) throws Exception {
-        String serial=System.getenv("ROBOTOU_TEST_AVD");
-        Assume.assumeTrue(serial!=null && serial.matches("emulator-[0-9]+"));
+        // Only the isolated image test build accepts a physical device. The usual
+        // suite never delegates tests to whichever phone happens to be connected.
+        boolean usb=BuildConfig.APPLICATION_ID.endsWith(".imagecheck.preview");
+        String serial=System.getenv(usb?"ROBOTOU_TEST_IMAGE_DEVICE":"ROBOTOU_TEST_AVD");
+        if(usb){
+            Assume.assumeFalse(automatic||keyLogin);
+            assertTrue("Specify ROBOTOU_TEST_IMAGE_DEVICE",serial!=null&&!serial.isBlank());
+            assertNotNull("Specify ROBOTOU_TEST_IMAGE_SERVER",System.getenv("ROBOTOU_TEST_IMAGE_SERVER"));
+            assertTrue("OpenSSH SFTP server required",Files.isExecutable(Path.of(RemoteFilesTest.SFTP)));
+        }else Assume.assumeTrue(serial!=null && serial.matches("emulator-[0-9]+"));
         Path dir=tmp.getRoot().toPath();
         if(keyLogin){
             Files.write(Files.createDirectory(dir.resolve("docs")).resolve("guide.txt"),"leaf preview".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -208,10 +242,10 @@ public class DeviceLoopTest {
         }
         Process probe=null;
         server.start();
-        try {
+        try(ImagePort forwarded=usb?ImagePort.open(serial,server.getPort()):null){
             Path status=dir.resolve("status");
             probe=new ProcessBuilder("adb","-s",serial,"shell","am","instrument","-w","-r",
-                "-e","port",Integer.toString(server.getPort()),"-e","testValue",pass,
+                "-e","port",usb?forwarded.port():Integer.toString(server.getPort()),"-e","testValue",pass,
                 "-e","other",Integer.toString(second.getPort()),
                 "-e","imageLoop",images?"yes":"no",
                 "-e","keyLogin",keyLogin?"yes":"no",

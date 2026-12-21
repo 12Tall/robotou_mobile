@@ -14,8 +14,22 @@ final class ImageTiles {
             return l<r&&t<b?new Box(l,t,r-l,b-t):null;
         }
     }
-    record Shape(Box crop,int width,int height){}
+    record Shape(Box crop,int width,int height){
+        // The server anchors sampling to the full image. A crop at the last edge
+        // ends on the last scaled pixel even when its source length rounded up.
+        Box grid(int sourceWidth,int sourceHeight,int zoom){
+            return new Box(origin(crop.x,crop.right(),sourceWidth,width,zoom),
+                    origin(crop.y,crop.bottom(),sourceHeight,height,zoom),width,height);
+        }
+        private static int origin(int start,int end,int total,int pixels,int zoom){
+            int last=Math.max(0,(total*zoom+500)/1000-pixels);
+            return end==total?last:Math.min(last,(start*zoom+500)/1000);
+        }
+    }
     record View(int width,int height,int zoom,int cx,int cy){
+        boolean canReuse(View previous,boolean original,boolean scaled){
+            return previous!=null&&zoom==previous.zoom&&zoom!=0&&(zoom==1000?original:scaled);
+        }
         static View fit(int width,int height){
             double factor=Math.max(1,Math.max(Math.max(width,height)/4096.,
                     Math.sqrt((double)width*height/2_000_000)));
@@ -44,10 +58,10 @@ final class ImageTiles {
             sink.tile(x,y,Math.min(r-x,TILE),Math.min(b-y,TILE));
     }
     // Top, bottom, left and right, in the same row-major order as the server.
-    static void missing(Shape shape,Box shared,Sink sink)throws IOException{
-        int w=shape.width,h=shape.height;
+    static void missing(Box grid,Box shared,Sink sink)throws IOException{
+        int w=grid.width,h=grid.height;
         if(shared==null){strip(0,0,w,h,sink);return;}
-        int x=shared.x-shape.crop.x,y=shared.y-shape.crop.y;
+        int x=shared.x-grid.x,y=shared.y-grid.y;
         int r=x+shared.width,b=y+shared.height;
         if(x<0||y<0||r>w||b>h||r<=x||b<=y)throw new IOException("Invalid shared region");
         strip(0,0,w,y,sink);strip(0,b,w,h,sink);

@@ -18,14 +18,25 @@ final class RemoteImage implements AutoCloseable {
     private final String root,path;
     private ImageWire wire;
     private final byte[] buffer=new byte[ImageWire.MAX_TILE];
-    private boolean pan;
+    private boolean pan,scaledPan;
     private int id,width,height;
     private Version version;
     private volatile boolean closed;
     private static final ScheduledThreadPoolExecutor timers=new ScheduledThreadPoolExecutor(1);
     static {timers.setRemoveOnCancelPolicy(true);}
     static final class Changed extends IOException {}
-    record Frame(View view,Shape shape,Bitmap bitmap,int bytes,boolean reused){}
+    record Frame(View view,Shape shape,Box grid,Bitmap bitmap,int bytes,boolean reused){
+        RectF bounds(){
+            // Only scaled-pan servers anchor their sampling grid to the entire image.
+            // Mapping that bitmap to the rounded crop would make pixels jump while panning.
+            if(grid!=null){
+                float inverse=1000f/view.zoom();
+                return new RectF(grid.x()*inverse,grid.y()*inverse,grid.right()*inverse,grid.bottom()*inverse);
+            }
+            Box crop=shape.crop();
+            return new RectF(crop.x(),crop.y(),crop.right(),crop.bottom());
+        }
+    }
     private record Version(long size,long time,String hash){
         // A protocol u64 hash must never pass through JSONObject's double conversion.
         String json(){
@@ -60,6 +71,7 @@ final class RemoteImage implements AutoCloseable {
         // Do not confuse an SFTP virtual path with an unrelated host path.
         require(root.equals(welcome.getJSONObject("info").getString("home")));
         pan=has(can,"image-pan-v1");
+        scaledPan=has(can,"image-pan-scaled-v1");
     }
     private static Version version(JsonReader reader)throws IOException{
         long size=-1,time=-1;
@@ -131,27 +143,27 @@ final class RemoteImage implements AutoCloseable {
         ScheduledFuture<?> timeout=timers.schedule(this::close,20,TimeUnit.SECONDS);
         try{
             if(wire==null)connect();
-            Frame old=pan&&view.zoom()==1000&&previous!=null&&previous.view.zoom()==1000?previous:null;
+            Frame old=previous!=null&&view.canReuse(previous.view,pan,scaledPan)?previous:null;
             Opened response=opened(wire.exchange(3,request(view,old)));
             Shape shape=view.shape(width,height);
+            Box grid=shape.grid(width,height,view.zoom());
             Box shared=null;
-            if(response.reused){
-                require(old!=null);
-                shared=shape.crop().intersect(old.shape.crop());
-                require(shared!=null);
-            }
             Bitmap result=Bitmap.createBitmap(shape.width(),shape.height(),Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(result);
-            if(shared!=null){
-                Box from=old.shape.crop(),to=shape.crop();
-                canvas.drawBitmap(old.bitmap,from.x()-to.x(),from.y()-to.y(),null);
+            if(response.reused){
+                require(old!=null);
+                Box from=old.grid!=null?old.grid:old.shape.crop();
+                shared=grid.intersect(from);
+                require(shared!=null);
+                canvas.drawBitmap(old.bitmap,from.x()-grid.x(),from.y()-grid.y(),null);
             }
             ImageWire.Download stream=wire.new Download(response.channel);
             DataInputStream data=new DataInputStream(stream);
-            missing(shape,shared,(x,y,w,h)->tile(canvas,data,buffer,x,y,w,h));
+            missing(grid,shared,(x,y,w,h)->tile(canvas,data,buffer,x,y,w,h));
             JSONObject close=new JSONObject(stream.finish());
             require(close.isNull("error")&&close.optInt("code",0)==0&&!closed);
-            return new Frame(view,shape,result,stream.bytes,response.reused);
+            Box anchored=scaledPan&&view.zoom()!=0&&view.zoom()!=1000?grid:null;
+            return new Frame(view,shape,anchored,result,stream.bytes,response.reused);
         }catch(Exception failure){
             close();throw failure;
         }finally{
