@@ -26,7 +26,8 @@ final class HidSession<T> {
     boolean disconnecting(){return disconnecting;}
     // Stop forwarding immediately, but wait for the old host's disconnect callback.
     void disconnectTo(T replacement){
-        if(!connected||peer.equals(replacement))throw new IllegalStateException("Invalid HID switch");
+        // Keeping the same peer requests one phone-initiated reconnect after it leaves.
+        if(!connected)throw new IllegalStateException("No connected HID host");
         connected=false;disconnecting=true;next=replacement;
     }
     T leave(T device){

@@ -24,7 +24,7 @@ final class InputDeck extends HandedRow {
     private final HidKeyboard keys=new HidKeyboard();
     private final HoldPointer pointer=new HoldPointer();
     private int buttons;
-    private boolean online,caps;
+    private boolean online,caps,touchpad;
     private int[][] layout;
     private static final int[] MOUSE_MASKS={1,4,2};
     // The base layer sets the physical key widths. Zero reserves space beside the up arrow.
@@ -257,6 +257,12 @@ final class InputDeck extends HandedRow {
         return mirrorRail;
     }
     boolean pointer(MotionEvent event){return pad.onTouchEvent(event);}
+    boolean touchpad(){return touchpad;}
+    void touchpad(boolean enabled){
+        if(touchpad==enabled)return;
+        reset();
+        touchpad=enabled;
+    }
     int holdSpeed(){return pointer.speed();}
     void holdSpeed(int speed){pointer.speed(speed);}
     void keyboardOnly(boolean value){
@@ -299,26 +305,20 @@ final class InputDeck extends HandedRow {
         private final int slop=ViewConfiguration.get(a).getScaledTouchSlop();
         private float x,y,x0,y0,rx,ry,lastX,lastY;
         private final ScrollWheel wheel=new ScrollWheel();
-        private boolean two,moved,drag,finished,suppressTap,holding;
+        private boolean two,moved,drag,finished,suppressTap,joystick;
         private long down,lastTap;
-        private final Runnable startHold=()->{
-            if(!online||finished||moved||two||drag)return;
-            holding=true;suppressTap=true;lastTap=0;
-            x0=x;y0=y;rx=ry=0;
-            invalidate();
-        };
         private final Runnable repeat=new Runnable(){
             @Override public void run(){
-                if(!online||!holding||!pointer.moving())return;
+                if(!online||!joystick||!pointer.moving())return;
                 pointer.advance(SystemClock.uptimeMillis());
                 int dx=pointer.takeX(),dy=pointer.takeY();
                 if(dx!=0||dy!=0)move(dx,dy,0);
-                if(holding)postDelayed(this,16);
+                if(joystick)postDelayed(this,16);
             }
         };
-        private void stopHold(){
-            removeCallbacks(startHold);removeCallbacks(repeat);
-            holding=false;pointer.stop();
+        private void stopJoystick(){
+            removeCallbacks(repeat);
+            joystick=false;pointer.stop();
         }
         Pad(){
             super(a);
@@ -334,7 +334,7 @@ final class InputDeck extends HandedRow {
         @Override protected void onDraw(Canvas canvas){
             canvas.drawRect(0,0,getWidth(),getHeight(),grid);
             if(!finished&&down>0){
-                if(holding){
+                if(joystick){
                     paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.5f*density);
                     paint.setColor(0x887de1bf);
                     canvas.drawCircle(x0,y0,HoldPointer.FULL_SPEED*density,paint);
@@ -348,9 +348,19 @@ final class InputDeck extends HandedRow {
             }
         }
         @Override protected void onDetachedFromWindow(){cancelGesture();super.onDetachedFromWindow();}
-        void cancelGesture(){stopHold();finished=true;lastTap=0;drag=false;invalidate();}
+        void cancelGesture(){stopJoystick();finished=true;lastTap=0;drag=false;invalidate();}
         private void endDrag(){
             if(drag){drag=false;move(0,0,0);}
+        }
+        private void trace(float px,float py){
+            if(drag||buttons!=0||Math.hypot(px-x0,py-y0)>slop)moved=true;
+            rx+=(px-x)*1.6f/density;ry+=(py-y)*1.6f/density;
+            x=px;y=py;
+            int dx=(int)rx,dy=(int)ry;
+            if(moved&&(dx!=0||dy!=0)){
+                rx-=dx;ry-=dy;
+                move(dx,dy,0);
+            }
         }
         @Override public boolean performClick(){return super.performClick();}
         @Override public boolean onTouchEvent(MotionEvent e){
@@ -359,18 +369,20 @@ final class InputDeck extends HandedRow {
             long now=e.getEventTime();
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN->{
-                    stopHold();
+                    stopJoystick();
                     two=moved=finished=false;down=now;rx=ry=0;wheel.reset();
                     x=x0=px;y=y0=py;
                     suppressTap=buttons!=0;
                     drag=!suppressTap&&lastTap!=0&&now-lastTap<ViewConfiguration.getDoubleTapTimeout()
                             &&Math.hypot(x-lastX,y-lastY)<a.dp(32);
                     if(drag){move(0,0,0);feedback.run();}
-                    else if(getVisibility()==VISIBLE)postDelayed(startHold,ViewConfiguration.getLongPressTimeout());
+                    // MirrorPanel routes its image through the hidden pad as a relative pointer.
+                    joystick=!touchpad&&getVisibility()==VISIBLE;
                     lastTap=0;
                 }
                 case MotionEvent.ACTION_POINTER_DOWN->{
-                    stopHold();
+                    if(finished)return true;
+                    stopJoystick();
                     if(e.getPointerCount()!=2||drag){endDrag();cancelGesture();return true;}
                     two=true;y=y0=(py+e.getY(1))/2;x=x0=(px+e.getX(1))/2;
                 }
@@ -382,29 +394,31 @@ final class InputDeck extends HandedRow {
                         int ticks=wheel.step((y-py)/density);
                         if(ticks!=0||Math.hypot(px-x0,py-y0)>slop)moved=true;
                         if(ticks!=0)move(0,0,ticks);
-                    }else if(holding){
+                    }else if(joystick){
                         boolean running=pointer.moving();
                         pointer.aim((px-x0)/density,(py-y0)/density,SystemClock.uptimeMillis());
-                        if(!pointer.moving())removeCallbacks(repeat);
-                        else if(!running)postDelayed(repeat,16);
+                        if(pointer.moving()){
+                            moved=true;
+                            if(!running)postDelayed(repeat,16);
+                        }else removeCallbacks(repeat);
                     }else if(!two){
-                        if(!moved&&Math.hypot(px-x0,py-y0)>slop){
-                            moved=true;removeCallbacks(startHold);
+                        // Keep the intermediate points of curved strokes batched by Android.
+                        if(drag||buttons!=0){
+                            for(int i=0;i<e.getHistorySize();i++)
+                                trace(e.getHistoricalX(i),e.getHistoricalY(i));
                         }
-                        rx+=(px-x)*1.6f/density;ry+=(py-y)*1.6f/density;
-                        if(moved&&((int)rx!=0||(int)ry!=0)){
-                            move((int)rx,(int)ry,0);rx-=(int)rx;ry-=(int)ry;
-                        }
+                        trace(px,py);
                     }
                     x=px;y=py;
                 }
                 case MotionEvent.ACTION_POINTER_UP->{
-                    stopHold();
+                    stopJoystick();
                     if(two&&!suppressTap&&!finished&&!moved&&now-down<300)click(2);
                     endDrag();finished=true;
                 }
                 case MotionEvent.ACTION_UP->{
-                    stopHold();
+                    if(!finished&&!two&&!joystick&&(drag||buttons!=0))trace(px,py);
+                    stopJoystick();
                     if(!suppressTap&&!finished&&!drag&&!moved&&!two&&now-down<300){
                         performClick();lastTap=now;lastX=px;lastY=py;
                     }

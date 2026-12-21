@@ -170,7 +170,7 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void testHandedness() throws Exception {
         stage("left-handed hosts and Bluetooth");
-        activity.getSharedPreferences("library",0).edit().remove("btKeyVibration").remove("padHoldSpeed").apply();
+        activity.getSharedPreferences("library",0).edit().remove("btKeyVibration").remove("padHoldSpeed").remove("padTouchpad").apply();
         if(HandedRow.enabled(activity))toggleLayout("⚙");
         setScreen(activity.getString(R.string.screen_system),false);
         testDialogHand();
@@ -394,6 +394,10 @@ public final class NativeSmoke extends Instrumentation {
         until(page::hasWindowFocus);
         if(!wasEnabled)checkContinuousPointer(page);
         runOnMainSync(()->{
+            InputDeck current=(InputDeck)views().stream().filter(InputDeck.class::isInstance).findFirst().orElseThrow();
+            if(current.touchpad()!=wasEnabled||!click(page.getString(wasEnabled?R.string.pad_drag:R.string.pad_touchpad))
+                    ||current.touchpad()==wasEnabled||page.getSharedPreferences("library",0).getBoolean("padTouchpad",wasEnabled)==wasEnabled)
+                throw new AssertionError("pointer mode preference");
             if(page.getRequestedOrientation()!=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
                 throw new AssertionError("landscape lock");
             List<byte[]> reports=new ArrayList<>();
@@ -445,6 +449,7 @@ public final class NativeSmoke extends Instrumentation {
                     !Arrays.equals(reports.get(1),new byte[4]))throw new AssertionError("click");
 
             taps[0]=0;
+            deck.touchpad(true);
             twoHands(deck,reports);
             deck.reset();
             if(taps[0]!=6*perPress)throw new AssertionError("vibration on drag "+taps[0]);
@@ -502,7 +507,7 @@ public final class NativeSmoke extends Instrumentation {
         }
     }
     private void checkContinuousPointer(BluetoothInputActivity page) throws Exception {
-        stage("hold and move pointer");
+        stage("joystick without long press");
         List<byte[]> reports=new ArrayList<>();
         InputDeck[] fixture=new InputDeck[1];
         runOnMainSync(()->{
@@ -518,13 +523,13 @@ public final class NativeSmoke extends Instrumentation {
         InputDeck deck=fixture[0];
         View pad=deck.getChildAt(2);
         long start=android.os.SystemClock.uptimeMillis();
+        float density=page.getResources().getDisplayMetrics().density;
         java.util.function.BiConsumer<Integer,Integer> touch=(action,offset)->runOnMainSync(()->{
             MotionEvent e=MotionEvent.obtain(start,android.os.SystemClock.uptimeMillis(),action,
-                    pad.getWidth()/2f+page.dp(offset),pad.getHeight()/2f,0);
+                    pad.getWidth()/2f+offset*density,pad.getHeight()/2f,0);
             pad.dispatchTouchEvent(e);e.recycle();
         });
         touch.accept(MotionEvent.ACTION_DOWN,0);
-        Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+100);
         touch.accept(MotionEvent.ACTION_MOVE,48);
         Thread.sleep(180);
         if("yes".equals(params.getString("capture")))captureMirror("keyboard-hold");
@@ -547,7 +552,6 @@ public final class NativeSmoke extends Instrumentation {
         runOnMainSync(()->{if(!reports.isEmpty())throw new AssertionError("movement after release");});
         for(boolean disconnect:new boolean[]{false,true}){
             touch.accept(MotionEvent.ACTION_DOWN,0);
-            Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+100);
             touch.accept(MotionEvent.ACTION_MOVE,40);
             Thread.sleep(120);
             runOnMainSync(()->{if(reports.isEmpty())throw new AssertionError("hold did not restart");});
@@ -557,7 +561,51 @@ public final class NativeSmoke extends Instrumentation {
             Thread.sleep(100);
             runOnMainSync(()->{if(!reports.isEmpty())throw new AssertionError("stale pointer movement");});
         }
+        stage("touchpad strokes and mode switch");
+        touch.accept(MotionEvent.ACTION_DOWN,0);
+        touch.accept(MotionEvent.ACTION_MOVE,48);
+        runOnMainSync(()->{deck.touchpad(true);reports.clear();});
+        touch.accept(MotionEvent.ACTION_MOVE,32);
+        touch.accept(MotionEvent.ACTION_UP,32);
+        Thread.sleep(100);
+        runOnMainSync(()->{if(!reports.isEmpty())throw new AssertionError("motion after switch");});
+        touch.accept(MotionEvent.ACTION_DOWN,0);
+        Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+100);
+        touch.accept(MotionEvent.ACTION_MOVE,20);
+        Thread.sleep(160);
+        touch.accept(MotionEvent.ACTION_UP,20);
         runOnMainSync(()->{
+            if(reports.size()!=1||reports.get(0)[0]!=0||Math.abs(reports.get(0)[1]-32)>1)
+                throw new AssertionError("touchpad drift or incorrect distance");
+            reports.clear();
+        });
+        touch.accept(MotionEvent.ACTION_DOWN,0);
+        touch.accept(MotionEvent.ACTION_UP,0);
+        touch.accept(MotionEvent.ACTION_DOWN,0);
+        runOnMainSync(()->{
+            long t=android.os.SystemClock.uptimeMillis();
+            float x=pad.getWidth()/2f,y=pad.getHeight()/2f;
+            MotionEvent stroke=MotionEvent.obtain(start,t,MotionEvent.ACTION_MOVE,x+2*density,y,0);
+            stroke.addBatch(t+1,x+2*density,y+10*density,1,1,0);
+            pad.dispatchTouchEvent(stroke);
+            stroke.recycle();
+            if(reports.size()!=5||!Arrays.equals(reports.get(2),HidReports.mouse(1,0,0,0))
+                    ||!Arrays.equals(reports.get(3),HidReports.mouse(1,3,0,0))
+                    ||reports.get(4)[0]!=1||reports.get(4)[1]!=0||Math.abs(reports.get(4)[2]-16)>1)
+                throw new AssertionError("signature lost a corner");
+            deck.touchpad(false);
+            if(!Arrays.equals(reports.get(reports.size()-1),new byte[4]))throw new AssertionError("stuck button after switch");
+            reports.clear();
+        });
+        touch.accept(MotionEvent.ACTION_UP,2);
+        runOnMainSync(()->{
+            if(!reports.isEmpty())throw new AssertionError("extra click after switch");
+        });
+        touch.accept(MotionEvent.ACTION_DOWN,0);
+        touch.accept(MotionEvent.ACTION_UP,0);
+        runOnMainSync(()->{
+            if(reports.size()!=2||!Arrays.equals(reports.get(0),HidReports.mouse(1,0,0,0))
+                    ||!Arrays.equals(reports.get(1),new byte[4]))throw new AssertionError("joystick tap");
             ViewGroup parent=(ViewGroup)deck.getParent();
             parent.removeView(deck);
             for(int i=0;i<parent.getChildCount();i++)if(parent.getChildAt(i) instanceof InputDeck d)d.setVisibility(View.VISIBLE);
@@ -614,9 +662,10 @@ public final class NativeSmoke extends Instrumentation {
             fingers(deck,MotionEvent.ACTION_MOVE,y,450);
             fingers(deck,up,y,600);
             fingers(deck,MotionEvent.ACTION_UP,y,0);
-            if(reports.size()!=4||!Arrays.equals(reports.get(0),HidReports.mouse(mask,0,0,0))
+            if(reports.size()!=5||!Arrays.equals(reports.get(0),HidReports.mouse(mask,0,0,0))
                     ||reports.get(1)[0]!=mask||reports.get(1)[1]*(HandedRow.enabled(activity)?-1:1)<=0||reports.get(2)[0]!=mask
-                    ||reports.get(2)[1]*(HandedRow.enabled(activity)?-1:1)>=0||!Arrays.equals(reports.get(3),new byte[4]))
+                    ||reports.get(2)[1]*(HandedRow.enabled(activity)?-1:1)>=0||reports.get(3)[0]!=mask
+                    ||reports.get(3)[1]*(HandedRow.enabled(activity)?-1:1)<=0||!Arrays.equals(reports.get(4),new byte[4]))
                 throw new AssertionError("two-handed drag "+mask);
         }
         reports.clear();

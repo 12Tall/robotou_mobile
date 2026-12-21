@@ -5,6 +5,43 @@ import static io.github.robotou.ssh.HidReports.*;
 import static org.junit.Assert.*;
 
 public class HidSessionTest {
+    @Test public void phoneReconnectWaitsForSameHostAndStartsWithCleanReports(){
+        var s=new HidSession<String>();
+        assertThrows(IllegalStateException.class,()->s.disconnectTo("desk"));
+        assertTrue(s.join("desk"));
+        s.protocol("desk",true);
+        s.updateLeds("desk",KEYBOARD,new byte[]{2});
+        s.sent(KEYBOARD,key(2,4));
+        s.sent(MOUSE,mouse(1,7,-4,0));
+
+        s.disconnectTo("desk");
+        assertNull(s.target());
+        assertFalse(s.join("desk"));
+        assertNull(s.leave("other"));
+        assertTrue(s.disconnecting());
+        assertEquals("desk",s.leave("desk"));
+        assertFalse(s.disconnecting());
+        assertFalse(s.join("other"));
+        assertTrue(s.begin("desk"));
+        assertNull(s.target());
+        assertEquals(0,s.leds());
+        assertArrayEquals(new byte[8],s.input(KEYBOARD));
+        assertArrayEquals(new byte[4],s.input(MOUSE));
+        assertTrue(s.join("desk"));
+        assertEquals("desk",s.target());
+        assertNull(s.leave("desk")); // No automatic reconnect loop.
+    }
+
+    @Test public void cancelledPhoneReconnectCannotRestartFromLateCallback(){
+        var s=new HidSession<String>();
+        s.join("desk");
+        s.disconnectTo("desk");
+        s.clear();
+        assertNull(s.leave("desk"));
+        assertNull(s.target());
+        assertTrue(s.join("laptop"));
+    }
+
     @Test public void switchingBlocksInputUntilBothCallbacksAndDiscardsOldState(){
         var s=new HidSession<String>();
         s.join("desk");

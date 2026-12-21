@@ -26,8 +26,9 @@ public final class BluetoothInputActivity extends Activity {
     private TextView status;
     private Button action;
     private InputDeck deck;
-    private Button letters,symbols,stop;
+    private Button letters,symbols,stop,stick,trackpad;
     private static final String KEY_VIBRATION="btKeyVibration";
+    private static final String TOUCHPAD="padTouchpad";
     private static final String HOLD_SPEED="padHoldSpeed";
     private boolean active,started,keyVibration;
     private void resetInput(){deck.reset();}
@@ -36,6 +37,20 @@ public final class BluetoothInputActivity extends Activity {
         deck.symbols(showSymbols);
         letters.setTextColor(showSymbols?MUTE:GREEN);
         symbols.setTextColor(showSymbols?GREEN:MUTE);
+    }
+    private void pointerMode(boolean touchpad){
+        deck.touchpad(touchpad);
+        stick.setSelected(!touchpad);trackpad.setSelected(touchpad);
+        stick.setTextColor(touchpad?MUTE:GREEN);
+        trackpad.setTextColor(touchpad?GREEN:MUTE);
+    }
+    private Button pointerOption(int label,boolean touchpad){
+        Button option=control(getString(label),()->{
+            pointerMode(touchpad);
+            getSharedPreferences("library",MODE_PRIVATE).edit().putBoolean(TOUCHPAD,touchpad).apply();
+        });
+        option.setMinWidth(dp(44));
+        return option;
     }
     private long visibleUntil;
     private final Runnable tick=this::refresh;
@@ -82,6 +97,9 @@ public final class BluetoothInputActivity extends Activity {
         letters=control("ABC",()->mode(false));letters.setContentDescription(getString(R.string.bt_keys));
         symbols=control("#+=",()->mode(true));symbols.setContentDescription(getString(R.string.bt_symbols));
         bar.addView(letters);bar.addView(symbols);
+        stick=pointerOption(R.string.pad_drag,false);
+        trackpad=pointerOption(R.string.pad_touchpad,true);
+        bar.addView(stick);bar.addView(trackpad);
         Button help=control("?",this::showHelp);
         help.setContentDescription(getString(R.string.help));
         bar.addView(help,dp(42),MATCH_PARENT);
@@ -89,6 +107,7 @@ public final class BluetoothInputActivity extends Activity {
         keyVibration=getSharedPreferences("library",MODE_PRIVATE).getBoolean(KEY_VIBRATION,false);
         Runnable feedback=()->keyFeedback(body);
         deck=new InputDeck(this,this::send,feedback);
+        pointerMode(getSharedPreferences("library",MODE_PRIVATE).getBoolean(TOUCHPAD,false));
         deck.holdSpeed(getSharedPreferences("library",MODE_PRIVATE).getInt(HOLD_SPEED,HoldPointer.DEFAULT));
         body.addView(deck,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
         if(lan){
@@ -126,7 +145,7 @@ public final class BluetoothInputActivity extends Activity {
         body.addView(vibration,MATCH_PARENT,WRAP_CONTENT);
         TextView speed=new TextView(context);
         speed.setTextSize(16);
-        speed.setText(getString(R.string.pad_hold_speed,deck.holdSpeed()));
+        speed.setText(getString(R.string.pad_drag_speed,deck.holdSpeed()));
         body.addView(speed);
         SeekBar slider=new SeekBar(context);
         slider.setMax((HoldPointer.MAX-HoldPointer.MIN)/5);
@@ -137,7 +156,7 @@ public final class BluetoothInputActivity extends Activity {
             @Override public void onProgressChanged(SeekBar bar,int progress,boolean user){
                 int percent=HoldPointer.MIN+progress*5;
                 deck.holdSpeed(percent);
-                speed.setText(getString(R.string.pad_hold_speed,percent));
+                speed.setText(getString(R.string.pad_drag_speed,percent));
                 getSharedPreferences("library",MODE_PRIVATE).edit().putInt(HOLD_SPEED,percent).apply();
             }
             @Override public void onStartTrackingTouch(SeekBar bar){}
@@ -145,7 +164,7 @@ public final class BluetoothInputActivity extends Activity {
         });
         body.addView(slider,MATCH_PARENT,dp(48));
         TextView hint=new TextView(context);
-        hint.setText(R.string.pad_hold_hint);
+        hint.setText(R.string.pad_drag_hint);
         hint.setPadding(0,0,0,dp(12));
         body.addView(hint);
         TextView instructions=new TextView(context);
@@ -293,7 +312,11 @@ public final class BluetoothInputActivity extends Activity {
         for(BluetoothDevice device:devices)
             labels.add((device.equals(selected)?"✓ ":"")+deviceName(device)+" · "+device.getAddress().substring(12));
         labels.add(getString(R.string.bt_pair));
-        new HandedDialog(this).setTitle(R.string.bt_devices).setItems(labels.toArray(new String[0]),(d,i)->{
+        var picker=new HandedDialog(this).setTitle(R.string.bt_devices);
+        if(selected!=null)picker.setNeutralButton(R.string.bt_phone_reconnect,(d,i)->{
+            if(canChoose(current,selected))current.disconnect(selected,false);
+        });
+        picker.setItems(labels.toArray(new String[0]),(d,i)->{
             if(!canChoose(current,selected))return;
             if(i==devices.size()){
                 if(selected==null)discover();

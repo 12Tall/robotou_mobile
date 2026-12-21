@@ -210,20 +210,23 @@
     <string name="bt_enable">Enable</string>
     <string name="bt_wait">Connecting…</string>
     <string name="bt_unavailable">Bluetooth HID unavailable. Check Bluetooth and try again.</string>
+    <string name="bt_phone_reconnect">Reconnect from phone</string>
     <string name="bt_switch">Switch to this device</string>
     <string name="bt_alias_hint">This name is saved only in this app. Leave it blank to restore the Bluetooth name.</string>
     <string name="bt_devices">Devices</string>
     <string name="bt_pair">Pair new device</string>
     <string name="bt_ready">On your computer, select %1$s</string>
-    <string name="pad_hold_speed">Long-press cursor speed · %1$d%%</string>
-    <string name="pad_hold_hint">Hold still until the rings appear, then slide and hold. Move farther for more speed. Return to the center or lift to stop.</string>
+    <string name="pad_drag">Drag</string>
+    <string name="pad_touchpad">Touchpad</string>
+    <string name="pad_drag_speed">Joystick speed · %1$d%%</string>
+    <string name="pad_drag_hint">Drag works like a joystick. Push farther to move faster. Return to the center or lift to stop. Touchpad follows your finger. To sign, hold the left mouse button while drawing, or double-tap and hold the second tap.</string>
     <string name="bt_pad">Trackpad</string>
     <string name="bt_keys">Keyboard</string>
     <string name="bt_left">Left</string>
     <string name="bt_middle">Middle</string>
     <string name="bt_right">Right</string>
     <string name="bt_key_vibration">Vibrate on key press</string>
-    <string name="bt_help">Enable temporarily switches the phone to input device mode. Select a paired host under Devices. Wait for HID and the computer name. Select a computer under Devices to switch or rename it. A check mark identifies the active computer. If Linux ignores input after upgrading, remove the old pairing on both devices and pair again. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch US key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
+    <string name="bt_help">Enable temporarily switches the phone to input device mode. Select a paired host under Devices. Wait for HID and the computer name. Select a computer under Devices to switch or rename it. A check mark identifies the active computer. If HID appears but input does not work, choose Devices → Reconnect from phone. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch US key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
     <string name="shared_name">Rename for this SSH account</string>
     <string name="local_name">Rename on this device</string>
     <string name="label_failed">Could not save the shared name</string>
