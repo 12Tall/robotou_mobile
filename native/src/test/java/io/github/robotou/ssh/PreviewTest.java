@@ -19,6 +19,22 @@ public class PreviewTest {
         assertEquals(List.of(url,"/图表/五月 记录.png","~/notes.md"),PreviewTarget.recent(line));
         assertEquals(List.of("/tmp/a.jpg"),PreviewTarget.recent("图像 `/tmp/a.jpg`"));
     }
+    @Test public void cliLabelsFilesAndRelativePaths(){
+        assertEquals(List.of("https://example.org/a.png","[Image #8]","/tmp/a b.jpg"),
+                PreviewTarget.recent("\"see https://example.org/a.png\" \"output [Image #8]\" {\"path\":\"/tmp/a b.jpg\"}"));
+        String line="读取 [Image #1] 和 [Image #12]，Read(/tmp/snap.png:21:8) 图 ![x](assets/panel.png)";
+        assertEquals("[Image #1]",PreviewTarget.at(line,line.indexOf("#1")));
+        assertEquals(List.of("[Image #1]","[Image #12]","/tmp/snap.png","assets/panel.png"),PreviewTarget.recent(line));
+        assertEquals(List.of("./shot.jpg","plot.webp","/a dir/x.png"),PreviewTarget.recent("./shot.jpg plot.webp file:///a%20dir/x.png"));
+        assertEquals("/图 表/1.jpg",PreviewTarget.hyperlink("file://localhost/%E5%9B%BE%20表/1.jpg"));
+        assertEquals("/tmp/图.png",PreviewTarget.hyperlink("file:///tmp/图.png#L10"));
+        for(String value:List.of("file://other/x.png","file://a@localhost/x.png","file:///tmp/%00x.png",
+                "file:///tmp/%0ax.png","file:///tmp/../secret.jpg","file:///etc/passwd","file:////evil/x.png",
+                "content://docs/a.jpg","javascript:alert(1)","file:///a.png?q=1")){
+            assertNull(value,PreviewTarget.hyperlink(value));
+            assertFalse(PreviewTarget.web(value));
+        }
+    }
     @Test public void recentVisibleLinksAreBounded(){
         String url="https://example.org";
         assertEquals(List.of(url,"/tmp/foo.txt"),PreviewTarget.recent(url+"\n/tmp/foo.txt\n"+url));
@@ -26,7 +42,7 @@ public class PreviewTest {
         for(int i=0;i<100;i++)many.append(url).append('/').append(i).append('\n');
         assertEquals(50,PreviewTarget.recent(many.toString()).size());
         assertEquals(url+"/99",PreviewTarget.recent(many.toString()).get(0));
-        for(String bad:List.of("ssh://example.org","file:///tmp/foo.png","javascript:alert(1)",
+        for(String bad:List.of("ssh://example.org","file:///etc/passwd","javascript:alert(1)",
                 "https://a:b@example.org/","https://example.org\\foo","https://a.invalid/\u202eexe",
                 "data:image/png,123","http://","https://example.org/"+"x".repeat(5000))){
             assertFalse(PreviewTarget.web(bad));

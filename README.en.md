@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.7](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.7) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.8](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.8) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · Version 0.8.7 keeps the host list and all terminal sessions in portrait on phones. Bluetooth, Wi-Fi and USB controls use landscape. Tablets follow system rotation. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.7.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.8.8 keeps the host list and all terminal sessions in portrait on phones. Bluetooth, Wi-Fi and USB controls use landscape. Tablets follow system rotation. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.8.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -20,7 +20,7 @@ Buy the author a coffee. Thank you!
 
 Stars and [issue reports](https://github.com/12Tall/robotou_mobile/issues) are welcome. Include steps to reproduce, device model and OS version. Remove account details, hostnames, keys and private terminal output.
 
-## 0.8.7 · CLI previews, sessions, keyboard, mouse, gamepad and SSH clipboard
+## 0.8.8 · CLI images, languages, themes and keyboard layouts
 
 Bluetooth input requires HID Device support. Pairing a physical phone with a computer still needs testing.
 
@@ -30,6 +30,8 @@ Tap a visible URL or remote path, check the full address and choose **Preview** 
 
 - HTTPS previews show page titles and descriptions, direct images or UTF-8 text. HTTP links can be copied or opened externally. For HTTPS redirects, tap the new address next to the arrow and confirm the preview again. The app never runs page scripts.
 - Common image, document and source paths such as `/tmp/plot.png` and `~/report.md` use the current SFTP connection. Quote paths containing spaces. The `~/` prefix refers to the SFTP home directory. You can also choose **Preview** in the file browser or tablet file tree.
+- Tap `[Image #1]` in Codex, Claude Code or another CLI. Review the remote path if the label includes a supported `file://` link. For a bare number, choose a nearby image, browse remote folders or enter a path. Relative paths use the current file browser directory or SFTP home, which can differ from the shell directory.
+- **••• → Links and files → CLI images** also lets you select an original image or a remote session file. After confirmation the app looks for embedded images in the last 12 MiB of the selected `.jsonl` file, up to 12 images and 6 MiB total. Numbers can repeat across sessions. A number, database reference or deleted path alone cannot restore the image.
 - Pinch, double-tap or drag images. The image limit is 6 MiB. Large images may be downsampled or rejected. The text limit is 128 KiB. Markdown and code appear as plain text. Inline graphics protocols are unsupported.
 - Your phone contacts the destination directly when you request a web preview. Check links for temporary tokens before opening or copying them.
 
@@ -50,12 +52,12 @@ Switch Bluetooth input between paired computers. Only one receives input at a ti
 
 **USB input and USB gamepad**　The computer needs no helper. The phone must already expose writable [USB HID Gadget interfaces](docs/usb-hid.md#english). Most stock phones do not. Each USB tool appears only when its own nodes are writable. Reopen Tools to check again.
 
-**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.7](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.7). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
+**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.8](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.8). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
 
 1. Open **BT input** from the hosts screen. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. Choose **Devices → Pair new device**, allow temporary discoverability and verify the pairing code on both devices. Select an already bonded computer directly. Wait for HID and the computer name on the phone. To switch, choose another computer under **Devices** and tap **Switch to this device**. A check mark indicates the current host. The app releases held keys and disconnects before switching. Choose **Rename** to set a local alias or save an empty name to restore the Bluetooth name.
 3. Hold the left, middle or right button beside the keyboard while dragging on the opposite pad. Tap to click, double-tap and hold to drag, or use two fingers to right-click or scroll. Left-handed mode swaps the two sides.
-4. ABC, #+= and Fn select US letters, symbols and extended keys including F1–F12, navigation, numpad, locks and Print Screen. Tap a modifier to apply it to the next chord with up to six ordinary keys. The host keyboard layout determines text.
+4. ABC, #+= and Fn select letters, symbols and extended keys including F1–F12, navigation, numpad, locks and Print Screen. Tap a modifier to apply it to the next chord with up to six ordinary keys. The host keyboard layout determines text.
 5. Text transfer over SSH is available from **••• → Clipboard** in an online terminal.
 6. On phones the host list and terminal sessions stay in portrait. Keyboard and mouse controls open in landscape. Closing them restores portrait. Tablets follow system rotation.
 
@@ -84,6 +86,8 @@ Choose **Drag** or **Touchpad** in the top bar. Bluetooth, USB and Wi-Fi input r
 - **Touchpad** follows your finger and stops when you stop. To sign, position the pointer, hold the left mouse button and draw with your other hand. To draw with one finger, double-tap and keep the second tap down while writing. Lift to end the stroke.
 
 **Key vibration** · Open **? → Vibrate on key press** on the keyboard and mouse screen. The option starts off and remembers your choice. Enabling it previews the effect. Once connected, keyboard presses and mouse clicks request a short tap from the phone. Holding, dragging and scrolling do not repeat the effect. Feedback depends on device support and system touch settings. Session alerts have a separate setting.
+
+**Keyboard layout** · Open **? → Keyboard layout** on the input screen. Bluetooth, USB and Wi-Fi share this setting. US is the default. Other key labels include Traditional Chinese Zhuyin, Japanese kana, German QWERTZ, French AZERTY, Spanish, Portuguese and Russian. Enable the matching layout or input method on the computer. Kana and Zhuyin use existing physical keys. Dedicated Japanese conversion keys are unavailable. This setting leaves the app language, SSH soft keyboard and clipboard typing unchanged.
 
 **Bluetooth keyboard** · Caps sits beside A and Shift beside Z. Caps turns gold when the computer reports Caps Lock. Tap Shift for one chord or hold it for several. Shift turns green while active. On a US layout, Caps only affects letters. With both keys active, letters are lowercase and Shift + 1 still types `!`.
 
@@ -129,17 +133,19 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.8.7
+## Installing 0.8.8
 
-Download `robotou-android-0.8.7.apk` from [android-v0.8.7](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.7) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+Download `robotou-android-0.8.8.apk` from [android-v0.8.8](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.8) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
-## Languages
+## Languages and themes
 
-The native client follows your device language preferences and falls back to English. It supports Simplified and Traditional Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese and Russian. On Android 13 and later, choose an app language in system settings or return to the system default.
+On the host screen, open **⚙ → Language**. Choose System default, Simplified or Traditional Chinese, English, Japanese, Spanish, French, German, Portuguese or Russian. The default follows your device preferences with English as the fallback. Android 13 and later sync this choice with the system app language setting. Korean, Italian and Arabic are unavailable in this version.
 
-Save work first. A language change can restart the app and disconnect plain SSH. Hostnames, aliases, shortcut mappings, commands and remote output keep their original values. The legacy WebView interface supports Chinese and English.
+**⚙ → Theme** offers Classic (default), Paper and Iris. The choice is saved locally and applies to the interface and default terminal colors. Switching keeps SSH connections, host names, session aliases, key order and terminal output intact.
+
+The legacy WebView interface supports Chinese and English.
 
 ## Changes in 0.4.3
 
@@ -150,7 +156,7 @@ Save work first. A language change can restart the app and disconnect plain SSH.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.8.7 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.8.8 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -180,7 +186,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Upload** opens the system picker. When a readable content URI is on the clipboard, Paste uploads the first item after you choose a folder and confirm the name. Plain text still uses a preview.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.7.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.8.
 
 ### Updates
 

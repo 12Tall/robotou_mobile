@@ -51,7 +51,7 @@ final class NetworkInput {
         if(link!=null){link.close();link=null;}
         panel.stop();
         deck.online(false);
-        status.setTextColor(MUTE);status.setText(mirror?R.string.tool_mirror:R.string.net_keys);
+        status.setTextColor(palette.mute);status.setText(mirror?R.string.tool_mirror:R.string.net_keys);
         action.setText(R.string.bt_devices);
         stop.setVisibility(View.GONE);
     }
@@ -85,7 +85,7 @@ final class NetworkInput {
                         panel.start();
                         link.requestFrame();
                     }
-                    status.setTextColor(GREEN);status.setText(page.getString(R.string.net_peer,address));
+                    status.setTextColor(palette.highlight);status.setText(page.getString(R.string.net_peer,address));
                 });
             }
             @Override public void frame(byte[] jpeg,int x,int y) throws IOException {

@@ -229,7 +229,7 @@
     <string name="bt_middle">Central</string>
     <string name="bt_right">Direito</string>
     <string name="bt_key_vibration">Vibrar ao pressionar uma tecla</string>
-    <string name="bt_help">Se aparecer HID e o computador não responder, escolha Aparelhos → Reconectar pelo telefone. Para arrastar, segure um botão e deslize o dedo da outra mão. No modo para canhotos, o touchpad fica à esquerda. Conecte em Aparelhos. Toque para clicar, use dois dedos para clique direito e rolagem. Toque duas vezes e segure para arrastar. Caps alterna as maiúsculas. Toque em Shift para uma combinação ou mantenha a tecla pressionada para várias. Fn muda a camada. Teclado americano. Sair desconecta.</string>
+    <string name="bt_help">Se aparecer HID e o computador não responder, escolha Aparelhos → Reconectar pelo telefone. Para arrastar, segure um botão e deslize o dedo da outra mão. No modo para canhotos, o touchpad fica à esquerda. Conecte em Aparelhos. Toque para clicar, use dois dedos para clique direito e rolagem. Toque duas vezes e segure para arrastar. Caps alterna as maiúsculas. Toque em Shift para uma combinação ou mantenha a tecla pressionada para várias. Fn muda a camada. Sair desconecta.</string>
     <string name="shared_name">Renomear para a conta SSH</string>
     <string name="local_name">Renomear só aqui</string>
     <string name="label_failed">Falha ao salvar o nome compartilhado</string>
@@ -270,4 +270,16 @@
     <string name="experiments_off">Recursos experimentais desativados</string>
     <string name="tool_mirror">Tela do PC</string>
     <string name="serial_title">Porta serial</string>
+    <string name="app_language">Idioma / Language</string>
+    <string name="app_theme">Tema</string>
+    <string name="theme_classic">Clássico</string>
+    <string name="theme_paper">Papel</string>
+    <string name="theme_iris">Íris</string>
+    <string name="cli_images">Imagens da CLI</string>
+    <string name="cli_hint">O número não identifica a imagem. Confira o caminho ou escolha um arquivo remoto.</string>
+    <string name="cli_sources">Possíveis caminhos e pastas remotas</string>
+    <string name="cli_read">Procurar imagens incorporadas nos últimos 12 MiB desta sessão remota? Pode conter mensagens privadas. A leitura ocorre apenas na memória.</string>
+    <string name="cli_none">Nenhuma imagem compatível. Se possível, escolha o arquivo original.</string>
+    <string name="key_layout">Layout do teclado · %1$s</string>
+    <string name="key_layout_hint">Escolha as teclas de acordo com o teclado e o método de entrada do computador. O idioma da aplicação não muda.</string>
 </resources>

@@ -14,10 +14,12 @@ android {
     defaultConfig {
         applicationId = play ? 'io.github.robotou.ssh.play' : 'io.github.robotou.ssh.nativeui'
         manifestPlaceholders = [appLabel: play ? 'robotou SSH' : 'robotou Native']
+        // Keep archived translations out of language matching, including system default.
+        resourceConfigurations += ['en','zh','b+zh+Hant','ja','es','fr','de','pt','ru']
         minSdk 28
         targetSdk = play ? 36 : 35
-        versionCode 23
-        versionName '0.8.7'
+        versionCode 24
+        versionName '0.8.8'
         buildConfigField 'boolean', 'HAS_EXPERIMENTS', (!play).toString()
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
     }
@@ -25,6 +27,12 @@ android {
         if (providers.gradleProperty('networkPreview').isPresent()) {
             applicationIdSuffix '.preview'
             manifestPlaceholders.appLabel = 'Robotou Preview'
+        }
+    }
+    // Languages must be available offline when the in-app language is changed.
+    bundle {
+        language {
+            enableSplit false
         }
     }
     buildFeatures { buildConfig true }

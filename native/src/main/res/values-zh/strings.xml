@@ -229,7 +229,7 @@
     <string name="bt_middle">中键</string>
     <string name="bt_right">右键</string>
     <string name="bt_key_vibration">按键振动</string>
-    <string name="bt_help">启用后手机暂时模拟输入设备。「设备」里选择或配对电脑，等到顶部显示 HID 和电脑名称，再试输入。在「设备」里选择电脑可切换或重命名，✓ 表示当前电脑。已显示 HID 但电脑没反应时，先等电脑完成连接，再试「设备 → 由手机重连」。若两端再次要求配对，请取消并检查两端配对记录。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换美式键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
+    <string name="bt_help">启用后手机暂时模拟输入设备。「设备」里选择或配对电脑，等到顶部显示 HID 和电脑名称，再试输入。在「设备」里选择电脑可切换或重命名，✓ 表示当前电脑。已显示 HID 但电脑没反应时，先等电脑完成连接，再试「设备 → 由手机重连」。若两端再次要求配对，请取消并检查两端配对记录。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
     <string name="shared_name">为此 SSH 账号同步改名</string>
     <string name="local_name">仅在本机改名</string>
     <string name="label_failed">共享名称保存失败</string>
@@ -270,4 +270,16 @@
     <string name="experiments_off">已隐藏电脑镜像和串口调试</string>
     <string name="tool_mirror">电脑镜像</string>
     <string name="serial_title">串口调试</string>
+    <string name="app_language">语言 / Language</string>
+    <string name="app_theme">主题</string>
+    <string name="theme_classic">经典深色</string>
+    <string name="theme_paper">浅色纸张</string>
+    <string name="theme_iris">鸢尾夜色</string>
+    <string name="cli_images">CLI 图片</string>
+    <string name="cli_hint">编号不能唯一定位图片。请核对路径，或选择远端文件。</string>
+    <string name="cli_sources">候选路径与远端目录</string>
+    <string name="cli_read">要从此远端会话文件末尾的 12 MiB 中查找内嵌图片吗？文件可能包含私密消息，仅在内存中读取。</string>
+    <string name="cli_none">没有找到支持的图片。如有原文件，请直接选择。</string>
+    <string name="key_layout">键盘布局 · %1$s</string>
+    <string name="key_layout_hint">请选择与电脑键盘布局和输入法匹配的键帽。此设置独立于界面语言。</string>
 </resources>

@@ -32,7 +32,7 @@ final class MirrorPanel extends HandedRow {
         tools.setOrientation(VERTICAL);
         addView(tools,page.dp(SIDE),MATCH_PARENT);
         Button end=tool(tools,"■",R.string.disconnect,stop);
-        end.setTextColor(0xffff998a);
+        end.setTextColor(palette.danger);
         zoom=tool(tools,"2×",R.string.mirror_zoom,()->{detail=!detail;update();});
         symbols=tool(tools,"#+=",R.string.bt_symbols,this::symbols);
         keyboard=tool(tools,"⌨",R.string.bt_keys,()->toggle(!typing));
@@ -41,9 +41,9 @@ final class MirrorPanel extends HandedRow {
     private Button tool(LinearLayout column,String label,int description,Runnable click){
         Button b=new Button(page,null,android.R.attr.borderlessButtonStyle);
         b.setText(label);b.setContentDescription(page.getString(description));
-        b.setTextColor(GREEN);b.setAllCaps(false);b.setTextSize(16);
+        b.setTextColor(palette.highlight);b.setAllCaps(false);b.setTextSize(16);
         b.setPadding(0,0,0,0);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);
-        GradientDrawable bg=new GradientDrawable();bg.setColor(CARD);bg.setCornerRadius(page.dp(9));b.setBackground(bg);
+        GradientDrawable bg=new GradientDrawable();bg.setColor(palette.card);bg.setCornerRadius(page.dp(9));b.setBackground(bg);
         b.setOnClickListener(v->{page.keyFeedback(v);click.run();});
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(MATCH_PARENT,0,1);
         int gap=page.dp(2);params.setMargins(gap,gap,gap,gap);
@@ -103,7 +103,7 @@ final class MirrorPanel extends HandedRow {
         Desktop(){
             super(page);setBackgroundColor(Color.BLACK);
             setContentDescription(page.getString(R.string.mirror_title));
-            draw.setTextSize(page.dp(15));draw.setTextAlign(Paint.Align.CENTER);draw.setColor(MUTE);
+            draw.setTextSize(page.dp(15));draw.setTextAlign(Paint.Align.CENTER);draw.setColor(palette.mute);
         }
         @Override protected void onDraw(Canvas canvas){
             if(image==null){

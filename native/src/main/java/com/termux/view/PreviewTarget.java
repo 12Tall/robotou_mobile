@@ -4,14 +4,51 @@ import java.net.URI;
 import java.util.*;
 import java.util.regex.*;
 
-/** Finds visible targets only. A terminal escape must never substitute a hidden destination. */
+/** A visible absolute path or URL always wins over a conflicting OSC 8 destination. */
 public final class PreviewTarget {
     private PreviewTarget(){}
+    private static final String IMAGE_LABEL="(?i:\\[(?:image|screenshot|图片|截图)\\s*#?\\s*[0-9]{1,6}\\]|\\[(?:image|screenshot)\\]|(?:Generated|Returned) image\\b)";
+    private static final String END="[^\\s<>\\\"`'，。；！？、【】「」]+";
     private static final Pattern TOKEN=Pattern.compile(
-            "(?i)(?<![a-z0-9_])https?://[^\\s<>\\\"`'，。；！？、【】「」]+"
-            +"|(?:^|(?<=[\\s(\\[<=>：`（「【]))(?:\"(?:~/|/)[^\"\\r\\n]+\"|'(?:~/|/)[^'\\r\\n]+'|(?:~/|/)[^\\s<>\"'`，。；！？、]+)");
+            "(?i)(?<![a-z0-9_])(?:https?|file)://"+END
+            +"|"+IMAGE_LABEL
+            +"|(?:^|(?<=[\\s(\\[<=>:：`（「【]))(?:\"(?:~/|/)[^\"\\r\\n]+\"|'(?:~/|/)[^'\\r\\n]+'|\"[^\":\\[\\r\\n]+\"|'[^':\\[\\r\\n]+'|(?:~/|/)"+END
+            +"|[\\p{L}\\p{N}_.-][^\\s<>\"'`，。；！？、【】「」():=\\[\\]]*\\.(?:png|jpe?g|gif|webp|bmp|avif|heic|heif)"+
+            "(?::[0-9]+(?::[0-9]+)?|#L[0-9]+)?(?=$|[\\s)`.,，。；！、\\]」】]))");
+    private static final Pattern IMAGE=Pattern.compile("(?i)\\.(?:png|jpe?g|gif|webp|bmp|avif|heic|heif)$");
+    private static final Pattern LABEL=Pattern.compile(IMAGE_LABEL);
+    private static final Pattern LOCATION=Pattern.compile("(?i)(?::[0-9]+(?::[0-9]+)?|#L[0-9]+(?:C[0-9]+)?)$");
     private static final Pattern FILE=Pattern.compile(
-            "(?i)\\.(?:png|jpg|jpeg|gif|webp|bmp|txt|md|log|csv|json|xml|ya?ml|toml|ini|conf|sh|py|rs|java|kt|go|js|ts|css|html?|c|cpp|h|sql)$");
+            "(?i)\\.(?:png|jpg|jpeg|gif|webp|bmp|avif|heic|heif|txt|md|log|csv|json|xml|ya?ml|toml|ini|conf|sh|py|rs|java|kt|go|js|ts|css|html?|c|cpp|h|sql)$");
+    public static boolean placeholder(String value){return LABEL.matcher(value).matches();}
+    public static boolean image(String path){return IMAGE.matcher(path).find();}
+    public static boolean relative(String path){
+        return image(path)&&!path.startsWith("/")&&!path.startsWith("~/")&&!web(path);
+    }
+    // A file URI from a remote PTY always denotes a path on this SSH host.
+    // It must never reach an Android file provider, Intent or URL connection.
+    public static String hyperlink(String value){
+        if(web(value))return value;
+        if(value.length()>4096||!value.regionMatches(true,0,"file://",0,7))return null;
+        try{
+            URI uri=URI.create(value);
+            String path=uri.getPath();
+            if(uri.getRawAuthority()!=null&&!"localhost".equalsIgnoreCase(uri.getRawAuthority()))return null;
+            if(uri.getRawQuery()!=null||path==null||!path.startsWith("/")||path.startsWith("//")
+                    ||path.indexOf('\\')>=0||path.contains("/../")||unsafe(path)||!FILE.matcher(path).find())return null;
+            return path;
+        }catch(IllegalArgumentException malformed){return null;}
+    }
+    private static String printed(String value){
+        if(unsafe(value)||value.startsWith("//"))return null;
+        if(placeholder(value))return value;
+        if(value.regionMatches(true,0,"file://",0,7)||value.regionMatches(true,0,"http",0,4)&&value.contains("://"))return hyperlink(value);
+        String path=LOCATION.matcher(value).replaceFirst("");
+        if(path.startsWith("/")||path.startsWith("~/"))return FILE.matcher(path).find()?path:null;
+        if(!image(path)||path.indexOf(':')>=0||path.indexOf('\\')>=0||path.contains("…")
+                ||path.startsWith("-")||path.startsWith("@")||path.startsWith("~"))return null;
+        return path;
+    }
     public static boolean web(String target){
         if(target.length()>4096||target.indexOf('\\')>=0||unsafe(target))return false;
         try{
@@ -52,10 +89,8 @@ public final class PreviewTarget {
             if(first=='"'||first=='\''){start++;end--;}
             else end=trim(line,start,end);
             if(end<=start||end-start>4096||(found==null&&(index<start||index>=end)))continue;
-            String value=line.substring(start,end);
-            if(value.startsWith("/")||value.startsWith("~/")){
-                if(value.startsWith("//")||!FILE.matcher(value).find()||unsafe(value))continue;
-            }else if(!web(value))continue;
+            String value=printed(line.substring(start,end));
+            if(value==null)continue;
             if(found==null)return value;
             found.add(value);
             if(found.size()>=50)break;

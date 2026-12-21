@@ -67,13 +67,13 @@ final class KeyOrder {
     }
     private void draw(){
         grid.removeAllViews();
-        TextView description=a.text(a.getString(R.string.arrange_hint),14,MUTE);
+        TextView description=a.text(a.getString(R.string.arrange_hint),14,palette.mute);
         grid.addView(description);
         section(a.getString(R.string.shortcuts),keys);
         section(a.getString(R.string.numbers),digits);
     }
     private void section(String title,List<String> items){
-        grid.addView(a.text(title,13,GREEN));
+        grid.addView(a.text(title,13,palette.highlight));
         int columns=a.getResources().getConfiguration().screenWidthDp<400?3:5;
         for(int i=0;i<items.size();i+=columns){
             LinearLayout row=a.box(true);grid.addView(row);
@@ -90,8 +90,8 @@ final class KeyOrder {
                 key.setTag(title+index);
                 key.setPadding(0,0,0,0);key.setMinWidth(0);key.setMinimumWidth(0);
                 key.setTextSize(13);key.setSelected(group==items && selected==j);
-                if(key.isSelected()){key.setBackground(a.fill(GREEN));key.setTextColor(BG);}
-                else key.setTextColor(INK);
+                if(key.isSelected()){key.setBackground(a.fill(palette.highlight));key.setTextColor(palette.bg);}
+                else key.setTextColor(palette.ink);
                 a.expand(row,key);
             }
         }

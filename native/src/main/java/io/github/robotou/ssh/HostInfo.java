@@ -31,9 +31,9 @@ final class HostInfo {
         ScrollView scroll=new ScrollView(a);
         LinearLayout box=a.box(false);scroll.addView(box);
         int interval=tab.host.optInt("keepAlive",15);
-        box.addView(a.text(address(tab.host),16,GREEN));
-        box.addView(a.text(tab.mode+"   ·   "+a.getString(R.string.keepalive,interval==0?a.getString(R.string.off):interval+" s × 3"),14,MUTE));
-        stats=a.text("",15,INK);stats.setMaxLines(40);box.addView(stats);
+        box.addView(a.text(address(tab.host),16,palette.highlight));
+        box.addView(a.text(tab.mode+"   ·   "+a.getString(R.string.keepalive,interval==0?a.getString(R.string.off):interval+" s × 3"),14,palette.mute));
+        stats=a.text("",15,palette.ink);stats.setMaxLines(40);box.addView(stats);
         dialog=new HandedDialog(a).setTitle(tab.label()).setView(scroll)
             .setNeutralButton(a.getString(R.string.edit_host),(d,w)->edit.run())
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(a.getString(R.string.refresh),null).show();

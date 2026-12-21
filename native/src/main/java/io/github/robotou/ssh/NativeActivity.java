@@ -1,6 +1,7 @@
 package io.github.robotou.ssh;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Insets;
 import android.graphics.Typeface;
@@ -17,14 +18,46 @@ import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import com.termux.view.TerminalPane;
+import com.termux.view.PreviewTarget;
 import org.json.*;
 import java.util.*;
 import static android.view.ViewGroup.LayoutParams.*;
 import static io.github.robotou.ssh.TerminalSignals.Signal;
 
 public final class NativeActivity extends SshActivity {
-    static final int BG=0xff10151b, CARD=0xff1b232d, INK=0xffeef3f8, MUTE=0xffa7bacb,
-            GOLD=0xffffad70, GREEN=0xff7de1bf;
+    static Palette palette=Palette.CLASSIC;
+    private android.content.res.Resources localized;
+    private android.os.LocaleList shownLocales;
+    @Override public android.content.res.Resources getResources(){
+        return localized!=null?localized:super.getResources();
+    }
+    private void updateResources(){
+        Context base=getBaseContext();
+        Context selected=Appearance.localized(base);
+        localized=selected==base?null:selected.getResources();
+        shownLocales=getResources().getConfiguration().getLocales();
+    }
+    // Recreating this Activity would close every SSH transport in SshActivity.onDestroy().
+    void refreshAppearance(){
+        updateResources();
+        Palette next=Appearance.palette(this);
+        if(next!=palette){
+            int[] before=com.termux.terminal.TerminalColors.COLOR_SCHEME.mDefaultColors.clone();
+            palette=next;
+            palette.terminalDefaults();
+            for(Tab tab:records)if(tab.buffer!=null)tab.buffer.refreshColors(before);
+        }
+        android.content.res.Resources.Theme theme=getResources().newTheme();
+        theme.applyStyle(palette.style,true);
+        getTheme().setTo(theme);
+        palette.window(this);
+        root.setBackgroundColor(palette.bg);
+        if(current==null){
+            String query=filter==null?"":filter.getText().toString();
+            home();
+            if(!query.isEmpty())filter.setText(query);
+        }else renderSession(current,false);
+    }
     static final String ROBOTOU="robotou";
     static final class Tab {
         final String id,mode;
@@ -61,6 +94,7 @@ public final class NativeActivity extends SshActivity {
     private RemoteTree tree;
     private RemoteBrowser browser;
     private ContentPreview preview;
+    private CliImages cliImages;
     private SshClipboard clipboard;
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
@@ -86,13 +120,16 @@ public final class NativeActivity extends SshActivity {
         try{receive(data);}catch(JSONException|IllegalArgumentException invalid){toast(getString(R.string.invalid_request));}
     }
     @Override protected void onCreate(Bundle saved){
+        updateResources();
+        setTheme(palette.style);
         super.onCreate(saved);
+        palette.window(this);
         updateOrientation();
         credentials=new CredentialStore(this);
         store=getSharedPreferences("library",MODE_PRIVATE);
         updates=new Updates(this,store);
         root=new FrameLayout(this);
-        root.setBackgroundColor(BG);
+        root.setBackgroundColor(palette.bg);
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v,i)->{
@@ -151,7 +188,7 @@ public final class NativeActivity extends SshActivity {
     }
     Button button(String label,Runnable click){
         Button b=new Button(this,null,android.R.attr.borderlessButtonStyle);
-        b.setAllCaps(false);b.setText(label);b.setTextColor(GOLD);b.setTextSize(15);
+        b.setAllCaps(false);b.setText(label);b.setTextColor(palette.accent);b.setTextSize(15);
         b.setMinWidth(dp(48));b.setMinimumWidth(dp(48));b.setMinimumHeight(dp(48));b.setPadding(dp(10),0,dp(10),0);
         b.setOnClickListener(v->click.run());return b;
     }
@@ -205,16 +242,16 @@ public final class NativeActivity extends SshActivity {
         hideKeyboard();leave();
         LinearLayout body=box(false),header=controls();
         body.setPadding(dp(12),dp(10),dp(12),0);
-        TextView brand=text("robotou",23,INK);brand.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
+        TextView brand=text("robotou",23,palette.ink);brand.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
         brand.setSingleLine();
         brand.setAutoSizeTextTypeUniformWithConfiguration(14,23,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         expand(header,brand);
         Button settings=button("⚙",()->menu(getString(R.string.global_settings)+" · "+BuildConfig.VERSION_NAME,
-                new String[]{getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title),getString(R.string.about_app)},
-                this::arrange,()->HandedRow.toggle(this),()->ScreenAwake.show(this),updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support,this::about));
+                new String[]{getString(R.string.app_language),getString(R.string.app_theme),getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title),getString(R.string.about_app)},
+                ()->Appearance.language(this),()->Appearance.theme(this),this::arrange,()->HandedRow.toggle(this),()->ScreenAwake.show(this),updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support,this::about));
         settings.setContentDescription(getString(R.string.settings));header.addView(settings);
         Button add=button(getString(R.string.host_add_short),()->edit(null));
-        add.setBackground(fill(GOLD));add.setTextColor(BG);
+        add.setBackground(fill(palette.accent));add.setTextColor(palette.bg);
         header.addView(add);
         LinearLayout tools=box(false);
         toolbox=tools;
@@ -241,10 +278,10 @@ public final class NativeActivity extends SshActivity {
         if(hosts.isEmpty()){
             ScrollView scroll=new ScrollView(this);
             LinearLayout empty=box(false);
-            TextView mark=text("❯_",42,GREEN);mark.setTypeface(Typeface.MONOSPACE);
+            TextView mark=text("❯_",42,palette.highlight);mark.setTypeface(Typeface.MONOSPACE);
             mark.setPadding(dp(10),dp(68),0,dp(14));empty.addView(mark);
-            empty.addView(text(getString(R.string.first_host),23,INK));
-            empty.addView(text(getString(R.string.first_host_hint),15,MUTE));
+            empty.addView(text(getString(R.string.first_host),23,palette.ink));
+            empty.addView(text(getString(R.string.first_host_hint),15,palette.mute));
             empty.addView(button(getString(R.string.add_host),()->edit(null)));
             scroll.addView(empty);expand(body,scroll);listing=null;
         }else{
@@ -258,10 +295,10 @@ public final class NativeActivity extends SshActivity {
     // Keep only visible cards inflated. The tag and both actions change together on reuse.
     private final class HomeCard {
         final LinearLayout line=controls(),caption=box(false);
-        final TextView top=text("",17,INK),summary=text("",13,MUTE);
+        final TextView top=text("",17,palette.ink),summary=text("",13,palette.mute);
         final Button dots=button("•••",this::more);
         HomeCard(){
-            line.setTag(this);line.setBackground(fill(CARD));line.setPadding(dp(5),dp(6),0,dp(6));
+            line.setTag(this);line.setBackground(fill(palette.card));line.setPadding(dp(5),dp(6),0,dp(6));
             top.setTypeface(Typeface.DEFAULT_BOLD);top.setMaxLines(2);summary.setMaxLines(2);
             caption.addView(top);caption.addView(summary);caption.setFocusable(true);
             caption.setOnClickListener(v->{
@@ -285,7 +322,7 @@ public final class NativeActivity extends SshActivity {
                 JSONObject h=(JSONObject)item;
                 name=title(h);detail=address(h)+" · "+h.optString("mode");
             }
-            top.setTextColor(item instanceof Tab tab&&"online".equals(tab.state)?GREEN:INK);
+            top.setTextColor(item instanceof Tab tab&&"online".equals(tab.state)?palette.highlight:palette.ink);
             if(!name.contentEquals(top.getText())){
                 top.setText(name);dots.setContentDescription(getString(R.string.actions_for,name));
             }
@@ -307,7 +344,7 @@ public final class NativeActivity extends SshActivity {
             if(items.get(i) instanceof Integer id){
                 if(id==R.string.clear_search)
                     return recycled==null?button(getString(id),()->filter.setText("")):recycled;
-                TextView label=recycled==null?text("",14,MUTE):(TextView)recycled;
+                TextView label=recycled==null?text("",14,palette.mute):(TextView)recycled;
                 label.setPadding(dp(8),dp(14),0,dp(2));label.setText(id);
                 return label;
             }
@@ -531,8 +568,8 @@ public final class NativeActivity extends SshActivity {
         Spinner auth=choices(new String[]{getString(R.string.password_label),getString(R.string.private_key_file)},h.optBoolean("key")?1:0);
         Spinner mode=choices(new String[]{getString(R.string.mode_robotou),getString(R.string.mode_tmux),getString(R.string.mode_ssh)},Math.max(0,Arrays.asList(modes).indexOf(h.optString("mode"))));
         body.addView(host);body.addView(user);body.addView(port);body.addView(name);
-        body.addView(text(getString(R.string.authentication),13,MUTE));body.addView(auth);
-        body.addView(text(getString(R.string.terminal_mode),13,MUTE));body.addView(mode);
+        body.addView(text(getString(R.string.authentication),13,palette.mute));body.addView(auth);
+        body.addView(text(getString(R.string.terminal_mode),13,palette.mute));body.addView(mode);
         CheckBox install=new CheckBox(this);
         install.setText(R.string.auto_install);
         install.setChecked(mode.getSelectedItemPosition()==0 && h.optBoolean("autoInstall",true));
@@ -554,12 +591,12 @@ public final class NativeActivity extends SshActivity {
         int choice=0;
         for(int i=0;i<seconds.length;i++)if(seconds[i]==h.optInt("keepAlive",15))choice=i;
         Spinner interval=choices(new String[]{"15 s","30 s","60 s",getString(R.string.off)},choice);
-        body.addView(text(getString(R.string.keepalive_hint),13,MUTE));
+        body.addView(text(getString(R.string.keepalive_hint),13,palette.mute));
         body.addView(interval);
         if(credentials.usesDeviceKey(h.optString("id")))
-            body.addView(text(getString(R.string.device_key_priority),13,MUTE));
+            body.addView(text(getString(R.string.device_key_priority),13,palette.mute));
         if(credentials.has(h.optString("id"))||credentials.hasDeviceKey(h.optString("id")))
-            body.addView(text(getString(R.string.clear_on_change),13,MUTE));
+            body.addView(text(getString(R.string.clear_on_change),13,palette.mute));
         AlertDialog d=new HandedDialog(this).setTitle(previous==null?getString(R.string.add_host):getString(R.string.edit_host))
             .setView(scroll).setNegativeButton(android.R.string.cancel,null).setPositiveButton(getString(R.string.save),null).create();
         d.show();
@@ -631,6 +668,9 @@ public final class NativeActivity extends SshActivity {
             }
             public void copy(){if(current==s)copyText(s);}
             public void preview(String target){if(current==s)showPreview(s,target,false);}
+            public void preview(String target,List<String> nearby){
+                if(current==s)showPreview(s,target,false,nearby);
+            }
             public void paste(){if(current==s)requestPaste(s);}
             public void submit(String line){
                 if(s.signals.command(line))signal(s,Signal.RUNNING);
@@ -657,14 +697,25 @@ public final class NativeActivity extends SshActivity {
         });
     }
     private void closePreview(){
+        if(cliImages!=null){cliImages.close();cliImages=null;}
         if(preview!=null)preview.close();
         preview=null;
     }
+    void previewClosed(CliImages page){if(cliImages==page)cliImages=null;}
     void previewClosed(ContentPreview page){if(preview==page)preview=null;}
     void copyPreview(String target){action(json("action","copy","data",target));}
     void showPreview(Tab s,String target,boolean fromFiles){
+        showPreview(s,target,fromFiles,Collections.emptyList());
+    }
+    private void showPreview(Tab s,String target,boolean fromFiles,List<String> nearby){
         if(current!=s||isFinishing()||isDestroyed())return;
         closePreview();
+        if(!fromFiles&&(target.isEmpty()||PreviewTarget.placeholder(target)||PreviewTarget.relative(target))){
+            SshConnection ssh=connection(s.id);
+            if(ssh==null||!matches(s,ssh)){toast(getString(R.string.connect_first));return;}
+            cliImages=new CliImages(this,s,ssh,target,nearby);
+            return;
+        }
         preview=new ContentPreview(this,s,target,connection(s.id));
         preview.show(fromFiles);
     }
@@ -672,14 +723,15 @@ public final class NativeActivity extends SshActivity {
         if(current!=s)open(s);
         if(current!=s||s.buffer==null)return;
         List<String> targets=s.buffer.recentTargets();
-        if(targets.isEmpty()){toast(getString(R.string.preview_empty));return;}
-        new HandedDialog(this).setTitle(R.string.preview_list)
-                .setItems(targets.toArray(new String[0]),(d,i)->showPreview(s,targets.get(i),false))
+        AlertDialog.Builder menu=new HandedDialog(this).setTitle(R.string.preview_list);
+        if(targets.isEmpty())menu.setMessage(R.string.preview_empty);
+        else menu.setItems(targets.toArray(new String[0]),(d,i)->showPreview(s,targets.get(i),false));
+        menu.setNeutralButton(R.string.cli_images,(d,i)->showPreview(s,"",false))
                 .setNegativeButton(android.R.string.cancel,null).show();
     }
     private void copyText(Tab s){
         if(s.buffer==null)return;
-        TextView view=text(s.buffer.text(),14,INK);
+        TextView view=text(s.buffer.text(),14,palette.ink);
         view.setMaxLines(Integer.MAX_VALUE);view.setEllipsize(null);view.setTextIsSelectable(true);view.setTypeface(Typeface.MONOSPACE);
         ScrollView scroll=new ScrollView(this);scroll.addView(view);
         new HandedDialog(this).setTitle(getString(R.string.select_text)).setView(scroll)
@@ -711,6 +763,10 @@ public final class NativeActivity extends SshActivity {
     void open(Tab s){
         if(s.ending!=null){toast(stateLabel(s));return;}
         if(current==s&&s.active())return;
+        renderSession(s,true);
+    }
+    private void renderSession(Tab s,boolean connect){
+        toolbox=null;
         if(current!=null&&current!=s)leave();
         else retirePane();
         s.unread=false;
@@ -718,7 +774,7 @@ public final class NativeActivity extends SshActivity {
         listing=null;filter=null;current=s;
         LinearLayout page=box(false),bar=controls(),info=box(false);
         LinearLayout workspace=controls();
-        sidebar=box(false);sidebar.setBackgroundColor(CARD);
+        sidebar=box(false);sidebar.setBackgroundColor(palette.card);
         LinearLayout sections=controls();
         sessionTab=button(getString(R.string.tabs),()->selectSide(false));
         fileTab=button(getString(R.string.files),()->selectSide(true));
@@ -731,14 +787,14 @@ public final class NativeActivity extends SshActivity {
         sideToggle.setContentDescription(getString(R.string.tabs)+" / "+getString(R.string.remote_files));
         bar.addView(sideToggle);
         Button back=button("‹",this::home);back.setContentDescription(getString(R.string.hosts));back.setTextSize(28);bar.addView(back);
-        heading=text(s.label(),16,INK);heading.setSingleLine();heading.setEllipsize(TextUtils.TruncateAt.MIDDLE);info.addView(heading);
+        heading=text(s.label(),16,palette.ink);heading.setSingleLine();heading.setEllipsize(TextUtils.TruncateAt.MIDDLE);info.addView(heading);
         heading.setOnClickListener(v->rename(s));
         info.setOnLongClickListener(v->{hostInfo(s);return true;});
-        status=text("",12,MUTE);status.setSingleLine();info.addView(status);expand(bar,info);
+        status=text("",12,palette.mute);status.setSingleLine();info.addView(status);expand(bar,info);
         status.setOnClickListener(v->hostInfo(s));
         heading.setOnLongClickListener(v->{hostInfo(s);return true;});
         tabsButton=button(getString(R.string.tabs),this::switcher);bar.addView(tabsButton);bar.addView(button("•••",()->sessionMenu(s)));page.addView(bar);
-        if(!s.active()||s.buffer==null)s.buffer=createBuffer(s);
+        if((connect&&!s.active())||s.buffer==null)s.buffer=createBuffer(s);
         pane=new TerminalPane(this,s.buffer);
         pane.setContentDescription(getString(R.string.remote_terminal));
         expand(page,pane);
@@ -749,11 +805,12 @@ public final class NativeActivity extends SshActivity {
         page.addView(keyboard);addKeyboard(keyboard,s);
         root.addView(workspace);
         updateSide();
-        if(!s.active())activate(s);else update();
+        if(connect&&!s.active())activate(s);else update();
         pane.requestFocus();
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration config){
         super.onConfigurationChanged(config);
+        if(root!=null&&!getResources().getConfiguration().getLocales().equals(shownLocales))refreshAppearance();
         updateOrientation();
         refreshTools();
         updateSide();
@@ -775,14 +832,14 @@ public final class NativeActivity extends SshActivity {
         sideToggle.setVisibility(tablet?View.VISIBLE:View.GONE);
         sidebar.setVisibility(tablet&&!sideHidden?View.VISIBLE:View.GONE);
         if(!tablet||sideHidden){clearSide();return;}
-        sessionTab.setTextColor(showFiles?MUTE:GREEN);fileTab.setTextColor(showFiles?GREEN:MUTE);
+        sessionTab.setTextColor(showFiles?palette.mute:palette.highlight);fileTab.setTextColor(showFiles?palette.highlight:palette.mute);
         sessionTab.setSelected(!showFiles);fileTab.setSelected(showFiles);
         if(showFiles){
             SshConnection ssh=connection(current.id);
             if(tree!=null&&tree.active(ssh))return;
             clearSide();
             if(matches(current,ssh))tree=new RemoteTree(this,current,ssh,sideContent);
-            else sideContent.addView(text(getString(R.string.connect_first),14,MUTE));
+            else sideContent.addView(text(getString(R.string.connect_first),14,palette.mute));
             return;
         }
         if(sideRows==null){
@@ -803,7 +860,7 @@ public final class NativeActivity extends SshActivity {
             Tab tab=items.get(i);
             TextView label=(TextView)recycled;
             if(label==null){
-                label=text("",14,INK);
+                label=text("",14,palette.ink);
                 label.setMaxLines(2);label.setMinHeight(dp(52));label.setGravity(Gravity.CENTER_VERTICAL);
                 label.setFocusable(true);
                 label.setOnClickListener(v->open((Tab)v.getTag()));
@@ -812,10 +869,10 @@ public final class NativeActivity extends SshActivity {
             String symbol=tab==current?"✓ ":tab.unread?"● ":"";
             String value=symbol+badge(tab)+tab.label()+"\n"+stateLabel(tab)+" · "+address(tab.host);
             if(!value.contentEquals(label.getText()))label.setText(value);
-            label.setTag(tab);label.setTextColor(tab==current?GREEN:INK);
+            label.setTag(tab);label.setTextColor(tab==current?palette.highlight:palette.ink);
             if(label.isSelected()!=(tab==current)){
                 label.setSelected(tab==current);
-                label.setBackground(tab==current?fill(BG):null);
+                label.setBackground(tab==current?fill(palette.bg):null);
             }
             return label;
         }
@@ -829,9 +886,9 @@ public final class NativeActivity extends SshActivity {
     }
     private void refreshModifiers(){
         ctrl.setSelected(pane.ctrl());shift.setSelected(pane.shift());
-        alt.setSelected(pane.alt());alt.setTextColor(pane.alt()?GREEN:GOLD);
-        ctrl.setTextColor(pane.ctrl()?GREEN:GOLD);
-        shift.setTextColor(pane.shift()?GREEN:GOLD);
+        alt.setSelected(pane.alt());alt.setTextColor(pane.alt()?palette.highlight:palette.accent);
+        ctrl.setTextColor(pane.ctrl()?palette.highlight:palette.accent);
+        shift.setTextColor(pane.shift()?palette.highlight:palette.accent);
         for(Map.Entry<Button,String> item:printable.entrySet()){
             String value=item.getValue();
             item.getKey().setText(pane.shift()?TerminalPane.shifted(value):value);
@@ -848,13 +905,13 @@ public final class NativeActivity extends SshActivity {
     private void addKeyboard(LinearLayout page,Tab s){
         printable.clear();
         LinearLayout top=controls(),digits=box(true),row=controls(),modifiers=box(true),keys=box(true);
-        top.setBackgroundColor(CARD);
+        top.setBackgroundColor(palette.card);
         Button esc=button("Esc",()->pane.key(KeyEvent.KEYCODE_ESCAPE,0));
         esc.setPadding(0,0,0,0);
         top.addView(esc);
         for(String digit:KeyOrder.load(store,true)){
             Button b=character(digit);
-            b.setTextColor(INK);
+            b.setTextColor(palette.ink);
             expand(digits,b);
         }
         expand(top,strip(digits));page.addView(top);
@@ -1068,7 +1125,7 @@ public final class NativeActivity extends SshActivity {
         LinearLayout row=controls();
         for(int i=0;i<labels.length;i++){
             Button b=button(getString(labels[i]),actions[i]);
-            b.setTextColor(GREEN);b.setBackground(fill(CARD));b.setSingleLine();b.setPadding(dp(2),0,dp(2),0);
+            b.setTextColor(palette.highlight);b.setBackground(fill(palette.card));b.setSingleLine();b.setPadding(dp(2),0,dp(2),0);
             b.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(46),1);
             p.setMargins(dp(2),dp(5),dp(2),0);row.addView(b,p);
@@ -1183,7 +1240,7 @@ public final class NativeActivity extends SshActivity {
         pane.clearModifiers();
         long serial=s.outputSerial;
         PasswordInput input=new PasswordInput(this,R.string.terminal_password);
-        TextView note=text(getString(R.string.password_warning),14,MUTE);
+        TextView note=text(getString(R.string.password_warning),14,palette.mute);
         input.addView(note,0);
         AlertDialog dialog=new HandedDialog(this).setTitle(getString(R.string.terminal_password)+" · "+s.label())
                 .setMessage(address(s.host)).setView(input).setNegativeButton(android.R.string.cancel,null)
@@ -1340,7 +1397,7 @@ public final class NativeActivity extends SshActivity {
         tabsButton.setText(tabsLabel);
         String detail=badge(current)+(current.state.equals("online")?"● ":stateLabel(current)+" · ")+address(current.host);
         status.setText(detail);
-        status.setTextColor(current.state.equals("online")?GREEN:MUTE);
+        status.setTextColor(current.state.equals("online")?palette.highlight:palette.mute);
         boolean pending=current.waiting()||current.automatic;
         retry.setVisibility(current.active()&&!pending?View.GONE:View.VISIBLE);
         retry.setText(pending?getString(R.string.stop_retry):current.started&&current.persistent()?getString(R.string.resume):getString(R.string.reconnect));
@@ -1433,7 +1490,7 @@ public final class NativeActivity extends SshActivity {
     private void support(){
         LinearLayout content=box(false);
         content.setPadding(dp(12),0,dp(12),dp(8));
-        content.addView(text(getString(R.string.support_message),14,INK));
+        content.addView(text(getString(R.string.support_message),14,palette.ink));
         RadioGroup methods=new RadioGroup(this);
         methods.setOrientation(LinearLayout.HORIZONTAL);
         RadioButton alipay=new RadioButton(this),paypal=new RadioButton(this);

@@ -270,4 +270,16 @@
     <string name="experiments_off">실험 기능 꺼짐</string>
     <string name="tool_mirror">PC 미러링</string>
     <string name="serial_title">직렬 통신</string>
+    <string name="app_language">언어 / Language</string>
+    <string name="app_theme">테마</string>
+    <string name="theme_classic">클래식</string>
+    <string name="theme_paper">종이</string>
+    <string name="theme_iris">아이리스</string>
+    <string name="cli_images">CLI 이미지</string>
+    <string name="cli_hint">번호만으로 이미지를 식별할 수 없습니다. 경로를 확인하거나 원격 파일을 선택하세요.</string>
+    <string name="cli_sources">후보 경로와 원격 폴더</string>
+    <string name="cli_read">원격 세션 파일의 마지막 12 MiB에서 포함된 이미지를 찾을까요? 비공개 메시지가 있을 수 있으며 메모리에서만 읽습니다.</string>
+    <string name="cli_none">지원되는 이미지가 없습니다. 원본 파일이 있으면 선택하세요.</string>
+    <string name="key_layout">키보드 배열 · %1$s</string>
+    <string name="key_layout_hint">컴퓨터의 키보드 배열과 입력 방식에 맞는 키 표시를 선택하세요. 앱 언어와 별도로 설정됩니다.</string>
 </resources>

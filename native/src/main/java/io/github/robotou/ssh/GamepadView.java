@@ -64,8 +64,8 @@ final class GamepadView extends HandedRow {
     private void button(LinearLayout parent,int bit,String name){
         Button b=buttons[bit]=new Button(a,null,android.R.attr.borderlessButtonStyle);
         GradientDrawable fill=new GradientDrawable();
-        fill.setColor(CARD);fill.setCornerRadius(a.dp(14));
-        b.setBackground(fill);b.setText(name);b.setTextColor(bit<4?GREEN:INK);
+        fill.setColor(palette.card);fill.setCornerRadius(a.dp(14));
+        b.setBackground(fill);b.setText(name);b.setTextColor(bit<4?palette.highlight:palette.ink);
         b.setAllCaps(false);b.setPadding(0,0,0,0);
         b.setAutoSizeTextTypeUniformWithConfiguration(10,19,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         LayoutParams p=weight(parent,1);int gap=a.dp(3);p.setMargins(gap,gap,gap,gap);
@@ -86,8 +86,8 @@ final class GamepadView extends HandedRow {
         if(down)feedback.run();
     }
     private void highlight(int bit,boolean down){
-        ((GradientDrawable)buttons[bit].getBackground()).setColor(down?GREEN:CARD);
-        buttons[bit].setTextColor(down?BG:bit<4?GREEN:INK);
+        ((GradientDrawable)buttons[bit].getBackground()).setColor(down?palette.highlight:palette.card);
+        buttons[bit].setTextColor(down?palette.bg:bit<4?palette.highlight:palette.ink);
     }
     void online(boolean value){
         if(online==value)return;
@@ -114,10 +114,10 @@ final class GamepadView extends HandedRow {
         private float radius(){return Math.max(1,Math.min(getWidth(),getHeight())*0.32f);}
         @Override protected void onDraw(Canvas c){
             float x=getWidth()/2f,y=getHeight()/2f,r=radius();
-            paint.setColor(CARD);c.drawCircle(x,y,r*1.38f,paint);
-            paint.setColor(0xff405766);
+            paint.setColor(palette.card);c.drawCircle(x,y,r*1.38f,paint);
+            paint.setColor(palette.grid);
             c.drawLine(x-r,y,x+r,y,paint);c.drawLine(x,y-r,x,y+r,paint);
-            paint.setColor(pointer<0?MUTE:GREEN);
+            paint.setColor(pointer<0?palette.mute:palette.highlight);
             c.drawCircle(x+axes[index]*r/127,y+axes[index+1]*r/127,r*0.38f,paint);
         }
         @Override public boolean onTouchEvent(MotionEvent e){

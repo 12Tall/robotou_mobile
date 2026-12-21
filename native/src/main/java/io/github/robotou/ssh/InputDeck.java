@@ -1,6 +1,7 @@
 package io.github.robotou.ssh;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
@@ -26,6 +27,16 @@ final class InputDeck extends HandedRow {
     private int buttons;
     private boolean online,caps,touchpad;
     private int[][] layout;
+    private static final String KEYCAPS="keycaps";
+    private Keycaps keycaps;
+    Keycaps keycaps(){return keycaps;}
+    void keycaps(Keycaps next){
+        if(next==keycaps)return;
+        reset();
+        keycaps=next;
+        a.getSharedPreferences("library",Context.MODE_PRIVATE).edit().putString(KEYCAPS,next.name()).apply();
+        bindKeys();
+    }
     private static final int[] MOUSE_MASKS={1,4,2};
     // The base layer sets the physical key widths. Zero reserves space beside the up arrow.
     private static final int[] NAV={41,70,71,72,73,76,74,77,75,78};
@@ -35,7 +46,7 @@ final class InputDeck extends HandedRow {
         {53,30,31,32,33,34,35,36,37,38,39,45,46,42},
         {43,20,26,8,21,23,28,24,12,18,19,47,48,49},
         {HidKeyboard.CAPS,4,22,7,9,10,11,13,14,15,51,52,40},
-        {-2,29,27,6,25,5,17,16,54,55,56,0,82,0},
+        {-2,100,29,27,6,25,5,17,16,54,55,56,0,82,0},
         BOTTOM
     };
     private static final int[][] EXTRA={
@@ -43,7 +54,7 @@ final class InputDeck extends HandedRow {
         {58,59,60,61,62,63,64,65,66,67,68,69,101,42},
         {43,20,26,8,21,23,28,95,96,97,83,84,85,86},
         {HidKeyboard.CAPS,4,22,7,9,10,11,92,93,94,87,88,40},
-        {-2,29,27,6,25,5,17,89,90,91,99,0,82,0},
+        {-2,100,29,27,6,25,5,17,89,90,91,99,0,82,0},
         {-1,FN,-128,-4,44,98,-32,80,81,79}
     };
     private static final int[][] SYMBOLS={
@@ -51,7 +62,7 @@ final class InputDeck extends HandedRow {
         symbols(0,"~!@#$%^&*()_+",42),
         symbols(43,"`[]{}\\|-=:;\"'",0),
         symbols(HidKeyboard.CAPS,",./<>?",40),
-        {-2,30,31,32,33,34,35,36,37,38,39,0,82,0},
+        {-2,100,30,31,32,33,34,35,36,37,38,39,0,82,0},
         BOTTOM
     };
     private static int[] symbols(int first,String text,int last){
@@ -89,6 +100,7 @@ final class InputDeck extends HandedRow {
         LayoutParams right=new LayoutParams(0,MATCH_PARENT,25);
         right.setMargins(a.dp(3),a.dp(2),a.dp(3),a.dp(2));
         addView(pad,right);
+        keycaps=Keycaps.saved(a.getSharedPreferences("library",Context.MODE_PRIVATE).getString(KEYCAPS,""));
         layout=KEYS;
         render();
         setAlpha(0.56f);
@@ -130,7 +142,7 @@ final class InputDeck extends HandedRow {
         b.setAllCaps(false);b.setSingleLine();b.setHorizontallyScrolling(false);b.setMinWidth(0);b.setMinimumWidth(0);
         b.setMinHeight(0);b.setMinimumHeight(0);b.setPadding(a.dp(1),0,a.dp(1),0);
         b.setAutoSizeTextTypeUniformWithConfiguration(9,16,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        b.setTextColor(INK);b.setBackground(surface(CARD));
+        b.setTextColor(palette.ink);b.setBackground(surface(palette.card));
         LayoutParams params=row.getOrientation()==VERTICAL
                 ?new LayoutParams(MATCH_PARENT,0,weight):new LayoutParams(0,MATCH_PARENT,weight);
         int gap=a.dp(2);params.setMargins(gap,gap,gap,gap);
@@ -145,6 +157,8 @@ final class InputDeck extends HandedRow {
                     b.setVisibility(GONE);b.setTag(null);continue;
                 }
                 int k=layout[r][c];
+                boolean iso=layout==KEYS&&keycaps.iso();
+                if(k==100&&!iso){b.setVisibility(GONE);b.setTag(null);continue;}
                 b.setVisibility(VISIBLE);
                 b.setTag(k);
                 b.setContentDescription(switch(k){
@@ -156,6 +170,7 @@ final class InputDeck extends HandedRow {
                 LayoutParams params=(LayoutParams)b.getLayoutParams();
                 // Six punctuation keys take the same span as the eleven home-row keys.
                 if(layout==SYMBOLS&&r==3)params.weight=c==0||k==40?width(k):11f/6f;
+                else if(k==-2&&iso)params.weight=width(-2)-width(100);
                 else params.weight=width(KEYS[r][c]);
                 b.setLayoutParams(params);
             }
@@ -167,18 +182,18 @@ final class InputDeck extends HandedRow {
             LinearLayout row=(LinearLayout)keyboard.getChildAt(r);
             for(int c=0;c<layout[r].length;c++){
                 int k=layout[r][c];
-                if(k==0)continue;
+                if(k==0||k==100&&(layout!=KEYS||!keycaps.iso()))continue;
                 Button b=(Button)row.getChildAt(c);
                 boolean lock=k==HidKeyboard.CAPS;
                 boolean active=k==FN?layout==EXTRA:lock?caps:keys.active(k);
                 b.setSelected(active);
-                String text=HidKeyboard.label(k,layout!=SYMBOLS&&keys.shift(),caps);
+                String text=keycaps.label(k,layout!=SYMBOLS&&keys.shift(),caps,layout==SYMBOLS);
                 if(!text.contentEquals(b.getText()))b.setText(text);
-                b.setTextColor(active?BG:lock||k<0||k==40||k==41?GOLD:INK);
+                b.setTextColor(active?palette.bg:lock||k<0||k==40||k==41?palette.accent:palette.ink);
                 boolean special=r==0||k<0||lock||(k>=40&&k<=43)||(k>=79&&k<=82);
                 GradientDrawable fill=(GradientDrawable)((InsetDrawable)b.getBackground()).getDrawable();
-                fill.setColor(active?(lock?GOLD:GREEN):
-                        k==40?0xff48372b:special?0xff253341:CARD);
+                fill.setColor(active?(lock?palette.accent:palette.highlight):
+                        k==40?palette.enter:special?palette.special:palette.card);
             }
         }
     }
@@ -220,7 +235,7 @@ final class InputDeck extends HandedRow {
                 params.setMargins(0,0,0,0);
                 int gap=a.dp(1);
                 int group=key==70||key==73||key==74?a.dp(5):gap;
-                b.setBackground(new InsetDrawable(surface(CARD),group,gap,gap,gap));
+                b.setBackground(new InsetDrawable(surface(palette.card),group,gap,gap,gap));
                 b.setPadding(group,0,gap,0);
 
                 b.setOnClickListener(v->{int k=(int)v.getTag();press(k);release(k,true);});
@@ -276,8 +291,8 @@ final class InputDeck extends HandedRow {
         for(int i=0;i<column.getChildCount();i++){
             Button b=(Button)column.getChildAt(i);
             boolean pressed=(buttons&MOUSE_MASKS[i])!=0;
-            b.setTextColor(pressed?BG:INK);
-            ((GradientDrawable)b.getBackground()).setColor(pressed?GREEN:CARD);
+            b.setTextColor(pressed?palette.bg:palette.ink);
+            ((GradientDrawable)b.getBackground()).setColor(pressed?palette.highlight:palette.card);
         }
     }
     @SuppressLint("ClickableViewAccessibility")
@@ -321,10 +336,10 @@ final class InputDeck extends HandedRow {
         Pad(){
             super(a);
             setContentDescription(a.getString(R.string.bt_pad));
-            setBackground(surface(0xff192632));setClickable(true);
+            setBackground(surface(palette.pad));setClickable(true);
             int step=a.dp(13);
             Bitmap dot=Bitmap.createBitmap(step,step,Bitmap.Config.ARGB_8888);
-            paint.setColor(0xff415260);
+            paint.setColor(palette.grid);
             new Canvas(dot).drawCircle(step/2f,step/2f,0.85f*density,paint);
             grid.setShader(new BitmapShader(dot,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT));
             setOnClickListener(v->click(1));
@@ -334,15 +349,15 @@ final class InputDeck extends HandedRow {
             if(!finished&&down>0){
                 if(joystick){
                     paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.5f*density);
-                    paint.setColor(0x887de1bf);
+                    paint.setColor((palette.highlight&0xffffff)|0x88000000);
                     canvas.drawCircle(x0,y0,HoldPointer.FULL_SPEED*density,paint);
-                    paint.setColor(GREEN);
+                    paint.setColor(palette.highlight);
                     canvas.drawCircle(x0,y0,HoldPointer.DEAD_ZONE*density,paint);
                     canvas.drawLine(x0,y0,x,y,paint);
                     paint.setStyle(Paint.Style.FILL);
                 }
-                paint.setColor(0x657de1bf);canvas.drawCircle(x,y,14*density,paint);
-                paint.setColor(GREEN);canvas.drawCircle(x,y,4*density,paint);
+                paint.setColor((palette.highlight&0xffffff)|0x65000000);canvas.drawCircle(x,y,14*density,paint);
+                paint.setColor(palette.highlight);canvas.drawCircle(x,y,4*density,paint);
             }
         }
         @Override protected void onDetachedFromWindow(){cancelGesture();super.onDetachedFromWindow();}

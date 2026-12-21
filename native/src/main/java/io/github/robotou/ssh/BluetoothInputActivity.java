@@ -39,14 +39,14 @@ public final class BluetoothInputActivity extends Activity {
     private void mode(boolean showSymbols){
         resetInput();
         deck.symbols(showSymbols);
-        letters.setTextColor(showSymbols?MUTE:GREEN);
-        symbols.setTextColor(showSymbols?GREEN:MUTE);
+        letters.setTextColor(showSymbols?palette.mute:palette.highlight);
+        symbols.setTextColor(showSymbols?palette.highlight:palette.mute);
     }
     private void pointerMode(boolean touchpad){
         deck.touchpad(touchpad);
         stick.setSelected(!touchpad);trackpad.setSelected(touchpad);
-        stick.setTextColor(touchpad?MUTE:GREEN);
-        trackpad.setTextColor(touchpad?GREEN:MUTE);
+        stick.setTextColor(touchpad?palette.mute:palette.highlight);
+        trackpad.setTextColor(touchpad?palette.highlight:palette.mute);
     }
     private Button pointerOption(int label,boolean touchpad){
         Button option=control(getString(label),()->{
@@ -68,8 +68,13 @@ public final class BluetoothInputActivity extends Activity {
         }
     };
 
+    @Override protected void attachBaseContext(Context base){
+        super.attachBaseContext(Appearance.localized(base));
+    }
     @Override protected void onCreate(Bundle state){
+        setTheme(palette.style);
         super.onCreate(state);
+        palette.window(this);
         if(getResources().getConfiguration().smallestScreenWidthDp<600)
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         boolean gadget=getIntent().getBooleanExtra("usbHid",false);
@@ -81,7 +86,7 @@ public final class BluetoothInputActivity extends Activity {
         }
         LinearLayout body=new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setBackgroundColor(BG);
+        body.setBackgroundColor(palette.bg);
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
             body.setOnApplyWindowInsetsListener((v,insets)->{
@@ -202,6 +207,24 @@ public final class BluetoothInputActivity extends Activity {
         });
         if(hasVibration(this))body.addView(vibration,MATCH_PARENT,WRAP_CONTENT);
         if(game==null){
+            Button layout=new Button(context);
+            layout.setAllCaps(false);
+            layout.setText(getString(R.string.key_layout,deck.keycaps().title));
+            layout.setOnClickListener(v->{
+                Keycaps[] choices=Keycaps.values();
+                String[] labels=new String[choices.length];
+                for(Keycaps choice:choices)labels[choice.ordinal()]=choice.title;
+                new HandedDialog(this).setTitle(R.string.bt_keys)
+                        .setSingleChoiceItems(labels,deck.keycaps().ordinal(),(d,i)->{
+                            deck.keycaps(choices[i]);
+                            layout.setText(getString(R.string.key_layout,deck.keycaps().title));
+                            d.dismiss();
+                        }).setNegativeButton(android.R.string.cancel,null).show();
+            });
+            body.addView(layout,MATCH_PARENT,WRAP_CONTENT);
+            TextView layoutHint=new TextView(context);
+            layoutHint.setText(R.string.key_layout_hint);
+            body.addView(layoutHint);
             HoldPointer pointer=deck.pointer;
             speedSlider(body,R.string.pad_drag_speed,HOLD_SPEED,HoldPointer.MIN,pointer.speed(),pointer::speed);
             speedSlider(body,R.string.pad_drag_low,DRAG_LOW,0,pointer.low(),pointer::low);
@@ -230,7 +253,7 @@ public final class BluetoothInputActivity extends Activity {
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private Button control(String title,Runnable press){
         Button b=new Button(this,null,android.R.attr.borderlessButtonStyle);
-        b.setText(title);b.setAllCaps(false);b.setTextColor(GOLD);b.setTextSize(13);b.setSingleLine();
+        b.setText(title);b.setAllCaps(false);b.setTextColor(palette.accent);b.setTextSize(13);b.setSingleLine();
         b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(6),0,dp(6),0);
         b.setOnClickListener(v->press.run());
         return b;
@@ -298,7 +321,7 @@ public final class BluetoothInputActivity extends Activity {
         online(connected);
         if(connected&&game==null)deck.leds(link.session.leds());
         stop.setVisibility(started?View.VISIBLE:View.GONE);
-        status.setTextColor(connected?GREEN:MUTE);
+        status.setTextColor(connected?palette.highlight:palette.mute);
         action.setEnabled(true);
         action.setText(R.string.reconnect);
         if(adapter==null){

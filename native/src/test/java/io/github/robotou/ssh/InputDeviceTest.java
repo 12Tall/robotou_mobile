@@ -4,6 +4,33 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class InputDeviceTest {
+    @Test public void internationalKeycaps(){
+        assertSame(Keycaps.US,Keycaps.saved("missing"));
+        for(Keycaps layout:Keycaps.values()){
+            assertSame(layout,Keycaps.saved(layout.name()));
+            for(int k=4;k<=56;k++){
+                if(k==50)continue;
+                for(boolean shift:new boolean[]{true,false}){
+                    String text=layout.label(k,shift,false,false);
+                    assertFalse(text.trim().isEmpty());
+                    if(layout==Keycaps.US)assertEquals(HidKeyboard.label(k,shift,false),text);
+                }
+            }
+        }
+        assertEquals("1ㄅ",Keycaps.ZHUYIN.label(30,false,false,false));
+        assertEquals("qㄆ",Keycaps.ZHUYIN.label(20,false,false,false));
+        assertEquals("/ㄥ",Keycaps.ZHUYIN.label(56,false,false,false));
+        assertEquals("aち",Keycaps.KANA.label(4,false,false,false));
+        assertEquals("z",Keycaps.DE.label(28,false,false,false));
+        assertEquals("Z",Keycaps.DE.label(28,false,true,false));
+        assertEquals(">",Keycaps.DE.label(100,true,false,false));
+        assertEquals("a",Keycaps.FR.label(20,false,false,false));
+        assertEquals("1",Keycaps.FR.label(30,true,false,false));
+        assertEquals("ñ",Keycaps.ES.label(51,false,false,false));
+        assertEquals("ç",Keycaps.PT.label(51,false,false,false));
+        assertEquals("Я",Keycaps.RU.label(29,false,true,false));
+        assertEquals("Ü",Keycaps.DE.label(HidKeyboard.encode('{'),false,false,true));
+    }
     @Test public void usKeyMap(){
         for(char c=32;c<127;c++){
             int key=HidKeyboard.encode(c);

@@ -57,8 +57,8 @@ final class ContentPreview {
     private View details(String message,String next){
         ScrollView scroll=new ScrollView(a);
         LinearLayout body=a.box(false);scroll.addView(body);
-        if(message!=null)body.addView(a.text(message,16,INK));
-        TextView path=a.text(target,15,GREEN);
+        if(message!=null)body.addView(a.text(message,16,palette.ink));
+        TextView path=a.text(target,15,palette.highlight);
         path.setTextIsSelectable(true);
         path.setTextDirection(View.TEXT_DIRECTION_LTR);
         body.addView(path);
@@ -77,7 +77,7 @@ final class ContentPreview {
         if(worker!=null||stopped)return;
         if(uri==null&&!a.matches(tab,ssh)){a.toast(a.getString(R.string.connect_first));return;}
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(View.GONE);
-        display(a.text(a.getString(R.string.loading),16,MUTE));
+        display(a.text(a.getString(R.string.loading),16,palette.mute));
         main.postDelayed(timeout,15000);
         worker=new Thread(()->{
             try{
@@ -107,7 +107,7 @@ final class ContentPreview {
                     String value=PreviewContent.text(data);
                     finish(()->{
                         ScrollView scroll=new ScrollView(a);
-                        TextView text=a.text(value,14,INK);
+                        TextView text=a.text(value,14,palette.ink);
                         text.setTypeface(Typeface.MONOSPACE);text.setTextIsSelectable(true);
                         scroll.addView(text);
                         return scroll;

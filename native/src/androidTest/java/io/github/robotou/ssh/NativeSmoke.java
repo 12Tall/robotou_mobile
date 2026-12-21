@@ -517,6 +517,15 @@ public final class NativeSmoke extends Instrumentation {
         boolean wasEnabled=HandedRow.enabled(page);
         checkBluetoothAlias(page,wasEnabled);
         until(()->click("?"));
+        stage("independent keyboard layouts");
+        Keycaps previous=Keycaps.US;
+        for(Keycaps next:new Keycaps[]{Keycaps.ZHUYIN,Keycaps.DE,Keycaps.US}){
+            String layout=page.getString(R.string.key_layout,previous.title);
+            until(()->click(layout));
+            until(()->item(next.title));
+            until(()->page.getSharedPreferences("library",0).getString("keycaps","").equals(next.name()));
+            previous=next;
+        }
         until(()->{
             Map<String,SeekBar> controls=new HashMap<>();
             for(View v:views())if(v instanceof SeekBar slider)controls.put((String)v.getTag(),slider);
@@ -600,6 +609,17 @@ public final class NativeSmoke extends Instrumentation {
             deck.findViewWithTag(HidKeyboard.encode('{')).performClick();
             if(!Arrays.equals(reports.get(reports.size()-2),HidReports.key(2,47)))throw new AssertionError("symbols");
             deck.symbols(false);
+            for(Keycaps layout:Keycaps.values()){
+                deck.keycaps(layout);
+                checkPhysicalKeys(deck,reports);
+                if((deck.findViewWithTag(100)!=null)!=layout.iso())throw new AssertionError("ISO key");
+                Button q=deck.findViewWithTag(20);
+                if(!layout.label(20,false,false,false).contentEquals(q.getText()))throw new AssertionError(layout);
+                reports.clear();
+                q.performClick();
+                if(!Arrays.equals(reports.get(0),HidReports.key(0,20)))throw new AssertionError("physical mapping");
+            }
+            deck.keycaps(Keycaps.US);
             reports.clear();
             View pad=deck.getChildAt(left?0:2);
             taps[0]=0;
@@ -1230,6 +1250,11 @@ public final class NativeSmoke extends Instrumentation {
         if(targets.size()!=4||!targets.get(2).equals(label)||!targets.get(3).equals("https://a.co")
                 ||sent.length()!=0||!buffer.recentTargets().equals(Arrays.asList("https://a.co",label)))
             throw new AssertionError("CLI link targets "+targets+" "+buffer.recentTargets());
+        buffer.append(("\033[4;1H\033]8;;file:///tmp/shot%201.png\007[Image #1]"+end+"\r\n[Image #2]").getBytes(StandardCharsets.UTF_8));
+        tapCell(pane,buffer,4,4,false);
+        tapCell(pane,buffer,4,5,false);
+        if(!targets.subList(4,targets.size()).equals(Arrays.asList("/tmp/shot 1.png","[Image #2]"))||sent.length()!=0)
+            throw new AssertionError("CLI images "+targets);
         buffer.append("\033[H\033[2Kmenu".getBytes(StandardCharsets.UTF_8));
         tapCell(pane,buffer,2,1,false);
         if(buffer.recentTargets().contains(label)||!sent.toString().startsWith("\033[<0;"))
@@ -1427,6 +1452,23 @@ public final class NativeSmoke extends Instrumentation {
             return false;
         });
         if(!"yes".equals(params.getString("sftp")))return;
+        stage("CLI placeholder to selected remote image");
+        until(()->click("•••"));until(()->item(activity.getString(R.string.preview_list)));
+        until(()->item("[Image #1]"));
+        until(()->item("~/plot.png"));until(this::accept);
+        until(()->views().stream().anyMatch(PreviewImage.class::isInstance)&&cancelDialog());
+        stage("CLI screenshot from selected session");
+        until(()->click("•••"));until(()->item(activity.getString(R.string.preview_list)));
+        until(()->item("[Image #1]"));
+        until(()->{
+            for(View v:views())if(v instanceof EditText field&&"~/".contentEquals(field.getHint())){
+                field.setText("~/selected.jsonl");
+                return click(activity.getString(R.string.open));
+            }
+            return false;
+        });
+        until(this::accept);
+        until(()->views().stream().anyMatch(PreviewImage.class::isInstance)&&cancelDialog());
         for(String file:new String[]{"~/report.md","~/plot.png"}){
             stage("preview "+file);
             until(()->click("•••"));until(()->item(activity.getString(R.string.preview_list)));
@@ -1538,13 +1580,58 @@ public final class NativeSmoke extends Instrumentation {
             runOnMainSync(()->activity.pane.type("\025"));
         }finally{cr.delete(uri,null,null);}
     }
+    private void appearance()throws Exception{
+        stage("appearance · themes and language without restarting SSH");
+        for(Palette theme:new Palette[]{Palette.PAPER,Palette.IRIS,Palette.CLASSIC}){
+            until(()->click("⚙"));
+            until(()->item(activity.getString(R.string.app_theme)));
+            until(()->{
+                for(View v:views())if(v instanceof ListView list){
+                    int i=theme.ordinal();
+                    if(list.getCount()==3&&list.getItemAtPosition(i).toString().endsWith(activity.getString(theme.label)))
+                        return list.performItemClick(list.getChildAt(i),i,list.getItemIdAtPosition(i));
+                }
+                return false;
+            });
+            until(()->activity.hasWindowFocus()&&NativeActivity.palette==theme&&Appearance.palette(activity)==theme);
+            if("yes".equals(params.getString("capture")))captureMirror("theme-"+theme.name());
+        }
+        for(String[] choice:new String[][]{{"English","Settings"},{"繁體中文","設定"},
+                {"日本語","設定"},{"Español","Ajustes"},{"Français","Réglages"},{"Deutsch","Einstellungen"},
+                {"Português","Configurações"},{"Русский","Настройки"},{"简体中文","设置"}}){
+            until(()->click("⚙"));
+            until(()->item(activity.getString(R.string.app_language)));
+            until(()->item(choice[0]));
+            until(()->activity.hasWindowFocus()&&activity.getString(R.string.settings).equals(choice[1])
+                    &&views().stream().anyMatch(v->v instanceof Button b&&choice[1].contentEquals(
+                            b.getContentDescription()==null?"":b.getContentDescription())));
+            if(activity.isDestroyed())throw new AssertionError("locale recreated SSH activity");
+        }
+        until(()->click("⚙"));
+        until(()->item(activity.getString(R.string.app_language)));
+        until(()->item(activity.getString(R.string.screen_system)));
+        until(()->activity.hasWindowFocus()&&Appearance.selected(activity).isEmpty());
+    }
+    private void cliTranscript()throws Exception{
+        stage("CLI image blocks");
+        String png="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+        String log="partial record\n"+
+                "{\"message\":{\"content\":[{\"type\":\"tool_result\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\""+png+"\"}}]}]}}\n"+
+                "{\"type\":\"response_item\",\"payload\":{\"output\":[{\"type\":\"input_image\",\"image_url\":\"data:image/png;base64,"+png+"\"}]}}\n"+
+                "{\"type\":\"image_generation_call\",\"result\":\""+png+"\"}\n"+
+                "{\"type\":\"input_image\",\"image_url\":\"https://example.org/not-loaded.png\"}\n"+
+                "{\"type\":\"input_text\",\"image_url\":\"data:image/png;base64,"+png+"\"}\n{";
+        List<byte[]> images=CliTranscript.read(log.getBytes(StandardCharsets.UTF_8));
+        if(images.size()!=3)throw new AssertionError("CLI image count "+images.size());
+        for(byte[] data:images)if(ContentPreview.decode(data)==null)throw new AssertionError("image");
+    }
     private void testLocales(){
         String[][] cases={
             {"en-US","Settings"},{"zh-CN","设置"},{"zh-SG","设置"},{"zh-TW","設定"},
-            {"zh-HK","設定"},{"zh-Hant","設定"},{"ja-JP","設定"},{"ko-KR","설정"},
+            {"zh-HK","設定"},{"zh-Hant","設定"},{"ja-JP","設定"},{"ko-KR","Settings"},
             {"es-MX","Ajustes"},{"fr-CA","Réglages"},{"de-AT","Einstellungen"},
             {"pt-BR","Configurações"},{"pt-PT","Configurações"},{"ru-RU","Настройки"},
-            {"it-IT,ko-KR","설정"},{"it-IT","Settings"},{"en-US,ja-JP","Settings"}
+            {"it-IT,ko-KR,zh-TW","設定"},{"ar-SA","Settings"},{"it-IT","Settings"},{"en-US,ja-JP","Settings"}
         };
         for(String[] item:cases){
             android.content.res.Configuration config=new android.content.res.Configuration();
@@ -1618,6 +1705,10 @@ public final class NativeSmoke extends Instrumentation {
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
             stage("launch");
             launch();
+            cliTranscript();
+            if("yes".equals(params.getString("appearance"))){
+                appearance();result.putString("appearance","ok");finish(-1,result);return;
+            }
             if(NativeActivity.experiments(activity))toggleExperiments(false);
             if(params.containsKey("serialPin")||"yes".equals(params.getString("mirror")))toggleExperiments(true);
             if(params.containsKey("serialPin")){

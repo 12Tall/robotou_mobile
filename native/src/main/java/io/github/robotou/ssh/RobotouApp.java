@@ -7,6 +7,8 @@ public final class RobotouApp extends Application {
 
     @Override public void onCreate(){
         super.onCreate();
+        NativeActivity.palette=Appearance.palette(this);
+        NativeActivity.palette.terminalDefaults();
         registerActivityLifecycleCallbacks(screen);
     }
 }

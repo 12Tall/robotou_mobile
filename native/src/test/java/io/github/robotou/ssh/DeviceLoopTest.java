@@ -39,6 +39,8 @@ public class DeviceLoopTest {
         if(keyLogin){
             Files.write(Files.createDirectory(dir.resolve("tree-fixture")).resolve("leaf.txt"),"leaf preview".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             Files.write(dir.resolve("report.md"),"SFTP preview · 你好".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.write(dir.resolve("selected.jsonl"),("{\"payload\":{\"type\":\"image_generation_call\",\"result\":\""+
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"}}\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             Files.write(dir.resolve("plot.png"),Base64.getDecoder().decode(
                     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
         }
@@ -47,6 +49,7 @@ public class DeviceLoopTest {
                 #!/bin/sh
                 echo "test session $$"
                 echo 'https://example.org/docs ~/report.md ~/plot.png'
+                echo '[Image #1]'
                 echo "$$" > "$HOME/pid"
                 # util-linux script injects a Ctrl-D when the SSH pipe closes.
                 # Keep the fixture shell alive across that single synthetic EOF.

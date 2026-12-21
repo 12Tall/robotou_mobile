@@ -36,8 +36,8 @@ final class RemoteBrowser {
     RemoteBrowser(NativeActivity a,Tab tab,SshConnection ssh,Uri clip,String selected){
         this.a=a;this.tab=tab;this.ssh=ssh;this.clip=clip;
         LinearLayout body=a.box(false),bar=a.controls();
-        body.addView(a.text(address(tab.host),14,GREEN));
-        path=a.text("",15,INK);path.setMaxLines(4);body.addView(path);
+        body.addView(a.text(address(tab.host),14,palette.highlight));
+        path=a.text("",15,palette.ink);path.setMaxLines(4);body.addView(path);
         up=a.button("↑",()->load(dir.substring(0,Math.max(1,dir.lastIndexOf('/')))));
         up.setContentDescription(a.getString(R.string.parent_folder));
         refresh=a.button("↻",()->load(dir));refresh.setContentDescription(a.getString(R.string.refresh));
@@ -49,7 +49,7 @@ final class RemoteBrowser {
             else bar.addView(b);
         }
         body.addView(bar);
-        status=a.text("",13,MUTE);status.setMaxLines(4);body.addView(status);
+        status=a.text("",13,palette.mute);status.setMaxLines(4);body.addView(status);
         list=new ListView(a);body.addView(list,new LinearLayout.LayoutParams(-1,a.dp(320)));
         list.setOnItemClickListener((p,v,i,id)->{if(ready()){
             Entry e=entries.get(i);

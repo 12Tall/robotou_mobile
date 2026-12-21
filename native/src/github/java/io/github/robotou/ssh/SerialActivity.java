@@ -51,9 +51,9 @@ public final class SerialActivity extends Activity {
     private Button button(String label,Runnable action){
         Button b=new Button(this,null,android.R.attr.borderlessButtonStyle);b.setAllCaps(false);b.setText(label);b.setSingleLine();
         b.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        b.setPadding(dp(2),0,dp(2),0);b.setTextColor(GREEN);
+        b.setPadding(dp(2),0,dp(2),0);b.setTextColor(palette.highlight);
         android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
-        bg.setColor(CARD);bg.setCornerRadius(dp(9));b.setBackground(bg);
+        bg.setColor(palette.card);bg.setCornerRadius(dp(9));b.setBackground(bg);
         b.setOnClickListener(v->action.run());return b;
     }
     private Spinner options(String... values){
@@ -63,7 +63,7 @@ public final class SerialActivity extends Activity {
                 TextView text=(TextView)super.getView(index,recycled,parent);
                 text.setPadding(0,0,0,0);text.setSingleLine();
                 text.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-                text.setTextColor(INK);
+                text.setTextColor(palette.ink);
                 return text;
             }
         };
@@ -81,8 +81,13 @@ public final class SerialActivity extends Activity {
         }
         body.addView(line);
     }
+    @Override protected void attachBaseContext(Context base){
+        super.attachBaseContext(Appearance.localized(base));
+    }
     @Override protected void onCreate(Bundle saved){
+        setTheme(palette.style);
         super.onCreate(saved);
+        palette.window(this);
         if(!NativeActivity.experiments(this)){finish();return;}
         int orientation=getResources().getConfiguration().smallestScreenWidthDp<600
                 ?ActivityInfo.SCREEN_ORIENTATION_PORTRAIT:ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
@@ -116,10 +121,10 @@ public final class SerialActivity extends Activity {
             else devices();
         });
         row(body,baud,format,connect);
-        status=new TextView(this);status.setTextColor(MUTE);status.setTextSize(13);
+        status=new TextView(this);status.setTextColor(palette.mute);status.setTextSize(13);
         status.setMinHeight(dp(42));status.setGravity(Gravity.CENTER_VERTICAL);body.addView(status);
-        scroll=new ScrollView(this);scroll.setBackgroundColor(CARD);
-        output=new TextView(this);output.setTextSize(14);output.setTextColor(GREEN);output.setTypeface(Typeface.MONOSPACE);
+        scroll=new ScrollView(this);scroll.setBackgroundColor(palette.card);
+        output=new TextView(this);output.setTextSize(14);output.setTextColor(palette.highlight);output.setTypeface(Typeface.MONOSPACE);
         output.setPadding(dp(10),dp(8),dp(10),dp(8));output.setTextIsSelectable(true);scroll.addView(output);
         body.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         echo=new CheckBox(this);echo.setText(R.string.serial_echo);echo.setChecked(true);echo.setTextSize(13);
@@ -136,7 +141,7 @@ public final class SerialActivity extends Activity {
     }
     private void mode(boolean pcMode){
         computer=pcMode;
-        otg.setTextColor(computer?MUTE:GOLD);pc.setTextColor(computer?GOLD:MUTE);
+        otg.setTextColor(computer?palette.mute:palette.accent);pc.setTextColor(computer?palette.accent:palette.mute);
         output.setText("");command.setText("");
         stop(computer?R.string.serial_pc_help:R.string.serial_otg_help);
     }

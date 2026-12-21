@@ -14,6 +14,7 @@ robotou SSH / robotou Native 隐私政策
 
 链接与文件预览
 终端在本机识别可见地址和 OSC 8 文字链接的目标，不自动访问网站。选择预览 HTTPS 链接后，手机直接请求该地址，目标站点可以看到网络地址、请求路径和查询参数。选择外部打开会把链接交给系统处理。远端文件通过当前 SSH 连接的 SFTP 读取。应用不保存预览文件或单独的预览历史。
+CLI 图片编号不会触发自动读取。选择目录后通过 SFTP 列出该目录。远端会话文件可能包含私密消息，只有选择并确认具体的 JSONL 文件后，才读取其末尾最多 12 MiB，在手机内存中提取内嵌图片。应用不会打开记录中的其他文件或访问其中的网址。语言、主题和键盘布局偏好保存在本机。
 
 可选的会话名称共享和蓝牙输入
 在线修改 robotou 终端名称时，应用通过 SSH 将新名称发送给主机。同一账号的客户端可以看到它。新版服务端在终端结束时清理名称。兼容旧版时，记录会保存在远端 ~/.robotou/session-labels-v1/，需在主机上单独删除。请勿在名称中放入秘密。
@@ -56,6 +57,7 @@ The app accesses clipboard content and files for copy, paste and file operations
 
 Links and file previews
 Visible addresses and OSC 8 link destinations are detected locally. No site is contacted automatically. Choosing to preview an HTTPS link sends a direct request from your phone. The destination can see your network address, request path and query parameters. Opening externally passes the link to Android. Remote files use SFTP over the current SSH connection. The app does not save preview files or a separate preview history.
+A CLI image number never triggers a remote read. Choosing a folder lists it over SFTP. Session files may contain private messages. Only after you select and confirm a specific JSONL file does the app read up to the last 12 MiB to extract embedded images in memory. It does not open files or visit links mentioned in the log. Language, theme and keyboard preferences stay on the device.
 
 Optional shared labels and Bluetooth input
 Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. New servers remove it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.

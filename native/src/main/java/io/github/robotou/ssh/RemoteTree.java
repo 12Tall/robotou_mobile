@@ -44,7 +44,7 @@ final class RemoteTree extends BaseAdapter {
         Button root=a.button("~",()->browse("",null));
         root.setContentDescription(a.getString(R.string.remote_files));
         bar.addView(root);
-        status=a.text("",12,MUTE);status.setMaxLines(2);a.expand(bar,status);
+        status=a.text("",12,palette.mute);status.setMaxLines(2);a.expand(bar,status);
         refresh=a.button("↻",()->load(null));
         refresh.setContentDescription(a.getString(R.string.refresh));bar.addView(refresh);
         panel.addView(bar);
@@ -75,10 +75,10 @@ final class RemoteTree extends BaseAdapter {
     @Override public long getItemId(int position){return position;}
     @Override public View getView(int position,View recycled,ViewGroup parent){
         Row row=getItem(position);
-        TextView label=recycled instanceof TextView t?t:a.text("",14,INK);
+        TextView label=recycled instanceof TextView t?t:a.text("",14,palette.ink);
         String prefix=row.folder?(row.expanded?"▾  ":"▸  "):"    ";
         label.setText(android.text.TextUtils.concat(prefix,row.name));
-        label.setTextColor(row.folder?GREEN:INK);
+        label.setTextColor(row.folder?palette.highlight:palette.ink);
         label.setPadding(a.dp(8+Math.min(7,row.depth)*12),0,a.dp(6),0);
         label.setMinHeight(a.dp(48));label.setMaxLines(2);label.setGravity(Gravity.CENTER_VERTICAL);
         return label;

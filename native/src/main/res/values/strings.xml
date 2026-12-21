@@ -230,7 +230,7 @@
     <string name="bt_middle">Middle</string>
     <string name="bt_right">Right</string>
     <string name="bt_key_vibration">Vibrate on key press</string>
-    <string name="bt_help">Enable temporarily switches the phone to input device mode. Select a paired host under Devices. Wait for HID and the computer name. Select a computer under Devices to switch or rename it. A check mark identifies the active computer. If HID appears but input does not work, wait for setup to finish before choosing Devices → Reconnect from phone. If pairing prompts repeat, cancel and check both pairing records. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch US key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
+    <string name="bt_help">Enable temporarily switches the phone to input device mode. Select a paired host under Devices. Wait for HID and the computer name. Select a computer under Devices to switch or rename it. A check mark identifies the active computer. If HID appears but input does not work, wait for setup to finish before choosing Devices → Reconnect from phone. If pairing prompts repeat, cancel and check both pairing records. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
     <string name="shared_name">Rename for this SSH account</string>
     <string name="local_name">Rename on this device</string>
     <string name="label_failed">Could not save the shared name</string>
@@ -274,4 +274,16 @@
     <string name="experiments_off">Experimental tools disabled</string>
     <string name="tool_mirror">PC mirror</string>
     <string name="serial_title">Serial console</string>
+    <string name="app_language">Language</string>
+    <string name="app_theme">Theme</string>
+    <string name="theme_classic">Classic</string>
+    <string name="theme_paper">Paper</string>
+    <string name="theme_iris">Iris</string>
+    <string name="cli_images">CLI images</string>
+    <string name="cli_hint">A number alone does not identify an image. Check the path or choose a remote file.</string>
+    <string name="cli_sources">Nearby paths and remote folders</string>
+    <string name="cli_read">Look for embedded images in the last 12 MiB of this remote session file? It may contain private messages. The app reads it in memory only.</string>
+    <string name="cli_none">No supported images found. Choose the original file if available.</string>
+    <string name="key_layout">Keyboard layout · %1$s</string>
+    <string name="key_layout_hint">Match the computer’s keyboard and input method. This changes key labels independently of the app language.</string>
 </resources>

@@ -1,0 +1,23 @@
+<resources>
+    <style name="RobotouPaper" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#F6F5F0</item>
+        <item name="android:colorAccent">#895019</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:alertDialogTheme">@style/PaperDialog</item>
+    </style>
+    <style name="PaperDialog" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#006859</item>
+    </style>
+    <style name="RobotouIris" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#19162B</item>
+        <item name="android:colorAccent">#C6ABFF</item>
+        <item name="android:alertDialogTheme">@style/IrisDialog</item>
+    </style>
+    <style name="IrisDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#C6ABFF</item>
+        <item name="android:colorBackground">#28243F</item>
+    </style>
+</resources>

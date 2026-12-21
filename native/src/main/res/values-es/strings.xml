@@ -229,7 +229,7 @@
     <string name="bt_middle">Central</string>
     <string name="bt_right">Derecho</string>
     <string name="bt_key_vibration">Vibrar al pulsar una tecla</string>
-    <string name="bt_help">Si aparece HID pero el equipo no responde, elige Equipos → Reconectar desde el teléfono. Para arrastrar, mantén pulsado un botón y desliza el dedo de la otra mano. En modo para zurdos, el panel queda a la izquierda. Conecta desde Equipos. Toca para hacer clic, usa dos dedos para clic derecho y desplazamiento. Toca dos veces y mantén para arrastrar. Caps activa o desactiva las mayúsculas. Toca Shift para una combinación o mantenla pulsada para varias. Fn cambia de capa. Teclado de EE. UU. Salir desconecta.</string>
+    <string name="bt_help">Si aparece HID pero el equipo no responde, elige Equipos → Reconectar desde el teléfono. Para arrastrar, mantén pulsado un botón y desliza el dedo de la otra mano. En modo para zurdos, el panel queda a la izquierda. Conecta desde Equipos. Toca para hacer clic, usa dos dedos para clic derecho y desplazamiento. Toca dos veces y mantén para arrastrar. Caps activa o desactiva las mayúsculas. Toca Shift para una combinación o mantenla pulsada para varias. Fn cambia de capa. Salir desconecta.</string>
     <string name="shared_name">Cambiar nombre en la cuenta SSH</string>
     <string name="local_name">Cambiar nombre local</string>
     <string name="label_failed">No se pudo guardar el nombre compartido</string>
@@ -270,4 +270,16 @@
     <string name="experiments_off">Herramientas experimentales desactivadas</string>
     <string name="tool_mirror">Pantalla PC</string>
     <string name="serial_title">Puerto serie</string>
+    <string name="app_language">Idioma / Language</string>
+    <string name="app_theme">Tema</string>
+    <string name="theme_classic">Clásico</string>
+    <string name="theme_paper">Papel</string>
+    <string name="theme_iris">Iris</string>
+    <string name="cli_images">Imágenes de CLI</string>
+    <string name="cli_hint">El número no identifica la imagen. Comprueba la ruta o elige un archivo remoto.</string>
+    <string name="cli_sources">Rutas posibles y carpetas remotas</string>
+    <string name="cli_read">¿Buscar imágenes incrustadas en los últimos 12 MiB de esta sesión remota? Puede contener mensajes privados. Solo se lee en memoria.</string>
+    <string name="cli_none">Sin imágenes compatibles. Elige el archivo original si está disponible.</string>
+    <string name="key_layout">Distribución del teclado · %1$s</string>
+    <string name="key_layout_hint">Elige las teclas según el teclado y el método de entrada del ordenador. El idioma de la aplicación no cambia.</string>
 </resources>

@@ -86,7 +86,20 @@ public class RemoteFilesTest {
                     file.setLength(PreviewContent.LIMIT+1);
                 }
                 assertThrows(PreviewContent.TooLarge.class,()->files.preview(oversized.toString()));
+                assertThrows(IOException.class,()->files.sessionTail(oversized.toString()));
                 Files.delete(oversized);
+                Path log=Path.of(home,"selected.jsonl");
+                try(RandomAccessFile file=new RandomAccessFile(log.toFile(),"rw")){
+                    file.seek(123);
+                    file.write(42);
+                    file.seek(123+CliTranscript.LIMIT-1);
+                    file.write(43);
+                }
+                byte[] tail=files.sessionTail("~/selected.jsonl");
+                assertEquals(CliTranscript.LIMIT,tail.length);
+                assertEquals(42,tail[0]);
+                assertEquals(43,tail[tail.length-1]);
+                Files.delete(log);
                 assertThrows(SftpException.class,()->files.delete(dir,true));
                 String next=join(dir,"renamed*");
                 files.rename(path,next);

@@ -10,9 +10,9 @@ final class RemoteFiles implements AutoCloseable {
     static final class Entry {
         final String name;
         final boolean dir,regular;
-        final long size;
+        final long size,modified;
         Entry(String name,SftpATTRS attrs){
-            this.name=name;dir=attrs.isDir();regular=attrs.isReg();size=attrs.getSize();
+            this.name=name;dir=attrs.isDir();regular=attrs.isReg();size=attrs.getSize();modified=Integer.toUnsignedLong(attrs.getMTime());
         }
     }
     private final ChannelSftp channel;
@@ -111,10 +111,34 @@ final class RemoteFiles implements AutoCloseable {
             if(copy(in,out,progress)!=attrs.getSize())throw new IOException();
         }
     }
+    String expand(String path)throws SftpException,IOException{
+        if(path.equals("~"))return home();
+        if(path.startsWith("~/")){
+            String base=home();
+            path=base+(base.endsWith("/")?path.substring(2):path.substring(1));
+        }
+        if(!path.startsWith("/")||path.startsWith("//")||unsafe(path))throw new IOException();
+        return path;
+    }
+    byte[] sessionTail(String path)throws Exception{
+        String src=literal(expand(path));
+        SftpATTRS attrs=channel.lstat(src);
+        if(!attrs.isReg()||!path.endsWith(".jsonl"))throw new IOException();
+        long start=Math.max(0,attrs.getSize()-CliTranscript.LIMIT);
+        try(InputStream in=channel.get(src,null,start)){
+            byte[] data=new byte[(int)(attrs.getSize()-start)];
+            int pos=0;
+            while(pos<data.length){
+                if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+                int count=in.read(data,pos,data.length-pos);
+                if(count<0)throw new EOFException();
+                pos+=count;
+            }
+            return data;
+        }
+    }
     byte[] preview(String path) throws Exception {
-        if(path.startsWith("~/"))path=home()+path.substring(1);
-        if(!path.startsWith("/")||unsafe(path))throw new IOException();
-        String src=literal(path);
+        String src=literal(expand(path));
         SftpATTRS attrs=channel.lstat(src);
         if(!attrs.isReg())throw new IOException();
         if(attrs.getSize()>PreviewContent.LIMIT)throw new PreviewContent.TooLarge();

@@ -42,7 +42,7 @@ final class UsbGadgetInput {
     void start(){
         int token=++generation;
         status.setText(game?R.string.usb_game:R.string.usb_keys);
-        status.setTextColor(MUTE);
+        status.setTextColor(palette.mute);
         action.setVisibility(View.VISIBLE);action.setEnabled(false);
         stop.setVisibility(View.GONE);
         IO.execute(()->{
@@ -62,7 +62,7 @@ final class UsbGadgetInput {
         catch(SecurityException denied){return R.string.usb_denied;}
     }
     private void idle(int message){
-        status.setText(message);status.setTextColor(MUTE);
+        status.setText(message);status.setTextColor(palette.mute);
         stop.setVisibility(View.GONE);
         boolean available=message==R.string.usb_game||message==R.string.usb_keys;
         action.setText(available?R.string.bt_enable:R.string.usb_check);
@@ -80,7 +80,7 @@ final class UsbGadgetInput {
                 current.run(Device::new,()->page.getMainExecutor().execute(()->{
                     if(session!=current)return;
                     status.setText(game?R.string.usb_game:R.string.usb_keys);
-                    status.setTextColor(GREEN);online.accept(true);
+                    status.setTextColor(palette.highlight);online.accept(true);
                 }));
             }catch(IOException error){
                 page.getMainExecutor().execute(()->{

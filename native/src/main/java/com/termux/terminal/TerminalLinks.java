@@ -12,8 +12,8 @@ final class TerminalLinks {
         active=0;
         int separator=parameter.indexOf(';');
         if(separator<0||latest==Integer.MAX_VALUE)return;
-        String target=parameter.substring(separator+1);
-        if(!PreviewTarget.web(target))return;
+        String target=PreviewTarget.hyperlink(parameter.substring(separator+1));
+        if(target==null)return;
         active=++latest;
         targets[active%targets.length]=target;
     }

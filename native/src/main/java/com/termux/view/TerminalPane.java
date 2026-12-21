@@ -12,6 +12,7 @@ import android.view.inputmethod.*;
 import com.termux.terminal.KeyHandler;
 import com.termux.terminal.TerminalEmulator;
 import com.termux.terminal.TerminalOutput;
+import com.termux.terminal.TextStyle;
 import java.util.Arrays;
 
 /** One visible canvas. Background sessions keep only their bounded VT buffers. */
@@ -29,6 +30,7 @@ public final class TerminalPane extends View {
         default void submit(String line){}
         default void choice(String line,String key){}
         default void preview(String target){}
+        default void preview(String target,java.util.List<String> nearby){preview(target);}
     }
 
     public enum ScrollMode { AUTO, LOCAL, PAGES }
@@ -43,6 +45,10 @@ public final class TerminalPane extends View {
         public Buffer(Listener listener) {
             this.listener=listener;
             vt=new TerminalEmulator(this,80,24,8,16,HISTORY,null);
+        }
+        public void refreshColors(int[] before){
+            int[] colors=vt.mColors.mCurrentColors;
+            for(int i=0;i<colors.length;i++)if(colors[i]==before[i])vt.mColors.reset(i);
         }
         public void append(byte[] bytes) {
             boolean alt=vt.isAlternateBufferActive();
@@ -60,11 +66,15 @@ public final class TerminalPane extends View {
         public String text(){return vt.getScreen().getTranscriptText();}
         public java.util.List<String> recentTargets(){
             int start=Math.max(-vt.getScreen().getActiveTranscriptRows(),rows()-500);
+            return targets(start,rows()-1);
+        }
+        private java.util.List<String> targets(int start,int last){
             if(start>-vt.getScreen().getActiveTranscriptRows()){
                 while(start<rows()&&vt.getScreen().getLineWrap(start-1))start++;
             }
             java.util.Set<String> targets=new java.util.LinkedHashSet<>();
-            for(int end=rows()-1;end>=start&&targets.size()<50;){
+            while(last>=start&&last<rows()-1&&vt.getScreen().getLineWrap(last))last--;
+            for(int end=last;end>=start&&targets.size()<50;){
                 int first=end;
                 while(first>start&&vt.getScreen().getLineWrap(first-1))first--;
                 targets.addAll(PreviewTarget.recent(vt.getSelectedText(0,first,cols()-1,end)));
@@ -108,7 +118,7 @@ public final class TerminalPane extends View {
         this.buffer=buffer;
         fling=new OverScroller(c);
         setFocusableInTouchMode(true);
-        setBackgroundColor(0xff000000);
+        setBackgroundColor(buffer.vt.mColors.mCurrentColors[TextStyle.COLOR_INDEX_BACKGROUND]);
         thumb.setColor(0xcc7de1bf);
         setImportantForAutofill(IMPORTANT_FOR_AUTOFILL_NO);
         font=c.getSharedPreferences("display",0).getFloat("font",14);
@@ -137,8 +147,13 @@ public final class TerminalPane extends View {
                 if(multi||retired||zoom.isInProgress())return true;
                 String line=tapLine;tapLine=null;
                 if(tapTarget!=null){
-                    if(trackedTap==buffer.vt.isMouseTrackingActive()&&tapTarget.equals(targetAt(tapRow,tapCol)))
-                        buffer.listener.preview(tapTarget);
+                    if(trackedTap==buffer.vt.isMouseTrackingActive()&&tapTarget.equals(targetAt(tapRow,tapCol))){
+                        if(PreviewTarget.placeholder(tapTarget)){
+                            int y=buffer.top+tapRow-1;
+                            buffer.listener.preview(tapTarget,buffer.targets(Math.max(-historyRows(),y-4),
+                                    Math.min(buffer.rows()-1,y+4)));
+                        }else buffer.listener.preview(tapTarget);
+                    }
                     return true;
                 }
                 if(line==null)return performClick();
@@ -254,11 +269,12 @@ public final class TerminalPane extends View {
         }
         if(start<y)index+=screen.getSelectedText(0,start,buffer.cols()-1,y-1).length();
         String target=PreviewTarget.at(start==end?visible:screen.getSelectedText(0,start,buffer.cols()-1,end),index);
-        // Printed URLs and paths take precedence over OSC 8 labels.
-        if(target!=null)return target;
+        // Absolute visible targets win. A short filename or image label may have a full OSC 8 path.
+        if(target!=null&&!PreviewTarget.placeholder(target)&&!PreviewTarget.relative(target))return target;
         int x=col-1;
         if(x>0&&PromptChoice.indexAt(visible,x-1)==PromptChoice.indexAt(visible,x))x--;
-        return buffer.vt.linkAt(y,x);
+        String link=buffer.vt.linkAt(y,x);
+        return link!=null?link:target;
     }
     private void scroll(Route target,int steps,MotionEvent event){
         if(target==Route.HISTORY){localPixels(steps*renderer.mFontLineSpacing);return;}
@@ -339,6 +355,7 @@ public final class TerminalPane extends View {
             canvas.save();
             canvas.translate(0,-shift);
         }
+        canvas.drawColor(buffer.vt.mColors.mCurrentColors[TextStyle.COLOR_INDEX_BACKGROUND]);
         renderer.render(buffer.vt,canvas,buffer.top,-1,-1,-1,-1,shift>0);
         if(shift>0)canvas.restore();
         if(buffer.top<0){
