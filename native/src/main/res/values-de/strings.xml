@@ -253,6 +253,9 @@
     <string name="mirror_zoom">Gesamtansicht oder Zeiger-Zoom</string>
     <string name="toolbox">Tools</string>
     <string name="tool_bt">BT-Eingabe</string>
+    <string name="bt_game">BT-Gamepad</string>
+    <string name="bt_game_help">Aktivieren und den PC unter Geräte auswählen. Standard-HID-Gamepad mit zwei Sticks und 16 Tasten, ohne XInput. Vor dem Wechsel zu Bluetooth-Tastatur und Maus mit ■ stoppen.</string>
+    <string name="net_manual">Im selben LAN die IP des PCs und den 16-stelligen Kopplungscode aus Robotou eingeben.</string>
     <string name="usb_keys">USB-Eingabe</string>
     <string name="usb_game">USB-Gamepad</string>
     <string name="usb_check">Erneut prüfen</string>

@@ -257,6 +257,9 @@
     <string name="mirror_zoom">Toggle full view or follow the pointer</string>
     <string name="toolbox">Tools</string>
     <string name="tool_bt">BT input</string>
+    <string name="bt_game">BT gamepad</string>
+    <string name="bt_game_help">Enable, then choose a computer under Devices. The two sticks and 16 buttons use a generic HID gamepad profile, without XInput. Stop before switching to Bluetooth keyboard and mouse.</string>
+    <string name="net_manual">Use the same LAN. Enter the computer IP and the 16-character pairing code from Robotou.</string>
     <string name="usb_keys">USB input</string>
     <string name="usb_game">USB gamepad</string>
     <string name="usb_check">Check again</string>

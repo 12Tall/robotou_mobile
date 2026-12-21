@@ -254,11 +254,19 @@ public final class NativeSmoke extends Instrumentation {
         removeMonitor(monitor);
         if(page==null)throw new AssertionError("serial page");
         if(pin==null)until(()->keepsScreenOn(page)&&!keepsScreenOn(activity));
-        until(()->views().stream().anyMatch(v->v instanceof TextView t&&serialLabel("otg_help").contentEquals(t.getText())));
+        boolean host=page.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_USB_HOST)
+                &&page.getSystemService(android.hardware.usb.UsbManager.class)!=null;
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&serialLabel(host?"otg_help":"pc_help").contentEquals(t.getText())));
+        runOnMainSync(()->{
+            if(views().stream().anyMatch(v->v instanceof Button b&&"USB OTG".contentEquals(b.getText()))!=host)
+                throw new AssertionError("OTG visibility");
+        });
         if(pin!=null){
-            until(()->click(page.getString(R.string.connect)));
-            until(()->views().stream().anyMatch(v->v instanceof TextView t&&serialLabel("missing").contentEquals(t.getText())));
-            until(()->click(serialLabel("pc")));
+            if(host){
+                until(()->click(page.getString(R.string.connect)));
+                until(()->views().stream().anyMatch(v->v instanceof TextView t&&serialLabel("missing").contentEquals(t.getText())));
+                until(()->click(serialLabel("pc")));
+            }
             until(()->click(page.getString(R.string.connect)));
             until(()->{
                 for(View v:views())if(v instanceof EditText field&&field.getHint()!=null){
@@ -284,9 +292,74 @@ public final class NativeSmoke extends Instrumentation {
         runOnMainSync(page::finish);
         until(()->activity.hasWindowFocus());
     }
+    private boolean buttonShown(int label){
+        return views().stream().anyMatch(v->v instanceof Button b&&activity.getString(label).contentEquals(b.getText()));
+    }
+    private void gamepadPage()throws Exception{
+        stage("Bluetooth gamepad and tool visibility");
+        runOnMainSync(()->{
+            boolean bluetooth=activity.bluetoothTools();
+            if(buttonShown(R.string.tool_bt)!=bluetooth||buttonShown(R.string.bt_game)!=bluetooth)
+                throw new AssertionError("Bluetooth availability");
+            for(int mask=0;mask<4;mask++){
+                LinearLayout group=new LinearLayout(activity);
+                activity.usbTools(group,(mask&1)!=0,(mask&2)!=0);
+                if(group.getChildCount()!=(mask==0?0:1))throw new AssertionError("empty USB row");
+                if(mask==0)continue;
+                ViewGroup row=(ViewGroup)group.getChildAt(0);
+                if(row.getChildCount()!=Integer.bitCount(mask))throw new AssertionError("USB buttons");
+                for(int i=0;i<row.getChildCount();i++){
+                    String label=activity.getString(mask==2||i==1?R.string.usb_game:R.string.usb_keys);
+                    if(!label.contentEquals(((Button)row.getChildAt(i)).getText()))throw new AssertionError("USB label");
+                }
+            }
+        });
+        if(!activity.bluetoothTools())return;
+        ActivityMonitor monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
+        until(()->click(activity.getString(R.string.bt_game)));
+        BluetoothInputActivity page=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
+        removeMonitor(monitor);
+        if(page==null)throw new AssertionError("Bluetooth gamepad page");
+        until(()->page.hasWindowFocus()&&buttonShown(R.string.bt_enable));
+        runOnMainSync(()->{
+            if(views().stream().noneMatch(GamepadView.class::isInstance)
+                    ||views().stream().anyMatch(InputDeck.class::isInstance)||buttonShown(R.string.usb_check))
+                throw new AssertionError("wrong controller");
+            checkGamepad(page);
+        });
+        if("yes".equals(params.getString("capture")))captureMirror("bt-game");
+        until(()->click("?"));
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&page.getString(R.string.bt_game_help).contentEquals(t.getText())));
+        until(this::accept);
+        until(()->page.hasWindowFocus()&&click(page.getString(R.string.bt_enable)));
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&page.getString(R.string.bt_role).contentEquals(t.getText())));
+        if("yes".equals(params.getString("hidRegister")))checkRegistration(page,"gamepad");
+        else until(this::cancelDialog);
+        until(page::hasWindowFocus);
+        runOnMainSync(page::finish);
+        until(activity::hasWindowFocus);
+    }
+    // Opt-in for a dedicated emulator with Bluetooth enabled, permission granted and no paired hosts.
+    private void checkRegistration(BluetoothInputActivity page,String role)throws Exception{
+        stage("HID register and stop "+role);
+        until(this::accept);
+        until(()->{
+            if(views().stream().anyMatch(v->v instanceof TextView t&&page.getString(R.string.bt_unavailable).contentEquals(t.getText())))
+                throw new AssertionError("HID registration failed "+role);
+            return page.hasWindowFocus()&&buttonShown(R.string.bt_devices);
+        });
+        until(()->click("■"));
+        until(()->buttonShown(R.string.bt_enable));
+    }
     private void usbPages() throws Exception {
         for(boolean game:new boolean[]{false,true}){
             stage(game?"USB gamepad":"USB keyboard");
+            int label=game?R.string.usb_game:R.string.usb_keys;
+            boolean available=UsbGadgetInput.probe(game)==label;
+            runOnMainSync(()->{
+                if(buttonShown(label)!=available)throw new AssertionError("USB availability mismatch");
+            });
+            if(!available)continue;
             ActivityMonitor monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
             until(()->click(activity.getString(game?R.string.usb_game:R.string.usb_keys)));
             BluetoothInputActivity page=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
@@ -367,6 +440,8 @@ public final class NativeSmoke extends Instrumentation {
             List<EditText> fields=new ArrayList<>();
             for(View v:views())if(v instanceof EditText field && field.getContext()!=activity)fields.add(field);
             if(fields.size()!=2)return false;
+            if(buttonShown(R.string.net_scan)!=page.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY))
+                throw new AssertionError("camera visibility");
             fields.get(0).setText("127.0.0.1");
             fields.get(1).setText("1234");
             if(!accept()||fields.get(1).getError()==null)throw new AssertionError("invalid endpoint");
@@ -422,7 +497,7 @@ public final class NativeSmoke extends Instrumentation {
             if(views().stream().anyMatch(v->v instanceof Button b&&activity.getString(R.string.bt_clip).contentEquals(b.getText())))
                 throw new AssertionError("unexpected clipboard tool");
         });
-        if(tablet()){
+        if(!activity.bluetoothTools()){
             runOnMainSync(()->{
                 if(click(activity.getString(R.string.tool_bt)))throw new AssertionError("phone-only action");
             });
@@ -434,6 +509,10 @@ public final class NativeSmoke extends Instrumentation {
         removeMonitor(monitor);
         if(page==null)throw new AssertionError("Bluetooth page");
         until(()->page.hasWindowFocus()&&page.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+        if("yes".equals(params.getString("hidRegister"))){
+            until(()->click(page.getString(R.string.bt_enable)));
+            checkRegistration(page,"keyboard and mouse");
+        }
         // The first visit enables feedback and the left-handed visit restores the default.
         boolean wasEnabled=HandedRow.enabled(page);
         checkBluetoothAlias(page,wasEnabled);
@@ -461,7 +540,7 @@ public final class NativeSmoke extends Instrumentation {
             return true;
         });
         if(!wasEnabled&&"yes".equals(params.getString("capture")))captureMirror("drag-speed");
-        until(()->{
+        if(BluetoothInputActivity.hasVibration(page))until(()->{
             for(View v:views())if(v instanceof CheckBox box&&page.getString(R.string.bt_key_vibration).contentEquals(box.getText())){
                 if(box.isChecked()!=wasEnabled)throw new AssertionError("vibration preference");
                 box.performClick();
@@ -498,7 +577,7 @@ public final class NativeSmoke extends Instrumentation {
                 }
             };
             Runnable feedback=()->page.keyFeedback(probe);
-            int perPress=wasEnabled?0:1;
+            int perPress=wasEnabled||!BluetoothInputActivity.hasVibration(page)?0:1;
             InputDeck deck=new InputDeck(page,(id,data)->reports.add(data),feedback);
             deck.syncOrder();
             deck.findViewWithTag(6).performClick();
@@ -1555,7 +1634,7 @@ public final class NativeSmoke extends Instrumentation {
                 testOrientation();testSessionChoices();
                 toggleExperiments(true);
                 if(BuildConfig.HAS_EXPERIMENTS){serialPage(null);toggleExperiments(false);}
-                networkPage(null);usbPages();testHandedness();}
+                networkPage(null);usbPages();gamepadPage();testHandedness();}
             else if(HandedRow.enabled(activity))toggleLayout("⚙");
             stage("locales");testLocales();
             stage("updates");UpdateChecks.verify(activity);

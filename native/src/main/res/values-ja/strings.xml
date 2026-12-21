@@ -253,6 +253,9 @@
     <string name="mirror_zoom">全体表示とポインター追従を切り替え</string>
     <string name="toolbox">ツール</string>
     <string name="tool_bt">Bluetooth 入力</string>
+    <string name="bt_game">Bluetooth ゲームパッド</string>
+    <string name="bt_game_help">有効にしてから接続先の PC を選びます。汎用 HID ゲームパッドで、スティック 2 本とボタン 16 個を搭載。XInput 非対応です。Bluetooth キーボードとマウスに切り替える前に ■ で停止してください。</string>
+    <string name="net_manual">同じ LAN で PC の IP と Robotou に表示された 16 桁のペアリングコードを入力します。</string>
     <string name="usb_keys">USB キー・マウス</string>
     <string name="usb_game">USB パッド</string>
     <string name="usb_check">再確認</string>

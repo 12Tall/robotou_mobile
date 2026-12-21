@@ -183,7 +183,9 @@ public final class NativeActivity extends SshActivity {
         retirePane();
         super.onDestroy();
     }
+    private LinearLayout toolbox;
     private void leave(){
+        toolbox=null;
         retirePane();
         if(current!=null&&(!current.active()||current.waiting())){
             current.buffer=null;
@@ -215,19 +217,16 @@ public final class NativeActivity extends SshActivity {
         add.setBackground(fill(GOLD));add.setTextColor(BG);
         header.addView(add);
         LinearLayout tools=box(false);
+        toolbox=tools;
         Button toggle=button(getString(R.string.toolbox),()->{
             boolean open=tools.getVisibility()!=View.VISIBLE;
+            if(open)refreshTools();
             tools.setVisibility(open?View.VISIBLE:View.GONE);
             store.edit().putBoolean("toolsExpanded",open).apply();
         });
         header.addView(toggle,header.indexOfChild(settings));
         body.addView(header);
-        if(phone())toolRow(tools,new int[]{R.string.tool_bt,R.string.net_keys},this::bluetooth,()->network(false));
-        else toolRow(tools,new int[]{R.string.net_keys},()->network(false));
-        toolRow(tools,new int[]{R.string.usb_keys,R.string.usb_game},()->usbInput(false),()->usbInput(true));
-        if(experiments(this))toolRow(tools,new int[]{R.string.tool_mirror,R.string.serial_title},
-                ()->network(true),()->startActivity(new android.content.Intent()
-                        .setClassName(this,"io.github.robotou.ssh.SerialActivity")));
+        refreshTools();
         tools.setVisibility(store.getBoolean("toolsExpanded",true)?View.VISIBLE:View.GONE);
         body.addView(tools);
         updates.attach(body);
@@ -354,6 +353,7 @@ public final class NativeActivity extends SshActivity {
     @Override protected void onStart(){
         super.onStart();
         foreground=true;
+        refreshTools();
         for(Tab tab:records)watchLabel(tab);
         updates.check(false);
         connectivity=getSystemService(ConnectivityManager.class);
@@ -755,6 +755,7 @@ public final class NativeActivity extends SshActivity {
     @Override public void onConfigurationChanged(android.content.res.Configuration config){
         super.onConfigurationChanged(config);
         updateOrientation();
+        refreshTools();
         updateSide();
     }
     private void clearSide(){
@@ -1041,6 +1042,28 @@ public final class NativeActivity extends SshActivity {
         }else version.setClickable(false);
         dialog.show();
     }
+    boolean bluetoothTools(){
+        if(!phone()||!getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH))
+            return false;
+        android.bluetooth.BluetoothManager manager=getSystemService(android.bluetooth.BluetoothManager.class);
+        // An adapter can be switched off or awaiting Nearby Devices permission.
+        return manager!=null&&manager.getAdapter()!=null;
+    }
+    private void refreshTools(){
+        if(toolbox==null)return;
+        toolbox.removeAllViews();
+        if(bluetoothTools())toolRow(toolbox,new int[]{R.string.tool_bt,R.string.bt_game,R.string.net_keys},
+                ()->bluetooth(false),()->bluetooth(true),()->network(false));
+        else toolRow(toolbox,new int[]{R.string.net_keys},()->network(false));
+        usbTools(toolbox,UsbGadgetInput.probe(false)==R.string.usb_keys,UsbGadgetInput.probe(true)==R.string.usb_game);
+        if(experiments(this))toolRow(toolbox,new int[]{R.string.tool_mirror,R.string.serial_title},
+                ()->network(true),()->startActivity(new android.content.Intent()
+                        .setClassName(this,"io.github.robotou.ssh.SerialActivity")));
+    }
+    void usbTools(LinearLayout group,boolean keys,boolean game){
+        if(keys&&game)toolRow(group,new int[]{R.string.usb_keys,R.string.usb_game},()->usbInput(false),()->usbInput(true));
+        else if(keys||game)toolRow(group,new int[]{game?R.string.usb_game:R.string.usb_keys},()->usbInput(game));
+    }
     private void toolRow(LinearLayout group,int[] labels,Runnable... actions){
         LinearLayout row=controls();
         for(int i=0;i<labels.length;i++){
@@ -1060,8 +1083,8 @@ public final class NativeActivity extends SshActivity {
         startActivity(new android.content.Intent(this,BluetoothInputActivity.class)
                 .putExtra("usbHid",true).putExtra("game",game));
     }
-    private void bluetooth(){
-        startActivity(new android.content.Intent(this,BluetoothInputActivity.class));
+    private void bluetooth(boolean game){
+        startActivity(new android.content.Intent(this,BluetoothInputActivity.class).putExtra("game",game));
     }
     private void clipboard(Tab s){
         if(current!=s)open(s);

@@ -253,6 +253,9 @@
     <string name="mirror_zoom">Весь экран или увеличение у указателя</string>
     <string name="toolbox">Сервис</string>
     <string name="tool_bt">Ввод BT</string>
+    <string name="bt_game">Геймпад Bluetooth</string>
+    <string name="bt_game_help">Включите геймпад и выберите компьютер. Стандартный HID-геймпад с двумя стиками и 16 кнопками, без XInput. Нажмите ■ перед переходом к клавиатуре и мыши Bluetooth.</string>
+    <string name="net_manual">В той же локальной сети введите IP компьютера и 16-значный код из Robotou.</string>
     <string name="usb_keys">USB-ввод</string>
     <string name="usb_game">USB-геймпад</string>
     <string name="usb_check">Проверить</string>

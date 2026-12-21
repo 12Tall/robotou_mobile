@@ -52,6 +52,9 @@ final class PairDialog {
     void permission(boolean allowed){
         if(allowed)scan();else choose();
     }
+    static boolean canScan(Activity page){
+        return page.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
+    }
     void choose(){
 
         if(dialog!=null)dialog.dismiss();
@@ -82,8 +85,10 @@ final class PairDialog {
         HorizontalScrollView strip=new HorizontalScrollView(page);
         LinearLayout nearby=new LinearLayout(page);
         strip.addView(nearby);body.addView(strip,1);
-        AlertDialog picker=new HandedDialog(page).setTitle(title).setView(scroll)
-                .setNeutralButton(R.string.net_scan,(d,i)->scan())
+        HandedDialog builder=new HandedDialog(page);
+        if(canScan(page))builder.setNeutralButton(R.string.net_scan,(d,i)->scan());
+        else hint.setText(R.string.net_manual);
+        AlertDialog picker=builder.setTitle(title).setView(scroll)
                 .setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(R.string.connect,null).create();
         dialog=picker;

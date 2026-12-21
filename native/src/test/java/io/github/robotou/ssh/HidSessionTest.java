@@ -144,4 +144,48 @@ public class HidSessionTest {
         assertArrayEquals(new byte[4],s.input(MOUSE));
         assertThrows(IllegalArgumentException.class,()->s.packet(3,new byte[6]));
     }
+    @Test public void gamepadHasOwnReportsAndClearsOnHostSwitch(){
+        var pad=new HidSession<String>(true);
+        assertNull(pad.input(KEYBOARD));
+        assertNull(pad.input(MOUSE));
+        assertFalse(pad.updateLeds("other",KEYBOARD,new byte[]{1}));
+        assertArrayEquals(new byte[6],pad.input(GAMEPAD));
+        assertTrue(pad.join("desktop"));
+        assertThrows(IllegalArgumentException.class,()->pad.packet(KEYBOARD,new byte[8]));
+        assertThrows(IllegalArgumentException.class,()->pad.packet(MOUSE,new byte[4]));
+        assertThrows(IllegalArgumentException.class,()->pad.packet(GAMEPAD,new byte[5]));
+        byte[] report=gamepad(0x8001,127,-127,1,2);
+        assertArrayEquals(report,pad.packet(GAMEPAD,report));
+        pad.sent(GAMEPAD,report);
+        report[0]=0;
+        pad.input(GAMEPAD)[1]=0;
+        assertArrayEquals(new byte[]{1,-128,127,-127,1,2},pad.input(GAMEPAD));
+        pad.disconnectTo("laptop");
+        assertNull(pad.target());
+        assertEquals("laptop",pad.leave("desktop"));
+        assertTrue(pad.join("laptop"));
+        assertArrayEquals(new byte[6],pad.input(GAMEPAD));
+    }
+
+    @Test public void gamepadDescriptorHasOneSixByteInputAndNoKeyboard(){
+        byte[] d=GAMEPAD_DESCRIPTOR;
+        assertArrayEquals(new byte[]{5,1,9,5,(byte)0xa1,1,(byte)0x85,GAMEPAD},java.util.Arrays.copyOf(d,8));
+        int size=0,count=0,buttons=0,axes=0;
+        for(int i=8;i<d.length-1;i+=2){
+            int tag=d[i]&255,value=d[i+1]&255;
+            switch(tag){
+                case 0x85,0x91,0xa1->fail("unexpected report, output or collection");
+                case 0x75->size=value;
+                case 0x95->count=value;
+                case 0x81->{
+                    assertEquals(2,value);
+                    if(size==1)buttons+=count;
+                    else{assertEquals(8,size);axes+=count;}
+                }
+            }
+        }
+        assertEquals(16,buttons);
+        assertEquals(4,axes);
+        assertEquals(0xc0,d[d.length-1]&255);
+    }
 }

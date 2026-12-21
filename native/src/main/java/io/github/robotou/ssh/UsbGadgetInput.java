@@ -46,16 +46,20 @@ final class UsbGadgetInput {
         action.setVisibility(View.VISIBLE);action.setEnabled(false);
         stop.setVisibility(View.GONE);
         IO.execute(()->{
-            int message=game?R.string.usb_game:R.string.usb_keys;
-            try{
-                if(game)check(Port.PAD);
-                else{check(Port.KEYS);check(Port.POINTER);}
-            }catch(IOException error){message=reason(error);}
-            int result=message;
+            int result=probe(game);
             page.getMainExecutor().execute(()->{
                 if(generation==token)idle(result);
             });
         });
+    }
+    // Metadata only. Never open a device or send a report while building the toolbox.
+    static int probe(boolean game){
+        try{
+            if(game)check(Port.PAD);
+            else{check(Port.KEYS);check(Port.POINTER);}
+            return game?R.string.usb_game:R.string.usb_keys;
+        }catch(IOException error){return reason(error);}
+        catch(SecurityException denied){return R.string.usb_denied;}
     }
     private void idle(int message){
         status.setText(message);status.setTextColor(MUTE);

@@ -105,7 +105,9 @@ public final class SerialActivity extends Activity {
         }
         Button back=button("‹  "+getString(R.string.serial_title),this::finish);
         otg=button("USB OTG",()->mode(false));pc=button(getString(R.string.serial_pc),()->mode(true));
-        row(body,back,otg,pc);
+        boolean host=manager!=null&&getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST);
+        if(host)row(body,back,otg,pc);
+        else row(body,back,pc);
         baud=options("115200","9600","19200","38400","57600","230400");
         TextView format=new TextView(this);format.setText(R.string.serial_8n1);format.setGravity(Gravity.CENTER);
         connect=button("",()->{
@@ -130,7 +132,7 @@ public final class SerialActivity extends Activity {
         command.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4096)});
         send=button(getString(R.string.serial_send),this::sendCommand);
         row(body,command,send);
-        setContentView(body);mode(false);
+        setContentView(body);mode(!host);
     }
     private void mode(boolean pcMode){
         computer=pcMode;

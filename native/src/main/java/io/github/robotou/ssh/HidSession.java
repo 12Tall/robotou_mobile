@@ -5,6 +5,11 @@ import static io.github.robotou.ssh.HidReports.*;
 
 /** One HID connection. A host can ask for initial reports before STATE_CONNECTED arrives. */
 final class HidSession<T> {
+    private final boolean game;
+    private byte[] pad=new byte[6];
+    HidSession(){this(false);}
+    HidSession(boolean game){this.game=game;}
+
     private T peer,next;
     private boolean connected,boot,disconnecting;
     private byte leds;
@@ -39,30 +44,37 @@ final class HidSession<T> {
     }
     void clear(){
         peer=next=null;disconnecting=connected=boot=false;leds=0;
-        keys=new byte[8];buttons=0;
+        keys=new byte[8];buttons=0;pad=new byte[6];
     }
     void protocol(T device,boolean bootMode){
-        if(begin(device))boot=bootMode;
+        if(!game&&begin(device))boot=bootMode;
     }
     byte leds(){return leds;}
     boolean updateLeds(T device,int id,byte[] data){
-        if(id!=KEYBOARD||data==null||data.length!=1||!begin(device))return false;
+        if(game||id!=KEYBOARD||data==null||data.length!=1||!begin(device))return false;
         leds=data[0];
         return true;
     }
     byte[] input(int id){
+        if(game)return id==GAMEPAD?pad.clone():null;
         if(id==KEYBOARD)return keys.clone();
         if(id!=MOUSE)return null;
         // GET_REPORT must never replay relative movement or scroll.
         return packet(MOUSE,mouse(buttons,0,0,0));
     }
     byte[] packet(int id,byte[] data){
+        if(game){
+            if(id==GAMEPAD&&data.length==6)return data;
+            throw new IllegalArgumentException("Invalid gamepad input");
+        }
         if(id==KEYBOARD&&data.length==8)return data;
         if(id==MOUSE&&data.length==4)return boot?Arrays.copyOf(data,3):data;
         throw new IllegalArgumentException("Invalid HID input");
     }
     void sent(int id,byte[] data){
-        if(id==KEYBOARD)keys=data.clone();
+        if(game){
+            if(id==GAMEPAD)pad=data.clone();
+        }else if(id==KEYBOARD)keys=data.clone();
         else if(id==MOUSE)buttons=data[0];
     }
 }

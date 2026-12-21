@@ -253,6 +253,9 @@
     <string name="mirror_zoom">Alternar entre tela inteira e zoom no ponteiro</string>
     <string name="toolbox">Opções</string>
     <string name="tool_bt">Teclado BT</string>
+    <string name="bt_game">Controle Bluetooth</string>
+    <string name="bt_game_help">Ative o controle e escolha o computador. Controle HID genérico com dois analógicos e 16 botões, sem XInput. Toque em ■ antes de mudar para teclado e mouse Bluetooth.</string>
+    <string name="net_manual">Na mesma rede local, digite o IP do computador e o código de 16 caracteres do Robotou.</string>
     <string name="usb_keys">Entrada USB</string>
     <string name="usb_game">Controle USB</string>
     <string name="usb_check">Verificar</string>

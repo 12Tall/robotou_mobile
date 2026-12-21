@@ -34,6 +34,7 @@ public final class BluetoothInputActivity extends Activity {
     private static final String TOUCHPAD="padTouchpad";
     private static final String HOLD_SPEED="padHoldSpeed",DRAG_LOW="padDragLow",DRAG_HIGH="padDragHigh";
     private boolean active,started,keyVibration;
+    private void online(boolean value){if(game!=null)game.online(value);else deck.online(value);}
     private void resetInput(){if(game!=null)game.reset();else deck.reset();}
     private void mode(boolean showSymbols){
         resetInput();
@@ -72,8 +73,8 @@ public final class BluetoothInputActivity extends Activity {
         if(getResources().getConfiguration().smallestScreenWidthDp<600)
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         boolean gadget=getIntent().getBooleanExtra("usbHid",false);
-        boolean controller=gadget&&getIntent().getBooleanExtra("game",false);
         boolean lan=!gadget&&getIntent().getBooleanExtra("network",false);
+        boolean controller=!lan&&getIntent().getBooleanExtra("game",false);
         if(!lan&&!gadget){
             BluetoothManager manager=getSystemService(BluetoothManager.class);
             adapter=manager==null?null:manager.getAdapter();
@@ -131,8 +132,7 @@ public final class BluetoothInputActivity extends Activity {
             mode(false);
         }
         if(gadget){
-            usb=new UsbGadgetInput(this,status,action,stop,controller,
-                    controller?game::online:deck::online);
+            usb=new UsbGadgetInput(this,status,action,stop,controller,this::online);
         }else if(lan){
             network=new NetworkInput(this,status,action,stop,deck,body,bar);
             if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -177,6 +177,11 @@ public final class BluetoothInputActivity extends Activity {
         row.addView(slider,new LinearLayout.LayoutParams(0,dp(48),3));
         body.addView(row,MATCH_PARENT,WRAP_CONTENT);
     }
+    @SuppressWarnings("deprecation")
+    static boolean hasVibration(Context context){
+        Vibrator vibrator=context.getSystemService(Vibrator.class);
+        return vibrator!=null&&vibrator.hasVibrator();
+    }
     private void showHelp(){
         resetInput();
         HandedDialog dialog=new HandedDialog(this);
@@ -195,7 +200,7 @@ public final class BluetoothInputActivity extends Activity {
             getSharedPreferences("library",MODE_PRIVATE).edit().putBoolean(KEY_VIBRATION,checked).apply();
             keyFeedback(button);
         });
-        body.addView(vibration,MATCH_PARENT,WRAP_CONTENT);
+        if(hasVibration(this))body.addView(vibration,MATCH_PARENT,WRAP_CONTENT);
         if(game==null){
             HoldPointer pointer=deck.pointer;
             speedSlider(body,R.string.pad_drag_speed,HOLD_SPEED,HoldPointer.MIN,pointer.speed(),pointer::speed);
@@ -212,7 +217,11 @@ public final class BluetoothInputActivity extends Activity {
         if(usb!=null){
             title=game!=null?R.string.usb_game:R.string.usb_keys;
             instructions.setText(usb.help());
-        }else instructions.setText(network!=null?R.string.net_help:R.string.bt_help);
+        }else if(game!=null){
+            title=R.string.bt_game;
+            instructions.setText(R.string.bt_game_help);
+        }else if(network!=null)instructions.setText(PairDialog.canScan(this)?R.string.net_help:R.string.net_manual);
+        else instructions.setText(R.string.bt_help);
         body.addView(instructions);
         dialog.setTitle(title).setView(scroll)
                 .setNeutralButton(HandedRow.label(this),(d,i)->{resetInput();HandedRow.toggle(this);})
@@ -276,7 +285,7 @@ public final class BluetoothInputActivity extends Activity {
     }
     private void closeLink(){
         if(link!=null){
-            deck.online(false);
+            online(false);
             link.close();
             link=null;
         }
@@ -286,8 +295,8 @@ public final class BluetoothInputActivity extends Activity {
         main.removeCallbacks(tick);
         BluetoothDevice selected=link!=null&&link.registered&&!link.failed&&enabled()?link.session.target():null;
         boolean connected=selected!=null;
-        deck.online(connected);
-        if(connected)deck.leds(link.session.leds());
+        online(connected);
+        if(connected&&game==null)deck.leds(link.session.leds());
         stop.setVisibility(started?View.VISIBLE:View.GONE);
         status.setTextColor(connected?GREEN:MUTE);
         action.setEnabled(true);
@@ -299,7 +308,7 @@ public final class BluetoothInputActivity extends Activity {
         }else if(!granted()){
             status.setText(R.string.bt_permission);action.setText(R.string.bt_enable);
         }else if(!enabled()){
-            status.setText(R.string.bt_title);action.setText(R.string.bt_enable);
+            status.setText(game==null?R.string.bt_title:R.string.bt_game);action.setText(R.string.bt_enable);
         }else if(link==null||link.failed)status.setText(R.string.bt_unavailable);
         else if(!link.registered||link.pending!=null){
             status.setText(R.string.bt_wait);action.setEnabled(false);
@@ -453,7 +462,7 @@ public final class BluetoothInputActivity extends Activity {
     /** A new callback instance per profile acquisition prevents stale callbacks on return. */
     private final class Link extends BluetoothHidDevice.Callback implements BluetoothProfile.ServiceListener {
         BluetoothHidDevice hid;
-        final HidSession<BluetoothDevice> session=new HidSession<>();
+        final HidSession<BluetoothDevice> session=new HidSession<>(game!=null);
         BluetoothDevice pending,pairedDuringDiscovery;
         final HidConnect<BluetoothDevice> outgoing=new HidConnect<>();
         final Runnable dial=this::dialIfIdle;
@@ -482,8 +491,11 @@ public final class BluetoothInputActivity extends Activity {
             if(link!=this||!active){adapter.closeProfileProxy(profile,proxy);return;}
             hid=(BluetoothHidDevice)proxy;
             try{
-                var sdp=new BluetoothHidDeviceAppSdpSettings("robotou","Keyboard & Mouse","12Tall",
-                        SUBCLASS1_COMBO,HidReports.DESCRIPTOR);
+                var sdp=game==null
+                        ?new BluetoothHidDeviceAppSdpSettings("robotou","Keyboard & Mouse","12Tall",
+                            SUBCLASS1_COMBO,HidReports.DESCRIPTOR)
+                        :new BluetoothHidDeviceAppSdpSettings("robotou Gamepad","Gamepad","12Tall",
+                            SUBCLASS2_GAMEPAD,HidReports.GAMEPAD_DESCRIPTOR);
                 requested=hid.registerApp(sdp,null,null,getMainExecutor(),this);
                 failed=!requested;
             }catch(SecurityException|IllegalStateException error){failed=true;}
@@ -603,8 +615,8 @@ public final class BluetoothInputActivity extends Activity {
         void disconnect(BluetoothDevice next,boolean pair){
             BluetoothDevice device=session.target();
             if(device==null||pending!=null||(next!=null&&!paired(next)))return;
-            // Release held keys and pointer buttons while the original target is still valid.
-            deck.online(false);
+            // Release all controls before switching hosts.
+            online(false);
             try{
                 if(hid.disconnect(device)){
                     session.disconnectTo(next);
@@ -632,6 +644,7 @@ public final class BluetoothInputActivity extends Activity {
         }
         @Override public void onSetProtocol(BluetoothDevice device,byte protocol){
             if(link!=this||!session.accepts(device))return;
+            if(game!=null)return;
             if(protocol!=PROTOCOL_BOOT_MODE&&protocol!=PROTOCOL_REPORT_MODE)return;
             session.protocol(device,protocol==PROTOCOL_BOOT_MODE);
             resetInput();
@@ -639,7 +652,7 @@ public final class BluetoothInputActivity extends Activity {
         @Override public void onGetReport(BluetoothDevice device,byte type,byte id,int size){
             if(link!=this||!session.accepts(device))return;
             byte[] report=type==REPORT_TYPE_INPUT?session.input(id):null;
-            if(type==REPORT_TYPE_OUTPUT&&id==HidReports.KEYBOARD)report=new byte[]{session.leds()};
+            if(game==null&&type==REPORT_TYPE_OUTPUT&&id==HidReports.KEYBOARD)report=new byte[]{session.leds()};
             try{
                 if(report==null)hid.reportError(device,ERROR_RSP_INVALID_RPT_ID);
                 else hid.replyReport(device,type,id,size>0&&size<report.length?Arrays.copyOf(report,size):report);
@@ -648,12 +661,12 @@ public final class BluetoothInputActivity extends Activity {
         @Override public void onSetReport(BluetoothDevice device,byte type,byte id,byte[] data){
             if(link!=this||!session.accepts(device))return;
             boolean ok=type==REPORT_TYPE_OUTPUT&&session.updateLeds(device,id,data);
-            if(ok)deck.leds(session.leds());
+            if(ok&&game==null)deck.leds(session.leds());
             try{hid.reportError(device,ok?ERROR_RSP_SUCCESS:ERROR_RSP_UNSUPPORTED_REQ);}
             catch(SecurityException|IllegalStateException ignored){}
         }
         @Override public void onInterruptData(BluetoothDevice device,byte id,byte[] data){
-            if(link==this&&session.updateLeds(device,id,data))deck.leds(session.leds());
+            if(game==null&&link==this&&session.updateLeds(device,id,data))deck.leds(session.leds());
         }
         void close(){
             cancelDial();

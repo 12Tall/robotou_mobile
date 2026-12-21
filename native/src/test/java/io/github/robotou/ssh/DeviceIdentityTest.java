@@ -16,9 +16,9 @@ public class DeviceIdentityTest {
     private int install(Path home) throws Exception {
         ProcessBuilder shell=new ProcessBuilder("/bin/sh","-c",DeviceIdentity.INSTALL);
         shell.environment().put("HOME",home.toString());
-        Process p=shell.start();
-        try(var stream=p.getOutputStream()){stream.write(TEST_LINE.getBytes(StandardCharsets.US_ASCII));}
-        return p.waitFor();
+        // A rejected path exits before reading stdin. Supply the fixture before starting the shell.
+        Path input=Files.write(tmp.newFile().toPath(),TEST_LINE.getBytes(StandardCharsets.US_ASCII));
+        return shell.redirectInput(input.toFile()).start().waitFor();
     }
 
     @Test public void keepsExistingEntriesAndRespectsRestrictedKeys() throws Exception {

@@ -253,6 +253,9 @@
     <string name="mirror_zoom">Afficher tout ou suivre le pointeur</string>
     <string name="toolbox">Outils</string>
     <string name="tool_bt">Clavier BT</string>
+    <string name="bt_game">Manette Bluetooth</string>
+    <string name="bt_game_help">Activez la manette et choisissez un ordinateur. Manette HID générique avec deux sticks et 16 boutons, sans XInput. Appuyez sur ■ avant de passer au clavier et à la souris Bluetooth.</string>
+    <string name="net_manual">Sur le même réseau local, saisissez l’IP du PC et le code à 16 caractères affiché dans Robotou.</string>
     <string name="usb_keys">Entrée USB</string>
     <string name="usb_game">Manette USB</string>
     <string name="usb_check">Vérifier</string>

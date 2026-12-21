@@ -253,6 +253,9 @@
     <string name="mirror_zoom">전체 화면과 포인터 확대 전환</string>
     <string name="toolbox">도구</string>
     <string name="tool_bt">블루투스 입력</string>
+    <string name="bt_game">블루투스 게임패드</string>
+    <string name="bt_game_help">활성화한 뒤 기기 목록에서 PC를 선택하세요. 스틱 2개와 버튼 16개를 갖춘 일반 HID 게임패드입니다. XInput은 지원하지 않습니다. 블루투스 키보드와 마우스로 전환하기 전에 ■를 누르세요.</string>
+    <string name="net_manual">같은 LAN에서 PC IP와 Robotou에 표시된 16자리 페어링 코드를 입력하세요.</string>
     <string name="usb_keys">USB 키보드·마우스</string>
     <string name="usb_game">USB 게임패드</string>
     <string name="usb_check">다시 확인</string>

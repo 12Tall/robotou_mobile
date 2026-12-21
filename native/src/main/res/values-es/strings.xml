@@ -253,6 +253,9 @@
     <string name="mirror_zoom">Alternar vista completa o zoom en el puntero</string>
     <string name="toolbox">Útiles</string>
     <string name="tool_bt">Teclado BT</string>
+    <string name="bt_game">Mando Bluetooth</string>
+    <string name="bt_game_help">Activa el mando y elige el equipo en Dispositivos. Mando HID genérico con dos palancas y 16 botones, sin XInput. Pulsa ■ antes de pasar al teclado y ratón Bluetooth.</string>
+    <string name="net_manual">En la misma red local, introduce la IP del equipo y el código de 16 caracteres de Robotou.</string>
     <string name="usb_keys">Entrada USB</string>
     <string name="usb_game">Mando USB</string>
     <string name="usb_check">Comprobar</string>

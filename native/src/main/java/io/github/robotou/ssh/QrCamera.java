@@ -41,14 +41,20 @@ final class QrCamera implements SurfaceHolder.Callback {
         if(closed)return;
         try{
             Camera.CameraInfo info=new Camera.CameraInfo();
-            int index=0;
-            for(;index<Camera.getNumberOfCameras();index++){
+            int count=Camera.getNumberOfCameras(),index=0;
+            for(;index<count;index++){
                 Camera.getCameraInfo(index,info);
                 if(info.facing==Camera.CameraInfo.CAMERA_FACING_BACK)break;
             }
+            if(index==count){
+                if(count==0)throw new IOException("No camera available");
+                index=0;
+                Camera.getCameraInfo(index,info);
+            }
             camera=Camera.open(index);
             int rotation=page.getWindowManager().getDefaultDisplay().getRotation()*90;
-            camera.setDisplayOrientation((info.orientation-rotation+360)%360);
+            camera.setDisplayOrientation(info.facing==Camera.CameraInfo.CAMERA_FACING_FRONT
+                    ?(720-info.orientation-rotation)%360:(info.orientation-rotation+360)%360);
             Camera.Parameters p=camera.getParameters();
             Camera.Size size=p.getPreviewSize();
             for(Camera.Size s:p.getSupportedPreviewSizes()){
