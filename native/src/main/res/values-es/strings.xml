@@ -22,6 +22,7 @@
     <string name="preview_empty">No hay enlaces ni rutas compatibles en la salida reciente</string>
     <string name="preview_failed">Vista previa no disponible. Comprueba la dirección, el formato o la conexión.</string>
     <string name="preview_large">Límite de vista previa superado. Imágenes hasta 6 MiB y texto hasta 128 KiB.</string>
+    <string name="global_settings">Ajustes generales</string>
     <string name="screen_awake">Mantener pantalla encendida</string>
     <string name="screen_system">Según el sistema</string>
     <string name="screen_minutes">%1$d min desde la última acción</string>
@@ -208,9 +209,13 @@
     <string name="bt_enable">Activar</string>
     <string name="bt_wait">Conectando…</string>
     <string name="bt_unavailable">Bluetooth HID no disponible. Revisa los ajustes.</string>
+    <string name="bt_switch">Cambiar a este dispositivo</string>
+    <string name="bt_alias_hint">El nombre solo se guarda en esta aplicación. Deja el campo vacío para usar el nombre Bluetooth.</string>
     <string name="bt_devices">Equipos</string>
     <string name="bt_pair">Vincular dispositivo</string>
     <string name="bt_ready">Elige %1$s en el ordenador</string>
+    <string name="pad_hold_speed">Velocidad al mantener pulsado · %1$d%%</string>
+    <string name="pad_hold_hint">Mantén pulsado hasta que aparezcan los círculos. Desliza el dedo y mantenlo ahí. Cuanto más lo alejes del centro, más rápido se moverá el puntero. Vuelve al centro o levanta el dedo para parar.</string>
     <string name="bt_pad">Panel</string>
     <string name="bt_keys">Teclado</string>
     <string name="bt_left">Izquierdo</string>

@@ -22,6 +22,7 @@
     <string name="preview_empty">Aucun lien ou chemin compatible dans la sortie récente</string>
     <string name="preview_failed">Aperçu indisponible. Vérifiez l’adresse, le format ou la connexion.</string>
     <string name="preview_large">Limite dépassée. Images jusqu’à 6 Mio et texte jusqu’à 128 Kio.</string>
+    <string name="global_settings">Paramètres généraux</string>
     <string name="screen_awake">Garder l’écran allumé</string>
     <string name="screen_system">Réglage du système</string>
     <string name="screen_minutes">%1$d min après la dernière action</string>
@@ -208,9 +209,13 @@
     <string name="bt_enable">Activer</string>
     <string name="bt_wait">Connexion…</string>
     <string name="bt_unavailable">Bluetooth HID indisponible. Vérifiez les réglages.</string>
+    <string name="bt_switch">Basculer sur cet appareil</string>
+    <string name="bt_alias_hint">Ce nom est enregistré dans cette application uniquement. Laissez le champ vide pour rétablir le nom Bluetooth.</string>
     <string name="bt_devices">Appareils</string>
     <string name="bt_pair">Associer un appareil</string>
     <string name="bt_ready">Sur le PC, choisissez %1$s</string>
+    <string name="pad_hold_speed">Vitesse en appui long · %1$d%%</string>
+    <string name="pad_hold_hint">Maintenez le doigt appuyé jusqu’à voir les cercles, puis déplacez-le sans le lever. Plus il est loin du centre, plus le pointeur accélère. Revenez au centre ou levez le doigt pour arrêter.</string>
     <string name="bt_pad">Pavé</string>
     <string name="bt_keys">Clavier</string>
     <string name="bt_left">Gauche</string>

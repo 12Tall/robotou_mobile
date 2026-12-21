@@ -26,12 +26,12 @@ final class HidKeyboard {
         return switch(k){
             case FN->"Fn";case -1->"Ctrl";case -2->"Shift";case -4->"Alt";case -8->"Meta";
             case -16->"RCtrl";case -32->"RShift";case -64->"AltGr";case -128->"R◆";
-            case 40,88->"↵";case 41->"Esc";case 42->"⌫";case 43->"Tab";case 44->"␣";
+            case 40->"Enter";case 88->"↵";case 41->"Esc";case 42->"⌫";case 43->"Tab";case 44->"␣";
             case CAPS->"Caps";case 70->"PrtSc";case 71->"ScrLk";case 72->"Pause";
             case 73->"Ins";case 74->"Home";case 75->"PgUp";case 76->"Del";
             case 77->"End";case 78->"PgDn";case 79->"→";case 80->"←";case 81->"↓";case 82->"↑";
             case 83->"Num";case 84->"/";case 85->"*";case 86->"-";case 87->"+";
-            case 98->"0";case 99->".";case 101->"Menu";
+            case 98->"0";case 99->".";case 101->"≡";
             default->throw new IllegalArgumentException("key "+k);
         };
     }

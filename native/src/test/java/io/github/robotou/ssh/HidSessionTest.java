@@ -5,6 +5,45 @@ import static io.github.robotou.ssh.HidReports.*;
 import static org.junit.Assert.*;
 
 public class HidSessionTest {
+    @Test public void switchingBlocksInputUntilBothCallbacksAndDiscardsOldState(){
+        var s=new HidSession<String>();
+        s.join("desk");
+        s.protocol("desk",true);
+        s.updateLeds("desk",KEYBOARD,new byte[]{2});
+        s.sent(KEYBOARD,key(2,4));
+        s.sent(MOUSE,mouse(1,0,0,0));
+        s.disconnectTo("laptop");
+        assertTrue(s.disconnecting());
+        assertNull(s.target());
+        assertNull(s.leave("other"));
+        assertFalse(s.join("desk"));
+        assertFalse(s.join("laptop"));
+        assertFalse(s.updateLeds("desk",KEYBOARD,new byte[]{1}));
+        assertEquals("laptop",s.leave("desk"));
+        assertFalse(s.disconnecting());
+        assertNull(s.target());
+        assertFalse(s.join("desk"));
+        assertFalse(s.join("other"));
+        assertEquals(0,s.leds());
+        assertArrayEquals(new byte[8],s.input(KEYBOARD));
+        assertArrayEquals(new byte[4],s.input(MOUSE));
+        assertTrue(s.join("laptop"));
+        assertNull(s.leave("desk"));
+        assertEquals("laptop",s.target());
+    }
+    @Test public void disconnectAndCancellationDoNotStartAnotherConnection(){
+        var s=new HidSession<String>();
+        s.join("desk");
+        s.disconnectTo(null);
+        assertNull(s.leave("desk"));
+        assertNull(s.target());
+        assertTrue(s.join("desk"));
+        s.disconnectTo("laptop");
+        s.clear();
+        assertNull(s.leave("desk"));
+        assertNull(s.target());
+        assertTrue(s.join("other"));
+    }
     @Test public void interruptedHandshakeDoesNotLeakIntoNextConnection(){
         var s=new HidSession<String>();
         s.protocol("old",true);

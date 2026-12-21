@@ -82,16 +82,15 @@ public final class NativeSmoke extends Instrumentation {
     private boolean keepsScreenOn(android.app.Activity owner){
         return (owner.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)!=0;
     }
-    private void setScreen(String menu,String option,boolean hold) throws Exception {
-        until(()->click(menu));
-        if("•••".equals(menu))until(()->item(activity.getString(R.string.settings)));
+    private void setScreen(String option,boolean hold) throws Exception {
+        until(()->click("⚙"));
         until(()->item(activity.getString(R.string.screen_awake)));
         until(()->item(option));
         until(()->activity.hasWindowFocus()&&keepsScreenOn(activity)==hold);
     }
     private void testScreenTimer() throws Exception {
         stage("screen timeout");
-        setScreen("⚙",activity.getString(R.string.screen_minutes,1),true);
+        setScreen(activity.getString(R.string.screen_minutes,1),true);
         Thread.sleep(8000);
         runOnMainSync(activity::onUserInteraction);
         Thread.sleep(54000);
@@ -104,7 +103,7 @@ public final class NativeSmoke extends Instrumentation {
             activity.onUserInteraction();
             if(!keepsScreenOn(activity))throw new AssertionError("idle timer did not resume");
         });
-        setScreen("⚙",activity.getString(R.string.screen_system),false);
+        setScreen(activity.getString(R.string.screen_system),false);
     }
     private void toggleLayout(String menu) throws Exception {
         boolean before=HandedRow.enabled(activity);
@@ -136,6 +135,7 @@ public final class NativeSmoke extends Instrumentation {
                 tab.state="connecting";
                 activity.open(tab);
                 checkOrientation(mode);
+                if(!keepsScreenOn(activity))throw new AssertionError("screen setting lost on "+mode);
             }
             activity.home();
             checkOrientation("return to hosts");
@@ -170,12 +170,12 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void testHandedness() throws Exception {
         stage("left-handed hosts and Bluetooth");
-        activity.getSharedPreferences("library",0).edit().remove("btKeyVibration").apply();
+        activity.getSharedPreferences("library",0).edit().remove("btKeyVibration").remove("padHoldSpeed").apply();
         if(HandedRow.enabled(activity))toggleLayout("⚙");
-        setScreen("⚙",activity.getString(R.string.screen_system),false);
+        setScreen(activity.getString(R.string.screen_system),false);
         testDialogHand();
         bluetoothPage();
-        setScreen("⚙",activity.getString(R.string.screen_always),true);
+        setScreen(activity.getString(R.string.screen_always),true);
         toggleLayout("⚙");
         runOnMainSync(()->{
             if(!firstControl(activity.getString(R.string.host_add_short)))throw new AssertionError("left add");
@@ -183,7 +183,7 @@ public final class NativeSmoke extends Instrumentation {
         testDialogHand();
         bluetoothPage();
         if(!keepsScreenOn(activity))throw new AssertionError("foreground screen preference");
-        setScreen("⚙",activity.getString(R.string.screen_system),false);
+        setScreen(activity.getString(R.string.screen_system),false);
         toggleLayout("⚙");
         runOnMainSync(()->{
             if(firstControl(activity.getString(R.string.host_add_short)))throw new AssertionError("restore add");
@@ -252,6 +252,7 @@ public final class NativeSmoke extends Instrumentation {
         android.app.Activity page=waitForMonitorWithTimeout(monitor,6000);
         removeMonitor(monitor);
         if(page==null)throw new AssertionError("serial page");
+        if(pin==null)until(()->keepsScreenOn(page)&&!keepsScreenOn(activity));
         until(()->views().stream().anyMatch(v->v instanceof TextView t&&serialLabel("otg_help").contentEquals(t.getText())));
         if(pin!=null){
             until(()->click(page.getString(R.string.connect)));
@@ -291,6 +292,7 @@ public final class NativeSmoke extends Instrumentation {
         BluetoothInputActivity page=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
         removeMonitor(monitor);
         if(page==null)throw new AssertionError("network page");
+        if(pin==null)until(()->keepsScreenOn(page)&&!keepsScreenOn(activity));
         until(()->{
             List<EditText> fields=new ArrayList<>();
             for(View v:views())if(v instanceof EditText field && field.getContext()!=activity)fields.add(field);
@@ -364,7 +366,20 @@ public final class NativeSmoke extends Instrumentation {
         until(()->page.hasWindowFocus()&&page.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE);
         // The first visit enables feedback and the left-handed visit restores the default.
         boolean wasEnabled=HandedRow.enabled(page);
+        checkBluetoothAlias(page,wasEnabled);
         until(()->click("?"));
+        until(()->{
+            for(View v:views())if(v instanceof SeekBar slider){
+                int initial=wasEnabled?150:100;
+                if(slider.getProgress()!=(initial-25)/5)throw new AssertionError("saved speed");
+                slider.setProgress(wasEnabled?15:25);
+                int expected=wasEnabled?100:150;
+                if(page.getSharedPreferences("library",0).getInt("padHoldSpeed",0)!=expected)
+                    throw new AssertionError("hold speed");
+                return true;
+            }
+            return false;
+        });
         until(()->{
             for(View v:views())if(v instanceof CheckBox box&&page.getString(R.string.bt_key_vibration).contentEquals(box.getText())){
                 if(box.isChecked()!=wasEnabled)throw new AssertionError("vibration preference");
@@ -377,6 +392,7 @@ public final class NativeSmoke extends Instrumentation {
         });
         until(this::accept);
         until(page::hasWindowFocus);
+        if(!wasEnabled)checkContinuousPointer(page);
         runOnMainSync(()->{
             if(page.getRequestedOrientation()!=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
                 throw new AssertionError("landscape lock");
@@ -405,15 +421,18 @@ public final class NativeSmoke extends Instrumentation {
             deck.online(true);
             checkCapsAndShift(deck,reports);
             if(taps[0]!=6*perPress)throw new AssertionError("keyboard vibration "+taps[0]);
+            checkPhysicalKeys(deck,reports);
             reports.clear();
             deck.findViewWithTag(-1).performClick();
             deck.findViewWithTag(6).performClick();
             if(reports.size()!=3||!Arrays.equals(reports.get(1),HidReports.key(1,6))||
                     !Arrays.equals(reports.get(2),new byte[8]))throw new AssertionError("Ctrl+C");
             deck.findViewWithTag(HidKeyboard.FN).performClick();
+            checkPhysicalKeys(deck,reports);
             deck.findViewWithTag(58).performClick();
             if(!Arrays.equals(reports.get(reports.size()-2),HidReports.key(0,58)))throw new AssertionError("F1");
             deck.symbols(true);
+            checkPhysicalKeys(deck,reports);
             deck.findViewWithTag(HidKeyboard.encode('{')).performClick();
             if(!Arrays.equals(reports.get(reports.size()-2),HidReports.key(2,47)))throw new AssertionError("symbols");
             deck.symbols(false);
@@ -438,6 +457,111 @@ public final class NativeSmoke extends Instrumentation {
         until(()->activity.hasWindowFocus()&&activity.getResources().getConfiguration().orientation
                 ==android.content.res.Configuration.ORIENTATION_PORTRAIT);
         checkOrientation("return from Bluetooth");
+    }
+    private void checkBluetoothAlias(BluetoothInputActivity page,boolean restore) throws Exception {
+        android.bluetooth.BluetoothAdapter adapter=page.getSystemService(android.bluetooth.BluetoothManager.class).getAdapter();
+        if(adapter==null)return;
+        stage("local Bluetooth device name");
+        // A synthetic address exercises local UI and storage without pairing or contacting a host.
+        String address="02:00:00:00:00:42";
+        var names=page.getSharedPreferences("btDeviceNames",0);
+        if(!restore)names.edit().remove(address).apply();
+        runOnMainSync(()->page.renameDevice(adapter.getRemoteDevice(address)));
+        until(()->{
+            for(View v:views())if(v instanceof EditText field&&page.getString(R.string.name_default).contentEquals(field.getHint())){
+                if(!(restore?"书房 PC":"").contentEquals(field.getText()))throw new AssertionError("alias not restored");
+                field.setText(restore?"   ":"  书房 PC  ");
+                return accept();
+            }
+            return false;
+        });
+        until(page::hasWindowFocus);
+        if(!Objects.equals(restore?null:"书房 PC",names.getString(address,null)))throw new AssertionError("alias storage");
+    }
+    private void checkPhysicalKeys(InputDeck deck,List<byte[]> reports){
+        int exact=View.MeasureSpec.EXACTLY;
+        deck.measure(View.MeasureSpec.makeMeasureSpec(960,exact),View.MeasureSpec.makeMeasureSpec(420,exact));
+        deck.layout(0,0,960,420);
+        View up=deck.findViewWithTag(82),down=deck.findViewWithTag(81);
+        if(Math.abs(up.getLeft()-down.getLeft())>2||deck.findViewWithTag(80).getLeft()>=down.getLeft()
+                ||deck.findViewWithTag(79).getLeft()<=down.getLeft()
+                ||((View)up.getParent()).getTop()>=((View)down.getParent()).getTop())
+            throw new AssertionError("arrow positions");
+        if(deck.findViewWithTag(40).getWidth()<down.getWidth()*1.5)throw new AssertionError("wide Enter");
+        int previous=-1;
+        for(int k:new int[]{74,77,75,78,40,80,82,81,79}){
+            Button b=deck.findViewWithTag(k);
+            if(k>=74&&k<=78){
+                if(b.getLeft()<=previous)throw new AssertionError("navigation order");
+                previous=b.getLeft();
+            }
+            reports.clear();
+            if(b.getVisibility()!=View.VISIBLE||!b.performClick()||reports.size()!=2
+                    ||!Arrays.equals(reports.get(0),HidReports.key(0,k))||!Arrays.equals(reports.get(1),new byte[8]))
+                throw new AssertionError("navigation report "+k);
+        }
+    }
+    private void checkContinuousPointer(BluetoothInputActivity page) throws Exception {
+        stage("hold and move pointer");
+        List<byte[]> reports=new ArrayList<>();
+        InputDeck[] fixture=new InputDeck[1];
+        runOnMainSync(()->{
+            InputDeck original=(InputDeck)views().stream().filter(InputDeck.class::isInstance).findFirst().orElseThrow();
+            if(original.holdSpeed()!=150)throw new AssertionError("speed not applied");
+            InputDeck test=new InputDeck(page,(id,data)->reports.add(data),()->{});
+            ViewGroup parent=(ViewGroup)original.getParent();
+            original.setVisibility(View.GONE);
+            parent.addView(test,original.getLayoutParams());
+            test.online(true);
+            fixture[0]=test;
+        });
+        InputDeck deck=fixture[0];
+        View pad=deck.getChildAt(2);
+        long start=android.os.SystemClock.uptimeMillis();
+        java.util.function.BiConsumer<Integer,Integer> touch=(action,offset)->runOnMainSync(()->{
+            MotionEvent e=MotionEvent.obtain(start,android.os.SystemClock.uptimeMillis(),action,
+                    pad.getWidth()/2f+page.dp(offset),pad.getHeight()/2f,0);
+            pad.dispatchTouchEvent(e);e.recycle();
+        });
+        touch.accept(MotionEvent.ACTION_DOWN,0);
+        Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+100);
+        touch.accept(MotionEvent.ACTION_MOVE,48);
+        Thread.sleep(180);
+        if("yes".equals(params.getString("capture")))captureMirror("keyboard-hold");
+        touch.accept(MotionEvent.ACTION_MOVE,0);
+        runOnMainSync(()->{
+            if(reports.size()<3||reports.stream().anyMatch(d->d.length!=4||d[0]!=0||d[1]<=0||d[2]!=0||d[3]!=0))
+                throw new AssertionError("no sustained movement");
+            reports.clear();
+        });
+        Thread.sleep(80);
+        runOnMainSync(()->{if(!reports.isEmpty())throw new AssertionError("center drift");});
+        touch.accept(MotionEvent.ACTION_MOVE,-48);
+        Thread.sleep(120);
+        touch.accept(MotionEvent.ACTION_UP,-48);
+        runOnMainSync(()->{
+            if(reports.isEmpty()||reports.get(0)[1]>=0)throw new AssertionError("reverse");
+            reports.clear();
+        });
+        Thread.sleep(80);
+        runOnMainSync(()->{if(!reports.isEmpty())throw new AssertionError("movement after release");});
+        for(boolean disconnect:new boolean[]{false,true}){
+            touch.accept(MotionEvent.ACTION_DOWN,0);
+            Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+100);
+            touch.accept(MotionEvent.ACTION_MOVE,40);
+            Thread.sleep(120);
+            runOnMainSync(()->{if(reports.isEmpty())throw new AssertionError("hold did not restart");});
+            if(disconnect)runOnMainSync(()->{deck.online(false);deck.online(true);});
+            else touch.accept(MotionEvent.ACTION_CANCEL,40);
+            runOnMainSync(reports::clear);
+            Thread.sleep(100);
+            runOnMainSync(()->{if(!reports.isEmpty())throw new AssertionError("stale pointer movement");});
+        }
+        runOnMainSync(()->{
+            ViewGroup parent=(ViewGroup)deck.getParent();
+            parent.removeView(deck);
+            for(int i=0;i<parent.getChildCount();i++)if(parent.getChildAt(i) instanceof InputDeck d)d.setVisibility(View.VISIBLE);
+        });
     }
     private void checkCapsAndShift(InputDeck deck,List<byte[]> reports){
         Button caps=deck.findViewWithTag(57),shift=deck.findViewWithTag(-2);
@@ -1295,7 +1419,9 @@ public final class NativeSmoke extends Instrumentation {
                 result.putString("network","ok");finish(-1,result);return;
             }
             if("yes".equals(params.getString("screenTimer")))testScreenTimer();
-            if(!params.containsKey("port")){testOrientation();testSessionChoices();
+            if(!params.containsKey("port")){
+                setScreen(activity.getString(R.string.screen_always),true);
+                testOrientation();testSessionChoices();
                 toggleExperiments(true);
                 if(BuildConfig.HAS_EXPERIMENTS){serialPage(null);toggleExperiments(false);}
                 networkPage(null);testHandedness();}
@@ -1410,6 +1536,7 @@ public final class NativeSmoke extends Instrumentation {
             if(!sample.text().contains("RED 中文") || !sample.text().contains("OK3"))throw new AssertionError();
             if(fixture){
                 stage("open");
+                if(keyLogin)setScreen(activity.getString(R.string.screen_minutes,15),true);
                 until(()->click(name));
                 password();
                 stage("verify fixture host");
@@ -1437,7 +1564,7 @@ public final class NativeSmoke extends Instrumentation {
                     passwordPrompt();
                     stage("left-handed session");
                     TerminalPane originalPane=activity.pane;
-                    setScreen("•••",activity.getString(R.string.screen_minutes,15),true);
+                    if(!keepsScreenOn(activity))throw new AssertionError("global session timer");
                     toggleLayout("•••");
                     runOnMainSync(()->{
                         if(originalPane!=activity.pane||!firstControl("•••"))throw new AssertionError("session controls");
@@ -1447,7 +1574,7 @@ public final class NativeSmoke extends Instrumentation {
                     directionPicker(true);
                     features();
                     toggleLayout("•••");
-                    setScreen("•••",activity.getString(R.string.screen_system),false);
+                    if(!keepsScreenOn(activity))throw new AssertionError("timer lost after layout");
                     if(HandedRow.enabled(activity)||activity.pane!=originalPane)throw new AssertionError("layout restore");
                     switching();
                     keyLogin(profile);
@@ -1508,6 +1635,7 @@ public final class NativeSmoke extends Instrumentation {
                     result.putString("automatic","saved login, interruption, stop, reopen and removal verified");
                 }
             }
+            if(keyLogin)setScreen(activity.getString(R.string.screen_system),false);
             result.putString("native","ok");finish(-1,result);
         }catch(Throwable e){result.putString("failure",step+" "+e.getClass().getSimpleName());finish(0,result);}
     }

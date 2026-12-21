@@ -22,6 +22,7 @@
     <string name="preview_empty">最近的输出中没有找到链接或支持的文件路径</string>
     <string name="preview_failed">无法预览，请检查地址、格式或连接。</string>
     <string name="preview_large">超出预览限制。图片最大 6 MiB，文本最大 128 KiB。</string>
+    <string name="global_settings">全局设置</string>
     <string name="screen_awake">保持亮屏</string>
     <string name="screen_system">跟随系统</string>
     <string name="screen_minutes">最后一次操作后 %1$d 分钟</string>
@@ -208,16 +209,20 @@
     <string name="bt_enable">启用</string>
     <string name="bt_wait">连接中…</string>
     <string name="bt_unavailable">蓝牙 HID 不可用，请检查蓝牙后重试</string>
+    <string name="bt_switch">切换到此设备</string>
+    <string name="bt_alias_hint">别名仅保存在本应用，留空可恢复蓝牙名称。</string>
     <string name="bt_devices">设备</string>
     <string name="bt_pair">配对新设备</string>
     <string name="bt_ready">在电脑蓝牙中选择 %1$s</string>
+    <string name="pad_hold_speed">长按移动速度 · %1$d%%</string>
+    <string name="pad_hold_hint">长按触控板，出现圆圈后向外滑动并保持。离圆心越远，光标越快。回到中心或抬手即停。</string>
     <string name="bt_pad">触控板</string>
     <string name="bt_keys">键盘</string>
     <string name="bt_left">左键</string>
     <string name="bt_middle">中键</string>
     <string name="bt_right">右键</string>
     <string name="bt_key_vibration">按键振动</string>
-    <string name="bt_help">启用后手机暂时模拟输入设备。「设备」里选择或配对电脑，等到顶部显示 HID 和电脑名称，再试输入。换电脑前先断开。升级后 Linux 无响应时，可在两端移除旧配对，重新配对。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换美式键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
+    <string name="bt_help">启用后手机暂时模拟输入设备。「设备」里选择或配对电脑，等到顶部显示 HID 和电脑名称，再试输入。在「设备」里选择电脑可切换或重命名，✓ 表示当前电脑。升级后 Linux 无响应时，可在两端移除旧配对，重新配对。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换美式键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
     <string name="shared_name">为此 SSH 账号同步改名</string>
     <string name="local_name">仅在本机改名</string>
     <string name="label_failed">共享名称保存失败</string>

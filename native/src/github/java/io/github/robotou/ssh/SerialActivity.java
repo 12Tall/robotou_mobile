@@ -18,7 +18,6 @@ import static io.github.robotou.ssh.NativeActivity.*;
 /** A foreground-only serial console. OTG never opens the network picker. */
 public final class SerialActivity extends Activity {
     private final Handler ui=new Handler(Looper.getMainLooper());
-    private final ScreenAwake awake=new ScreenAwake(this);
     private final String[] endings={"\r\n","\n","\r",""};
     private UsbManager manager;
     private PairDialog picker;
@@ -248,9 +247,7 @@ public final class SerialActivity extends Activity {
         super.onRequestPermissionsResult(code,names,results);
         if(code==PairDialog.CAMERA&&computer)picker.permission(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED);
     }
-    @Override public void onUserInteraction(){super.onUserInteraction();awake.interaction();}
-    @Override protected void onResume(){super.onResume();awake.resume();}
-    @Override protected void onPause(){awake.pause();super.onPause();}
+    @Override public void onUserInteraction(){super.onUserInteraction();ScreenAwake.interaction(this);}
     @Override protected void onStop(){if(picker!=null)stop(R.string.disconnected);super.onStop();}
     @Override protected void onDestroy(){if(picker!=null)unregisterReceiver(usb);super.onDestroy();}
 }

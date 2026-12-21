@@ -1,81 +1,97 @@
 package io.github.robotou.ssh;
 
 import android.app.Activity;
+import android.app.Application;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.WindowManager;
+import java.util.HashSet;
+import java.util.Set;
 
-/** Foreground-only idle timer. Android handles the actual screen timeout. */
-final class ScreenAwake {
+/** One idle timer per app. Only resumed windows may request that Android keep the screen on. */
+final class ScreenAwake implements Application.ActivityLifecycleCallbacks {
     private static final int SYSTEM=0, ALWAYS=-1;
     private static final int[] OPTIONS={SYSTEM,1,5,10,15,30,60,ALWAYS};
     private static final String KEY="screenAwakeMinutes";
-    private final Activity owner;
+    private final Set<Activity> windows=new HashSet<>();
     private final Handler main=new Handler(Looper.getMainLooper());
+    private int minutes;
     private long deadline;
     private final Runnable timeout=new Runnable(){
         @Override public void run(){
             if(deadline>SystemClock.uptimeMillis())main.postAtTime(this,deadline);
-            else{deadline=0;hold(false);}
+            else{deadline=0;for(Activity window:windows)hold(window,false);}
         }
     };
-    private boolean resumed,held;
-    private int minutes;
 
-    ScreenAwake(Activity activity){owner=activity;}
-    private SharedPreferences settings(){
+    static void interaction(Activity owner){
+        ((RobotouApp)owner.getApplication()).screen.extend(owner);
+    }
+    private SharedPreferences settings(Activity owner){
         return owner.getSharedPreferences("library",Activity.MODE_PRIVATE);
     }
-    private int selected(){
-        int saved=settings().getInt(KEY,SYSTEM);
+    private int selected(Activity owner){
+        int saved=settings(owner).getInt(KEY,SYSTEM);
         for(int i=0;i<OPTIONS.length;i++)if(OPTIONS[i]==saved)return i;
         return 0;
     }
-    private void hold(boolean on){
-        if(held==on)return;
-        held=on;
+    private void hold(Activity owner,boolean on){
         if(on)owner.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else owner.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
-    void resume(){
-        resumed=true;
-        apply();
+    @Override public void onActivityResumed(Activity owner){
+        windows.add(owner);
+        apply(owner);
     }
-    void pause(){
-        resumed=false;
+    @Override public void onActivityPaused(Activity owner){
+        windows.remove(owner);
+        hold(owner,false);
+        if(windows.isEmpty()){
+            main.removeCallbacks(timeout);deadline=0;
+        }
+    }
+    @Override public void onActivityCreated(Activity owner,Bundle state){}
+    @Override public void onActivityStarted(Activity owner){}
+    @Override public void onActivityStopped(Activity owner){}
+    @Override public void onActivitySaveInstanceState(Activity owner,Bundle state){}
+    @Override public void onActivityDestroyed(Activity owner){}
+
+    private void apply(Activity owner){
+        minutes=OPTIONS[selected(owner)];
         main.removeCallbacks(timeout);deadline=0;
-        hold(false);
+        if(minutes>0)extend(owner);
+        else for(Activity window:windows)hold(window,minutes==ALWAYS);
     }
-    private void apply(){
-        minutes=OPTIONS[selected()];
-        main.removeCallbacks(timeout);deadline=0;
-        hold(resumed&&minutes!=SYSTEM);
-        interaction();
-    }
-    void interaction(){
-        if(!resumed||minutes<=0)return;
-        hold(true);
-        // Pointer moves only extend the deadline. Keep one queued callback per timer.
+    private void extend(Activity owner){
+        if(minutes<=0||!windows.contains(owner))return;
+        // Frequent touch events only move the deadline. Keep a single pending callback.
         boolean arm=deadline==0;
         deadline=SystemClock.uptimeMillis()+minutes*60_000L;
-        if(arm)main.postAtTime(timeout,deadline);
+        if(arm){
+            for(Activity window:windows)hold(window,true);
+            main.postAtTime(timeout,deadline);
+        }
     }
-    private String label(int value){
+    private String label(Activity owner,int value){
         return switch(value){
             case SYSTEM->owner.getString(R.string.screen_system);
             case ALWAYS->owner.getString(R.string.screen_always);
             default->owner.getString(R.string.screen_minutes,value);
         };
     }
-    void show(){
+    static void show(Activity owner){
+        ((RobotouApp)owner.getApplication()).screen.showOptions(owner);
+    }
+    private void showOptions(Activity owner){
         String[] items=new String[OPTIONS.length];
-        for(int i=0;i<items.length;i++)items[i]=label(OPTIONS[i]);
+        for(int i=0;i<items.length;i++)items[i]=label(owner,OPTIONS[i]);
         new HandedDialog(owner).setTitle(R.string.screen_awake)
-                .setSingleChoiceItems(items,selected(),(dialog,index)->{
-                    settings().edit().putInt(KEY,OPTIONS[index]).apply();
-                    apply();
+                .setSingleChoiceItems(items,selected(owner),(dialog,index)->{
+                    settings(owner).edit().putInt(KEY,OPTIONS[index]).apply();
+                    apply(owner);
                     dialog.dismiss();
                 })
                 .setNegativeButton(android.R.string.cancel,null).show();

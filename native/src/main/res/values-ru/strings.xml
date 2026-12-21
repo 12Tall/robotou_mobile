@@ -22,6 +22,7 @@
     <string name="preview_empty">В недавнем выводе нет ссылок и поддерживаемых путей</string>
     <string name="preview_failed">Просмотр недоступен. Проверьте адрес, формат или подключение.</string>
     <string name="preview_large">Превышен лимит. Изображения до 6 МиБ, текст до 128 КиБ.</string>
+    <string name="global_settings">Общие настройки</string>
     <string name="screen_awake">Не выключать экран</string>
     <string name="screen_system">Как в системе</string>
     <string name="screen_minutes">%1$d мин после последнего действия</string>
@@ -208,9 +209,13 @@
     <string name="bt_enable">Включить</string>
     <string name="bt_wait">Подключение…</string>
     <string name="bt_unavailable">Bluetooth HID недоступен. Проверьте настройки.</string>
+    <string name="bt_switch">Переключиться на это устройство</string>
+    <string name="bt_alias_hint">Имя сохраняется только в приложении. Оставьте поле пустым, чтобы вернуть имя Bluetooth.</string>
     <string name="bt_devices">Устройства</string>
     <string name="bt_pair">Сопряжение</string>
     <string name="bt_ready">Выберите %1$s на компьютере</string>
+    <string name="pad_hold_speed">Скорость при удержании · %1$d%%</string>
+    <string name="pad_hold_hint">Дождитесь появления кругов, сдвиньте палец и удерживайте его. Чем дальше от центра, тем быстрее движется курсор. Чтобы остановить его, вернитесь в центр или поднимите палец.</string>
     <string name="bt_pad">Тачпад</string>
     <string name="bt_keys">Клавиши</string>
     <string name="bt_left">Левая</string>

@@ -207,9 +207,9 @@ public final class NativeActivity extends SshActivity {
         brand.setSingleLine();
         brand.setAutoSizeTextTypeUniformWithConfiguration(14,23,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         expand(header,brand);
-        Button settings=button("⚙",()->menu("robotou · "+BuildConfig.VERSION_NAME,
+        Button settings=button("⚙",()->menu(getString(R.string.global_settings)+" · "+BuildConfig.VERSION_NAME,
                 new String[]{getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title),getString(R.string.about_app)},
-                this::arrange,()->HandedRow.toggle(this),awake::show,updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support,this::about));
+                this::arrange,()->HandedRow.toggle(this),()->ScreenAwake.show(this),updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support,this::about));
         settings.setContentDescription(getString(R.string.settings));header.addView(settings);
         Button add=button(getString(R.string.host_add_short),()->edit(null));
         add.setBackground(fill(GOLD));add.setTextColor(BG);
@@ -342,18 +342,13 @@ public final class NativeActivity extends SshActivity {
         @Override public void onAvailable(Network network){scheduleWaiting();}
     };
 
-    private final ScreenAwake awake=new ScreenAwake(this);
-    @Override protected void onResume(){
-        super.onResume();
-        awake.resume();
-    }
     @Override public void onUserInteraction(){
         super.onUserInteraction();
-        awake.interaction();
+        ScreenAwake.interaction(this);
     }
     @Override public void onWindowFocusChanged(boolean focused){
         super.onWindowFocusChanged(focused);
-        if(focused)awake.interaction();
+        if(focused)ScreenAwake.interaction(this);
     }
     @Override protected void onStart(){
         super.onStart();
@@ -366,10 +361,6 @@ public final class NativeActivity extends SshActivity {
             watching=true;
         }catch(RuntimeException unavailable){watching=false;}
         scheduleWaiting();
-    }
-    @Override protected void onPause(){
-        awake.pause();
-        super.onPause();
     }
     @Override protected void onStop(){
         if(clipboard!=null){clipboard.close();clipboard=null;}
@@ -658,7 +649,7 @@ public final class NativeActivity extends SshActivity {
             }
             public void bell(){signal(s,Signal.ATTENTION);}
             public void interaction(){
-                if(current==s)awake.interaction();
+                if(current==s)ScreenAwake.interaction(NativeActivity.this);
                 if(s.signal!=Signal.RUNNING)signal(s,Signal.NONE);
             }
             public void modifiersConsumed(){if(current==s)refreshModifiers();}
@@ -1258,8 +1249,8 @@ public final class NativeActivity extends SshActivity {
     private void sessionSettings(Tab s){
         menu(getString(R.string.settings),new String[]{
             getString(R.string.scroll_title),getString(R.string.arrange_keys),HandedRow.label(this),
-            getString(R.string.screen_awake),getString(R.string.help)},
-            ()->scrolling(s),this::arrange,()->HandedRow.toggle(this),awake::show,this::help);
+            getString(R.string.help)},
+            ()->scrolling(s),this::arrange,()->HandedRow.toggle(this),this::help);
     }
     private void sessionManagement(Tab s){
         menu(s.label()+"\n"+address(s.host),new String[]{

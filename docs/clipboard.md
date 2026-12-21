@@ -1,8 +1,8 @@
 # 跨设备剪贴板 / Cross-device clipboard
 
-**0.8.1**　在已连接的 SSH 会话中选择「••• → 剪贴板」。远端需能访问桌面剪贴板，并提供 wl-clipboard、xclip 或 macOS 的 pbcopy 和 pbpaste。蓝牙键鼠不读取剪贴板。
+**0.8.2**　在已连接的 SSH 会话中选择「••• → 剪贴板」。远端需能访问桌面剪贴板，并提供 wl-clipboard、xclip 或 macOS 的 pbcopy 和 pbpaste。蓝牙键鼠不读取剪贴板。
 
-**0.8.1**　Choose **••• → Clipboard** in an active SSH session. The remote shell needs desktop clipboard access and wl-clipboard, xclip, or pbcopy and pbpaste. Bluetooth input does not read clipboard text.
+**0.8.2**　Choose **••• → Clipboard** in an active SSH session. The remote shell needs desktop clipboard access and wl-clipboard, xclip, or pbcopy and pbpaste. Bluetooth input does not read clipboard text.
 
 ## 旧版蓝牙助手 / Legacy Bluetooth helper (0.7.0–0.8.0)
 

@@ -22,6 +22,7 @@
     <string name="preview_empty">Nenhum link ou caminho compatível na saída recente</string>
     <string name="preview_failed">Prévia indisponível. Verifique o endereço, o formato ou a conexão.</string>
     <string name="preview_large">Limite excedido. Imagens até 6 MiB e texto até 128 KiB.</string>
+    <string name="global_settings">Configurações gerais</string>
     <string name="screen_awake">Manter tela ligada</string>
     <string name="screen_system">Padrão do sistema</string>
     <string name="screen_minutes">%1$d min após a última ação</string>
@@ -208,9 +209,13 @@
     <string name="bt_enable">Ativar</string>
     <string name="bt_wait">Conectando…</string>
     <string name="bt_unavailable">Bluetooth HID indisponível. Verifique os ajustes.</string>
+    <string name="bt_switch">Mudar para este dispositivo</string>
+    <string name="bt_alias_hint">Este nome é salvo apenas no aplicativo. Deixe em branco para restaurar o nome Bluetooth.</string>
     <string name="bt_devices">Aparelhos</string>
     <string name="bt_pair">Parear dispositivo</string>
     <string name="bt_ready">Selecione %1$s no computador</string>
+    <string name="pad_hold_speed">Velocidade ao manter pressionado · %1$d%%</string>
+    <string name="pad_hold_hint">Pressione até ver os círculos. Deslize o dedo e mantenha a posição. Quanto mais longe do centro, mais rápido o cursor se move. Volte ao centro ou levante o dedo para parar.</string>
     <string name="bt_pad">Touchpad</string>
     <string name="bt_keys">Teclado</string>
     <string name="bt_left">Esquerdo</string>

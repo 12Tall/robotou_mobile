@@ -22,6 +22,7 @@
     <string name="preview_empty">最近の出力にリンクや対応するパスがありません</string>
     <string name="preview_failed">プレビューできません。アドレス、形式、接続を確認してください。</string>
     <string name="preview_large">上限を超えました。画像は 6 MiB、テキストは 128 KiB までです。</string>
+    <string name="global_settings">全体設定</string>
     <string name="screen_awake">画面の点灯時間</string>
     <string name="screen_system">システム設定に従う</string>
     <string name="screen_minutes">最後の操作から %1$d 分</string>
@@ -208,9 +209,13 @@
     <string name="bt_enable">有効化</string>
     <string name="bt_wait">接続中…</string>
     <string name="bt_unavailable">Bluetooth HID を利用できません。設定を確認してください</string>
+    <string name="bt_switch">このデバイスに切り替える</string>
+    <string name="bt_alias_hint">名前はこのアプリ内にのみ保存されます。空欄で元の Bluetooth 名に戻ります。</string>
     <string name="bt_devices">デバイス</string>
     <string name="bt_pair">新しいデバイスとペア設定</string>
     <string name="bt_ready">パソコンで %1$s を選択</string>
+    <string name="pad_hold_speed">長押し時のカーソル速度 · %1$d%%</string>
+    <string name="pad_hold_hint">円が表示されるまで長押しし、指をずらして保持します。中心から離れるほど速く動きます。中心に戻すか、指を離すと止まります。</string>
     <string name="bt_pad">パッド</string>
     <string name="bt_keys">キーボード</string>
     <string name="bt_left">左</string>

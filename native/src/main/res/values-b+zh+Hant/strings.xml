@@ -22,6 +22,7 @@
     <string name="preview_empty">最近的輸出中找不到連結或支援的檔案路徑</string>
     <string name="preview_failed">無法預覽，請檢查位址、格式或連線。</string>
     <string name="preview_large">超出預覽限制。圖片最大 6 MiB，文字最大 128 KiB。</string>
+    <string name="global_settings">全域設定</string>
     <string name="screen_awake">保持螢幕開啟</string>
     <string name="screen_system">跟隨系統</string>
     <string name="screen_minutes">最後一次操作後 %1$d 分鐘</string>
@@ -208,9 +209,13 @@
     <string name="bt_enable">啟用</string>
     <string name="bt_wait">連線中…</string>
     <string name="bt_unavailable">藍牙 HID 無法使用，請檢查藍牙後重試</string>
+    <string name="bt_switch">切換至此裝置</string>
+    <string name="bt_alias_hint">別名僅儲存在本應用程式，留空可還原藍牙名稱。</string>
     <string name="bt_devices">裝置</string>
     <string name="bt_pair">配對新裝置</string>
     <string name="bt_ready">在電腦藍牙中選擇 %1$s</string>
+    <string name="pad_hold_speed">長按移動速度 · %1$d%%</string>
+    <string name="pad_hold_hint">長按觸控板，出現圓圈後向外滑動並按住。離圓心越遠，游標越快。回到中心或放開即停。</string>
     <string name="bt_pad">觸控板</string>
     <string name="bt_keys">鍵盤</string>
     <string name="bt_left">左鍵</string>

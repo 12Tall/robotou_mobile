@@ -22,6 +22,7 @@
     <string name="preview_empty">최근 출력에 링크 또는 지원되는 경로가 없습니다</string>
     <string name="preview_failed">미리보기를 열 수 없습니다. 주소, 형식 또는 연결을 확인하세요.</string>
     <string name="preview_large">미리보기 한도를 초과했습니다. 이미지 6 MiB, 텍스트 128 KiB까지 지원합니다.</string>
+    <string name="global_settings">전체 설정</string>
     <string name="screen_awake">화면 켜짐 유지</string>
     <string name="screen_system">시스템 기본값</string>
     <string name="screen_minutes">마지막 조작 후 %1$d분</string>
@@ -208,9 +209,13 @@
     <string name="bt_enable">사용</string>
     <string name="bt_wait">연결 중…</string>
     <string name="bt_unavailable">Bluetooth HID를 사용할 수 없습니다. 설정을 확인하세요</string>
+    <string name="bt_switch">이 기기로 전환</string>
+    <string name="bt_alias_hint">별명은 이 앱에만 저장됩니다. 비워 두면 블루투스 이름으로 돌아갑니다.</string>
     <string name="bt_devices">기기</string>
     <string name="bt_pair">새 기기 페어링</string>
     <string name="bt_ready">컴퓨터에서 %1$s 선택</string>
+    <string name="pad_hold_speed">길게 누를 때 커서 속도 · %1$d%%</string>
+    <string name="pad_hold_hint">원이 나타날 때까지 길게 누른 뒤 손가락을 밀고 유지하세요. 중심에서 멀수록 빨라집니다. 중심으로 돌아오거나 손을 떼면 멈춥니다.</string>
     <string name="bt_pad">터치패드</string>
     <string name="bt_keys">키보드</string>
     <string name="bt_left">왼쪽</string>

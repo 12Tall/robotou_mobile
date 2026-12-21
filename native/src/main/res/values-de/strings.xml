@@ -22,6 +22,7 @@
     <string name="preview_empty">Keine Links oder unterstützten Pfade in der letzten Ausgabe</string>
     <string name="preview_failed">Vorschau nicht verfügbar. Adresse, Format oder Verbindung prüfen.</string>
     <string name="preview_large">Vorschau zu groß. Bilder bis 6 MiB und Text bis 128 KiB.</string>
+    <string name="global_settings">Globale Einstellungen</string>
     <string name="screen_awake">Bildschirm anlassen</string>
     <string name="screen_system">Systemstandard</string>
     <string name="screen_minutes">%1$d Min. nach der letzten Eingabe</string>
@@ -208,9 +209,13 @@
     <string name="bt_enable">Aktivieren</string>
     <string name="bt_wait">Verbinden…</string>
     <string name="bt_unavailable">Bluetooth HID nicht verfügbar. Einstellungen prüfen.</string>
+    <string name="bt_switch">Zu diesem Gerät wechseln</string>
+    <string name="bt_alias_hint">Der Name gilt nur in dieser App. Leer lassen, um den Bluetooth-Namen wiederherzustellen.</string>
     <string name="bt_devices">Geräte</string>
     <string name="bt_pair">Neues Gerät koppeln</string>
     <string name="bt_ready">Am Computer %1$s wählen</string>
+    <string name="pad_hold_speed">Zeigertempo bei langem Drücken · %1$d%%</string>
+    <string name="pad_hold_hint">Gedrückt halten, bis die Kreise erscheinen. Den Finger verschieben und halten. Je weiter von der Mitte entfernt, desto schneller bewegt sich der Zeiger. Zum Anhalten zur Mitte zurückkehren oder loslassen.</string>
     <string name="bt_pad">Touchpad</string>
     <string name="bt_keys">Tastatur</string>
     <string name="bt_left">Links</string>
