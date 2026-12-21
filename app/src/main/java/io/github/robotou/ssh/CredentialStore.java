@@ -62,14 +62,14 @@ final class CredentialStore {
         return true;
     }
 
-    private static synchronized SecretKey master(boolean create) throws Exception {
+    static synchronized SecretKey master(String alias,boolean create) throws Exception {
         KeyStore ks=KeyStore.getInstance("AndroidKeyStore");
         ks.load(null);
-        SecretKey key=(SecretKey)ks.getKey(ALIAS,null);
+        SecretKey key=(SecretKey)ks.getKey(alias,null);
         if(key!=null)return key;
         if(!create)throw new GeneralSecurityException();
         KeyGenerator gen=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore");
-        gen.init(new KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
+        gen.init(new KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
                 .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
         return gen.generateKey();
@@ -77,7 +77,7 @@ final class CredentialStore {
 
     static String seal(String binding,byte[] secret,byte[] privateKey) throws Exception {
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.ENCRYPT_MODE,master(true));
+        cipher.init(Cipher.ENCRYPT_MODE,master(ALIAS,true));
         cipher.updateAAD(binding.getBytes(StandardCharsets.UTF_8));
         byte[] iv=cipher.getIV();
         if(iv.length!=12 || secret.length>65536)throw new GeneralSecurityException();
@@ -94,7 +94,7 @@ final class CredentialStore {
         byte[] encrypted=Base64.decode(entries.getString(id,""),Base64.NO_WRAP);
         if(encrypted.length<32 || encrypted.length>131104)throw new GeneralSecurityException();
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.DECRYPT_MODE,master(false),new GCMParameterSpec(128,encrypted,0,12));
+        cipher.init(Cipher.DECRYPT_MODE,master(ALIAS,false),new GCMParameterSpec(128,encrypted,0,12));
         cipher.updateAAD(binding.getBytes(StandardCharsets.UTF_8));
         byte[] clear=cipher.doFinal(encrypted,12,encrypted.length-12);
         try{

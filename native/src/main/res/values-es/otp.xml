@@ -1,0 +1,35 @@
+<resources>
+    <string name="otp_title">Autenticador OTP</string>
+    <string name="otp_add">＋ Añadir</string>
+    <string name="otp_import">Importar</string>
+    <string name="otp_export">Exportar</string>
+    <string name="otp_search">Buscar cuentas</string>
+    <string name="otp_empty">Escanea un QR, introduce una clave o importa un archivo. Toca un código para copiarlo.</string>
+    <string name="otp_no_results">No hay coincidencias</string>
+    <string name="otp_manual">Introducir clave</string>
+    <string name="otp_paste">Pegar enlace OTP</string>
+    <string name="otp_uri">otpauth:// u otpauth-migration://</string>
+    <string name="otp_name">Servicio:cuenta o nombre</string>
+    <string name="otp_secret">Clave Base32</string>
+    <string name="otp_camera">Cámara no disponible. Introduce la clave o importa un archivo.</string>
+    <string name="otp_invalid">QR o archivo no válido. Usa enlaces otpauth://, un QR de Google Authenticator o una copia móvil.</string>
+    <string name="otp_bad_key">Comprueba el nombre y la clave Base32 (mínimo 16 caracteres).</string>
+    <string name="otp_duplicate">Estas claves ya están guardadas.</string>
+    <string name="otp_preview">Añadir %1$d · Duplicados omitidos: %2$d</string>
+    <string name="otp_next">Siguiente código</string>
+    <string name="otp_advance">¿Avanzar el contador HOTP en una unidad? Hazlo solo tras usar el código actual.</string>
+    <string name="otp_qr">Mostrar QR</string>
+    <string name="otp_qr_warning">Quien escanee el QR podrá generar tus códigos. Muéstralo solo a un dispositivo de confianza.</string>
+    <string name="otp_qr_error">No se puede generar el QR. Exporta a un archivo.</string>
+    <string name="otp_delete">¿Eliminar esta clave? Sin copia ni método de recuperación podrías perder acceso a tu cuenta.</string>
+    <string name="otp_encrypted">Copia móvil cifrada</string>
+    <string name="otp_plain">Texto sin cifrar · otpauth://</string>
+    <string name="otp_warning">El archivo incluirá todas las claves sin cifrar. Quien lo tenga podrá generar tus códigos. Guárdalo en un lugar seguro y bórralo tras la transferencia.</string>
+    <string name="otp_repeat">Repetir contraseña</string>
+    <string name="otp_mismatch">Introduce dos veces la misma contraseña de al menos 8 caracteres.</string>
+    <string name="otp_bad_password">Contraseña incorrecta o copia dañada.</string>
+    <string name="otp_file_error">Archivo no disponible o de más de 1 MiB.</string>
+    <string name="otp_exported">Exportación completada</string>
+    <string name="otp_locked">No se pueden desbloquear las claves. Vuelve a abrir el autenticador.</string>
+    <string name="otp_save_error">Error al guardar. Comprueba el espacio y los límites (500 cuentas, 1 MiB).</string>
+</resources>

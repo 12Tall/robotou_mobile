@@ -1,0 +1,35 @@
+<resources>
+    <string name="otp_title">OTP-Authenticator</string>
+    <string name="otp_add">＋ Hinzufügen</string>
+    <string name="otp_import">Importieren</string>
+    <string name="otp_export">Exportieren</string>
+    <string name="otp_search">Konten suchen</string>
+    <string name="otp_empty">QR-Code scannen, Schlüssel eingeben oder Datei importieren. Zum Kopieren auf einen Code tippen.</string>
+    <string name="otp_no_results">Keine passenden Konten</string>
+    <string name="otp_manual">Schlüssel eingeben</string>
+    <string name="otp_paste">OTP-Link einfügen</string>
+    <string name="otp_uri">otpauth:// oder otpauth-migration://</string>
+    <string name="otp_name">Dienst:Konto oder Name</string>
+    <string name="otp_secret">Base32-Schlüssel</string>
+    <string name="otp_camera">Kamera nicht verfügbar. Schlüssel eingeben oder Datei importieren.</string>
+    <string name="otp_invalid">Ungültiger QR-Code oder ungültige Datei. Verwende otpauth://-Links, einen Google Authenticator-Export-QR oder ein mobiles Backup.</string>
+    <string name="otp_bad_key">Namen und Base32-Schlüssel prüfen (mindestens 16 Zeichen).</string>
+    <string name="otp_duplicate">Diese Schlüssel sind bereits gespeichert.</string>
+    <string name="otp_preview">%1$d hinzufügen · %2$d Duplikate übersprungen</string>
+    <string name="otp_next">Nächster Code</string>
+    <string name="otp_advance">HOTP-Zähler um eins erhöhen? Verwende zuerst den aktuellen Code.</string>
+    <string name="otp_qr">QR-Code zeigen</string>
+    <string name="otp_qr_warning">Wer diesen QR-Code scannt, kann deine Codes erzeugen. Zeige ihn nur einem vertrauenswürdigen Gerät.</string>
+    <string name="otp_qr_error">QR-Code nicht möglich. Bitte als Datei exportieren.</string>
+    <string name="otp_delete">Schlüssel löschen? Ohne Backup oder Wiederherstellungsmethode kannst du den Kontozugriff verlieren.</string>
+    <string name="otp_encrypted">Verschlüsseltes mobiles Backup</string>
+    <string name="otp_plain">Klartext · otpauth://</string>
+    <string name="otp_warning">Die Datei enthält alle Schlüssel im Klartext. Wer sie besitzt, kann deine Codes erzeugen. Sicher speichern und nach der Übertragung löschen.</string>
+    <string name="otp_repeat">Passwort wiederholen</string>
+    <string name="otp_mismatch">Gib zweimal dasselbe Passwort mit mindestens 8 Zeichen ein.</string>
+    <string name="otp_bad_password">Falsches Passwort oder beschädigtes Backup.</string>
+    <string name="otp_file_error">Datei nicht verfügbar oder größer als 1 MiB.</string>
+    <string name="otp_exported">Export abgeschlossen</string>
+    <string name="otp_locked">Schlüssel gesperrt. Öffne den Authenticator erneut.</string>
+    <string name="otp_save_error">Speichern fehlgeschlagen. Speicherplatz und Limits prüfen (500 Konten, 1 MiB).</string>
+</resources>

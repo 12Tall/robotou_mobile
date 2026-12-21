@@ -1,0 +1,35 @@
+<resources>
+    <string name="otp_title">OTP 認証</string>
+    <string name="otp_add">＋ 追加</string>
+    <string name="otp_import">読み込み</string>
+    <string name="otp_export">書き出し</string>
+    <string name="otp_search">アカウントを検索</string>
+    <string name="otp_empty">QR コード、手入力、ファイルから追加できます。コードをタップするとコピーします。</string>
+    <string name="otp_no_results">一致するアカウントはありません</string>
+    <string name="otp_manual">キーを手入力</string>
+    <string name="otp_paste">OTP リンクを貼り付け</string>
+    <string name="otp_uri">otpauth:// または otpauth-migration://</string>
+    <string name="otp_name">サービス:アカウント または名前</string>
+    <string name="otp_secret">Base32 キー</string>
+    <string name="otp_camera">カメラを使用できません。キーを手入力するかファイルを読み込んでください。</string>
+    <string name="otp_invalid">無効な QR コードまたはファイルです。otpauth://、Google 認証システムの移行 QR、モバイル版のバックアップを使用してください。</string>
+    <string name="otp_bad_key">名前と Base32 キー（16 文字以上）を確認してください。</string>
+    <string name="otp_duplicate">これらのキーは保存済みです</string>
+    <string name="otp_preview">追加 %1$d 件・重複 %2$d 件を除外</string>
+    <string name="otp_next">次のコード</string>
+    <string name="otp_advance">HOTP カウンターを 1 増やしますか？現在のコードを使用した後に実行してください。</string>
+    <string name="otp_qr">QR コードを表示</string>
+    <string name="otp_qr_warning">この QR コードを読み取ると誰でも認証コードを生成できます。信頼できる端末にのみ見せてください。</string>
+    <string name="otp_qr_error">QR コードを生成できません。ファイルに書き出してください。</string>
+    <string name="otp_delete">キーを削除しますか？バックアップや復旧手段がない場合、ログインできなくなる可能性があります。</string>
+    <string name="otp_encrypted">モバイル版の暗号化バックアップ</string>
+    <string name="otp_plain">平文ファイル · otpauth://</string>
+    <string name="otp_warning">すべての秘密鍵を平文で保存します。ファイルがあれば誰でもコードを生成できます。安全な場所に保存し、移行後に削除してください。</string>
+    <string name="otp_repeat">パスワードを再入力</string>
+    <string name="otp_mismatch">同じパスワードを 8 文字以上で 2 回入力してください。</string>
+    <string name="otp_bad_password">パスワードが違うか、バックアップが破損しています。</string>
+    <string name="otp_file_error">ファイルを開けないか、1 MiB を超えています。</string>
+    <string name="otp_exported">書き出しました</string>
+    <string name="otp_locked">キーを解除できません。OTP 認証を開き直してください。</string>
+    <string name="otp_save_error">保存できません。空き容量と上限（500 件、1 MiB）を確認してください。</string>
+</resources>

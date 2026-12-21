@@ -8,6 +8,10 @@ robotou SSH / robotou Native 隐私政策
 应用在私有存储中保存主机地址、端口、用户名、设置、已信任的主机指纹和会话记录，以便你重新连接。会话记录包含会话标识、名称和连接方式。终端回看缓冲区保存在内存中。
 只有勾选保存后，应用才会在登录成功后用 Android Keystore 管理的密钥和 AES-GCM 加密保存密码或私钥文件副本及口令。你也可以生成本机 SSH 密钥。能操作已解锁设备的人可能使用已保存的登录方式。
 
+OTP 密钥管理
+使用本功能时，账号、密钥和计数器使用 Android Keystore 管理的独立密钥和 AES-GCM 在本机加密保存。验证码在本机生成，不自动上传或发送给 SSH 主机。扫码时才请求相机权限，图像在本机解码，不保存或上传。点击验证码会将其写入系统剪贴板。能操作已解锁设备的人可能使用或导出密钥。
+导入和导出使用你选择的文件提供方，该提供方可能同步或保留文件。手机端加密备份使用你设置的密码保护。明文导出和单个账号的二维码包含密钥，能读取它们的人也能生成验证码。删除本机条目不会删除已导出的文件或使密钥在服务商处失效。
+
 连接与文件
 应用通过 SSH 直接连接你选择的主机，可能按设置自动重连。主机可看到你的网络地址、账号、登录验证信息、发送的命令和上传的文件。密码登录会通过加密通道将密码发送给主机，私钥登录时私钥留在本机。使用设备密钥安装功能时，应用会将公钥写入远端账号。启用自动安装时，应用可上传随包提供的 Linux 服务端并在远端运行。
 应用按你的复制、粘贴及文件选择操作读写剪贴板和文件，使用 SFTP 传输文件。系统文件提供方、远端主机和管理员可能按各自的规则留存文件、会话和日志。请核对主机指纹并只连接可信主机。
@@ -50,6 +54,10 @@ This policy covers robotou SSH on Google Play and robotou Native on GitHub, both
 On your device
 Private app storage holds host addresses, ports, usernames, preferences, trusted host fingerprints and session records for reconnection. Records include session IDs, names and connection modes. Terminal scrollback is held in memory.
 Only if you opt in, after a successful login the app saves an encrypted password or a copy of the private key file and its passphrase using AES-GCM and a key managed by Android Keystore. You can also generate a device SSH key. Anyone with access to your unlocked device may be able to use saved login methods.
+
+OTP authenticator
+If you use this feature, accounts, keys and counters are encrypted locally using AES-GCM and a separate Android Keystore key. Codes are generated on the device and are never automatically uploaded or sent to SSH hosts. Only scanning requests camera permission. Frames are decoded locally and never saved or uploaded. Tapping a code copies it to the system clipboard. Anyone using your unlocked device may be able to use or export keys.
+Imports and exports use the file provider you choose, which may sync or retain files. A password you choose protects encrypted mobile backups. Plaintext exports and individual account QR codes contain secret keys that let others generate your codes. Removing an entry locally does not delete exported files or revoke the key with the service.
 
 Connections and files
 The app connects directly over SSH to hosts you choose and may reconnect according to your settings. The host can see your network address, account, authentication information, commands and uploaded files. Password login sends the password to the host over the encrypted connection. Private key authentication keeps your private key on the device. Installing a device key adds its public key to your remote account. With automatic setup enabled, the app may upload and run a bundled Linux server on the remote host.

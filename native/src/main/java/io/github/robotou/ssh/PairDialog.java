@@ -47,7 +47,10 @@ final class PairDialog {
             page.requestPermissions(new String[]{Manifest.permission.CAMERA},CAMERA);
             return;
         }
-        dialog=QrCamera.open(page,this::connect,this::choose);
+        dialog=QrCamera.open(page,Pairing::parse,this::connect,()->{
+            Toast.makeText(page,R.string.net_invalid,Toast.LENGTH_SHORT).show();
+            choose();
+        });
     }
     void permission(boolean allowed){
         if(allowed)scan();else choose();

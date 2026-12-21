@@ -1,0 +1,35 @@
+<resources>
+    <string name="otp_title">Autenticador OTP</string>
+    <string name="otp_add">＋ Adicionar</string>
+    <string name="otp_import">Importar</string>
+    <string name="otp_export">Exportar</string>
+    <string name="otp_search">Buscar contas</string>
+    <string name="otp_empty">Leia um QR, digite uma chave ou importe um arquivo. Toque no código para copiá-lo.</string>
+    <string name="otp_no_results">Nenhuma conta encontrada</string>
+    <string name="otp_manual">Digitar chave</string>
+    <string name="otp_paste">Colar link OTP</string>
+    <string name="otp_uri">otpauth:// ou otpauth-migration://</string>
+    <string name="otp_name">Serviço:conta ou nome</string>
+    <string name="otp_secret">Chave Base32</string>
+    <string name="otp_camera">Câmera indisponível. Digite a chave ou importe um arquivo.</string>
+    <string name="otp_invalid">QR ou arquivo inválido. Use links otpauth://, um QR do Google Authenticator ou um backup móvel.</string>
+    <string name="otp_bad_key">Verifique o nome e a chave Base32 (mínimo de 16 caracteres).</string>
+    <string name="otp_duplicate">Estas chaves já estão salvas.</string>
+    <string name="otp_preview">Adicionar %1$d · Duplicatas ignoradas: %2$d</string>
+    <string name="otp_next">Próximo código</string>
+    <string name="otp_advance">Avançar o contador HOTP em uma unidade? Faça isso só após usar o código atual.</string>
+    <string name="otp_qr">Mostrar QR</string>
+    <string name="otp_qr_warning">Quem ler este QR poderá gerar seus códigos. Mostre apenas a um dispositivo confiável.</string>
+    <string name="otp_qr_error">Não foi possível gerar o QR. Exporte para um arquivo.</string>
+    <string name="otp_delete">Excluir esta chave? Sem backup ou recuperação, você pode perder o acesso à conta.</string>
+    <string name="otp_encrypted">Backup móvel criptografado</string>
+    <string name="otp_plain">Texto sem criptografia · otpauth://</string>
+    <string name="otp_warning">O arquivo terá todas as chaves sem criptografia. Quem tiver o arquivo poderá gerar seus códigos. Salve em um local seguro e apague após a transferência.</string>
+    <string name="otp_repeat">Repetir senha</string>
+    <string name="otp_mismatch">Digite duas vezes a mesma senha de pelo menos 8 caracteres.</string>
+    <string name="otp_bad_password">Senha incorreta ou backup danificado.</string>
+    <string name="otp_file_error">Arquivo indisponível ou maior que 1 MiB.</string>
+    <string name="otp_exported">Exportação concluída</string>
+    <string name="otp_locked">Não foi possível desbloquear as chaves. Reabra o autenticador.</string>
+    <string name="otp_save_error">Falha ao salvar. Confira o espaço e os limites (500 contas, 1 MiB).</string>
+</resources>

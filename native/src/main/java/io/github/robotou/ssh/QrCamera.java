@@ -7,33 +7,37 @@ import android.widget.*;
 import com.google.zxing.*;
 import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeReader;
-import io.github.robotou.remote.Pairing;
 import java.io.IOException;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Offline QR-only preview. Never persist a frame or dispatch a scanned URI. */
 @SuppressWarnings("deprecation")
-final class QrCamera implements SurfaceHolder.Callback {
+final class QrCamera<T> implements SurfaceHolder.Callback {
     private final android.app.Activity page;
-    private final Consumer<Pairing> success;
+    private final Function<String,T> parse;
+    private final Consumer<T> success;
     private final Runnable manual;
     private final ExecutorService decoder=Executors.newSingleThreadExecutor();
     private final AlertDialog dialog;
     private Camera camera;
     private boolean closed;
-    static AlertDialog open(android.app.Activity page,Consumer<Pairing> success,Runnable manual){
-        QrCamera scanner=new QrCamera(page,success,manual);
+    static <T> AlertDialog open(android.app.Activity page,Function<String,T> parse,Consumer<T> success,Runnable manual){
+        QrCamera<T> scanner=new QrCamera<>(page,parse,success,manual);
+        scanner.dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         scanner.dialog.show();
         return scanner.dialog;
     }
-    private QrCamera(android.app.Activity page,Consumer<Pairing> success,Runnable manual){
-        this.page=page;this.success=success;this.manual=manual;
+    private QrCamera(android.app.Activity page,Function<String,T> parse,Consumer<T> success,Runnable manual){
+        this.page=page;this.parse=parse;this.success=success;this.manual=manual;
         SurfaceView preview=new SurfaceView(page);
         preview.getHolder().addCallback(this);
         FrameLayout frame=new FrameLayout(page);
-        int width=Math.min(Math.round(380*page.getResources().getDisplayMetrics().density),page.getResources().getDisplayMetrics().heightPixels);
-        frame.addView(preview,new FrameLayout.LayoutParams(width,width*3/4,Gravity.CENTER));
+        android.util.DisplayMetrics screen=page.getResources().getDisplayMetrics();
+        int edge=Math.min(Math.round(380*screen.density),Math.min(screen.widthPixels*4/5,screen.heightPixels*2/3));
+        boolean portrait=screen.heightPixels>screen.widthPixels;
+        frame.addView(preview,new FrameLayout.LayoutParams(portrait?edge*3/4:edge,portrait?edge:edge*3/4,Gravity.CENTER));
         dialog=new HandedDialog(page).setView(frame).setNegativeButton(android.R.string.cancel,null).create();
         dialog.setOnDismissListener(d->release());
     }
@@ -58,7 +62,8 @@ final class QrCamera implements SurfaceHolder.Callback {
             Camera.Parameters p=camera.getParameters();
             Camera.Size size=p.getPreviewSize();
             for(Camera.Size s:p.getSupportedPreviewSizes()){
-                if(s.width==640&&s.height==480){size=s;break;}
+                if(s.width==1280&&s.height==960){size=s;break;}
+                if(s.width==640&&s.height==480)size=s;
             }
             p.setPreviewSize(size.width,size.height);
             p.setPreviewFormat(android.graphics.ImageFormat.NV21);
@@ -70,9 +75,12 @@ final class QrCamera implements SurfaceHolder.Callback {
             next(size);
         }catch(IOException|RuntimeException unavailable){
             release();dialog.dismiss();
-            Toast.makeText(page,R.string.net_invalid,Toast.LENGTH_SHORT).show();
             page.runOnUiThread(manual);
         }
+    }
+    static String decode(byte[] frame,int width,int height) throws ReaderException {
+        LuminanceSource source=new PlanarYUVLuminanceSource(frame,width,height,0,0,width,height,false);
+        return new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(source))).getText();
     }
     private void next(Camera.Size size){
         if(closed||!dialog.isShowing())return;
@@ -80,12 +88,10 @@ final class QrCamera implements SurfaceHolder.Callback {
             if(closed||data==null)return;
             decoder.execute(()->{
                 try{
-                    LuminanceSource source=new PlanarYUVLuminanceSource(data,size.width,size.height,0,0,size.width,size.height,false);
-                    Result result=new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(source)));
-                    Pairing pairing=Pairing.parse(result.getText());
+                    T value=parse.apply(decode(data,size.width,size.height));
                     page.runOnUiThread(()->{
                         if(closed||!dialog.isShowing())return;
-                        release();dialog.dismiss();success.accept(pairing);
+                        release();dialog.dismiss();success.accept(value);
                     });
                 }catch(ReaderException|RuntimeException unreadable){
                     page.runOnUiThread(()->next(size));

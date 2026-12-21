@@ -15,6 +15,8 @@
         android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction" android:usesCleartextTraffic="false"
         tools:targetApi="33" android:localeConfig="@xml/locales_config"
         android:theme="@style/Robotou">
+        <activity android:name=".OtpActivity" android:exported="false" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|keyboard|screenLayout"/>
         <activity android:name=".BluetoothInputActivity" android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|keyboard|screenLayout"/>
         <activity android:name=".NativeActivity" android:exported="true"

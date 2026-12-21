@@ -1112,6 +1112,7 @@ public final class NativeActivity extends SshActivity {
         if(bluetoothTools())toolRow(toolbox,new int[]{R.string.tool_bt,R.string.bt_game,R.string.net_keys},
                 ()->bluetooth(false),()->bluetooth(true),()->network(false));
         else toolRow(toolbox,new int[]{R.string.net_keys},()->network(false));
+        toolRow(toolbox,new int[]{R.string.otp_title},()->startActivity(new android.content.Intent(this,OtpActivity.class)));
         usbTools(toolbox,UsbGadgetInput.probe(false)==R.string.usb_keys,UsbGadgetInput.probe(true)==R.string.usb_game);
         if(experiments(this))toolRow(toolbox,new int[]{R.string.tool_mirror,R.string.serial_title},
                 ()->network(true),()->startActivity(new android.content.Intent()

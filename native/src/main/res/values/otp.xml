@@ -1,0 +1,37 @@
+<resources>
+    <string name="otp_title">OTP authenticator</string>
+    <string name="otp_add">＋ Add</string>
+    <string name="otp_import">Import</string>
+    <string name="otp_export">Export</string>
+    <string name="otp_search">Search accounts</string>
+    <string name="otp_empty">Scan a QR code, enter a setup key or import a file. Tap a code to copy it.</string>
+    <string name="otp_no_results">No matching accounts</string>
+    <string name="otp_manual">Enter setup key</string>
+    <string name="otp_paste">Paste OTP link</string>
+    <string name="otp_uri">otpauth:// or otpauth-migration://</string>
+    <string name="otp_name">Service:account or name</string>
+    <string name="otp_secret">Base32 setup key</string>
+    <string name="otp_camera">Camera unavailable. Enter the setup key or import a file.</string>
+    <string name="otp_invalid">Invalid QR or file. Use otpauth:// links, a Google Authenticator export QR or a mobile backup.</string>
+    <string name="otp_bad_key">Check the name and Base32 key (at least 16 characters).</string>
+    <string name="otp_duplicate">These keys are already saved.</string>
+    <string name="otp_preview">Add %1$d · Duplicates skipped %2$d</string>
+    <string name="otp_next">Next code</string>
+    <string name="otp_advance">Advance the HOTP counter by one? Only do this after using the current code.</string>
+    <string name="otp_qr">Show QR code</string>
+    <string name="otp_qr_warning">Anyone who scans this QR code can generate your codes. Only show it to a trusted device.</string>
+    <string name="otp_qr_error">Cannot create QR. Use file export.</string>
+    <string name="otp_delete">Delete this key? Without a backup or recovery method you could lose access to your account.</string>
+    <string name="otp_encrypted">Encrypted mobile backup</string>
+    <string name="otp_plain">Plain text · otpauth://</string>
+    <string name="otp_warning">The file will contain ALL your secret keys in plain text. Anyone with the file can generate your codes. Choose a trusted location and delete the file after transfer.</string>
+    <string name="otp_repeat">Repeat password</string>
+    <string name="otp_mismatch">Use at least 8 characters and enter the same password twice.</string>
+    <string name="otp_bad_password">Wrong password or damaged backup.</string>
+    <string name="otp_file_error">File unavailable or too large (1 MiB limit).</string>
+    <string name="otp_exported">Export complete</string>
+    <string name="otp_locked">Cannot unlock saved keys. Reopen the authenticator to retry.</string>
+    <string name="otp_save_error">Could not save. Check storage and limits (500 accounts, 1 MiB).</string>
+    <string name="otp_countdown" translatable="false">%1$s\n%2$d s</string>
+    <string name="otp_counter" translatable="false">HOTP\n#%1$d</string>
+</resources>

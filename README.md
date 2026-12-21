@@ -4,9 +4,9 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.8.8 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.8) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.8.9 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.9) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
-**GitHub 版**　0.8.8 在手机上将主机页和所有终端会话锁定为竖屏。蓝牙、Wi-Fi 和 USB 输入使用横屏，平板跟随系统旋转。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.8.apk` 覆盖安装。
+**GitHub 版**　0.8.9 新增离线 OTP 密钥管理，可扫码添加、导入和加密备份。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.9.apk` 覆盖安装。
 
 **Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
@@ -19,6 +19,16 @@
 ## 反馈
 
 也欢迎给项目点星，或在 [Issues](https://github.com/12Tall/robotou_mobile/issues) 提交复现步骤、机型和系统版本。请移除账号、主机名、密钥和终端中的隐私信息。
+
+## 0.8.9 · OTP 密钥管理
+
+从主机页打开「工具箱 → OTP 密钥管理」。验证码在手机上离线生成。点验证码复制，点「•••」改名、显示单个密钥的二维码或删除。TOTP 和 Steam 自动倒计时，HOTP 使用后需手动选择「下一个验证码」推进计数。
+
+- **添加**　扫码或粘贴 `otpauth://` 链接、Google 验证器迁移码。多张迁移码请逐张扫描。也可输入名称和 Base32 密钥（默认 TOTP、SHA1、6 位、30 秒）。
+- **导入**　选择手机端加密备份，或每行一个链接的 UTF-8 文本。确认前可勾选账号。相同密钥和生成参数会去重，已有名称和 HOTP 计数保持不变。最多 500 个账号，明文总计 1 MiB。
+- **导出**　推荐用密码加密的 `.otp` 手机端备份，密码丢失无法恢复。与上游 robotou 或其他验证器交换数据可用明文 `otpauth://` 列表。手机端加密备份与上游 Ente 加密文件不互通。
+
+密钥使用 Android Keystore 和 AES-GCM 在本机加密保存，应用不自动同步或发送到 SSH。设备解锁后能打开应用的人可使用或导出密钥。明文文件和二维码都含密钥，请仅向可信设备展示，迁移后删除明文文件。卸载应用或清除数据前请先备份并验证可恢复。
 
 ## 0.8.8 · CLI 图片预览、语言、主题和键盘布局
 
@@ -52,7 +62,7 @@
 
 **USB 键鼠和 USB 手柄**　电脑无需安装助手。手机系统必须事先提供可写的 [USB HID Gadget 接口](docs/usb-hid.md)。多数原厂未 Root 手机没有开放该接口。键鼠与手柄按各自节点的写入权限分别显示。系统配置变化后，重新展开工具箱即可检测。
 
-**Wi-Fi 键鼠**　从 [0.8.8 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.8) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
+**Wi-Fi 键鼠**　从 [0.8.9 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.9) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
 
 1. 从主机页点「蓝牙键鼠」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
 2. 在「设备」中选择已配对电脑，或点「配对新设备」，在电脑端选择手机并核对配对码。手机顶部出现 HID 和电脑名称后即可输入。可从「设备」直接选另一台电脑，点「切换到此设备」。✓ 表示当前电脑，切换时先释放按键并断开旧连接。选「重命名」可保存本机别名，留空保存即可恢复蓝牙名称。
@@ -135,11 +145,11 @@ git diff
 GitHub 版的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 安装 0.8.8
+## 安装 0.8.9
 
 Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.8.8](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.8) 的 `robotou-android-0.8.8.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.8.9](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.9) 的 `robotou-android-0.8.9.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
 使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
@@ -162,7 +172,7 @@ Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView�
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.8 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.9 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
@@ -196,7 +206,7 @@ Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView�
 - 点「上传」选本机文件。剪贴板含可读的内容 URI 时，点「粘贴」上传第一项，先选目录，再确认名称。纯文本沿用粘贴预览。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.8 见[终端与平板](#终端与平板)。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.9 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 

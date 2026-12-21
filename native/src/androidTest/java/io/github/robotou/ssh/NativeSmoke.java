@@ -1699,12 +1699,139 @@ public final class NativeSmoke extends Instrumentation {
                 throw new AssertionError("key not enabled");
         }
     }
+    private OtpActivity openOtp() throws Exception {
+        ActivityMonitor monitor=addMonitor(OtpActivity.class.getName(),null,false);
+        until(()->click(activity.getString(R.string.otp_title)));
+        OtpActivity page=(OtpActivity)waitForMonitorWithTimeout(monitor,6000);
+        removeMonitor(monitor);
+        if(page==null)throw new AssertionError("OTP page");
+        until(()->page.hasWindowFocus());
+        runOnMainSync(()->{
+            if((page.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_SECURE)==0)
+                throw new AssertionError("unprotected codes");
+        });
+        return page;
+    }
+    private boolean otpText(String value){
+        return views().stream().anyMatch(v->v instanceof TextView t&&value.contentEquals(t.getText()));
+    }
+    private boolean fillOtp(int hint,String value){
+        for(View v:views())if(v instanceof EditText f&&f.getHint()!=null&&activity.getString(hint).contentEquals(f.getHint())){
+            f.setText(value);return true;
+        }
+        return false;
+    }
+    private void otpBackup(OtpActivity page) throws Exception {
+        stage("OTP mobile backup");
+        var resolver=page.getContentResolver();
+        var values=new android.content.ContentValues();
+        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,"test-otp-"+UUID.randomUUID()+".otp");
+        values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE,"application/octet-stream");
+        var uri=resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,values);
+        if(uri==null)throw new AssertionError("test file");
+        ActivityMonitor picker=new ActivityMonitor(){
+            @Override public ActivityResult onStartActivity(Intent intent){
+                if(!Intent.ACTION_CREATE_DOCUMENT.equals(intent.getAction())&&!Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction()))return null;
+                return new ActivityResult(android.app.Activity.RESULT_OK,new Intent().setData(uri));
+            }
+        };
+        addMonitor(picker);
+        try{
+            String pass="test passphrase 密码";
+            until(()->click(page.getString(R.string.otp_export)));
+            until(()->item(page.getString(R.string.otp_encrypted)));
+            until(()->fillOtp(R.string.password_label,pass)&&fillOtp(R.string.otp_repeat,pass)&&accept());
+            until(()->{
+                try(var in=resolver.openInputStream(uri)){return OtpFiles.encrypted(OtpFiles.read(in));}
+                catch(Exception e){return false;}
+            });
+            stage("OTP restore counter");
+            until(()->click("•••"));
+            until(()->item(page.getString(R.string.delete)));
+            until(this::accept);
+            until(()->otpText(page.getString(R.string.otp_empty))&&click(page.getString(R.string.otp_import)));
+            until(()->fillOtp(R.string.password_label,pass)&&accept());
+            until(()->otpText(page.getString(R.string.otp_preview,1,0))&&accept());
+            until(()->otpText("287082"));
+        }finally{
+            removeMonitor(picker);
+            resolver.delete(uri,null,null);
+        }
+    }
+    private void otpPage() throws Exception {
+        stage("OTP empty test device");
+        OtpActivity page=openOtp();
+        until(()->otpText(page.getString(R.string.otp_empty)));
+        if(page.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED
+                &&PairDialog.canScan(page)){
+            stage("OTP camera");
+            until(()->click(page.getString(R.string.otp_add)));
+            until(()->item(page.getString(R.string.net_scan)));
+            until(()->views().stream().anyMatch(v->v instanceof android.view.SurfaceView preview
+                    &&preview.getHolder().getSurface().isValid()));
+            until(this::cancelDialog);
+        }
+        stage("OTP manual key");
+        until(()->click(page.getString(R.string.otp_add)));
+        until(()->item(page.getString(R.string.otp_manual)));
+        until(()->fillOtp(R.string.otp_name,"Example:alice")&&fillOtp(R.string.otp_secret,"JBSWY3DPEHPK3PXP")&&accept());
+        until(()->otpText("Example · alice"));
+        stage("OTP QR export");
+        until(()->click("•••"));
+        until(()->item(page.getString(R.string.otp_qr)));
+        until(this::accept);
+        until(()->{
+            for(View v:views())if(v instanceof ImageView image&&image.getDrawable() instanceof android.graphics.drawable.BitmapDrawable d
+                    &&d.getBitmap().getWidth()==640){
+                android.graphics.Bitmap bitmap=d.getBitmap();
+                int[] pixels=new int[640*640];
+                bitmap.getPixels(pixels,0,640,0,0,640,640);
+                byte[] frame=new byte[pixels.length];
+                for(int i=0;i<pixels.length;i++)frame[i]=(byte)pixels[i];
+                try{
+                    String uri=QrCamera.decode(frame,640,640);
+                    if(!OtpEntry.parse(uri).sameKey(OtpEntry.manual("user","JBSWY3DPEHPK3PXP")))throw new AssertionError();
+                    return accept();
+                }catch(com.google.zxing.ReaderException e){throw new AssertionError();}
+            }
+            return false;
+        });
+        stage("OTP encrypted reopen");
+        runOnMainSync(page::finish);
+        until(()->activity.hasWindowFocus());
+        byte[] bytes=java.nio.file.Files.readAllBytes(new java.io.File(getTargetContext().getNoBackupFilesDir(),"otp.v1").toPath());
+        if(new String(bytes,StandardCharsets.UTF_8).contains("JBSWY3DP"))throw new AssertionError();
+        OtpActivity reopened=openOtp();
+        until(()->otpText("Example · alice"));
+        until(()->click("•••"));
+        until(()->item(page.getString(R.string.delete)));
+        until(this::accept);
+        until(()->otpText(page.getString(R.string.otp_empty)));
+        stage("OTP import, preview and advance");
+        until(()->click(page.getString(R.string.otp_add)));
+        until(()->item(page.getString(R.string.otp_paste)));
+        until(()->fillOtp(R.string.otp_uri,"otpauth://hotp/test?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&counter=0")&&accept());
+        until(()->otpText(page.getString(R.string.otp_preview,1,0))&&accept());
+        until(()->otpText("755224")&&click("•••"));
+        until(()->item(page.getString(R.string.otp_next)));
+        until(this::accept);
+        until(()->otpText("287082"));
+        otpBackup(reopened);
+        until(()->otpText("287082")&&click("•••"));
+        until(()->item(page.getString(R.string.delete)));
+        until(this::accept);
+        until(()->otpText(page.getString(R.string.otp_empty)));
+        runOnMainSync(reopened::finish);
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
             stage("launch");
             launch();
+            if("yes".equals(params.getString("otp"))){
+                otpPage();result.putString("otp","ok");finish(-1,result);return;
+            }
             cliTranscript();
             if("yes".equals(params.getString("appearance"))){
                 appearance();result.putString("appearance","ok");finish(-1,result);return;

@@ -1,0 +1,35 @@
+<resources>
+    <string name="otp_title">Аутентификатор OTP</string>
+    <string name="otp_add">＋ Добавить</string>
+    <string name="otp_import">Импорт</string>
+    <string name="otp_export">Экспорт</string>
+    <string name="otp_search">Поиск аккаунтов</string>
+    <string name="otp_empty">Сканируйте QR-код, введите ключ или импортируйте файл. Нажмите на код, чтобы скопировать его.</string>
+    <string name="otp_no_results">Нет подходящих аккаунтов</string>
+    <string name="otp_manual">Ввести ключ</string>
+    <string name="otp_paste">Вставить ссылку OTP</string>
+    <string name="otp_uri">otpauth:// или otpauth-migration://</string>
+    <string name="otp_name">Сервис:аккаунт или имя</string>
+    <string name="otp_secret">Ключ Base32</string>
+    <string name="otp_camera">Камера недоступна. Введите ключ или импортируйте файл.</string>
+    <string name="otp_invalid">Неверный QR-код или файл. Используйте ссылки otpauth://, QR-код экспорта Google Authenticator или мобильную копию.</string>
+    <string name="otp_bad_key">Проверьте имя и ключ Base32 (не менее 16 символов).</string>
+    <string name="otp_duplicate">Эти ключи уже сохранены.</string>
+    <string name="otp_preview">Добавить: %1$d · Пропущено повторов: %2$d</string>
+    <string name="otp_next">Следующий код</string>
+    <string name="otp_advance">Увеличить счётчик HOTP на один? Сначала используйте текущий код.</string>
+    <string name="otp_qr">Показать QR-код</string>
+    <string name="otp_qr_warning">Любой, кто сканирует QR-код, сможет создавать ваши коды. Показывайте его только доверенному устройству.</string>
+    <string name="otp_qr_error">Не удалось создать QR-код. Экспортируйте в файл.</string>
+    <string name="otp_delete">Удалить ключ? Без копии или способа восстановления можно потерять доступ к аккаунту.</string>
+    <string name="otp_encrypted">Зашифрованная мобильная копия</string>
+    <string name="otp_plain">Открытый текст · otpauth://</string>
+    <string name="otp_warning">Файл содержит все ключи без шифрования. Любой, у кого есть файл, сможет создавать ваши коды. Сохраните файл в надёжном месте и удалите после переноса.</string>
+    <string name="otp_repeat">Повторите пароль</string>
+    <string name="otp_mismatch">Введите дважды один и тот же пароль длиной не менее 8 символов.</string>
+    <string name="otp_bad_password">Неверный пароль или повреждённая копия.</string>
+    <string name="otp_file_error">Файл недоступен или больше 1 МиБ.</string>
+    <string name="otp_exported">Экспорт завершён</string>
+    <string name="otp_locked">Не удалось разблокировать ключи. Снова откройте аутентификатор.</string>
+    <string name="otp_save_error">Ошибка сохранения. Проверьте свободное место и лимиты (500 аккаунтов, 1 МиБ).</string>
+</resources>

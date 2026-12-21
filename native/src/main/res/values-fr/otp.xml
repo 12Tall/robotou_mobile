@@ -1,0 +1,35 @@
+<resources>
+    <string name="otp_title">Authentification OTP</string>
+    <string name="otp_add">＋ Ajouter</string>
+    <string name="otp_import">Importer</string>
+    <string name="otp_export">Exporter</string>
+    <string name="otp_search">Rechercher un compte</string>
+    <string name="otp_empty">Scannez un QR code, saisissez une clé ou importez un fichier. Touchez un code pour le copier.</string>
+    <string name="otp_no_results">Aucun compte trouvé</string>
+    <string name="otp_manual">Saisir la clé</string>
+    <string name="otp_paste">Coller un lien OTP</string>
+    <string name="otp_uri">otpauth:// ou otpauth-migration://</string>
+    <string name="otp_name">Service:compte ou nom</string>
+    <string name="otp_secret">Clé Base32</string>
+    <string name="otp_camera">Caméra indisponible. Saisissez la clé ou importez un fichier.</string>
+    <string name="otp_invalid">QR code ou fichier invalide. Utilisez des liens otpauth://, un QR de Google Authenticator ou une sauvegarde mobile.</string>
+    <string name="otp_bad_key">Vérifiez le nom et la clé Base32 (16 caractères minimum).</string>
+    <string name="otp_duplicate">Ces clés sont déjà enregistrées.</string>
+    <string name="otp_preview">Ajouter %1$d · Doublons ignorés : %2$d</string>
+    <string name="otp_next">Code suivant</string>
+    <string name="otp_advance">Incrémenter le compteur HOTP de un ? Utilisez d’abord le code actuel.</string>
+    <string name="otp_qr">Afficher le QR code</string>
+    <string name="otp_qr_warning">Toute personne qui scanne ce QR code peut générer vos codes. Montrez-le uniquement à un appareil de confiance.</string>
+    <string name="otp_qr_error">QR code impossible à générer. Exportez un fichier.</string>
+    <string name="otp_delete">Supprimer cette clé ? Sans sauvegarde ni moyen de récupération, vous risquez de perdre l’accès à votre compte.</string>
+    <string name="otp_encrypted">Sauvegarde mobile chiffrée</string>
+    <string name="otp_plain">Texte en clair · otpauth://</string>
+    <string name="otp_warning">Ce fichier contiendra toutes vos clés en clair. Quiconque le possède peut générer vos codes. Enregistrez-le dans un endroit sûr et supprimez-le après le transfert.</string>
+    <string name="otp_repeat">Confirmer le mot de passe</string>
+    <string name="otp_mismatch">Saisissez deux fois le même mot de passe (8 caractères minimum).</string>
+    <string name="otp_bad_password">Mot de passe incorrect ou sauvegarde endommagée.</string>
+    <string name="otp_file_error">Fichier indisponible ou supérieur à 1 Mio.</string>
+    <string name="otp_exported">Export terminé</string>
+    <string name="otp_locked">Impossible de déverrouiller les clés. Rouvrez l’authentificateur.</string>
+    <string name="otp_save_error">Échec de l’enregistrement. Vérifiez l’espace et les limites (500 comptes, 1 Mio).</string>
+</resources>

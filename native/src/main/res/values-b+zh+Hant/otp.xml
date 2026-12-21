@@ -1,0 +1,35 @@
+<resources>
+    <string name="otp_title">OTP 金鑰管理</string>
+    <string name="otp_add">＋ 新增</string>
+    <string name="otp_import">匯入</string>
+    <string name="otp_export">匯出</string>
+    <string name="otp_search">搜尋帳號</string>
+    <string name="otp_empty">掃描 QR Code、輸入金鑰或從檔案匯入。點選驗證碼即可複製。</string>
+    <string name="otp_no_results">沒有符合的帳號</string>
+    <string name="otp_manual">手動輸入金鑰</string>
+    <string name="otp_paste">貼上 OTP 連結</string>
+    <string name="otp_uri">otpauth:// 或 otpauth-migration://</string>
+    <string name="otp_name">服務商:帳號 或名稱</string>
+    <string name="otp_secret">Base32 金鑰</string>
+    <string name="otp_camera">無法使用相機，請輸入金鑰或匯入檔案。</string>
+    <string name="otp_invalid">QR Code 或檔案無效。請使用 otpauth:// 連結、Google Authenticator 匯出碼或行動版備份。</string>
+    <string name="otp_bad_key">請檢查名稱和 Base32 金鑰（至少 16 個字元）。</string>
+    <string name="otp_duplicate">這些金鑰已儲存</string>
+    <string name="otp_preview">可新增 %1$d 筆，已略過 %2$d 筆重複金鑰</string>
+    <string name="otp_next">下一組驗證碼</string>
+    <string name="otp_advance">將 HOTP 計數器加一？請先使用目前的驗證碼。</string>
+    <string name="otp_qr">顯示 QR Code</string>
+    <string name="otp_qr_warning">任何掃描此 QR Code 的人都能產生你的驗證碼。請只向可信任的裝置展示。</string>
+    <string name="otp_qr_error">無法產生 QR Code，請改用檔案匯出。</string>
+    <string name="otp_delete">刪除此金鑰？若無備份或復原方式，你可能無法再登入該帳號。</string>
+    <string name="otp_encrypted">行動版加密備份</string>
+    <string name="otp_plain">純文字檔 · otpauth://</string>
+    <string name="otp_warning">檔案將包含所有未加密的金鑰。取得檔案的人都能產生你的驗證碼。請選擇可信任的位置，轉移後刪除檔案。</string>
+    <string name="otp_repeat">再次輸入密碼</string>
+    <string name="otp_mismatch">密碼至少 8 個字元，兩次輸入須一致。</string>
+    <string name="otp_bad_password">密碼錯誤或備份已損毀</string>
+    <string name="otp_file_error">無法存取檔案，或檔案超過 1 MiB</string>
+    <string name="otp_exported">匯出完成</string>
+    <string name="otp_locked">無法解鎖已儲存的金鑰，請重新開啟 OTP 金鑰管理。</string>
+    <string name="otp_save_error">儲存失敗，請檢查儲存空間和容量上限（500 個帳號、1 MiB）。</string>
+</resources>
