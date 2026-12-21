@@ -2283,6 +2283,26 @@ public final class NativeSmoke extends Instrumentation {
         Bundle result=new Bundle();
         try{
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
+            if("yes".equals(params.getString("imageDetail"))){
+                stage("decode original pixels");
+                android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(2400,1200,android.graphics.Bitmap.Config.ARGB_8888);
+                bitmap.eraseColor(android.graphics.Color.BLUE);
+                bitmap.setPixel(1200,600,android.graphics.Color.RED);
+                java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+                if(!bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out))throw new AssertionError();
+                bitmap.recycle();
+                PreviewImage.Source source=ContentPreview.decode(out.toByteArray());
+                if(source.sample()!=2)throw new AssertionError("expected sampled overview");
+                ImageViewport viewport=new ImageViewport(source.width(),source.height());
+                viewport.resize(540,360);
+                viewport.toggle(270,180);
+                android.graphics.Bitmap detail=source.region(viewport.region());
+                if(detail.getWidth()!=540||detail.getHeight()!=360
+                        ||detail.getPixel(270,180)!=android.graphics.Color.RED
+                        ||detail.getPixel(271,180)!=android.graphics.Color.BLUE)throw new AssertionError("wrong pixel");
+                detail.recycle();
+                result.putString("imageDetail","ok");finish(-1,result);return;
+            }
             stage("launch");
             if("yes".equals(params.getString("gallery"))){
                 gallery();result.putString("gallery","ok");finish(-1,result);return;

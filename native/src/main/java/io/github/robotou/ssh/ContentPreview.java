@@ -101,7 +101,7 @@ final class ContentPreview {
                         data=response.bytes;
                     }finally{conn.disconnect();http=null;}
                 }
-                Bitmap image=decode(data);
+                PreviewImage.Source image=decode(data);
                 if(image!=null)finish(()->new PreviewImage(a,image,target));
                 else{
                     String value=PreviewContent.text(data);
@@ -121,7 +121,7 @@ final class ContentPreview {
         },"terminal-preview");
         worker.start();
     }
-    static Bitmap decode(byte[] bytes) throws IOException {
+    static PreviewImage.Source decode(byte[] bytes) throws IOException {
         BitmapFactory.Options options=new BitmapFactory.Options();
         options.inJustDecodeBounds=true;
         BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
@@ -130,11 +130,11 @@ final class ContentPreview {
         if(w>32768||h>32768||(long)w*h>64_000_000L)throw new PreviewContent.TooLarge();
         options.inJustDecodeBounds=false;
         int sample=1;
-        while((long)(w/sample)*(h/sample)>2_000_000||Math.max(w,h)/sample>4096)sample*=2;
+        while((long)((w+sample-1)/sample)*((h+sample-1)/sample)>2_000_000||Math.max(w,h)>4096*sample)sample*=2;
         options.inSampleSize=sample;
         Bitmap bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
         if(bitmap==null)throw new IOException();
-        return bitmap;
+        return new PreviewImage.Source(bitmap,sample>1?bytes:null,w,h,sample);
     }
     private void finish(java.util.function.Supplier<View> content){
         main.post(()->{

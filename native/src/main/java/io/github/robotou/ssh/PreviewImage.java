@@ -3,60 +3,127 @@ package io.github.robotou.ssh;
 import android.content.Context;
 import android.graphics.*;
 import android.view.*;
+import java.io.IOException;
 
-/** Fits a sampled bitmap on screen. Pinch about the fingers, then pan within bounds. */
+/** Show a bounded overview while a worker decodes the visible source rectangle. */
 @android.annotation.SuppressLint("ViewConstructor")
 final class PreviewImage extends View {
-    private final Bitmap image;
+    record Source(Bitmap overview,byte[] encoded,int width,int height,int sample) {
+        // Android 9 needs the legacy byte-array constructor. Never retain a native decoder.
+        @SuppressWarnings("deprecation")
+        Bitmap region(ImageViewport.Region area) throws IOException {
+            BitmapRegionDecoder decoder=BitmapRegionDecoder.newInstance(encoded,0,encoded.length,false);
+            if(decoder==null)throw new IOException();
+            try{
+                BitmapFactory.Options options=new BitmapFactory.Options();
+                options.inSampleSize=area.sample();
+                return decoder.decodeRegion(rect(area),options);
+            }finally{decoder.recycle();}
+        }
+    }
+    private static Rect rect(ImageViewport.Region r){
+        return new Rect(r.x(),r.y(),r.right(),r.bottom());
+    }
+
+    private final Source source;
+    private final ImageViewport viewport;
+    private final Rect original;
+    private Rect detailBounds;
     private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
     private final ScaleGestureDetector pinch;
     private final GestureDetector drag;
-    private float scale=1,x,y;
-    PreviewImage(Context context,Bitmap bitmap,String label){
+    private final android.os.Handler ui=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable update=this::requestDetail;
+    private ImageViewport.Region detailArea;
+    private Bitmap detail;
+    private boolean busy,unsupported;
+    private int generation;
+
+    PreviewImage(Context context,Source image,String label){
         super(context);
-        image=bitmap;
+        source=image;
+        viewport=new ImageViewport(image.width(),image.height());
+        original=new Rect(0,0,image.width(),image.height());
         setContentDescription(label);
         setBackgroundColor(Color.BLACK);
-        setOnClickListener(v->zoom(scale==1?2.5f:1,getWidth()/2f,getHeight()/2f));
+        setOnClickListener(v->toggle(getWidth()/2f,getHeight()/2f));
         pinch=new ScaleGestureDetector(context,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
             @Override public boolean onScale(ScaleGestureDetector d){
-                zoom(scale*d.getScaleFactor(),d.getFocusX(),d.getFocusY());return true;
+                viewport.zoom(viewport.scale*d.getScaleFactor(),d.getFocusX(),d.getFocusY());
+                changed();return true;
             }
         });
         pinch.setQuickScaleEnabled(false);
         drag=new GestureDetector(context,new GestureDetector.SimpleOnGestureListener(){
             @Override public boolean onDown(MotionEvent e){return true;}
             @Override public boolean onDoubleTap(MotionEvent e){
-                zoom(scale==1?2.5f:1,e.getX(),e.getY());return true;
+                toggle(e.getX(),e.getY());return true;
             }
             @Override public boolean onScroll(MotionEvent e,MotionEvent next,float dx,float dy){
-                if(!pinch.isInProgress()){x-=dx;y-=dy;invalidate();}
+                if(!pinch.isInProgress()){viewport.move(-dx,-dy);changed();}
                 return true;
             }
         });
     }
-    private void zoom(float amount,float cx,float cy){
-        float next=Math.max(1,Math.min(8,amount));
-        float ratio=next/scale;
-        x=x*ratio+(cx-getWidth()/2f)*(1-ratio);
-        y=y*ratio+(cy-getHeight()/2f)*(1-ratio);
-        scale=next;invalidate();
+    private void toggle(float x,float y){viewport.toggle(x,y);changed();}
+    private void changed(){
+        invalidate();
+        ui.removeCallbacks(update);
+        if(!unsupported&&source.sample()>1&&isAttachedToWindow())ui.postDelayed(update,70);
     }
-    // Touch uses double-tap at the contact point. Accessibility click zooms about the center.
+    private void requestDetail(){
+        if(busy||unsupported||!isAttachedToWindow())return;
+        ImageViewport.Region area=viewport.region();
+        if(area==null||area.sample()>=source.sample()){
+            detailArea=null;detail=null;invalidate();return;
+        }
+        if(area.equals(detailArea))return;
+        int token=generation;
+        busy=true;
+        new Thread(()->{
+            Bitmap decoded=null;
+            try{decoded=source.region(area);}
+            catch(IOException|RuntimeException ignored){ /* Unsupported format keeps its overview. */ }
+            Bitmap result=decoded;
+            ui.post(()->{
+                busy=false;
+                if(token!=generation||!isAttachedToWindow()){
+                    if(result!=null)result.recycle();
+                    if(isAttachedToWindow())changed();
+                    return;
+                }
+                if(result==null){unsupported=true;return;}
+                if(!area.equals(viewport.region())){result.recycle();changed();return;}
+                detailArea=area;
+                detailBounds=rect(area);
+                detail=result;
+                invalidate();
+            });
+        },"image-region").start();
+    }
+    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();changed();}
+    @Override protected void onDetachedFromWindow(){
+        generation++;ui.removeCallbacks(update);
+        detail=null;detailArea=null;
+        super.onDetachedFromWindow();
+    }
+    @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
+        viewport.resize(w,h);changed();
+    }
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     @Override public boolean onTouchEvent(MotionEvent event){
         pinch.onTouchEvent(event);drag.onTouchEvent(event);return true;
     }
     @Override public boolean performClick(){return super.performClick();}
     @Override protected void onDraw(Canvas canvas){
-        float w=getWidth(),h=getHeight();
-        float factor=scale*Math.min(w/image.getWidth(),h/image.getHeight());
-        float width=image.getWidth()*factor,height=image.getHeight()*factor;
-        float boundX=Math.max(0,(width-w)/2),boundY=Math.max(0,(height-h)/2);
-        x=Math.max(-boundX,Math.min(boundX,x));
-        y=Math.max(-boundY,Math.min(boundY,y));
-        canvas.translate((w-width)/2+x,(h-height)/2+y);
-        canvas.scale(factor,factor);
-        canvas.drawBitmap(image,0,0,paint);
+        canvas.translate(viewport.left,viewport.top);
+        canvas.scale(viewport.scale,viewport.scale);
+        paint.setFilterBitmap(viewport.scale<1);
+        // Transparent pixels in a detail tile must not reveal the blurred overview.
+        int saved=canvas.save();
+        if(detail!=null)canvas.clipOutRect(detailBounds);
+        canvas.drawBitmap(source.overview(),null,original,paint);
+        canvas.restoreToCount(saved);
+        if(detail!=null)canvas.drawBitmap(detail,null,detailBounds,paint);
     }
 }
