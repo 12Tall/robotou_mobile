@@ -3,7 +3,7 @@
     <string name="otp_add">＋ 新增</string>
     <string name="otp_import">匯入</string>
     <string name="otp_export">匯出</string>
-    <string name="otp_search">搜尋帳號</string>
+    <string name="otp_search">搜尋帳號、備註或標籤</string>
     <string name="otp_empty">掃描 QR Code、輸入金鑰或從檔案匯入。點選驗證碼即可複製。</string>
     <string name="otp_no_results">沒有符合的帳號</string>
     <string name="otp_manual">手動輸入金鑰</string>
@@ -24,7 +24,7 @@
     <string name="otp_delete">刪除此金鑰？若無備份或復原方式，你可能無法再登入該帳號。</string>
     <string name="otp_encrypted">行動版加密備份</string>
     <string name="otp_plain">純文字檔 · otpauth://</string>
-    <string name="otp_warning">檔案將包含所有未加密的金鑰。取得檔案的人都能產生你的驗證碼。請選擇可信任的位置，轉移後刪除檔案。</string>
+    <string name="otp_warning">明文檔案包含全部金鑰、備註、標籤和圖示。取得檔案的人都能產生你的驗證碼，請在轉移後刪除檔案。</string>
     <string name="otp_repeat">再次輸入密碼</string>
     <string name="otp_mismatch">密碼至少 8 個字元，兩次輸入須一致。</string>
     <string name="otp_bad_password">密碼錯誤或備份已損毀</string>
@@ -32,4 +32,14 @@
     <string name="otp_exported">匯出完成</string>
     <string name="otp_locked">無法解鎖已儲存的金鑰，請重新開啟 OTP 金鑰管理。</string>
     <string name="otp_save_error">儲存失敗，請檢查儲存空間和容量上限（500 個帳號、1 MiB）。</string>
+    <string name="otp_edit">編輯帳號</string>
+    <string name="otp_note">備註</string>
+    <string name="otp_tags">標籤，以逗號分隔</string>
+    <string name="otp_pin">置頂</string>
+    <string name="otp_automatic">自動比對圖示</string>
+    <string name="otp_custom">自訂圖示</string>
+    <string name="otp_address">HTTPS 圖片網址</string>
+    <string name="otp_network_hint">載入時會連線至圖片網站，僅儲存縮圖。支援 512 KiB 以內的 PNG、JPEG 或 WebP。</string>
+    <string name="otp_load_logo">載入圖示</string>
+    <string name="otp_logo_error">無法載入圖示，請使用 HTTPS 圖片直連網址</string>
 </resources>

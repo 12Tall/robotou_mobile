@@ -230,7 +230,7 @@
     <string name="bt_middle">Middle</string>
     <string name="bt_right">Right</string>
     <string name="bt_key_vibration">Vibrate on key press</string>
-    <string name="bt_help">Enable temporarily switches the phone to input device mode. Select a paired host under Devices. Wait for HID and the computer name. Select a computer under Devices to switch or rename it. A check mark identifies the active computer. If HID appears but input does not work, wait for setup to finish before choosing Devices → Reconnect from phone. If pairing prompts repeat, cancel and check both pairing records. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
+    <string name="bt_help">Initiate the connection here. In Devices, choose a paired computer or use Find a computer. Confirm matching numbers on both devices. Wait for HID before typing. Select a computer under Devices to switch or rename it. A check mark identifies the active computer. If HID appears but input does not work, wait for setup to finish before choosing Devices → Reconnect from phone. If pairing prompts repeat, cancel and check both pairing records. Hold a mouse button with one hand and move on the pad with the other. Tap to click, use two fingers to right-click or scroll. Double-tap and hold to drag. ABC, #+= and Fn switch key layers. Caps toggles letter case. Tap Shift for one chord or hold it for several. Stop or leave to disconnect.</string>
     <string name="shared_name">Rename for this SSH account</string>
     <string name="local_name">Rename on this device</string>
     <string name="label_failed">Could not save the shared name</string>
@@ -286,4 +286,14 @@
     <string name="cli_none">No supported images found. Choose the original file if available.</string>
     <string name="key_layout">Keyboard layout · %1$s</string>
     <string name="key_layout_hint">Match the computer’s keyboard and input method. This changes key labels independently of the app language.</string>
+    <string name="bt_find">Find a computer</string>
+    <string name="bt_search">Searching… Make the computer discoverable</string>
+    <string name="bt_choose">Select a computer on this phone</string>
+    <string name="bt_no_results">No computers found. Make the computer discoverable and refresh.</string>
+    <string name="bt_bonding">Pairing with %1$s…</string>
+    <string name="bt_dial">Connecting to %1$s…</string>
+    <string name="bt_phone_connect">Connect from phone</string>
+    <string name="bt_pair_connect">Pair and connect</string>
+    <string name="bt_connect_error">Could not connect. Check the computer and try again from this phone.</string>
+    <string name="bt_system_pair">Pair your computer in this phone’s Bluetooth settings. Return here, select the computer and connect.</string>
 </resources>

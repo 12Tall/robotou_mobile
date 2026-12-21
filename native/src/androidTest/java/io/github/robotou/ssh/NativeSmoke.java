@@ -1758,7 +1758,80 @@ public final class NativeSmoke extends Instrumentation {
             resolver.delete(uri,null,null);
         }
     }
+    private void examples() throws Exception {
+        if(!BuildConfig.DEBUG||!getTargetContext().getPackageName().endsWith(".preview"))
+            throw new AssertionError("examples require a dedicated preview AVD");
+        stage("Bluetooth keyboard");
+        ActivityMonitor monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
+        until(()->click(activity.getString(R.string.tool_bt)));
+        BluetoothInputActivity input=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
+        removeMonitor(monitor);
+        until(()->input.hasWindowFocus()&&click(input.getString(R.string.bt_enable)));
+        until(this::accept);
+        until(()->input.hasWindowFocus()&&buttonShown(R.string.bt_devices));
+        captureMirror("bluetooth");
+        until(()->click(input.getString(R.string.bt_devices)));
+        until(()->item(input.getString(R.string.bt_find)));
+        until(()->otpText(input.getString(R.string.bt_search))||otpText(input.getString(R.string.bt_no_results)));
+        until(this::cancelDialog);
+        runOnMainSync(input::finish);
+        until(activity::hasWindowFocus);
+        stage("offline sample accounts");
+        OtpStore vault=new OtpStore(getTargetContext());
+        if(!vault.load().isEmpty())throw new AssertionError("use an empty emulator");
+        List<OtpEntry> samples=new ArrayList<>();
+        String[] names={"Google:lin@demo.io","GitHub:lin-dev","Microsoft:studio","GitLab:robotou","Studio:design"};
+        String[] notes={"日常登录","代码仓库","团队邮箱","项目协作","设计平台"};
+        String[] tags={"个人","开发","工作","开发","工作"};
+        for(int i=0;i<names.length;i++){
+            String key=org.bouncycastle.util.encoders.Base32.toBase32String(("example-only-key"+i).getBytes(StandardCharsets.UTF_8));
+            samples.add(new OtpDetails(null).apply(OtpEntry.manual(names[i],key),notes[i],tags[i],i==0,""));
+        }
+        vault.save(samples);
+        try{
+            OtpActivity page=openOtp();
+            until(()->otpText("GitHub · lin-dev"));
+            Thread.sleep(1100);
+            // Render the fixture view only. The production window remains FLAG_SECURE.
+            runOnMainSync(()->{
+                View root=page.findViewById(android.R.id.content);
+                for(View v:views())if(v instanceof ListView list&&list.getCount()==samples.size()){
+                    for(int i=0;i<samples.size();i++){
+                        if(!((OtpEntry)list.getItemAtPosition(i)).uri().equals(samples.get(i).uri()))throw new AssertionError("unexpected data");
+                    }
+                    var bitmap=android.graphics.Bitmap.createBitmap(root.getWidth(),root.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);
+                    var canvas=new android.graphics.Canvas(bitmap);
+                    canvas.drawColor(NativeActivity.palette.bg);
+                    root.draw(canvas);
+                    try(var out=activity.openFileOutput("otp.png",0)){
+                        bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);
+                    }catch(java.io.IOException e){throw new AssertionError(e);}
+                    return;
+                }
+                throw new AssertionError("sample list");
+            });
+            runOnMainSync(page::finish);
+        }finally{vault.save(Collections.emptyList());}
+    }
     private void otpPage() throws Exception {
+        stage("OTP custom logo backup");
+        String icon;
+        try(var stream=getTargetContext().getResources().openRawResource(R.drawable.otp_google)){
+            icon=OtpLogo.thumbnail(PreviewContent.read(stream,512*1024,false));
+        }
+        if(params.containsKey("onlineLogo")){
+            stage("OTP HTTPS logo");
+            icon=OtpLogo.download("https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png");
+        }
+        OtpEntry fixture=OtpEntry.manual("Test:logo","JBSWY3DPEHPK3PXP");
+        OtpEntry custom=new OtpDetails(null).apply(fixture,"Test note","tag",true,icon);
+        char[] pass="fixture only".toCharArray();
+        byte[] backup=OtpFiles.backup(Collections.singletonList(custom),pass);
+        OtpEntry restored=OtpFiles.restore(backup,pass).get(0);
+        OtpDetails details=new OtpDetails(restored);
+        if(!details.pinned||!details.tags.equals("tag")||!details.note.equals("Test note")
+                ||!OtpLogo.custom(details.logo)||!details.logo.equals(icon)||!restored.setupUri().equals(fixture.uri()))
+            throw new AssertionError("custom display metadata");
         stage("OTP empty test device");
         OtpActivity page=openOtp();
         until(()->otpText(page.getString(R.string.otp_empty)));
@@ -1776,6 +1849,20 @@ public final class NativeSmoke extends Instrumentation {
         until(()->item(page.getString(R.string.otp_manual)));
         until(()->fillOtp(R.string.otp_name,"Example:alice")&&fillOtp(R.string.otp_secret,"JBSWY3DPEHPK3PXP")&&accept());
         until(()->otpText("Example · alice"));
+        stage("OTP details");
+        until(()->click("•••"));
+        until(()->item(page.getString(R.string.otp_edit)));
+        stage("OTP edit form");
+        until(()->{
+            if(!fillOtp(R.string.otp_note,"fixture note")||!fillOtp(R.string.otp_tags,"work, Work，test"))return false;
+            for(View v:views())if(v instanceof CheckBox pin&&page.getString(R.string.otp_pin).contentEquals(pin.getText())){
+                pin.setChecked(true);
+                return accept();
+            }
+            return false;
+        });
+        stage("OTP saved note, tags and pin");
+        until(()->otpText("★  Example · alice")&&otpText("work, test  ·  fixture note"));
         stage("OTP QR export");
         until(()->click("•••"));
         until(()->item(page.getString(R.string.otp_qr)));
@@ -1790,6 +1877,7 @@ public final class NativeSmoke extends Instrumentation {
                 for(int i=0;i<pixels.length;i++)frame[i]=(byte)pixels[i];
                 try{
                     String uri=QrCamera.decode(frame,640,640);
+                    if(uri.contains("codeDisplay"))throw new AssertionError("private fields in QR");
                     if(!OtpEntry.parse(uri).sameKey(OtpEntry.manual("user","JBSWY3DPEHPK3PXP")))throw new AssertionError();
                     return accept();
                 }catch(com.google.zxing.ReaderException e){throw new AssertionError();}
@@ -1802,7 +1890,8 @@ public final class NativeSmoke extends Instrumentation {
         byte[] bytes=java.nio.file.Files.readAllBytes(new java.io.File(getTargetContext().getNoBackupFilesDir(),"otp.v1").toPath());
         if(new String(bytes,StandardCharsets.UTF_8).contains("JBSWY3DP"))throw new AssertionError();
         OtpActivity reopened=openOtp();
-        until(()->otpText("Example · alice"));
+        until(()->otpText("★  Example · alice")&&otpText("work, test  ·  fixture note"));
+        until(()->fillOtp(R.string.otp_search,"fixture")&&otpText("★  Example · alice"));
         until(()->click("•••"));
         until(()->item(page.getString(R.string.delete)));
         until(this::accept);
@@ -1829,6 +1918,9 @@ public final class NativeSmoke extends Instrumentation {
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
             stage("launch");
             launch();
+            if("yes".equals(params.getString("examples"))){
+                examples();result.putString("examples","ok");finish(-1,result);return;
+            }
             if("yes".equals(params.getString("otp"))){
                 otpPage();result.putString("otp","ok");finish(-1,result);return;
             }

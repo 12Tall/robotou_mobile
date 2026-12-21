@@ -9,7 +9,8 @@ robotou SSH / robotou Native 隐私政策
 只有勾选保存后，应用才会在登录成功后用 Android Keystore 管理的密钥和 AES-GCM 加密保存密码或私钥文件副本及口令。你也可以生成本机 SSH 密钥。能操作已解锁设备的人可能使用已保存的登录方式。
 
 OTP 密钥管理
-使用本功能时，账号、密钥和计数器使用 Android Keystore 管理的独立密钥和 AES-GCM 在本机加密保存。验证码在本机生成，不自动上传或发送给 SSH 主机。扫码时才请求相机权限，图像在本机解码，不保存或上传。点击验证码会将其写入系统剪贴板。能操作已解锁设备的人可能使用或导出密钥。
+使用本功能时，账号、密钥、计数器、备注、标签和图标设置使用 Android Keystore 管理的独立密钥和 AES-GCM 在本机加密保存。验证码在本机生成，不自动上传或发送给 SSH 主机。扫码时才请求相机权限，图像在本机解码，不保存或上传。点击验证码会将其写入系统剪贴板。能操作已解锁设备的人可能使用或导出密钥。
+内置图标离线显示。选择自定义图标并点「加载图标」后，手机会直接请求你填写的 HTTPS 地址。网站可见请求地址和 IP。应用不会附加账号、密钥或验证码，只保存缩略图，不保存图片网址。导入时不会自动请求图片。加密备份和明文列表包含备注、标签、置顶状态和图标设置，单账号二维码不包含这些信息。
 导入和导出使用你选择的文件提供方，该提供方可能同步或保留文件。手机端加密备份使用你设置的密码保护。明文导出和单个账号的二维码包含密钥，能读取它们的人也能生成验证码。删除本机条目不会删除已导出的文件或使密钥在服务商处失效。
 
 连接与文件
@@ -22,6 +23,7 @@ CLI 图片编号不会触发自动读取。选择目录后通过 SFTP 列出该�
 
 可选的会话名称共享和蓝牙输入
 在线修改 robotou 终端名称时，应用通过 SSH 将新名称发送给主机。同一账号的客户端可以看到它。新版服务端在终端结束时清理名称。兼容旧版时，记录会保存在远端 ~/.robotou/session-labels-v1/，需在主机上单独删除。请勿在名称中放入秘密。
+在 Android 12 及以上版本，点「搜索电脑」时应用使用附近设备权限扫描周围的蓝牙设备并显示名称和地址。关闭搜索即停止扫描。应用不用扫描结果推断位置。蓝牙键鼠由手机向你选定的电脑发起连接。
 手机蓝牙输入页面读取已配对设备的名称和地址，用于选择连接目标。使用重命名功能时，应用只在本机保存设备地址和对应别名。清空别名并保存会删除这条记录。键鼠或手柄操作只发送给当前连接的电脑，不记录这些输入。0.7.0 至 0.8.0 在本机保存由地址生成的标记，避免重复显示安装提示。停止或退出后释放连接。可在系统设置取消配对及撤销权限。
 
 可选的 USB 键鼠和手柄
@@ -56,7 +58,8 @@ Private app storage holds host addresses, ports, usernames, preferences, trusted
 Only if you opt in, after a successful login the app saves an encrypted password or a copy of the private key file and its passphrase using AES-GCM and a key managed by Android Keystore. You can also generate a device SSH key. Anyone with access to your unlocked device may be able to use saved login methods.
 
 OTP authenticator
-If you use this feature, accounts, keys and counters are encrypted locally using AES-GCM and a separate Android Keystore key. Codes are generated on the device and are never automatically uploaded or sent to SSH hosts. Only scanning requests camera permission. Frames are decoded locally and never saved or uploaded. Tapping a code copies it to the system clipboard. Anyone using your unlocked device may be able to use or export keys.
+If you use this feature, accounts, keys, counters, notes, tags and logo settings are encrypted locally using AES-GCM and a separate Android Keystore key. Codes are generated on the device and are never automatically uploaded or sent to SSH hosts. Only scanning requests camera permission. Frames are decoded locally and never saved or uploaded. Tapping a code copies it to the system clipboard. Anyone using your unlocked device may be able to use or export keys.
+Built-in icons work offline. Tapping Load logo contacts the HTTPS address you enter. The host sees the requested URL and your IP address. The app adds no account data, keys or codes to the request. It saves only a thumbnail and discards the URL. Importing does not fetch images. Encrypted backups and plaintext lists include notes, tags, pins and logo settings. Individual setup QR codes omit these fields.
 Imports and exports use the file provider you choose, which may sync or retain files. A password you choose protects encrypted mobile backups. Plaintext exports and individual account QR codes contain secret keys that let others generate your codes. Removing an entry locally does not delete exported files or revoke the key with the service.
 
 Connections and files
@@ -69,6 +72,7 @@ A CLI image number never triggers a remote read. Choosing a folder lists it over
 
 Optional shared labels and Bluetooth input
 Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. New servers remove it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.
+On Android 12 and later, Find a computer uses the Nearby devices permission to scan for and display Bluetooth names and addresses. Closing the search stops scanning. The app does not use scan results to infer location. For keyboard and mouse input the phone initiates a connection to the computer you select.
 The Bluetooth input screen reads paired device names and addresses for selection. When you rename a device, the app stores its address and alias only on this phone. Save an empty alias to remove the entry. It sends keyboard, pointer or gamepad events to one computer without logging them. Versions 0.7.0 through 0.8.0 store an address-derived flag locally to avoid repeated setup prompts. Stopping or leaving disconnects. You can unpair devices and revoke permissions in system settings.
 
 Optional USB input and gamepad

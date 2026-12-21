@@ -3,7 +3,7 @@
     <string name="otp_add">＋ Add</string>
     <string name="otp_import">Import</string>
     <string name="otp_export">Export</string>
-    <string name="otp_search">Search accounts</string>
+    <string name="otp_search">Search accounts, notes or tags</string>
     <string name="otp_empty">Scan a QR code, enter a setup key or import a file. Tap a code to copy it.</string>
     <string name="otp_no_results">No matching accounts</string>
     <string name="otp_manual">Enter setup key</string>
@@ -24,7 +24,7 @@
     <string name="otp_delete">Delete this key? Without a backup or recovery method you could lose access to your account.</string>
     <string name="otp_encrypted">Encrypted mobile backup</string>
     <string name="otp_plain">Plain text · otpauth://</string>
-    <string name="otp_warning">The file will contain ALL your secret keys in plain text. Anyone with the file can generate your codes. Choose a trusted location and delete the file after transfer.</string>
+    <string name="otp_warning">This unencrypted file includes all keys, notes, tags and logos. Anyone with the file can generate your codes. Delete it after transfer.</string>
     <string name="otp_repeat">Repeat password</string>
     <string name="otp_mismatch">Use at least 8 characters and enter the same password twice.</string>
     <string name="otp_bad_password">Wrong password or damaged backup.</string>
@@ -34,4 +34,14 @@
     <string name="otp_save_error">Could not save. Check storage and limits (500 accounts, 1 MiB).</string>
     <string name="otp_countdown" translatable="false">%1$s\n%2$d s</string>
     <string name="otp_counter" translatable="false">HOTP\n#%1$d</string>
+    <string name="otp_edit">Edit account</string>
+    <string name="otp_note">Note</string>
+    <string name="otp_tags">Tags, separated by commas</string>
+    <string name="otp_pin">Pin to top</string>
+    <string name="otp_automatic">Automatic logo</string>
+    <string name="otp_custom">Custom logo</string>
+    <string name="otp_address">HTTPS image URL</string>
+    <string name="otp_network_hint">Load contacts the image host. Only the thumbnail is saved. PNG, JPEG or WebP up to 512 KiB.</string>
+    <string name="otp_load_logo">Load logo</string>
+    <string name="otp_logo_error">Cannot load logo. Use a direct HTTPS image link.</string>
 </resources>

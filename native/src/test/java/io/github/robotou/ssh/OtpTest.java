@@ -127,4 +127,27 @@ public class OtpTest {
         data[data.length-1]^=1;
         assertThrows(AEADBadTagException.class,()->OtpFiles.restore(data,password));
     }
+
+    @Test public void metadataSurvivesMobileBackupButIsExcludedFromSetupQr() throws Exception {
+        String json="{\"pinned\":true,\"tags\":[\"Work\"],\"note\":\"备注\",\"robotouLogo\":\"Google\"}";
+        OtpEntry entry=OtpEntry.parse(HOTP+"&image=opaque&codedisplay=%7B%7D").withDisplay(json).next();
+        assertEquals(OtpEntry.parse(HOTP).next().uri(),entry.setupUri());
+        assertTrue(entry.uri().contains("image=opaque"));
+        assertEquals(json,OtpEntry.parse(entry.uri()).displayJson());
+        assertEquals("",entry.withDisplay("").displayJson());
+        char[] pass="offline fixture".toCharArray();
+        OtpEntry restored=OtpFiles.restore(OtpFiles.backup(Collections.singletonList(entry),pass),pass).get(0);
+        assertEquals(json,restored.displayJson());
+        assertEquals("287082",restored.code(0));
+        assertEquals(Arrays.asList("Work","Home"),OtpDetails.normalize(Arrays.asList(" Work ","Home","work","")));
+    }
+
+    @Test public void logosAreOfflineAndOnlyExplicitHttpsUrlsMayBeLoaded(){
+        assertEquals(0,OtpLogo.brand("Google"));
+        assertEquals(1,OtpLogo.brand("GitHub"));
+        assertEquals(-1,OtpLogo.brand("github.example.net"));
+        assertEquals("example.org",OtpLogo.address("https://example.org/icon.png").getHost());
+        for(String invalid:new String[]{"http://example.org/icon.png","file:///path","https://user@example.org/x","data:image/png,bad"})
+            assertThrows(IllegalArgumentException.class,()->OtpLogo.address(invalid));
+    }
 }

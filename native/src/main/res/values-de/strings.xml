@@ -229,7 +229,7 @@
     <string name="bt_middle">Mitte</string>
     <string name="bt_right">Rechts</string>
     <string name="bt_key_vibration">Bei Tastendruck vibrieren</string>
-    <string name="bt_help">Wenn HID angezeigt wird, aber Eingaben fehlen, wähle Geräte → Vom Handy neu verbinden. Zum Ziehen eine Taste halten und mit der anderen Hand wischen. Im Linkshändermodus liegt das Touchpad links. Unter Geräte verbinden. Tippen für Linksklick, zwei Finger für Rechtsklick und Scrollen. Doppeltippen und halten zum Ziehen. Caps schaltet die Großschreibung um. Shift antippen für eine Eingabe oder für mehrere gedrückt halten. Fn wechselt die Ebene. Verlassen trennt die Verbindung.</string>
+    <string name="bt_help">Wähle oder suche den Computer unter Geräte auf dem Handy. Bestätige die Kopplung und warte auf HID und den Computernamen. Wenn HID angezeigt wird, aber Eingaben fehlen, wähle Geräte → Vom Handy neu verbinden. Zum Ziehen eine Taste halten und mit der anderen Hand wischen. Im Linkshändermodus liegt das Touchpad links. Unter Geräte verbinden. Tippen für Linksklick, zwei Finger für Rechtsklick und Scrollen. Doppeltippen und halten zum Ziehen. Caps schaltet die Großschreibung um. Shift antippen für eine Eingabe oder für mehrere gedrückt halten. Fn wechselt die Ebene. Verlassen trennt die Verbindung.</string>
     <string name="shared_name">Name für das SSH-Konto ändern</string>
     <string name="local_name">Nur lokal umbenennen</string>
     <string name="label_failed">Name konnte nicht geteilt werden</string>
@@ -282,4 +282,14 @@
     <string name="cli_none">Keine unterstützten Bilder gefunden. Wenn möglich, die Originaldatei auswählen.</string>
     <string name="key_layout">Tastaturbelegung · %1$s</string>
     <string name="key_layout_hint">Wähle die Tastenbeschriftung passend zur Belegung und Eingabemethode am Computer. Die App-Sprache bleibt unverändert.</string>
+    <string name="bt_find">Computer suchen</string>
+    <string name="bt_search">Suche läuft… Schalte den Computer auf sichtbar.</string>
+    <string name="bt_choose">Computer auf diesem Handy auswählen</string>
+    <string name="bt_no_results">Keine Computer gefunden. Mache den Computer sichtbar und aktualisiere die Liste.</string>
+    <string name="bt_bonding">Kopplung mit %1$s…</string>
+    <string name="bt_dial">Verbindung mit %1$s…</string>
+    <string name="bt_phone_connect">Vom Handy verbinden</string>
+    <string name="bt_pair_connect">Koppeln und verbinden</string>
+    <string name="bt_connect_error">Verbindung fehlgeschlagen. Prüfe den Computer und versuche es vom Handy erneut.</string>
+    <string name="bt_system_pair">Kopple den Computer in den Bluetooth-Einstellungen des Handys. Kehre zurück, wähle ihn aus und verbinde dich.</string>
 </resources>

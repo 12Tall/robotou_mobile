@@ -229,7 +229,7 @@
     <string name="bt_middle">Milieu</string>
     <string name="bt_right">Droit</string>
     <string name="bt_key_vibration">Vibrer à chaque pression</string>
-    <string name="bt_help">Si HID apparaît mais que rien ne répond, choisissez Appareils → Reconnecter depuis le téléphone. Maintenez un bouton et faites glisser un doigt de l’autre main. En mode gaucher, le pavé est à gauche. Ouvrez Appareils pour vous connecter. Touchez pour cliquer, utilisez deux doigts pour le clic droit et le défilement. Touchez deux fois et maintenez pour glisser. Caps verrouille les majuscules. Touchez Shift pour une combinaison ou maintenez la touche pour plusieurs. Fn change de niveau. Quitter déconnecte.</string>
+    <string name="bt_help">Dans Appareils, sélectionnez ou recherchez l’ordinateur depuis le téléphone. Vérifiez l’association et attendez que HID et le nom de l’ordinateur apparaissent. Si HID apparaît mais que rien ne répond, choisissez Appareils → Reconnecter depuis le téléphone. Maintenez un bouton et faites glisser un doigt de l’autre main. En mode gaucher, le pavé est à gauche. Ouvrez Appareils pour vous connecter. Touchez pour cliquer, utilisez deux doigts pour le clic droit et le défilement. Touchez deux fois et maintenez pour glisser. Caps verrouille les majuscules. Touchez Shift pour une combinaison ou maintenez la touche pour plusieurs. Fn change de niveau. Quitter déconnecte.</string>
     <string name="shared_name">Renommer pour le compte SSH</string>
     <string name="local_name">Renommer sur cet appareil</string>
     <string name="label_failed">Échec du partage du nom</string>
@@ -282,4 +282,14 @@
     <string name="cli_none">Aucune image compatible. Choisissez le fichier original si possible.</string>
     <string name="key_layout">Disposition du clavier · %1$s</string>
     <string name="key_layout_hint">Choisissez les touches selon le clavier et la méthode de saisie de l’ordinateur. La langue de l’application reste inchangée.</string>
+    <string name="bt_find">Rechercher un ordinateur</string>
+    <string name="bt_search">Recherche… Rendez l’ordinateur visible</string>
+    <string name="bt_choose">Choisissez un ordinateur sur ce téléphone</string>
+    <string name="bt_no_results">Aucun ordinateur trouvé. Rendez l’ordinateur visible et actualisez la liste.</string>
+    <string name="bt_bonding">Association avec %1$s…</string>
+    <string name="bt_dial">Connexion à %1$s…</string>
+    <string name="bt_phone_connect">Connecter depuis le téléphone</string>
+    <string name="bt_pair_connect">Associer et connecter</string>
+    <string name="bt_connect_error">Échec de connexion. Vérifiez l’ordinateur et réessayez depuis le téléphone.</string>
+    <string name="bt_system_pair">Associez l’ordinateur dans les paramètres Bluetooth du téléphone. Revenez ici, sélectionnez-le et connectez-vous.</string>
 </resources>

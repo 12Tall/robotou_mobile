@@ -3,7 +3,7 @@
     <string name="otp_add">＋ Ajouter</string>
     <string name="otp_import">Importer</string>
     <string name="otp_export">Exporter</string>
-    <string name="otp_search">Rechercher un compte</string>
+    <string name="otp_search">Rechercher dans les comptes, étiquettes et notes</string>
     <string name="otp_empty">Scannez un QR code, saisissez une clé ou importez un fichier. Touchez un code pour le copier.</string>
     <string name="otp_no_results">Aucun compte trouvé</string>
     <string name="otp_manual">Saisir la clé</string>
@@ -24,7 +24,7 @@
     <string name="otp_delete">Supprimer cette clé ? Sans sauvegarde ni moyen de récupération, vous risquez de perdre l’accès à votre compte.</string>
     <string name="otp_encrypted">Sauvegarde mobile chiffrée</string>
     <string name="otp_plain">Texte en clair · otpauth://</string>
-    <string name="otp_warning">Ce fichier contiendra toutes vos clés en clair. Quiconque le possède peut générer vos codes. Enregistrez-le dans un endroit sûr et supprimez-le après le transfert.</string>
+    <string name="otp_warning">Ce fichier non chiffré contient les clés, notes, étiquettes et logos. Quiconque le possède peut générer vos codes. Supprimez-le après le transfert.</string>
     <string name="otp_repeat">Confirmer le mot de passe</string>
     <string name="otp_mismatch">Saisissez deux fois le même mot de passe (8 caractères minimum).</string>
     <string name="otp_bad_password">Mot de passe incorrect ou sauvegarde endommagée.</string>
@@ -32,4 +32,14 @@
     <string name="otp_exported">Export terminé</string>
     <string name="otp_locked">Impossible de déverrouiller les clés. Rouvrez l’authentificateur.</string>
     <string name="otp_save_error">Échec de l’enregistrement. Vérifiez l’espace et les limites (500 comptes, 1 Mio).</string>
+    <string name="otp_edit">Modifier le compte</string>
+    <string name="otp_note">Note</string>
+    <string name="otp_tags">Étiquettes séparées par des virgules</string>
+    <string name="otp_pin">Épingler en haut</string>
+    <string name="otp_automatic">Logo automatique</string>
+    <string name="otp_custom">Logo personnalisé</string>
+    <string name="otp_address">URL HTTPS de l’image</string>
+    <string name="otp_network_hint">Le chargement contacte le serveur de l’image. Seule la miniature est enregistrée. PNG, JPEG ou WebP de 512 Kio maximum.</string>
+    <string name="otp_load_logo">Charger le logo</string>
+    <string name="otp_logo_error">Chargement impossible. Utilisez un lien HTTPS direct vers l’image.</string>
 </resources>

@@ -3,7 +3,7 @@
     <string name="otp_add">＋ 追加</string>
     <string name="otp_import">読み込み</string>
     <string name="otp_export">書き出し</string>
-    <string name="otp_search">アカウントを検索</string>
+    <string name="otp_search">アカウント、メモ、タグを検索</string>
     <string name="otp_empty">QR コード、手入力、ファイルから追加できます。コードをタップするとコピーします。</string>
     <string name="otp_no_results">一致するアカウントはありません</string>
     <string name="otp_manual">キーを手入力</string>
@@ -24,7 +24,7 @@
     <string name="otp_delete">キーを削除しますか？バックアップや復旧手段がない場合、ログインできなくなる可能性があります。</string>
     <string name="otp_encrypted">モバイル版の暗号化バックアップ</string>
     <string name="otp_plain">平文ファイル · otpauth://</string>
-    <string name="otp_warning">すべての秘密鍵を平文で保存します。ファイルがあれば誰でもコードを生成できます。安全な場所に保存し、移行後に削除してください。</string>
+    <string name="otp_warning">すべての秘密鍵、メモ、タグ、アイコンを平文で保存します。ファイルがあれば誰でもコードを生成できます。移行後は削除してください。</string>
     <string name="otp_repeat">パスワードを再入力</string>
     <string name="otp_mismatch">同じパスワードを 8 文字以上で 2 回入力してください。</string>
     <string name="otp_bad_password">パスワードが違うか、バックアップが破損しています。</string>
@@ -32,4 +32,14 @@
     <string name="otp_exported">書き出しました</string>
     <string name="otp_locked">キーを解除できません。OTP 認証を開き直してください。</string>
     <string name="otp_save_error">保存できません。空き容量と上限（500 件、1 MiB）を確認してください。</string>
+    <string name="otp_edit">アカウントを編集</string>
+    <string name="otp_note">メモ</string>
+    <string name="otp_tags">タグ（カンマ区切り）</string>
+    <string name="otp_pin">上部に固定</string>
+    <string name="otp_automatic">自動アイコン</string>
+    <string name="otp_custom">カスタムアイコン</string>
+    <string name="otp_address">HTTPS 画像 URL</string>
+    <string name="otp_network_hint">読み込み時に画像サイトに接続し、サムネイルだけを保存します。PNG、JPEG、WebP（512 KiB まで）。</string>
+    <string name="otp_load_logo">アイコンを読み込む</string>
+    <string name="otp_logo_error">画像の HTTPS 直リンクを確認してください</string>
 </resources>

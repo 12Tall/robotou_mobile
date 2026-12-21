@@ -3,7 +3,7 @@
     <string name="otp_add">＋ Добавить</string>
     <string name="otp_import">Импорт</string>
     <string name="otp_export">Экспорт</string>
-    <string name="otp_search">Поиск аккаунтов</string>
+    <string name="otp_search">Поиск по аккаунтам, меткам и заметкам</string>
     <string name="otp_empty">Сканируйте QR-код, введите ключ или импортируйте файл. Нажмите на код, чтобы скопировать его.</string>
     <string name="otp_no_results">Нет подходящих аккаунтов</string>
     <string name="otp_manual">Ввести ключ</string>
@@ -24,7 +24,7 @@
     <string name="otp_delete">Удалить ключ? Без копии или способа восстановления можно потерять доступ к аккаунту.</string>
     <string name="otp_encrypted">Зашифрованная мобильная копия</string>
     <string name="otp_plain">Открытый текст · otpauth://</string>
-    <string name="otp_warning">Файл содержит все ключи без шифрования. Любой, у кого есть файл, сможет создавать ваши коды. Сохраните файл в надёжном месте и удалите после переноса.</string>
+    <string name="otp_warning">Незашифрованный файл содержит все ключи, заметки, метки и логотипы. Любой, у кого есть файл, может создавать коды. Удалите файл после переноса.</string>
     <string name="otp_repeat">Повторите пароль</string>
     <string name="otp_mismatch">Введите дважды один и тот же пароль длиной не менее 8 символов.</string>
     <string name="otp_bad_password">Неверный пароль или повреждённая копия.</string>
@@ -32,4 +32,14 @@
     <string name="otp_exported">Экспорт завершён</string>
     <string name="otp_locked">Не удалось разблокировать ключи. Снова откройте аутентификатор.</string>
     <string name="otp_save_error">Ошибка сохранения. Проверьте свободное место и лимиты (500 аккаунтов, 1 МиБ).</string>
+    <string name="otp_edit">Изменить аккаунт</string>
+    <string name="otp_note">Заметка</string>
+    <string name="otp_tags">Метки через запятую</string>
+    <string name="otp_pin">Закрепить сверху</string>
+    <string name="otp_automatic">Автоматический логотип</string>
+    <string name="otp_custom">Свой логотип</string>
+    <string name="otp_address">HTTPS-адрес изображения</string>
+    <string name="otp_network_hint">Загрузка обращается к серверу изображения. Сохраняется только миниатюра. PNG, JPEG или WebP до 512 КиБ.</string>
+    <string name="otp_load_logo">Загрузить логотип</string>
+    <string name="otp_logo_error">Не удалось загрузить логотип. Укажите прямую HTTPS-ссылку на изображение.</string>
 </resources>

@@ -33,6 +33,7 @@ public final class OtpActivity extends Activity {
     private final Handler main=new Handler(Looper.getMainLooper());
     private final Codes adapter=new Codes();
     private final List<OtpEntry> visible=new ArrayList<>();
+    private final Map<OtpEntry,OtpDetails> details=new IdentityHashMap<>();
     private List<OtpEntry> entries=Collections.emptyList();
     private OtpStore store;
     private ListView list;
@@ -106,6 +107,7 @@ public final class OtpActivity extends Activity {
         setContentView(body);
         work(store::load,result->{
             entries=result;
+            details.clear();
             ready=true;
             refresh();
         },R.string.otp_locked);
@@ -131,7 +133,7 @@ public final class OtpActivity extends Activity {
         return v;
     }
     private Button button(String label,Runnable action){
-        Button b=new Button(this);
+        Button b=new Button(this,null,android.R.attr.borderlessButtonStyle);
         b.setAllCaps(false);b.setText(label);b.setTextColor(palette.highlight);
         b.setPadding(dp(4),0,dp(4),0);
         b.setOnClickListener(v->action.run());
@@ -153,7 +155,12 @@ public final class OtpActivity extends Activity {
     private void refresh(){
         String query=filter.getText().toString().trim().toLowerCase(Locale.ROOT);
         visible.clear();
-        for(OtpEntry e:entries)if(e.label().toLowerCase(Locale.ROOT).contains(query))visible.add(e);
+        for(OtpEntry entry:entries){
+            OtpDetails info=details.computeIfAbsent(entry,OtpDetails::new);
+            String search=entry.label()+" "+info.tags+" "+info.note;
+            if(query.isEmpty()||search.toLowerCase(Locale.ROOT).contains(query))visible.add(entry);
+        }
+        visible.sort(Comparator.comparing(e->!details.get(e).pinned));
         filter.setVisibility(entries.isEmpty()?View.GONE:View.VISIBLE);
         empty.setVisibility(visible.isEmpty()?View.VISIBLE:View.GONE);
         empty.setText(!ready?(busy?R.string.loading:R.string.otp_locked):
@@ -191,6 +198,7 @@ public final class OtpActivity extends Activity {
     private void save(List<OtpEntry> changed){
         work(()->{store.save(changed);return changed;},result->{
             entries=result;
+            details.clear();
             if(filter.length()>0)filter.setText("");else refresh();
         },R.string.otp_save_error);
     }
@@ -208,6 +216,8 @@ public final class OtpActivity extends Activity {
     private final class CodeRow extends HandedRow {
         final TextView label=text("",16,palette.ink),code=text("",26,palette.highlight),timer=text("",14,palette.mute);
         final Button menu=button("•••",this::actions);
+        final OtpLogo logo=new OtpLogo(OtpActivity.this);
+        final TextView caption=text("",13,palette.mute);
         OtpEntry item;
         long step=-1;
         CodeRow(){
@@ -215,11 +225,18 @@ public final class OtpActivity extends Activity {
             setGravity(Gravity.CENTER_VERTICAL);
             setBackground(round(palette.card));
             setPadding(dp(12),dp(10),dp(6),dp(10));
+            addView(logo,dp(42),dp(42));
             LinearLayout info=column();
-            label.setSingleLine();label.setEllipsize(TextUtils.TruncateAt.END);
+            info.setPadding(dp(12),0,dp(6),0);
+            label.setMaxLines(2);label.setEllipsize(TextUtils.TruncateAt.END);
+            label.setTypeface(Typeface.DEFAULT_BOLD);
             info.addView(label);
+            caption.setSingleLine();
+            caption.setEllipsize(TextUtils.TruncateAt.END);
+            info.addView(caption);
             code.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
             code.setSingleLine();
+            code.setLetterSpacing(0.05f);
             code.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
             info.addView(code,MATCH_PARENT,dp(38));
             expand(this,info);
@@ -232,7 +249,15 @@ public final class OtpActivity extends Activity {
         void actions(){if(!busy)manage(item);}
         void bind(OtpEntry value){
             item=value;step=-1;
-            label.setText(item.label());
+            OtpDetails metadata=details.get(item);
+            String name=(metadata.pinned?"★  ":"")+item.label();
+            label.setText(name);
+            label.setTextColor(metadata.pinned?palette.accent:palette.ink);
+            logo.bind(item.issuer.isEmpty()?item.account:item.issuer,metadata.logo);
+            String subtitle=metadata.tags;
+            if(!metadata.note.isEmpty())subtitle+=(subtitle.isEmpty()?"":"  ·  ")+metadata.note;
+            caption.setText(subtitle);
+            caption.setVisibility(subtitle.isEmpty()?GONE:VISIBLE);
             menu.setContentDescription(getString(R.string.actions_for,item.label()));
             update(System.currentTimeMillis()/1000);
         }
@@ -351,16 +376,36 @@ public final class OtpActivity extends Activity {
             box.addView(secret);
             box.addView(text("TOTP  ·  SHA1  ·  6  ·  30 s",14,palette.mute));
         }else name.setText(original.issuer.isEmpty()?original.account:original.issuer+":"+original.account);
-        form(original==null?R.string.otp_manual:R.string.rename,R.string.save,box,()->{
+        String initialName=name.getText().toString();
+        OtpDetails metadata=new OtpDetails(original);
+        EditText note=input(R.string.otp_note,false),tags=input(R.string.otp_tags,false);
+        note.setSingleLine(false);
+        note.setMaxLines(5);
+        note.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        note.setText(metadata.note);
+        tags.setText(metadata.tags);
+        box.addView(note);
+        box.addView(tags);
+        CheckBox pin=new CheckBox(this);
+        pin.setText(R.string.otp_pin);
+        pin.setChecked(metadata.pinned);
+        box.addView(pin);
+        LogoPicker picker=new LogoPicker(box,name,metadata.logo);
+        form(original==null?R.string.otp_manual:R.string.otp_edit,R.string.save,box,()->{
+            if(busy)return false;
             String label=name.getText().toString().trim();
             if(label.isEmpty()){name.setError(getString(R.string.invalid_name));return false;}
+            String logo=picker.value();
+            if(logo==null)return false;
             try{
-                if(original!=null)replace(original,original.rename(label));
+                OtpEntry base=original==null?OtpEntry.manual(label,secret.getText().toString())
+                        :label.equals(initialName)?original:original.rename(label);
+                OtpEntry edited=metadata.apply(base,note.getText().toString(),tags.getText().toString(),pin.isChecked(),logo);
+                if(original!=null)replace(original,edited);
                 else{
-                    OtpEntry item=OtpEntry.manual(label,secret.getText().toString());
-                    if(entries.stream().anyMatch(item::sameKey)){toast(R.string.otp_duplicate);return false;}
+                    if(entries.stream().anyMatch(edited::sameKey)){toast(R.string.otp_duplicate);return false;}
                     List<OtpEntry> result=new ArrayList<>(entries);
-                    result.add(item);
+                    result.add(edited);
                     save(result);
                 }
                 return true;
@@ -369,6 +414,88 @@ public final class OtpActivity extends Activity {
                 return false;
             }
         });
+    }
+    private final class LogoPicker {
+        final OtpLogo preview=new OtpLogo(OtpActivity.this);
+        final Spinner options=new Spinner(OtpActivity.this);
+        final EditText address=input(R.string.otp_address,false);
+        final LinearLayout remote=column();
+        final Button download=button(getString(R.string.otp_load_logo),this::download);
+        final EditText name;
+        final int custom=OtpLogo.BRANDS.length+1;
+        String thumbnail;
+
+        LogoPicker(LinearLayout box,EditText name,String saved){
+            this.name=name;
+            thumbnail=OtpLogo.custom(saved)?saved:null;
+            List<String> labels=new ArrayList<>();
+            labels.add(getString(R.string.otp_automatic));
+            Collections.addAll(labels,OtpLogo.BRANDS);
+            labels.add(getString(R.string.otp_custom));
+            ArrayAdapter<String> adapter=new ArrayAdapter<>(OtpActivity.this,android.R.layout.simple_spinner_item,labels);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            options.setAdapter(adapter);
+            options.setSelection(thumbnail!=null?custom:OtpLogo.brand(saved)+1);
+            LinearLayout line=new LinearLayout(OtpActivity.this);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setPadding(0,dp(6),0,dp(6));
+            line.addView(preview,dp(42),dp(42));
+            line.addView(options,new LinearLayout.LayoutParams(0,dp(48),1));
+            box.addView(line);
+            address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            remote.addView(address);
+            remote.addView(text(getString(R.string.otp_network_hint),13,palette.mute));
+            remote.addView(download);
+            box.addView(remote);
+            options.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                public void onItemSelected(AdapterView<?> parent,View view,int i,long id){update();}
+                public void onNothingSelected(AdapterView<?> parent){}
+            });
+            name.addTextChangedListener(new TextWatcher(){
+                public void beforeTextChanged(CharSequence s,int a,int b,int c){}
+                public void onTextChanged(CharSequence s,int a,int b,int c){}
+                public void afterTextChanged(Editable s){if(options.getSelectedItemPosition()==0)update();}
+            });
+            update();
+        }
+        String choice(){
+            int i=options.getSelectedItemPosition();
+            if(i==custom)return thumbnail==null?"":thumbnail;
+            return i<=0?"":OtpLogo.BRANDS[i-1];
+        }
+        void update(){
+            remote.setVisibility(options.getSelectedItemPosition()==custom?View.VISIBLE:View.GONE);
+            preview.bind(name.getText().toString().split(":",2)[0].trim(),choice());
+        }
+        String value(){
+            if(options.getSelectedItemPosition()==custom&&(thumbnail==null||address.length()>0)){
+                address.setError(getString(R.string.otp_load_logo));
+                return null;
+            }
+            return choice();
+        }
+        void download(){
+            if(busy)return;
+            String url=address.getText().toString().trim();
+            try{OtpLogo.address(url);}
+            catch(IllegalArgumentException invalid){address.setError(getString(R.string.otp_logo_error));return;}
+            download.setEnabled(false);
+            download.setText(R.string.loading);
+            work(()->{
+                try{return OtpLogo.download(url);}
+                finally{
+                    main.post(()->{
+                        download.setEnabled(true);
+                        download.setText(R.string.otp_load_logo);
+                    });
+                }
+            },image->{
+                if(!address.isAttachedToWindow()||!address.getText().toString().trim().equals(url))return;
+                thumbnail=image;
+                address.setText("");
+                update();
+            },R.string.otp_logo_error);
+        }
     }
     private void preview(List<OtpEntry> incoming){
         List<OtpEntry> added=OtpFiles.additions(entries,incoming);
@@ -397,11 +524,11 @@ public final class OtpActivity extends Activity {
     }
     private void manage(OtpEntry item){
         int[] options=item.kind==OtpEntry.Kind.HOTP&&item.counter<Long.MAX_VALUE?
-                new int[]{R.string.copy,R.string.otp_next,R.string.rename,R.string.otp_qr,R.string.delete}:
-                new int[]{R.string.copy,R.string.rename,R.string.otp_qr,R.string.delete};
+                new int[]{R.string.copy,R.string.otp_next,R.string.otp_edit,R.string.otp_qr,R.string.delete}:
+                new int[]{R.string.copy,R.string.otp_edit,R.string.otp_qr,R.string.delete};
         menu(item.label(),options,action->{
             if(action==R.string.copy)copy(item);
-            else if(action==R.string.rename)edit(item);
+            else if(action==R.string.otp_edit)edit(item);
             else if(action==R.string.otp_next)
                 confirm(item.label(),R.string.otp_advance,R.string.otp_next,()->replace(item,item.next()));
             else if(action==R.string.otp_qr)
@@ -412,7 +539,7 @@ public final class OtpActivity extends Activity {
     }
     private void qr(OtpEntry item){
         work(()->{
-            String uri=item.uri();
+            String uri=item.setupUri();
             if(uri.length()>2953)throw new IOException();
             BitMatrix matrix=new QRCodeWriter().encode(uri,BarcodeFormat.QR_CODE,640,640);
             int[] pixels=new int[640*640];

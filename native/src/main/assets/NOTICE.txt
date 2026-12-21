@@ -48,3 +48,9 @@ Copyright ZXing authors. Apache License 2.0, see Apache-2.0.txt.
 usb-serial-for-android 3.12.0 · direct USB OTG serial ports
 https://github.com/mik3y/usb-serial-for-android/tree/3.12.0
 MIT License, see usb-serial-LICENSE.txt.
+
+OTP service icons · trademarks belong to their respective owners.
+Google · https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png
+GitHub · https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
+GitLab · https://gitlab.com/apple-touch-icon.png
+Microsoft · https://learn.microsoft.com/en-us/media/logos/logo-ms-social.png

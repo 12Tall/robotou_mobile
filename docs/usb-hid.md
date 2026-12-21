@@ -2,7 +2,7 @@
 
 [English](#english)
 
-0.8.9 支持通过手机系统已配置的 [Linux HID Gadget](https://docs.kernel.org/usb/gadget_hid.html) 发送输入。电脑使用系统的标准 HID 驱动，无需安装助手。手机不需要 USB 网络共享或 USB 调试。
+0.8.10 支持通过手机系统已配置的 [Linux HID Gadget](https://docs.kernel.org/usb/gadget_hid.html) 发送输入。电脑使用系统的标准 HID 驱动，无需安装助手。手机不需要 USB 网络共享或 USB 调试。
 
 **多数原厂系统没有向普通应用开放这些节点。** 安装 APK 无法让系统新增 HID 接口。应用不会申请 Root、修改 USB 配置，也不会自动切换到网络或蓝牙。
 
@@ -25,7 +25,7 @@
 
 ## English
 
-In 0.8.9, connect the phone as a USB peripheral with a data cable and open **USB input** or **USB gamepad** under Tools. The computer uses its standard HID driver. No helper, tethering or USB debugging is required.
+In 0.8.10, connect the phone as a USB peripheral with a data cable and open **USB input** or **USB gamepad** under Tools. The computer uses its standard HID driver. No helper, tethering or USB debugging is required.
 
 Most stock phones do not expose writable [HID Gadget](https://docs.kernel.org/usb/gadget_hid.html) nodes to apps. Installing the APK cannot add them. From 0.8.7, Tools hides each USB option if its nodes are missing or inaccessible. Collapse and reopen Tools to refresh after a configuration change. The app does not request root, configure USB or fall back to Bluetooth or the network.
 

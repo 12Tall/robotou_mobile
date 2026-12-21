@@ -151,11 +151,26 @@ final class OtpEntry {
                 Long.parseLong(number(fields,"counter","0")),extra.toString());
     }
 
-    String uri(){
+    // Ente / robotou metadata travels in the URI list, never in a setup QR.
+    String displayJson(){
+        for(String part:extra.split("&"))
+            if(part.regionMatches(true,0,"codeDisplay=",0,12))return decode(part.substring(12));
+        return "";
+    }
+    OtpEntry withDisplay(String json){
+        StringBuilder rest=new StringBuilder();
+        for(String part:extra.split("&"))
+            if(!part.isEmpty()&&!part.regionMatches(true,0,"codeDisplay=",0,12))rest.append('&').append(part);
+        if(!json.isEmpty())rest.append("&codeDisplay=").append(encode(json));
+        return new OtpEntry(kind,issuer,account,secret,algorithm,digits,period,counter,rest.toString());
+    }
+
+    String uri(){return setupUri()+extra;}
+    String setupUri(){
         String prefix=issuer.isEmpty()?"":encode(issuer)+":";
         return "otpauth://"+kind.name().toLowerCase(Locale.ROOT)+"/"+prefix+encode(account)
                 +"?secret="+Base32.toBase32String(secret).replace("=","")
                 +(issuer.isEmpty()?"":"&issuer="+encode(issuer))+"&algorithm="+algorithm+"&digits="+digits
-                +(kind==Kind.HOTP?"&counter="+counter:"&period="+period)+extra;
+                +(kind==Kind.HOTP?"&counter="+counter:"&period="+period);
     }
 }
