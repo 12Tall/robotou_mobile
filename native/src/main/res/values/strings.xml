@@ -246,18 +246,26 @@
     <string name="clip_error">Transfer failed or cancelled. Check the desktop clipboard, connection and text size.</string>
     <string name="session_manage">Manage session</string>
     <string name="net_scan">Scan QR</string>
-    <string name="net_help">Open Robotou on your computer. Use the same LAN or turn on USB tethering with a data cable. Scan the QR or enter the computer IP and 16-digit pairing code.</string>
+    <string name="net_help">Open Robotou on your computer. Use the same LAN. Scan the QR or enter the computer IP and 16-digit pairing code.</string>
     <string name="net_invalid">Check the IP and pairing code or try scanning again.</string>
     <string name="net_confirm">Allow input on %1$s only if both screens show this number.</string>
     <string name="net_error">Check the network, pairing code and computer approval.</string>
-    <string name="net_title" translatable="false">Wi-Fi / USB</string>
+    <string name="net_title" translatable="false">Wi-Fi</string>
     <string name="net_peer" translatable="false">● %1$s</string>
     <string name="net_latency" translatable="false">● %1$s · %2$d ms</string>
     <string name="mirror_title">Mirror and control the main screen</string>
     <string name="mirror_zoom">Toggle full view or follow the pointer</string>
     <string name="toolbox">Tools</string>
     <string name="tool_bt">BT input</string>
-    <string name="net_keys">USB / Wi-Fi input</string>
+    <string name="usb_keys">USB input</string>
+    <string name="usb_game">USB gamepad</string>
+    <string name="usb_check">Check again</string>
+    <string name="usb_missing">USB HID Gadget missing</string>
+    <string name="usb_denied">USB HID access denied</string>
+    <string name="usb_failed">Check USB cable and HID setup</string>
+    <string name="usb_help">Requires writable HID Gadget nodes on the phone. No desktop helper or tethering. Most stock phones do not expose these nodes. The app cannot add them or grant itself access.</string>
+    <string name="usb_game_help">Two sticks and 16 buttons. Generic HID gamepad, no XInput.</string>
+    <string name="net_keys">Wi-Fi input</string>
     <string name="about_app">About</string>
     <string name="experiments_on">Experimental tools enabled</string>
     <string name="experiments_off">Experimental tools disabled</string>

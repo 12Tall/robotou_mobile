@@ -224,6 +224,7 @@ public final class NativeActivity extends SshActivity {
         body.addView(header);
         if(phone())toolRow(tools,new int[]{R.string.tool_bt,R.string.net_keys},this::bluetooth,()->network(false));
         else toolRow(tools,new int[]{R.string.net_keys},()->network(false));
+        toolRow(tools,new int[]{R.string.usb_keys,R.string.usb_game},()->usbInput(false),()->usbInput(true));
         if(experiments(this))toolRow(tools,new int[]{R.string.tool_mirror,R.string.serial_title},
                 ()->network(true),()->startActivity(new android.content.Intent()
                         .setClassName(this,"io.github.robotou.ssh.SerialActivity")));
@@ -1054,6 +1055,10 @@ public final class NativeActivity extends SshActivity {
     private void network(boolean mirror){
         startActivity(new android.content.Intent(this,BluetoothInputActivity.class)
                 .putExtra("network",true).putExtra("mirror",mirror));
+    }
+    private void usbInput(boolean game){
+        startActivity(new android.content.Intent(this,BluetoothInputActivity.class)
+                .putExtra("usbHid",true).putExtra("game",game));
     }
     private void bluetooth(){
         startActivity(new android.content.Intent(this,BluetoothInputActivity.class));

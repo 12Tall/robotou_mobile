@@ -245,7 +245,7 @@
     <string name="clip_error">Error o cancelación. Comprueba el portapapeles, la conexión y el tamaño del texto.</string>
     <string name="session_manage">Gestionar sesión</string>
     <string name="net_scan">Escanear</string>
-    <string name="net_help">Abra Robotou en el PC. Use la misma LAN o la conexión compartida por USB. Escanee el QR o introduzca la IP y el código de 16 caracteres.</string>
+    <string name="net_help">Abra Robotou en el PC. Use la misma LAN. Escanee el QR o introduzca la IP y el código de 16 caracteres.</string>
     <string name="net_invalid">Revise la IP y el código o escanee de nuevo.</string>
     <string name="net_confirm">Autorice en %1$s solo si coincide el número.</string>
     <string name="net_error">Compruebe la red, el código y la confirmación del PC.</string>
@@ -253,7 +253,15 @@
     <string name="mirror_zoom">Alternar vista completa o zoom en el puntero</string>
     <string name="toolbox">Útiles</string>
     <string name="tool_bt">Teclado BT</string>
-    <string name="net_keys">USB / Wi-Fi</string>
+    <string name="usb_keys">Entrada USB</string>
+    <string name="usb_game">Mando USB</string>
+    <string name="usb_check">Comprobar</string>
+    <string name="usb_missing">Falta USB HID Gadget</string>
+    <string name="usb_denied">Sin acceso a USB HID</string>
+    <string name="usb_failed">Revisa el cable USB y la configuración HID</string>
+    <string name="usb_help">El teléfono debe permitir escribir en los nodos HID Gadget. No requiere asistente ni red compartida. La mayoría de los sistemas de fábrica no dan acceso a estos nodos. La aplicación no puede crearlos ni concederse permiso de escritura.</string>
+    <string name="usb_game_help">Dos palancas y 16 botones. Mando HID genérico sin XInput.</string>
+    <string name="net_keys">Wi-Fi</string>
     <string name="about_app">Acerca de</string>
     <string name="experiments_on">Herramientas experimentales activadas</string>
     <string name="experiments_off">Herramientas experimentales desactivadas</string>

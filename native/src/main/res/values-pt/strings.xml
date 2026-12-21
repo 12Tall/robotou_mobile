@@ -245,7 +245,7 @@
     <string name="clip_error">Falha ou cancelamento. Confira a área de transferência, a conexão e o tamanho do texto.</string>
     <string name="session_manage">Gerenciar sessão</string>
     <string name="net_scan">Ler QR</string>
-    <string name="net_help">Abra o Robotou no PC. Use a mesma rede local ou ancoragem USB. Leia o QR ou introduza o IP e o código de 16 caracteres.</string>
+    <string name="net_help">Abra o Robotou no PC. Use a mesma rede local. Leia o QR ou introduza o IP e o código de 16 caracteres.</string>
     <string name="net_invalid">Verifique o IP e o código ou leia novamente.</string>
     <string name="net_confirm">Autorize em %1$s apenas se os números coincidirem.</string>
     <string name="net_error">Verifique a rede, o código e a confirmação no PC.</string>
@@ -253,7 +253,15 @@
     <string name="mirror_zoom">Alternar entre tela inteira e zoom no ponteiro</string>
     <string name="toolbox">Opções</string>
     <string name="tool_bt">Teclado BT</string>
-    <string name="net_keys">USB / Wi-Fi</string>
+    <string name="usb_keys">Entrada USB</string>
+    <string name="usb_game">Controle USB</string>
+    <string name="usb_check">Verificar</string>
+    <string name="usb_missing">USB HID Gadget ausente</string>
+    <string name="usb_denied">Acesso USB HID negado</string>
+    <string name="usb_failed">Verifique o cabo USB e a configuração HID</string>
+    <string name="usb_help">O telefone precisa de nós HID Gadget com permissão de escrita. Dispensa assistente e compartilhamento de rede. A maioria dos sistemas de fábrica não libera esses nós. O aplicativo não pode criá-los nem conceder a si próprio permissão de escrita.</string>
+    <string name="usb_game_help">Dois analógicos e 16 botões. Controle HID genérico sem XInput.</string>
+    <string name="net_keys">Wi-Fi</string>
     <string name="about_app">Sobre</string>
     <string name="experiments_on">Recursos experimentais ativados</string>
     <string name="experiments_off">Recursos experimentais desativados</string>

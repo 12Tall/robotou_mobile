@@ -284,6 +284,75 @@ public final class NativeSmoke extends Instrumentation {
         runOnMainSync(page::finish);
         until(()->activity.hasWindowFocus());
     }
+    private void usbPages() throws Exception {
+        for(boolean game:new boolean[]{false,true}){
+            stage(game?"USB gamepad":"USB keyboard");
+            ActivityMonitor monitor=addMonitor(BluetoothInputActivity.class.getName(),null,false);
+            until(()->click(activity.getString(game?R.string.usb_game:R.string.usb_keys)));
+            BluetoothInputActivity page=(BluetoothInputActivity)waitForMonitorWithTimeout(monitor,6000);
+            removeMonitor(monitor);
+            if(page==null)throw new AssertionError("USB page");
+            until(page::hasWindowFocus);
+            BooleanSupplier checked=()->views().stream().anyMatch(v->v instanceof Button b&&b.isEnabled()
+                    &&(page.getString(R.string.usb_check).contentEquals(b.getText())
+                    ||page.getString(R.string.bt_enable).contentEquals(b.getText())));
+            until(checked);
+            runOnMainSync(()->{
+                List<View> shown=views();
+                if(shown.stream().anyMatch(GamepadView.class::isInstance)!=game||
+                        shown.stream().anyMatch(InputDeck.class::isInstance)==game||
+                        shown.stream().anyMatch(v->v instanceof EditText&&v.getContext()==page))
+                    throw new AssertionError("USB deck");
+                boolean unavailable=shown.stream().anyMatch(v->v instanceof TextView t&&
+                        (page.getString(R.string.usb_missing).contentEquals(t.getText())||
+                         page.getString(R.string.usb_denied).contentEquals(t.getText())||
+                         page.getString(R.string.usb_failed).contentEquals(t.getText())));
+                if(click(page.getString(R.string.usb_check))!=unavailable)
+                    throw new AssertionError("USB availability");
+                if(game)checkGamepad(page);
+            });
+            until(checked);
+            if("yes".equals(params.getString("capture")))captureMirror(game?"usb-game":"usb-keys");
+            until(()->click("?"));
+            until(()->views().stream().anyMatch(v->v instanceof TextView t&&
+                    t.getText().toString().contains(game?"/dev/hidg2":"/dev/hidg0 + /dev/hidg1")));
+            until(this::accept);
+            until(page::hasWindowFocus);
+            runOnMainSync(page::finish);
+            until(activity::hasWindowFocus);
+        }
+    }
+    private static void stickEvent(View stick,int action,float x,float y){
+        long now=android.os.SystemClock.uptimeMillis();
+        MotionEvent event=MotionEvent.obtain(now,now,action,x*stick.getWidth(),y*stick.getHeight(),0);
+        try{stick.dispatchTouchEvent(event);}finally{event.recycle();}
+    }
+    private static void checkGamepad(BluetoothInputActivity page){
+        List<byte[]> reports=new ArrayList<>();
+        GamepadView pad=new GamepadView(page,(id,data)->{
+            if(id!=HidReports.GAMEPAD)throw new AssertionError("gamepad routing");
+            reports.add(data);
+        },()->{});
+        pad.measure(View.MeasureSpec.makeMeasureSpec(1200,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY));
+        pad.layout(0,0,1200,600);
+        ArrayList<View> sticks=new ArrayList<>(),buttons=new ArrayList<>();
+        for(String side:new String[]{"L","R"})
+            pad.findViewsWithText(sticks,side,View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        pad.findViewsWithText(buttons,"A",View.FIND_VIEWS_WITH_TEXT);
+        View a=buttons.stream().filter(v->v instanceof Button b&&"A".contentEquals(b.getText())).findFirst().orElseThrow();
+        a.performClick();
+        if(!reports.isEmpty())throw new AssertionError("offline input");
+        pad.online(true);
+        stickEvent(sticks.get(0),MotionEvent.ACTION_DOWN,1,.5f);
+        stickEvent(sticks.get(1),MotionEvent.ACTION_DOWN,.5f,0);
+        a.performClick();
+        stickEvent(sticks.get(0),MotionEvent.ACTION_CANCEL,0,0);
+        stickEvent(sticks.get(1),MotionEvent.ACTION_UP,0,0);
+        byte[][] expected={{0,0,127,0,0,0},{0,0,127,0,0,-127},{1,0,127,0,0,-127},
+                {0,0,127,0,0,-127},{0,0,0,0,0,-127},new byte[6]};
+        if(!Arrays.deepEquals(expected,reports.toArray()))throw new AssertionError("stick or button state");
+    }
     private void networkPage(String pin) throws Exception {
         if(tablet())return;
         stage("network input");
@@ -1486,7 +1555,7 @@ public final class NativeSmoke extends Instrumentation {
                 testOrientation();testSessionChoices();
                 toggleExperiments(true);
                 if(BuildConfig.HAS_EXPERIMENTS){serialPage(null);toggleExperiments(false);}
-                networkPage(null);testHandedness();}
+                networkPage(null);usbPages();testHandedness();}
             else if(HandedRow.enabled(activity))toggleLayout("⚙");
             stage("locales");testLocales();
             stage("updates");UpdateChecks.verify(activity);

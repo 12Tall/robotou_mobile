@@ -245,7 +245,7 @@
     <string name="clip_error">传输失败或已取消。请检查桌面剪贴板、连接和文本大小。</string>
     <string name="session_manage">会话管理</string>
     <string name="net_scan">扫码</string>
-    <string name="net_help">打开电脑端 Robotou 助手。连接同一局域网，或用数据线开启 USB 网络共享。扫码或输入电脑 IP 和 16 位配对码。</string>
+    <string name="net_help">打开电脑端 Robotou 助手。连接同一局域网。扫码或输入电脑 IP 和 16 位配对码。</string>
     <string name="net_invalid">请核对 IP 和配对码，或重新扫码。</string>
     <string name="net_confirm">请在 %1$s 上核对数字，一致时才允许控制。</string>
     <string name="net_error">请检查网络、配对码和电脑端确认。</string>
@@ -253,7 +253,15 @@
     <string name="mirror_zoom">切换完整画面与跟随鼠标放大</string>
     <string name="toolbox">工具箱</string>
     <string name="tool_bt">蓝牙键鼠</string>
-    <string name="net_keys">USB / Wi-Fi 键鼠</string>
+    <string name="usb_keys">USB 键鼠</string>
+    <string name="usb_game">USB 手柄</string>
+    <string name="usb_check">重新检测</string>
+    <string name="usb_missing">系统未提供 USB HID 节点</string>
+    <string name="usb_denied">无权写入 USB HID 节点</string>
+    <string name="usb_failed">请检查 USB 数据线和 HID 配置</string>
+    <string name="usb_help">手机系统需要提供可写的 HID Gadget 节点。电脑无需助手，手机无需网络共享。大多数原厂手机没有开放这些节点。应用无法创建节点或自行获取写入权限。</string>
+    <string name="usb_game_help">双摇杆、方向键、ABXY 等 16 个按键。通用 HID 手柄，不支持 XInput。</string>
+    <string name="net_keys">Wi-Fi 键鼠</string>
     <string name="about_app">关于</string>
     <string name="experiments_on">已开启电脑镜像和串口调试</string>
     <string name="experiments_off">已隐藏电脑镜像和串口调试</string>

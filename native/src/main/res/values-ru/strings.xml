@@ -245,7 +245,7 @@
     <string name="clip_error">Ошибка или отмена. Проверьте буфер обмена, подключение и размер текста.</string>
     <string name="session_manage">Управление сеансом</string>
     <string name="net_scan">Сканировать</string>
-    <string name="net_help">Откройте Robotou на ПК. Используйте общую сеть или USB-модем. Сканируйте QR или введите IP и код из 16 символов.</string>
+    <string name="net_help">Откройте Robotou на ПК. Используйте общую сеть. Сканируйте QR или введите IP и код из 16 символов.</string>
     <string name="net_invalid">Проверьте IP и код или сканируйте ещё раз.</string>
     <string name="net_confirm">Разрешите ввод на %1$s только при совпадении чисел.</string>
     <string name="net_error">Проверьте сеть, код и разрешение на ПК.</string>
@@ -253,7 +253,15 @@
     <string name="mirror_zoom">Весь экран или увеличение у указателя</string>
     <string name="toolbox">Сервис</string>
     <string name="tool_bt">Ввод BT</string>
-    <string name="net_keys">USB / Wi-Fi</string>
+    <string name="usb_keys">USB-ввод</string>
+    <string name="usb_game">USB-геймпад</string>
+    <string name="usb_check">Проверить</string>
+    <string name="usb_missing">Нет USB HID Gadget</string>
+    <string name="usb_denied">Нет доступа к USB HID</string>
+    <string name="usb_failed">Проверьте кабель USB и настройки HID</string>
+    <string name="usb_help">Телефон должен поддерживать запись в узлы HID Gadget. Помощник на ПК и раздача интернета не нужны. Большинство штатных прошивок не открывают эти узлы. Приложение не может создать их или дать себе право на запись.</string>
+    <string name="usb_game_help">Два стика и 16 кнопок. Обычный HID-геймпад без XInput.</string>
+    <string name="net_keys">Wi-Fi</string>
     <string name="about_app">О программе</string>
     <string name="experiments_on">Экспериментальные функции включены</string>
     <string name="experiments_off">Экспериментальные функции выключены</string>

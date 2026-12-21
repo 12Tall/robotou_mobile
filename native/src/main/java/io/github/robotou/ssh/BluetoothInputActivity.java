@@ -17,11 +17,13 @@ import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static android.view.ViewGroup.LayoutParams.*;
 import static io.github.robotou.ssh.NativeActivity.*;
 
-/** Foreground input deck. A session uses either Bluetooth HID or a paired LAN helper. */
+/** Foreground input deck. Each session uses exactly one of Bluetooth HID, local USB Gadget or LAN. */
 public final class BluetoothInputActivity extends Activity {
     private static final int PERMISSIONS=1, ENABLE=2, PAIR=3, ADVERTISE=4;
     private final Handler main=new Handler(Looper.getMainLooper());
     private NetworkInput network;
+    private UsbGadgetInput usb;
+    private GamepadView game;
     private BluetoothAdapter adapter;
     private Link link;
     private TextView status;
@@ -32,7 +34,7 @@ public final class BluetoothInputActivity extends Activity {
     private static final String TOUCHPAD="padTouchpad";
     private static final String HOLD_SPEED="padHoldSpeed",DRAG_LOW="padDragLow",DRAG_HIGH="padDragHigh";
     private boolean active,started,keyVibration;
-    private void resetInput(){deck.reset();}
+    private void resetInput(){if(game!=null)game.reset();else deck.reset();}
     private void mode(boolean showSymbols){
         resetInput();
         deck.symbols(showSymbols);
@@ -69,8 +71,10 @@ public final class BluetoothInputActivity extends Activity {
         super.onCreate(state);
         if(getResources().getConfiguration().smallestScreenWidthDp<600)
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-        boolean lan=getIntent().getBooleanExtra("network",false);
-        if(!lan){
+        boolean gadget=getIntent().getBooleanExtra("usbHid",false);
+        boolean controller=gadget&&getIntent().getBooleanExtra("game",false);
+        boolean lan=!gadget&&getIntent().getBooleanExtra("network",false);
+        if(!lan&&!gadget){
             BluetoothManager manager=getSystemService(BluetoothManager.class);
             adapter=manager==null?null:manager.getAdapter();
         }
@@ -99,12 +103,14 @@ public final class BluetoothInputActivity extends Activity {
         stop=control("■",()->{started=false;closeLink();refresh();});
         stop.setContentDescription(getString(R.string.bt_stop));
         bar.addView(stop,dp(38),MATCH_PARENT);
-        letters=control("ABC",()->mode(false));letters.setContentDescription(getString(R.string.bt_keys));
-        symbols=control("#+=",()->mode(true));symbols.setContentDescription(getString(R.string.bt_symbols));
-        bar.addView(letters);bar.addView(symbols);
-        stick=pointerOption(R.string.pad_drag,false);
-        trackpad=pointerOption(R.string.pad_touchpad,true);
-        bar.addView(stick);bar.addView(trackpad);
+        if(!controller){
+            letters=control("ABC",()->mode(false));letters.setContentDescription(getString(R.string.bt_keys));
+            symbols=control("#+=",()->mode(true));symbols.setContentDescription(getString(R.string.bt_symbols));
+            bar.addView(letters);bar.addView(symbols);
+            stick=pointerOption(R.string.pad_drag,false);
+            trackpad=pointerOption(R.string.pad_touchpad,true);
+            bar.addView(stick);bar.addView(trackpad);
+        }
         Button help=control("?",this::showHelp);
         help.setContentDescription(getString(R.string.help));
         bar.addView(help,dp(42),MATCH_PARENT);
@@ -112,18 +118,26 @@ public final class BluetoothInputActivity extends Activity {
         SharedPreferences prefs=getSharedPreferences("library",MODE_PRIVATE);
         keyVibration=prefs.getBoolean(KEY_VIBRATION,false);
         Runnable feedback=()->keyFeedback(body);
-        deck=new InputDeck(this,this::send,feedback);
-        pointerMode(prefs.getBoolean(TOUCHPAD,false));
-        deck.pointer.speed(prefs.getInt(HOLD_SPEED,HoldPointer.DEFAULT));
-        deck.pointer.high(prefs.getInt(DRAG_HIGH,HoldPointer.DEFAULT_HIGH));
-        deck.pointer.low(prefs.getInt(DRAG_LOW,HoldPointer.DEFAULT_LOW));
-        body.addView(deck,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
-        if(lan){
+        if(controller){
+            game=new GamepadView(this,this::send,feedback);
+            body.addView(game,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+        }else{
+            deck=new InputDeck(this,this::send,feedback);
+            pointerMode(prefs.getBoolean(TOUCHPAD,false));
+            deck.pointer.speed(prefs.getInt(HOLD_SPEED,HoldPointer.DEFAULT));
+            deck.pointer.high(prefs.getInt(DRAG_HIGH,HoldPointer.DEFAULT_HIGH));
+            deck.pointer.low(prefs.getInt(DRAG_LOW,HoldPointer.DEFAULT_LOW));
+            body.addView(deck,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+            mode(false);
+        }
+        if(gadget){
+            usb=new UsbGadgetInput(this,status,action,stop,controller,
+                    controller?game::online:deck::online);
+        }else if(lan){
             network=new NetworkInput(this,status,action,stop,deck,body,bar);
             if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::onBackPressed);
         }
-        mode(false);
         setContentView(body);
     }
     @Override public void onBackPressed(){
@@ -182,19 +196,25 @@ public final class BluetoothInputActivity extends Activity {
             keyFeedback(button);
         });
         body.addView(vibration,MATCH_PARENT,WRAP_CONTENT);
-        HoldPointer pointer=deck.pointer;
-        speedSlider(body,R.string.pad_drag_speed,HOLD_SPEED,HoldPointer.MIN,pointer.speed(),pointer::speed);
-        speedSlider(body,R.string.pad_drag_low,DRAG_LOW,0,pointer.low(),pointer::low);
-        speedSlider(body,R.string.pad_drag_high,DRAG_HIGH,0,pointer.high(),pointer::high);
-        TextView hint=new TextView(context);
-        hint.setText(getString(R.string.pad_drag_hint,HoldPointer.DEFAULT));
-        hint.setPadding(0,0,0,dp(12));
-        body.addView(hint);
+        if(game==null){
+            HoldPointer pointer=deck.pointer;
+            speedSlider(body,R.string.pad_drag_speed,HOLD_SPEED,HoldPointer.MIN,pointer.speed(),pointer::speed);
+            speedSlider(body,R.string.pad_drag_low,DRAG_LOW,0,pointer.low(),pointer::low);
+            speedSlider(body,R.string.pad_drag_high,DRAG_HIGH,0,pointer.high(),pointer::high);
+            TextView hint=new TextView(context);
+            hint.setText(getString(R.string.pad_drag_hint,HoldPointer.DEFAULT));
+            hint.setPadding(0,0,0,dp(12));
+            body.addView(hint);
+        }
         TextView instructions=new TextView(context);
         instructions.setTextSize(16);
-        instructions.setText(network!=null?R.string.net_help:R.string.bt_help);
+        int title=network!=null?R.string.net_title:R.string.bt_title;
+        if(usb!=null){
+            title=game!=null?R.string.usb_game:R.string.usb_keys;
+            instructions.setText(usb.help());
+        }else instructions.setText(network!=null?R.string.net_help:R.string.bt_help);
         body.addView(instructions);
-        dialog.setTitle(network!=null?R.string.net_title:R.string.bt_title).setView(scroll)
+        dialog.setTitle(title).setView(scroll)
                 .setNeutralButton(HandedRow.label(this),(d,i)->{resetInput();HandedRow.toggle(this);})
                 .setPositiveButton(android.R.string.ok,null).show();
     }
@@ -224,6 +244,7 @@ public final class BluetoothInputActivity extends Activity {
     @Override protected void onStart(){
         super.onStart();
         active=true;
+        if(usb!=null){usb.start();return;}
         if(network!=null){network.choose();return;}
         IntentFilter filter=new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
         filter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
@@ -237,7 +258,9 @@ public final class BluetoothInputActivity extends Activity {
     }
     @Override protected void onStop(){
         active=false;started=false;
-        if(network!=null)network.close();else unregisterReceiver(radio);
+        if(usb!=null)usb.close();
+        else if(network!=null)network.close();
+        else unregisterReceiver(radio);
         closeLink();
         main.removeCallbacksAndMessages(null);
         super.onStop();
@@ -422,7 +445,8 @@ public final class BluetoothInputActivity extends Activity {
         if(code==PAIR||code==ENABLE)startLink();
     }
     private void send(int id,byte[] report){
-        if(network!=null)network.send(id,report);
+        if(usb!=null)usb.send(id,report);
+        else if(network!=null)network.send(id,report);
         else if(link!=null)link.send(id,report);
     }
 

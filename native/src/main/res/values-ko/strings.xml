@@ -245,7 +245,7 @@
     <string name="clip_error">실패 또는 취소되었습니다. 클립보드, 연결, 텍스트 크기를 확인하세요.</string>
     <string name="session_manage">세션 관리</string>
     <string name="net_scan">QR 스캔</string>
-    <string name="net_help">PC에서 Robotou를 열고 같은 LAN 또는 USB 테더링으로 연결하세요. QR 코드를 스캔하거나 PC IP와 16자리 코드를 입력하세요.</string>
+    <string name="net_help">PC에서 Robotou를 열고 같은 LAN으로 연결하세요. QR 코드를 스캔하거나 PC IP와 16자리 코드를 입력하세요.</string>
     <string name="net_invalid">IP와 코드를 확인하거나 다시 스캔하세요.</string>
     <string name="net_confirm">%1$s에 같은 숫자가 표시될 때만 허용하세요.</string>
     <string name="net_error">네트워크, 코드 및 PC 승인을 확인하세요.</string>
@@ -253,7 +253,15 @@
     <string name="mirror_zoom">전체 화면과 포인터 확대 전환</string>
     <string name="toolbox">도구</string>
     <string name="tool_bt">블루투스 입력</string>
-    <string name="net_keys">USB / Wi-Fi 입력</string>
+    <string name="usb_keys">USB 키보드·마우스</string>
+    <string name="usb_game">USB 게임패드</string>
+    <string name="usb_check">다시 확인</string>
+    <string name="usb_missing">USB HID 노드 없음</string>
+    <string name="usb_denied">USB HID 쓰기 권한 없음</string>
+    <string name="usb_failed">USB 케이블과 HID 설정 확인</string>
+    <string name="usb_help">휴대전화에 쓰기 가능한 HID Gadget 노드가 필요합니다. PC 도우미나 테더링은 필요 없습니다. 대부분의 기본 펌웨어에서는 이 노드를 제공하지 않습니다. 앱이 노드를 만들거나 직접 쓰기 권한을 부여할 수 없습니다.</string>
+    <string name="usb_game_help">스틱 2개와 버튼 16개가 있는 일반 HID 게임패드입니다. XInput 미지원.</string>
+    <string name="net_keys">Wi-Fi 입력</string>
     <string name="about_app">앱 정보</string>
     <string name="experiments_on">실험 기능 켜짐</string>
     <string name="experiments_off">실험 기능 꺼짐</string>

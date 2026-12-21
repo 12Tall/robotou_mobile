@@ -245,7 +245,7 @@
     <string name="clip_error">Abgebrochen oder fehlgeschlagen. Zwischenablage, Verbindung und Textgröße prüfen.</string>
     <string name="session_manage">Sitzung verwalten</string>
     <string name="net_scan">QR scannen</string>
-    <string name="net_help">Robotou am PC öffnen. Dasselbe LAN oder USB-Tethering verwenden. QR-Code scannen oder IP und 16-stelligen Code eingeben.</string>
+    <string name="net_help">Robotou am PC öffnen. Dasselbe LAN verwenden. QR-Code scannen oder IP und 16-stelligen Code eingeben.</string>
     <string name="net_invalid">IP und Code prüfen oder erneut scannen.</string>
     <string name="net_confirm">Nur bei gleicher Nummer auf %1$s bestätigen.</string>
     <string name="net_error">Netzwerk, Code und Bestätigung am PC prüfen.</string>
@@ -253,7 +253,15 @@
     <string name="mirror_zoom">Gesamtansicht oder Zeiger-Zoom</string>
     <string name="toolbox">Tools</string>
     <string name="tool_bt">BT-Eingabe</string>
-    <string name="net_keys">USB / WLAN</string>
+    <string name="usb_keys">USB-Eingabe</string>
+    <string name="usb_game">USB-Gamepad</string>
+    <string name="usb_check">Erneut prüfen</string>
+    <string name="usb_missing">USB HID Gadget fehlt</string>
+    <string name="usb_denied">USB-HID-Zugriff verweigert</string>
+    <string name="usb_failed">USB-Kabel und HID prüfen</string>
+    <string name="usb_help">Erfordert beschreibbare HID-Gadget-Geräte auf dem Telefon. Kein PC-Programm oder Tethering nötig. Die meisten Geräte erlauben dies ab Werk nicht. Die App kann weder die Geräte anlegen noch sich selbst Schreibrechte erteilen.</string>
+    <string name="usb_game_help">Zwei Sticks und 16 Tasten. HID-Gamepad ohne XInput.</string>
+    <string name="net_keys">WLAN</string>
     <string name="about_app">Über</string>
     <string name="experiments_on">Experimentelle Tools aktiviert</string>
     <string name="experiments_off">Experimentelle Tools deaktiviert</string>

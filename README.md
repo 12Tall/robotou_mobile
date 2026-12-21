@@ -4,9 +4,9 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.8.5 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.5) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.8.6 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.6) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
-**GitHub 版**　0.8.5 在手机上将主机页和所有终端会话锁定为竖屏。蓝牙键鼠仍使用横屏，平板跟随系统旋转。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.5.apk` 覆盖安装。
+**GitHub 版**　0.8.6 在手机上将主机页和所有终端会话锁定为竖屏。蓝牙、Wi-Fi 和 USB 输入使用横屏，平板跟随系统旋转。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.6.apk` 覆盖安装。
 
 **Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
@@ -20,7 +20,7 @@
 
 也欢迎给项目点星，或在 [Issues](https://github.com/12Tall/robotou_mobile/issues) 提交复现步骤、机型和系统版本。请移除账号、主机名、密钥和终端中的隐私信息。
 
-## 0.8.5 · CLI 预览、会话、蓝牙键鼠与 SSH 剪贴板
+## 0.8.6 · CLI 预览、会话、键鼠、USB 手柄与 SSH 剪贴板
 
 手机蓝牙键鼠需要系统支持蓝牙 HID Device，尚待真机与电脑配对验证。
 
@@ -44,7 +44,9 @@
 
 蓝牙键鼠支持在多台已配对电脑之间切换，每次只向一台电脑发送输入。鼠标键、键盘和触控板在同一页。0.7.0 至 0.8.0 的蓝牙剪贴板见[旧版说明](docs/clipboard.md)。
 
-**USB / Wi-Fi 键鼠**　从 [0.8.5 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.5) 下载并解压对应平台的 robotou-remote 电脑助手。用普通数据线开启 USB 网络共享，或接入同一局域网。手机在工具箱点「USB / Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
+**USB 键鼠和 USB 手柄**　电脑无需安装助手。手机系统必须事先提供可写的 [USB HID Gadget 接口](docs/usb-hid.md)。多数原厂未 Root 手机没有开放该接口。手柄提供双摇杆和 16 个按键，仅通过 USB 连接。
+
+**Wi-Fi 键鼠**　从 [0.8.6 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.6) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
 
 1. 从主机页点「蓝牙键鼠」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
 2. 在「设备」中选择已配对电脑，或点「配对新设备」，在电脑端选择手机并核对配对码。手机顶部出现 HID 和电脑名称后即可输入。可从「设备」直接选另一台电脑，点「切换到此设备」。✓ 表示当前电脑，切换时先释放按键并断开旧连接。选「重命名」可保存本机别名，留空保存即可恢复蓝牙名称。
@@ -70,9 +72,9 @@ awk '/^I:/ { bt = ($2 == "Bus=0005") } bt && /^H:/ { print }' /proc/bus/input/de
 - 如果多出包含 `kbd` 和 `mouse0` 等字样的行，说明系统已识别键鼠。编号可能不同。在空白文本编辑器里试按字母，再移动指针，分别确认是否有响应。
 - 如果由手机重连后仍没有新增行，可停止模拟，在两端仅移除彼此的旧配对，再启用模拟，点「设备 → 配对新设备」，从 Linux 重新配对。
 
-**键盘和触控板**　蓝牙和 USB / Wi-Fi 键鼠共用布局。Home、End、PgUp、PgDn 在右上角，Enter 在字母中排右端，方向键在右下角排成倒 T。
+**键盘和触控板**　蓝牙、USB 和 Wi-Fi 键鼠共用布局。Home、End、PgUp、PgDn 在右上角，Enter 在字母中排右端，方向键在右下角排成倒 T。
 
-在键鼠页顶部点「拖动」或「触摸板」切换模式。蓝牙和 USB / Wi-Fi 键鼠共用上次的选择。
+在键鼠页顶部点「拖动」或「触摸板」切换模式。蓝牙、USB 和 Wi-Fi 键鼠共用上次的选择。
 
 - **拖动（默认）**　按下就能像推摇杆一样移动光标。推得越远，光标越快。保持偏移可持续移动，回到中心或抬手即停。点「?」调整拖动灵敏度（25%–200%）、速度下限（默认 5%）和上限（默认 75%）。100% 以默认灵敏度推到外圈且不限速时的速度为准。下限只在离开中心小圈后生效。上下限相同可匀速移动，设为 0% 和 200% 可恢复原速度曲线。
 - **触摸板**　光标跟随手指移动，手指停住时光标也停。签名时先把光标移到落笔处，再按住左键，用另一只手划写。也可以单指双击触摸板，第二下按住划写，抬手结束笔画。
@@ -125,11 +127,11 @@ git diff
 GitHub 版的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 安装 0.8.5
+## 安装 0.8.6
 
 Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.8.5](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.5) 的 `robotou-android-0.8.5.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.8.6](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.6) 的 `robotou-android-0.8.6.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
 使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
@@ -153,7 +155,7 @@ Android 13 及以上可在系统的应用语言设置中单独选择 robotou Nat
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.5 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.6 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
@@ -187,7 +189,7 @@ Android 13 及以上可在系统的应用语言设置中单独选择 robotou Nat
 - 点「上传」选本机文件。剪贴板含可读的内容 URI 时，点「粘贴」上传第一项，先选目录，再确认名称。纯文本沿用粘贴预览。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.5 见[终端与平板](#终端与平板)。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.6 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 
