@@ -217,8 +217,10 @@
     <string name="bt_ready">パソコンで %1$s を選択</string>
     <string name="pad_drag">ドラッグ</string>
     <string name="pad_touchpad">タッチパッド</string>
-    <string name="pad_drag_speed">ドラッグ速度 · %1$d%%</string>
-    <string name="pad_drag_hint">ドラッグはスティックのように操作します。中心から離すほど速くなり、中心に戻すか指を離すと止まります。タッチパッドでは指の動きに追従します。署名するときは左ボタンを押しながら書くか、ダブルタップの2回目で指を離さずに書きます。</string>
+    <string name="pad_drag_speed">ドラッグ感度 · %1$d%%</string>
+    <string name="pad_drag_low">最低速度 · %1$d%%</string>
+    <string name="pad_drag_high">最高速度 · %1$d%%</string>
+    <string name="pad_drag_hint">標準感度で外側の円まで動かした速度が %1$d%% です。最低速度は中心の小さな円の外でのみ適用されます。ドラッグはスティックのように操作します。中心から離すほど速くなり、中心に戻すか指を離すと止まります。タッチパッドでは指の動きに追従します。署名するときは左ボタンを押しながら書くか、ダブルタップの2回目で指を離さずに書きます。</string>
     <string name="bt_pad">パッド</string>
     <string name="bt_keys">キーボード</string>
     <string name="bt_left">左</string>

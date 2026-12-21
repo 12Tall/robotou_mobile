@@ -10,6 +10,7 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
+import java.util.function.IntUnaryOperator;
 import static android.bluetooth.BluetoothHidDevice.*;
 import static android.bluetooth.BluetoothProfile.*;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -29,7 +30,7 @@ public final class BluetoothInputActivity extends Activity {
     private Button letters,symbols,stop,stick,trackpad;
     private static final String KEY_VIBRATION="btKeyVibration";
     private static final String TOUCHPAD="padTouchpad";
-    private static final String HOLD_SPEED="padHoldSpeed";
+    private static final String HOLD_SPEED="padHoldSpeed",DRAG_LOW="padDragLow",DRAG_HIGH="padDragHigh";
     private boolean active,started,keyVibration;
     private void resetInput(){deck.reset();}
     private void mode(boolean showSymbols){
@@ -104,11 +105,14 @@ public final class BluetoothInputActivity extends Activity {
         help.setContentDescription(getString(R.string.help));
         bar.addView(help,dp(42),MATCH_PARENT);
         body.addView(bar,MATCH_PARENT,dp(46));
-        keyVibration=getSharedPreferences("library",MODE_PRIVATE).getBoolean(KEY_VIBRATION,false);
+        SharedPreferences prefs=getSharedPreferences("library",MODE_PRIVATE);
+        keyVibration=prefs.getBoolean(KEY_VIBRATION,false);
         Runnable feedback=()->keyFeedback(body);
         deck=new InputDeck(this,this::send,feedback);
-        pointerMode(getSharedPreferences("library",MODE_PRIVATE).getBoolean(TOUCHPAD,false));
-        deck.holdSpeed(getSharedPreferences("library",MODE_PRIVATE).getInt(HOLD_SPEED,HoldPointer.DEFAULT));
+        pointerMode(prefs.getBoolean(TOUCHPAD,false));
+        deck.pointer.speed(prefs.getInt(HOLD_SPEED,HoldPointer.DEFAULT));
+        deck.pointer.high(prefs.getInt(DRAG_HIGH,HoldPointer.DEFAULT_HIGH));
+        deck.pointer.low(prefs.getInt(DRAG_LOW,HoldPointer.DEFAULT_LOW));
         body.addView(deck,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
         if(lan){
             network=new NetworkInput(this,status,action,stop,deck,body,bar);
@@ -123,6 +127,37 @@ public final class BluetoothInputActivity extends Activity {
     }
     void keyFeedback(View source){
         if(keyVibration)source.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+    }
+    private void speedSlider(LinearLayout body,int title,String key,int min,int value,IntUnaryOperator set){
+        Context context=body.getContext();
+        LinearLayout row=new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView label=new TextView(context);
+        label.setTextSize(15);
+        label.setText(getString(title,value));
+        row.addView(label,new LinearLayout.LayoutParams(0,WRAP_CONTENT,2));
+        SeekBar slider=new SeekBar(context);
+        slider.setTag(key);
+        slider.setId(View.generateViewId());
+        label.setLabelFor(slider.getId());
+        slider.setMax((HoldPointer.MAX-min)/HoldPointer.STEP);
+        slider.setProgress((value-min)/HoldPointer.STEP);
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            @Override public void onProgressChanged(SeekBar bar,int progress,boolean user){
+                int requested=min+progress*HoldPointer.STEP;
+                int percent=set.applyAsInt(requested);
+                if(percent!=requested){
+                    bar.setProgress((percent-min)/HoldPointer.STEP);
+                    return;
+                }
+                label.setText(getString(title,percent));
+                getSharedPreferences("library",MODE_PRIVATE).edit().putInt(key,percent).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar){}
+            @Override public void onStopTrackingTouch(SeekBar bar){}
+        });
+        row.addView(slider,new LinearLayout.LayoutParams(0,dp(48),3));
+        body.addView(row,MATCH_PARENT,WRAP_CONTENT);
     }
     private void showHelp(){
         resetInput();
@@ -143,28 +178,12 @@ public final class BluetoothInputActivity extends Activity {
             keyFeedback(button);
         });
         body.addView(vibration,MATCH_PARENT,WRAP_CONTENT);
-        TextView speed=new TextView(context);
-        speed.setTextSize(16);
-        speed.setText(getString(R.string.pad_drag_speed,deck.holdSpeed()));
-        body.addView(speed);
-        SeekBar slider=new SeekBar(context);
-        slider.setMax((HoldPointer.MAX-HoldPointer.MIN)/5);
-        slider.setProgress((deck.holdSpeed()-HoldPointer.MIN)/5);
-        slider.setId(View.generateViewId());
-        speed.setLabelFor(slider.getId());
-        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            @Override public void onProgressChanged(SeekBar bar,int progress,boolean user){
-                int percent=HoldPointer.MIN+progress*5;
-                deck.holdSpeed(percent);
-                speed.setText(getString(R.string.pad_drag_speed,percent));
-                getSharedPreferences("library",MODE_PRIVATE).edit().putInt(HOLD_SPEED,percent).apply();
-            }
-            @Override public void onStartTrackingTouch(SeekBar bar){}
-            @Override public void onStopTrackingTouch(SeekBar bar){}
-        });
-        body.addView(slider,MATCH_PARENT,dp(48));
+        HoldPointer pointer=deck.pointer;
+        speedSlider(body,R.string.pad_drag_speed,HOLD_SPEED,HoldPointer.MIN,pointer.speed(),pointer::speed);
+        speedSlider(body,R.string.pad_drag_low,DRAG_LOW,0,pointer.low(),pointer::low);
+        speedSlider(body,R.string.pad_drag_high,DRAG_HIGH,0,pointer.high(),pointer::high);
         TextView hint=new TextView(context);
-        hint.setText(R.string.pad_drag_hint);
+        hint.setText(getString(R.string.pad_drag_hint,HoldPointer.DEFAULT));
         hint.setPadding(0,0,0,dp(12));
         body.addView(hint);
         TextView instructions=new TextView(context);

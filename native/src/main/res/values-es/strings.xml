@@ -217,8 +217,10 @@
     <string name="bt_ready">Elige %1$s en el ordenador</string>
     <string name="pad_drag">Arrastrar</string>
     <string name="pad_touchpad">Panel táctil</string>
-    <string name="pad_drag_speed">Velocidad de la palanca · %1$d%%</string>
-    <string name="pad_drag_hint">En Arrastrar, aleja el dedo del centro para acelerar. Vuelve al centro o levántalo para parar. En Panel táctil, el puntero sigue al dedo. Para firmar, mantén pulsado el botón izquierdo o toca dos veces y mantén el segundo toque.</string>
+    <string name="pad_drag_speed">Sensibilidad · %1$d%%</string>
+    <string name="pad_drag_low">Velocidad mínima · %1$d%%</string>
+    <string name="pad_drag_high">Velocidad máxima · %1$d%%</string>
+    <string name="pad_drag_hint">El %1$d %% equivale a la velocidad en el círculo exterior con la sensibilidad predeterminada. El mínimo se aplica fuera del círculo central. En Arrastrar, aleja el dedo del centro para acelerar. Vuelve al centro o levántalo para parar. En Panel táctil, el puntero sigue al dedo. Para firmar, mantén pulsado el botón izquierdo o toca dos veces y mantén el segundo toque.</string>
     <string name="bt_pad">Panel</string>
     <string name="bt_keys">Teclado</string>
     <string name="bt_left">Izquierdo</string>

@@ -217,8 +217,10 @@
     <string name="bt_ready">Am Computer %1$s wählen</string>
     <string name="pad_drag">Ziehen</string>
     <string name="pad_touchpad">Touchpad</string>
-    <string name="pad_drag_speed">Joystick-Tempo · %1$d%%</string>
-    <string name="pad_drag_hint">Ziehen funktioniert wie ein Joystick. Je weiter du den Finger bewegst, desto schneller wird der Zeiger. Zurück zur Mitte oder loslassen zum Stoppen. Im Touchpad-Modus folgt der Zeiger dem Finger. Zum Unterschreiben die linke Maustaste halten oder doppeltippen und beim zweiten Tippen gedrückt halten.</string>
+    <string name="pad_drag_speed">Empfindlichkeit · %1$d%%</string>
+    <string name="pad_drag_low">Mindesttempo · %1$d%%</string>
+    <string name="pad_drag_high">Höchsttempo · %1$d%%</string>
+    <string name="pad_drag_hint">%1$d %% entspricht dem Tempo am Außenring bei Standardempfindlichkeit. Das Mindesttempo gilt erst außerhalb des inneren Kreises. Ziehen funktioniert wie ein Joystick. Je weiter du den Finger bewegst, desto schneller wird der Zeiger. Zurück zur Mitte oder loslassen zum Stoppen. Im Touchpad-Modus folgt der Zeiger dem Finger. Zum Unterschreiben die linke Maustaste halten oder doppeltippen und beim zweiten Tippen gedrückt halten.</string>
     <string name="bt_pad">Touchpad</string>
     <string name="bt_keys">Tastatur</string>
     <string name="bt_left">Links</string>

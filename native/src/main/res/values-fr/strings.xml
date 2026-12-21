@@ -217,8 +217,10 @@
     <string name="bt_ready">Sur le PC, choisissez %1$s</string>
     <string name="pad_drag">Glisser</string>
     <string name="pad_touchpad">Pavé tactile</string>
-    <string name="pad_drag_speed">Vitesse du joystick · %1$d%%</string>
-    <string name="pad_drag_hint">En mode Glisser, éloignez le doigt du centre pour accélérer. Revenez au centre ou levez le doigt pour arrêter. En mode Pavé tactile, le pointeur suit le doigt. Pour signer, maintenez le bouton gauche ou touchez deux fois en maintenant le deuxième appui.</string>
+    <string name="pad_drag_speed">Sensibilité · %1$d%%</string>
+    <string name="pad_drag_low">Vitesse minimale · %1$d%%</string>
+    <string name="pad_drag_high">Vitesse maximale · %1$d%%</string>
+    <string name="pad_drag_hint">%1$d %% correspond à la vitesse au cercle extérieur avec la sensibilité par défaut. Le minimum s’applique hors du cercle central. En mode Glisser, éloignez le doigt du centre pour accélérer. Revenez au centre ou levez le doigt pour arrêter. En mode Pavé tactile, le pointeur suit le doigt. Pour signer, maintenez le bouton gauche ou touchez deux fois en maintenant le deuxième appui.</string>
     <string name="bt_pad">Pavé</string>
     <string name="bt_keys">Clavier</string>
     <string name="bt_left">Gauche</string>

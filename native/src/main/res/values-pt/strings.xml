@@ -217,8 +217,10 @@
     <string name="bt_ready">Selecione %1$s no computador</string>
     <string name="pad_drag">Arrastar</string>
     <string name="pad_touchpad">Touchpad</string>
-    <string name="pad_drag_speed">Velocidade do joystick · %1$d%%</string>
-    <string name="pad_drag_hint">Em Arrastar, afaste o dedo do centro para acelerar. Volte ao centro ou levante o dedo para parar. No Touchpad, o ponteiro segue o dedo. Para assinar, segure o botão esquerdo ou toque duas vezes e mantenha o segundo toque.</string>
+    <string name="pad_drag_speed">Sensibilidade · %1$d%%</string>
+    <string name="pad_drag_low">Velocidade mínima · %1$d%%</string>
+    <string name="pad_drag_high">Velocidade máxima · %1$d%%</string>
+    <string name="pad_drag_hint">%1$d%% corresponde à velocidade no círculo externo com a sensibilidade padrão. O mínimo só vale fora do círculo central. Em Arrastar, afaste o dedo do centro para acelerar. Volte ao centro ou levante o dedo para parar. No Touchpad, o ponteiro segue o dedo. Para assinar, segure o botão esquerdo ou toque duas vezes e mantenha o segundo toque.</string>
     <string name="bt_pad">Touchpad</string>
     <string name="bt_keys">Teclado</string>
     <string name="bt_left">Esquerdo</string>

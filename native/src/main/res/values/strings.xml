@@ -218,8 +218,10 @@
     <string name="bt_ready">On your computer, select %1$s</string>
     <string name="pad_drag">Drag</string>
     <string name="pad_touchpad">Touchpad</string>
-    <string name="pad_drag_speed">Joystick speed · %1$d%%</string>
-    <string name="pad_drag_hint">Drag works like a joystick. Push farther to move faster. Return to the center or lift to stop. Touchpad follows your finger. To sign, hold the left mouse button while drawing, or double-tap and hold the second tap.</string>
+    <string name="pad_drag_speed">Drag sensitivity · %1$d%%</string>
+    <string name="pad_drag_low">Minimum speed · %1$d%%</string>
+    <string name="pad_drag_high">Maximum speed · %1$d%%</string>
+    <string name="pad_drag_hint">%1$d%% is the uncapped speed at full deflection and default sensitivity. The minimum applies only outside the center ring. Drag works like a joystick. Push farther to move faster. Return to the center or lift to stop. Touchpad follows your finger. To sign, hold the left mouse button while drawing, or double-tap and hold the second tap.</string>
     <string name="bt_pad">Trackpad</string>
     <string name="bt_keys">Keyboard</string>
     <string name="bt_left">Left</string>

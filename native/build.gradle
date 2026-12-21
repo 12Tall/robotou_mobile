@@ -16,8 +16,8 @@ android {
         manifestPlaceholders = [appLabel: play ? 'robotou SSH' : 'robotou Native']
         minSdk 28
         targetSdk = play ? 36 : 35
-        versionCode 19
-        versionName '0.8.3'
+        versionCode 20
+        versionName '0.8.4'
         buildConfigField 'boolean', 'HAS_EXPERIMENTS', (!play).toString()
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
     }

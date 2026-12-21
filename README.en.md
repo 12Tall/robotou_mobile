@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.3](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.3) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.4](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.4) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · Version 0.8.3 keeps the host list and all terminal sessions in portrait on phones. Bluetooth controls stay in landscape. Tablets follow system rotation. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.3.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.8.4 keeps the host list and all terminal sessions in portrait on phones. Bluetooth controls stay in landscape. Tablets follow system rotation. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.4.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -20,7 +20,7 @@ Buy the author a coffee. Thank you!
 
 Stars and [issue reports](https://github.com/12Tall/robotou_mobile/issues) are welcome. Include steps to reproduce, device model and OS version. Remove account details, hostnames, keys and private terminal output.
 
-## 0.8.3 · CLI previews, sessions, Bluetooth input and SSH clipboard
+## 0.8.4 · CLI previews, sessions, Bluetooth input and SSH clipboard
 
 Bluetooth input requires HID Device support. Pairing a physical phone with a computer still needs testing.
 
@@ -44,7 +44,7 @@ Use **⚙ Global settings → Keep screen on** on the hosts screen. The setting 
 
 Switch Bluetooth input between paired computers. Only one receives input at a time. Mouse buttons, keyboard and trackpad share one screen. See the [legacy guide](docs/clipboard.md) for Bluetooth clipboard in 0.7.0–0.8.0.
 
-**USB / Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.3](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.3). Use Android USB tethering with a regular data cable or the same LAN. Tap **USB / Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
+**USB / Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.4](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.4). Use Android USB tethering with a regular data cable or the same LAN. Tap **USB / Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
 
 1. Open **BT input** from the hosts screen. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. Choose **Devices → Pair new device**, allow temporary discoverability and verify the pairing code on both devices. Select an already bonded computer directly. Wait for HID and the computer name on the phone. To switch, choose another computer under **Devices** and tap **Switch to this device**. A check mark indicates the current host. The app releases held keys and disconnects before switching. Choose **Rename** to set a local alias or save an empty name to restore the Bluetooth name.
@@ -68,7 +68,7 @@ awk '/^I:/ { bt = ($2 == "Bus=0005") } bt && /^H:/ { print }' /proc/bus/input/de
 
 Choose **Drag** or **Touchpad** in the top bar. Bluetooth and USB / Wi-Fi input remember the same selection.
 
-- **Drag (default)** works like a joystick. Push away from the starting point to move continuously. Push farther for more speed. Return to the center or lift to stop. **? → Joystick speed** adjusts this mode from 25% to 200% (default 100%).
+- **Drag (default)** works like a joystick. Push away from the starting point to move continuously. Push farther for more speed. Return to the center or lift to stop. Open **?** to adjust drag sensitivity (25%–200%), minimum speed (default 5%) and maximum speed (default 75%). The reference speed of 100% is full deflection at default sensitivity without limits. The minimum applies only outside the center ring. Set both limits to the same value for constant speed, or set them to 0% and 200% to restore the original response.
 - **Touchpad** follows your finger and stops when you stop. To sign, position the pointer, hold the left mouse button and draw with your other hand. To draw with one finger, double-tap and keep the second tap down while writing. Lift to end the stroke.
 
 **Key vibration** · Open **? → Vibrate on key press** on the keyboard and mouse screen. The option starts off and remembers your choice. Enabling it previews the effect. Once connected, keyboard presses and mouse clicks request a short tap from the phone. Holding, dragging and scrolling do not repeat the effect. Feedback depends on device support and system touch settings. Session alerts have a separate setting.
@@ -117,9 +117,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.8.3
+## Installing 0.8.4
 
-Download `robotou-android-0.8.3.apk` from [android-v0.8.3](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.3) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+Download `robotou-android-0.8.4.apk` from [android-v0.8.4](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.4) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -138,7 +138,7 @@ Save work first. A language change can restart the app and disconnect plain SSH.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.8.3 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.8.4 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -168,7 +168,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Upload** opens the system picker. When a readable content URI is on the clipboard, Paste uploads the first item after you choose a folder and confirm the name. Plain text still uses a preview.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.3.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.4.
 
 ### Updates
 

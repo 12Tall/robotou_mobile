@@ -170,7 +170,8 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void testHandedness() throws Exception {
         stage("left-handed hosts and Bluetooth");
-        activity.getSharedPreferences("library",0).edit().remove("btKeyVibration").remove("padHoldSpeed").remove("padTouchpad").apply();
+        activity.getSharedPreferences("library",0).edit().remove("btKeyVibration").remove("padHoldSpeed")
+                .remove("padDragLow").remove("padDragHigh").remove("padTouchpad").apply();
         if(HandedRow.enabled(activity))toggleLayout("⚙");
         setScreen(activity.getString(R.string.screen_system),false);
         testDialogHand();
@@ -369,17 +370,28 @@ public final class NativeSmoke extends Instrumentation {
         checkBluetoothAlias(page,wasEnabled);
         until(()->click("?"));
         until(()->{
-            for(View v:views())if(v instanceof SeekBar slider){
-                int initial=wasEnabled?150:100;
-                if(slider.getProgress()!=(initial-25)/5)throw new AssertionError("saved speed");
-                slider.setProgress(wasEnabled?15:25);
-                int expected=wasEnabled?100:150;
-                if(page.getSharedPreferences("library",0).getInt("padHoldSpeed",0)!=expected)
-                    throw new AssertionError("hold speed");
-                return true;
+            Map<String,SeekBar> controls=new HashMap<>();
+            for(View v:views())if(v instanceof SeekBar slider)controls.put((String)v.getTag(),slider);
+            if(controls.size()<3)return false;
+            SeekBar speed=controls.get("padHoldSpeed"),low=controls.get("padDragLow"),high=controls.get("padDragHigh");
+            if(speed.getProgress()!=(wasEnabled?25:15)||low.getProgress()!=(wasEnabled?4:1)
+                    ||high.getProgress()!=(wasEnabled?12:15))throw new AssertionError("saved pointer limits");
+            if(!wasEnabled){
+                low.setProgress(35);
+                if(low.getProgress()!=15)throw new AssertionError("floor crossed ceiling");
+                high.setProgress(2);
+                if(high.getProgress()!=15)throw new AssertionError("ceiling crossed floor");
             }
-            return false;
+            speed.setProgress(wasEnabled?15:25);
+            low.setProgress(wasEnabled?1:4);
+            high.setProgress(wasEnabled?15:12);
+            var prefs=page.getSharedPreferences("library",0);
+            if(prefs.getInt("padHoldSpeed",0)!=(wasEnabled?100:150)
+                    ||prefs.getInt("padDragLow",0)!=(wasEnabled?5:20)
+                    ||prefs.getInt("padDragHigh",0)!=(wasEnabled?75:60))throw new AssertionError("pointer settings");
+            return true;
         });
+        if(!wasEnabled&&"yes".equals(params.getString("capture")))captureMirror("drag-speed");
         until(()->{
             for(View v:views())if(v instanceof CheckBox box&&page.getString(R.string.bt_key_vibration).contentEquals(box.getText())){
                 if(box.isChecked()!=wasEnabled)throw new AssertionError("vibration preference");
@@ -512,7 +524,8 @@ public final class NativeSmoke extends Instrumentation {
         InputDeck[] fixture=new InputDeck[1];
         runOnMainSync(()->{
             InputDeck original=(InputDeck)views().stream().filter(InputDeck.class::isInstance).findFirst().orElseThrow();
-            if(original.holdSpeed()!=150)throw new AssertionError("speed not applied");
+            if(original.pointer.speed()!=150||original.pointer.low()!=20||original.pointer.high()!=60)
+                throw new AssertionError("pointer limits not applied");
             InputDeck test=new InputDeck(page,(id,data)->reports.add(data),()->{});
             ViewGroup parent=(ViewGroup)original.getParent();
             original.setVisibility(View.GONE);

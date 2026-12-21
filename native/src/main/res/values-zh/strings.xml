@@ -217,8 +217,10 @@
     <string name="bt_ready">在电脑蓝牙中选择 %1$s</string>
     <string name="pad_drag">拖动</string>
     <string name="pad_touchpad">触摸板</string>
-    <string name="pad_drag_speed">拖动速度 · %1$d%%</string>
-    <string name="pad_drag_hint">「拖动」像摇杆一样操作。推得越远，光标越快，回中或抬手即停。「触摸板」跟随手指移动。签名时按住左键划写，或双击触摸板，第二下按住划写。</string>
+    <string name="pad_drag_speed">拖动灵敏度 · %1$d%%</string>
+    <string name="pad_drag_low">速度下限 · %1$d%%</string>
+    <string name="pad_drag_high">速度上限 · %1$d%%</string>
+    <string name="pad_drag_hint">%1$d%% 对应不限速时以默认灵敏度推到外圈的速度。下限仅在推离中心小圈后生效。「拖动」像摇杆一样操作。推得越远，光标越快，回中或抬手即停。「触摸板」跟随手指移动。签名时按住左键划写，或双击触摸板，第二下按住划写。</string>
     <string name="bt_pad">触控板</string>
     <string name="bt_keys">键盘</string>
     <string name="bt_left">左键</string>

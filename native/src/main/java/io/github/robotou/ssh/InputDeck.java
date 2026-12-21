@@ -22,7 +22,7 @@ final class InputDeck extends HandedRow {
     private final Pad pad;
     private LinearLayout mirrorRail;
     private final HidKeyboard keys=new HidKeyboard();
-    private final HoldPointer pointer=new HoldPointer();
+    final HoldPointer pointer=new HoldPointer();
     private int buttons;
     private boolean online,caps,touchpad;
     private int[][] layout;
@@ -263,8 +263,6 @@ final class InputDeck extends HandedRow {
         reset();
         touchpad=enabled;
     }
-    int holdSpeed(){return pointer.speed();}
-    void holdSpeed(int speed){pointer.speed(speed);}
     void keyboardOnly(boolean value){
         reset();symbols(false);
         rail.setVisibility(value?GONE:VISIBLE);

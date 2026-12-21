@@ -217,8 +217,10 @@
     <string name="bt_ready">컴퓨터에서 %1$s 선택</string>
     <string name="pad_drag">드래그</string>
     <string name="pad_touchpad">터치패드</string>
-    <string name="pad_drag_speed">조이스틱 속도 · %1$d%%</string>
-    <string name="pad_drag_hint">드래그 모드에서는 조이스틱처럼 중심에서 멀리 밀수록 빨라집니다. 중심으로 돌아오거나 손을 떼면 멈춥니다. 터치패드에서는 포인터가 손가락을 따라갑니다. 서명할 때는 왼쪽 버튼을 누른 채 쓰거나 두 번 탭하고 두 번째 탭에서 손을 떼지 않고 쓰세요.</string>
+    <string name="pad_drag_speed">드래그 감도 · %1$d%%</string>
+    <string name="pad_drag_low">최저 속도 · %1$d%%</string>
+    <string name="pad_drag_high">최고 속도 · %1$d%%</string>
+    <string name="pad_drag_hint">기본 감도로 바깥 원까지 밀었을 때의 속도가 %1$d%%입니다. 최저 속도는 중앙 원 밖에서만 적용됩니다. 드래그 모드에서는 조이스틱처럼 중심에서 멀리 밀수록 빨라집니다. 중심으로 돌아오거나 손을 떼면 멈춥니다. 터치패드에서는 포인터가 손가락을 따라갑니다. 서명할 때는 왼쪽 버튼을 누른 채 쓰거나 두 번 탭하고 두 번째 탭에서 손을 떼지 않고 쓰세요.</string>
     <string name="bt_pad">터치패드</string>
     <string name="bt_keys">키보드</string>
     <string name="bt_left">왼쪽</string>
