@@ -1,6 +1,12 @@
 # 跨设备剪贴板 / Cross-device clipboard
 
-从 0.7.0 起，手机可以和电脑手动收发纯文本。蓝牙配对时的安装提示可以跳过，助手不会自动安装或在后台监控剪贴板。请先检查当前内容，尤其是刚从密码管理器复制的文字。
+**0.8.1**　在已连接的 SSH 会话中选择「••• → 剪贴板」。远端需能访问桌面剪贴板，并提供 wl-clipboard、xclip 或 macOS 的 pbcopy 和 pbpaste。蓝牙键鼠不读取剪贴板。
+
+**0.8.1**　Choose **••• → Clipboard** in an active SSH session. The remote shell needs desktop clipboard access and wl-clipboard, xclip, or pbcopy and pbpaste. Bluetooth input does not read clipboard text.
+
+## 旧版蓝牙助手 / Legacy Bluetooth helper (0.7.0–0.8.0)
+
+以下安装步骤仅适用于 0.7.0 至 0.8.0。蓝牙配对时的安装提示可以跳过，助手不会自动安装或在后台监控剪贴板。请先检查当前内容，尤其是刚从密码管理器复制的文字。
 
 ## 在电脑安装 / Install on the computer
 

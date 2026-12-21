@@ -346,6 +346,10 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void bluetoothPage() throws Exception {
         stage("Bluetooth entry and orientation");
+        runOnMainSync(()->{
+            if(views().stream().anyMatch(v->v instanceof Button b&&activity.getString(R.string.bt_clip).contentEquals(b.getText())))
+                throw new AssertionError("unexpected clipboard tool");
+        });
         if(tablet()){
             runOnMainSync(()->{
                 if(click(activity.getString(R.string.tool_bt)))throw new AssertionError("phone-only action");
@@ -378,7 +382,7 @@ public final class NativeSmoke extends Instrumentation {
                 throw new AssertionError("landscape lock");
             List<byte[]> reports=new ArrayList<>();
             boolean left=HandedRow.enabled(page);
-            for(String label:new String[]{"#+=","{","ABC",page.getString(R.string.bt_game),"Select","ABC"}){
+            for(String label:new String[]{"#+=","{","ABC"}){
                 List<View> controls=new ArrayList<>();
                 collect(page.getWindow().getDecorView(),controls);
                 if(controls.stream().noneMatch(v->v instanceof Button b&&label.contentEquals(b.getText())&&v.performClick()))
@@ -427,18 +431,8 @@ public final class NativeSmoke extends Instrumentation {
             if(taps[0]!=6*perPress)throw new AssertionError("vibration on drag "+taps[0]);
             taps[0]=0;
             if(!Arrays.equals(reports.get(reports.size()-1),new byte[4]))throw new AssertionError("mode release");
-            reports.clear();
-            GamepadView game=new GamepadView(page,(id,data)->{
-                if(id!=HidReports.GAMEPAD)throw new AssertionError("report id");
-                reports.add(data);
-            },feedback);
-            game.online(true);
-            ArrayList<View> found=new ArrayList<>();
-            game.findViewsWithText(found,"A",View.FIND_VIEWS_WITH_TEXT);
-            for(View v:found)if(v instanceof Button b&&"A".contentEquals(b.getText()))v.performClick();
-            if(reports.size()!=2||reports.get(0)[0]!=1||!Arrays.equals(reports.get(1),new byte[6]))
-                throw new AssertionError("gamepad press and release");
-            if(taps[0]!=perPress)throw new AssertionError("gamepad vibration");
+            if(views().stream().anyMatch(v->v instanceof Button b&&page.getString(R.string.bt_clip).contentEquals(b.getText())))
+                throw new AssertionError("Bluetooth clipboard action");
             page.finish();
         });
         until(()->activity.hasWindowFocus()&&activity.getResources().getConfiguration().orientation

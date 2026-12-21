@@ -6,7 +6,7 @@ import android.widget.Toast;
 import java.io.IOException;
 import java.util.function.Consumer;
 
-/** The clipboard is read only after an explicit push/typing action. */
+/** The clipboard is read only after an explicit push action. */
 final class ClipDialog {
     static void message(Activity a,int id){Toast.makeText(a,id,Toast.LENGTH_LONG).show();}
     static String read(Activity a){

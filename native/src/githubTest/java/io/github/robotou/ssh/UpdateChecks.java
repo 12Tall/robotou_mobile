@@ -7,8 +7,8 @@ final class UpdateChecks {
             +"\"size\":9999,\"state\":\"uploaded\",\"digest\":\"sha256:"+String.format("%064d",0)+"\"}]}]";
         String upgrade=json.replace("0.4.10",BuildConfig.VERSION_NAME);
         if(!"https://api.github.com/repos/12Tall/robotou_mobile/releases?per_page=50".equals(Updates.API)
-                || Updates.latest(upgrade,"0.7.3")==null || Updates.latest(upgrade,BuildConfig.VERSION_NAME)!=null
-                || Updates.latest(upgrade.replace("uploaded","new"),"0.7.3")!=null)
+                || Updates.latest(upgrade,"0.8.0")==null || Updates.latest(upgrade,BuildConfig.VERSION_NAME)!=null
+                || Updates.latest(upgrade.replace("uploaded","new"),"0.8.0")!=null)
             throw new AssertionError("mobile update source");
         if(Updates.latest(json.replace("robotou_mobile","robotou"),"0.4.9")!=null||
                 Updates.latest(json,"0.4.9")==null||Updates.latest(json,"0.4.10")!=null||

@@ -41,7 +41,7 @@ final class NetworkInput {
         close();
     }
     void send(int id,byte[] report){
-        if(link!=null&&connected&&id!=HidReports.GAMEPAD)link.send(id,report);
+        if(link!=null&&connected)link.send(id,report);
     }
     void close(){
         generation++;

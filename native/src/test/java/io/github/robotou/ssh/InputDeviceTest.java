@@ -76,18 +76,4 @@ public class InputDeviceTest {
         wheel.reset();
         assertEquals(-1,wheel.step(-5));
     }
-    @Test public void hostSelectionAndLeds(){
-        HidHosts<String> hosts=new HidHosts<>();
-        hosts.join("A");hosts.leds("A",(byte)2);hosts.join("B");
-        assertEquals("A",hosts.target());assertEquals(2,hosts.size());
-        hosts.select("B");assertEquals(0,hosts.leds("B"));
-        assertEquals(2,hosts.leds("A"));
-        hosts.leave("B");assertNull(hosts.target());
-        assertTrue(hosts.connected("A"));
-        hosts.select("A");assertEquals("A",hosts.target());
-    }
-    @Test public void dualStickAndButtons(){
-        assertArrayEquals(new byte[]{1,-128,127,-127,30,-19},HidReports.gamepad(0x8001,140,-128,30,-19));
-        assertArrayEquals(new byte[6],HidReports.gamepad(0,0,0,0,0));
-    }
 }

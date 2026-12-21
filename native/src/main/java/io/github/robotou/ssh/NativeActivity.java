@@ -222,16 +222,11 @@ public final class NativeActivity extends SshActivity {
         });
         header.addView(toggle,header.indexOfChild(settings));
         body.addView(header);
-        if(experiments(this)){
-            if(phone())toolRow(tools,new int[]{R.string.tool_bt,R.string.tool_game,R.string.bt_clip},
-                    ()->bluetooth(false),()->bluetooth(true),this::clipboardHosts);
-            toolRow(tools,new int[]{R.string.net_keys,R.string.tool_mirror,R.string.serial_title},
-                    ()->network(false),()->network(true),()->startActivity(new android.content.Intent()
-                            .setClassName(this,"io.github.robotou.ssh.SerialActivity")));
-        }else if(phone()){
-            toolRow(tools,new int[]{R.string.tool_bt,R.string.net_keys},()->bluetooth(false),()->network(false));
-            toolRow(tools,new int[]{R.string.tool_game,R.string.bt_clip},()->bluetooth(true),this::clipboardHosts);
-        }else toolRow(tools,new int[]{R.string.net_keys},()->network(false));
+        if(phone())toolRow(tools,new int[]{R.string.tool_bt,R.string.net_keys},this::bluetooth,()->network(false));
+        else toolRow(tools,new int[]{R.string.net_keys},()->network(false));
+        if(experiments(this))toolRow(tools,new int[]{R.string.tool_mirror,R.string.serial_title},
+                ()->network(true),()->startActivity(new android.content.Intent()
+                        .setClassName(this,"io.github.robotou.ssh.SerialActivity")));
         tools.setVisibility(store.getBoolean("toolsExpanded",true)?View.VISIBLE:View.GONE);
         body.addView(tools);
         updates.attach(body);
@@ -1069,19 +1064,8 @@ public final class NativeActivity extends SshActivity {
         startActivity(new android.content.Intent(this,BluetoothInputActivity.class)
                 .putExtra("network",true).putExtra("mirror",mirror));
     }
-    private void bluetooth(boolean game){
-        startActivity(new android.content.Intent(this,BluetoothInputActivity.class).putExtra("game",game));
-    }
-    private void clipboardHosts(){
-        List<Tab> online=new ArrayList<>();
-        List<String> names=new ArrayList<>();
-        names.add(getString(R.string.bt_title)+" · "+getString(R.string.bt_clip));
-        for(Tab tab:records)if("online".equals(tab.state)){
-            online.add(tab);
-            names.add("SSH · "+address(tab.host)+" · "+tab.label());
-        }
-        new HandedDialog(this).setTitle(R.string.bt_clip).setItems(names.toArray(new String[0]),
-            (d,i)->{if(i==0)bluetooth(false);else clipboard(online.get(i-1));}).show();
+    private void bluetooth(){
+        startActivity(new android.content.Intent(this,BluetoothInputActivity.class));
     }
     private void clipboard(Tab s){
         if(current!=s)open(s);

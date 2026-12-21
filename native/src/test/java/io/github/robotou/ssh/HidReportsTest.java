@@ -15,7 +15,7 @@ public class HidReportsTest {
     @Test public void descriptorMatchesReportLengths(){
         byte[] d=HidReports.DESCRIPTOR;
         int size=0,count=0,id=0,depth=0;
-        int[] input=new int[4],output=new int[4];
+        int[] input=new int[3],output=new int[3];
         for(int i=0;i<d.length;){
             int tag=d[i++]&255;
             if(tag==0xc0){depth--;continue;}
@@ -31,7 +31,7 @@ public class HidReportsTest {
             }
         }
         assertEquals(0,depth);
-        assertArrayEquals(new int[]{0,64,32,48},input);
-        assertArrayEquals(new int[]{0,8,0,0},output);
+        assertArrayEquals(new int[]{0,64,32},input);
+        assertArrayEquals(new int[]{0,8,0},output);
     }
 }

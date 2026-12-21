@@ -2,19 +2,18 @@
 
 [English](#english)
 
-在主机页点「工具箱」可以折叠或展开，应用会记住选择。手机默认显示蓝牙键鼠、USB / Wi-Fi 键鼠、蓝牙手柄和剪贴板。平板保留系统旋转和原有会话侧栏。蓝牙键鼠无需电脑助手。USB 连接使用网络共享，电脑端需打开助手。
+在主机页点「工具箱」可以折叠或展开，应用会记住选择。手机默认显示蓝牙键鼠和 USB / Wi-Fi 键鼠。平板保留系统旋转和原有会话侧栏。蓝牙键鼠无需电脑助手。USB 连接使用网络共享，电脑端需打开助手。
 
 | 入口 | 用途 | 需要电脑助手吗 |
 | --- | --- | --- |
-| 蓝牙键鼠、蓝牙手柄 | 作为蓝牙 HID 设备发送输入，不传桌面 | 不需要 |
-| 剪贴板 | 沿用原有蓝牙和 SSH 路径，按次操作 | 取决于所选方式 |
+| 蓝牙键鼠 | 作为蓝牙 HID 设备发送输入，不传桌面 | 不需要 |
 | USB / Wi-Fi 键鼠 | 只传输入和按键状态 | 需要 |
 | 电脑镜像（实验） | 看主屏幕并控制鼠标键盘 | 需要，每次在电脑端单独允许 |
 | 串口调试（实验） | 默认手机 OTG 直连，也可切到电脑串口 | 仅电脑串口需要 |
 
 ## 连接电脑助手
 
-1. 在 [0.8.0 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0) 下载 `robotou-android-0.8.0.apk` 和与电脑匹配的 `robotou-remote` 压缩包。
+1. 在 [0.8.1 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.1) 下载 `robotou-android-0.8.1.apk` 和与电脑匹配的 `robotou-remote` 压缩包。
 2. 选一条连接路径。USB 线可以是普通 USB-A 转 Type-C、Micro-USB 或双 Type-C，须能传数据。插上后在手机系统设置打开 **USB 网络共享**。电脑可能把它当成上网线路，请留意移动数据和运营商限制。也可将两端接入同一个局域网，电脑用网线、手机用 Wi-Fi 即可。兼容的手机有线网卡也可以使用。Mac 建议走局域网，参见 [Android 网络共享说明](https://support.google.com/android/answer/9059108?hl=zh-Hans)。
 3. 在电脑上完整解压对应平台的包。运行下表列出的程序，选择连接手机的 IPv4 地址。开启 USB 共享后可点「刷新」切换到新网卡。避免选 VPN 或虚拟机网卡。仅在信任的本地网络上允许助手通信。
 4. 手机上点「USB / Wi-Fi 键鼠」「电脑镜像」或「串口调试 → 电脑串口 → 连接」。点「扫码」扫描电脑上的二维码，或选中发现的电脑地址，填入电脑上显示的 16 位十六进制配对码。没发现设备时可直接填写 IP。相机权限仅扫码需要。
@@ -53,7 +52,7 @@
 
 ## English
 
-Install the APK and extract the matching robotou-remote archive from [0.8.0](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.0). Tap **Tools** to expand or collapse the shortcuts.
+Install the APK and extract the matching robotou-remote archive from [0.8.1](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.1). Tap **Tools** to expand or collapse the shortcuts.
 
 PC mirror and serial console are experimental and hidden by default in the GitHub edition. Tap the version number seven times under Settings → About to show or hide them. This switch is unavailable in the Play edition.
 
@@ -69,7 +68,7 @@ Use the same trusted LAN, wired or wireless, or connect a regular USB data cable
 
 Choose **USB / Wi-Fi input**, **PC mirror** or **Serial console → PC port → Connect**. Scan the QR locally or enter the IP and the 16 hexadecimal characters shown on the computer. Discovery is optional. Verify the matching six digits on both screens before allowing input on the computer. TLS pins the ephemeral certificate using its full SHA-256 fingerprint for QR pairing or its first 16 hex digits for manual pairing. Discovery uses UDP 48126 and input uses TCP 48126 on the chosen interface. No port forwarding is needed.
 
-Network input shows round-trip time. Move with one finger, scroll with two, or hold a mouse button while dragging. Use the desktop keyboard layout and IME. Ordinary network input never shares the screen. Gamepad, Bluetooth clipboard and SSH features keep their existing paths. Tap ■, leave the control screen or close the desktop window to disconnect. Pair again to reconnect. Use Bluetooth for computers without a helper.
+Network input shows round-trip time. Move with one finger, scroll with two, or hold a mouse button while dragging. Use the desktop keyboard layout and IME. Ordinary network input never shares the screen. Version 0.8.1 keeps clipboard transfer in active SSH sessions. Tap ■, leave the control screen or close the desktop window to disconnect. Pair again to reconnect. Use Bluetooth for computers without a helper.
 
 ## 构建 / Build
 

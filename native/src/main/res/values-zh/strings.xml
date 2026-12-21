@@ -217,26 +217,19 @@
     <string name="bt_middle">中键</string>
     <string name="bt_right">右键</string>
     <string name="bt_key_vibration">按键振动</string>
-    <string name="bt_help">启用后手机暂时模拟输入设备。「设备」里选择或配对电脑，✓ 表示当前目标。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换美式键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
+    <string name="bt_help">启用后手机暂时模拟输入设备。「设备」里选择或配对电脑，等到顶部显示 HID 和电脑名称，再试输入。换电脑前先断开。升级后 Linux 无响应时，可在两端移除旧配对，重新配对。左手按住鼠标键，右手在触控板拖动。单指轻点左键，双指轻点右键、上下滑动滚动，双击按住可拖动。ABC、#+= 和 Fn 切换美式键区。Caps 锁定字母大写，电脑回报锁定后亮金色。轻点 Shift 对下一组按键生效，按住可连续输入。点 ■ 或退出即停用。</string>
     <string name="shared_name">为此 SSH 账号同步改名</string>
     <string name="local_name">仅在本机改名</string>
     <string name="label_failed">共享名称保存失败</string>
     <string name="bt_idle">蓝牙模拟已关闭</string>
     <string name="bt_role">模拟期间 Android 会暂时停用手机接收外接蓝牙键鼠的功能。应用不会修改音频设置或解除配对。点 ■ 或退出页面即可停止。</string>
     <string name="bt_stop">停止蓝牙模拟</string>
-    <string name="bt_game">手柄</string>
     <string name="bt_symbols">符号</string>
-    <string name="bt_single">连接失败。若手机只支持一个目标，请先在「设备」里断开原连接再重试。</string>
+    <string name="bt_send_failed">HID 发送失败，请重连或重新配对。</string>
     <string name="bt_clip">剪贴板</string>
-    <string name="clip_offer">要通过蓝牙双向收发剪贴板文本吗？可在 Windows、macOS 或 Linux 电脑上一键安装助手。键鼠和手柄无需助手。稍后也可从「剪贴板」查看说明。</string>
-    <string name="clip_guide">安装说明</string>
-    <string name="clip_type">模拟美式键盘输入</string>
-    <string name="clip_ascii">仅支持单行、最多 512 个可打印 ASCII 字符。中文和换行请用助手或 SSH。</string>
-    <string name="clip_service">蓝牙助手 · Windows / Linux / macOS</string>
     <string name="clip_push">发送到电脑</string>
     <string name="clip_pull">从电脑接收</string>
     <string name="clip_invalid">仅支持非空 UTF-8 文本，最多 64 KiB。</string>
-    <string name="clip_wait">请在电脑运行剪贴板助手，90 秒内确认本次传输。</string>
     <string name="clip_error">传输失败或已取消。请检查桌面剪贴板、连接和文本大小。</string>
     <string name="session_manage">会话管理</string>
     <string name="net_scan">扫码</string>
@@ -248,7 +241,6 @@
     <string name="mirror_zoom">切换完整画面与跟随鼠标放大</string>
     <string name="toolbox">工具箱</string>
     <string name="tool_bt">蓝牙键鼠</string>
-    <string name="tool_game">蓝牙手柄</string>
     <string name="net_keys">USB / Wi-Fi 键鼠</string>
     <string name="about_app">关于</string>
     <string name="experiments_on">已开启电脑镜像和串口调试</string>
