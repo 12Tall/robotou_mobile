@@ -1,7 +1,6 @@
 package io.github.robotou.ssh;
 
 import android.app.AlertDialog;
-import android.graphics.Bitmap;
 import android.os.*;
 import android.text.InputType;
 import android.view.*;
@@ -149,7 +148,7 @@ final class CliImages {
         status.setText(R.string.loading);
         worker=new Thread(()->{
             try{
-                Bitmap image=ContentPreview.decode(images.get(index));
+                PreviewImage.Source image=ContentPreview.decode(images.get(index));
                 if(image==null)throw new IOException();
                 finish(()->{
                     LinearLayout box=a.box(false),bar=a.controls();
