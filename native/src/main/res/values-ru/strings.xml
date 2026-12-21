@@ -207,6 +207,7 @@
     <string name="bt_title">Клавиатура и мышь Bluetooth</string>
     <string name="bt_permission">Разрешите доступ к устройствам поблизости для сопряжения</string>
     <string name="bt_enable">Включить</string>
+    <string name="bt_check_pairing">Завершите сопряжение на обоих устройствах. При повторном запросе отмените его и проверьте сопряжение на обоих устройствах.</string>
     <string name="bt_wait">Подключение…</string>
     <string name="bt_unavailable">Bluetooth HID недоступен. Проверьте настройки.</string>
     <string name="bt_phone_reconnect">Подключиться заново с телефона</string>
@@ -214,6 +215,7 @@
     <string name="bt_alias_hint">Имя сохраняется только в приложении. Оставьте поле пустым, чтобы вернуть имя Bluetooth.</string>
     <string name="bt_devices">Устройства</string>
     <string name="bt_pair">Сопряжение</string>
+    <string name="bt_paired">Сопряжено с %1$s · HID не подключён</string>
     <string name="bt_ready">Выберите %1$s на компьютере</string>
     <string name="pad_drag">Джойстик</string>
     <string name="pad_touchpad">Тачпад</string>

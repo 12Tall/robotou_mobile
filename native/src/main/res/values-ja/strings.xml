@@ -207,6 +207,7 @@
     <string name="bt_title">Bluetooth キーボードとマウス</string>
     <string name="bt_permission">接続とペア設定のため付近のデバイスを許可してください</string>
     <string name="bt_enable">有効化</string>
+    <string name="bt_check_pairing">両方の端末でペアリングを完了してください。再度求められた場合はキャンセルし、両方の登録状態を確認してください。</string>
     <string name="bt_wait">接続中…</string>
     <string name="bt_unavailable">Bluetooth HID を利用できません。設定を確認してください</string>
     <string name="bt_phone_reconnect">スマホから再接続</string>
@@ -214,6 +215,7 @@
     <string name="bt_alias_hint">名前はこのアプリ内にのみ保存されます。空欄で元の Bluetooth 名に戻ります。</string>
     <string name="bt_devices">デバイス</string>
     <string name="bt_pair">新しいデバイスとペア設定</string>
+    <string name="bt_paired">%1$s とペアリング済み · HID 未接続</string>
     <string name="bt_ready">パソコンで %1$s を選択</string>
     <string name="pad_drag">ドラッグ</string>
     <string name="pad_touchpad">タッチパッド</string>

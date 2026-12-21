@@ -207,6 +207,7 @@
     <string name="bt_title">Teclado y ratón Bluetooth</string>
     <string name="bt_permission">Permite dispositivos cercanos para vincular</string>
     <string name="bt_enable">Activar</string>
+    <string name="bt_check_pairing">Completa el emparejamiento en ambos dispositivos. Si se vuelve a solicitar, cancela y comprueba ambos registros.</string>
     <string name="bt_wait">Conectando…</string>
     <string name="bt_unavailable">Bluetooth HID no disponible. Revisa los ajustes.</string>
     <string name="bt_phone_reconnect">Reconectar desde el teléfono</string>
@@ -214,6 +215,7 @@
     <string name="bt_alias_hint">El nombre solo se guarda en esta aplicación. Deja el campo vacío para usar el nombre Bluetooth.</string>
     <string name="bt_devices">Equipos</string>
     <string name="bt_pair">Vincular dispositivo</string>
+    <string name="bt_paired">Emparejado con %1$s · HID sin conectar</string>
     <string name="bt_ready">Elige %1$s en el ordenador</string>
     <string name="pad_drag">Arrastrar</string>
     <string name="pad_touchpad">Panel táctil</string>

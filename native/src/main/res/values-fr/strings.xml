@@ -207,6 +207,7 @@
     <string name="bt_title">Clavier et souris Bluetooth</string>
     <string name="bt_permission">Autorisez les appareils à proximité pour associer</string>
     <string name="bt_enable">Activer</string>
+    <string name="bt_check_pairing">Terminez le jumelage sur les deux appareils. Si la demande revient, annulez et vérifiez le jumelage des deux côtés.</string>
     <string name="bt_wait">Connexion…</string>
     <string name="bt_unavailable">Bluetooth HID indisponible. Vérifiez les réglages.</string>
     <string name="bt_phone_reconnect">Reconnecter depuis le téléphone</string>
@@ -214,6 +215,7 @@
     <string name="bt_alias_hint">Ce nom est enregistré dans cette application uniquement. Laissez le champ vide pour rétablir le nom Bluetooth.</string>
     <string name="bt_devices">Appareils</string>
     <string name="bt_pair">Associer un appareil</string>
+    <string name="bt_paired">Jumelé avec %1$s · HID non connecté</string>
     <string name="bt_ready">Sur le PC, choisissez %1$s</string>
     <string name="pad_drag">Glisser</string>
     <string name="pad_touchpad">Pavé tactile</string>

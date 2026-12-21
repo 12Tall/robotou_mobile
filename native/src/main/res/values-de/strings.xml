@@ -207,6 +207,7 @@
     <string name="bt_title">Bluetooth-Tastatur und Maus</string>
     <string name="bt_permission">Geräte in der Nähe zum Koppeln erlauben</string>
     <string name="bt_enable">Aktivieren</string>
+    <string name="bt_check_pairing">Zuerst auf beiden Geräten koppeln. Bei erneuter Aufforderung abbrechen und die Kopplung auf beiden Seiten prüfen.</string>
     <string name="bt_wait">Verbinden…</string>
     <string name="bt_unavailable">Bluetooth HID nicht verfügbar. Einstellungen prüfen.</string>
     <string name="bt_phone_reconnect">Vom Handy neu verbinden</string>
@@ -214,6 +215,7 @@
     <string name="bt_alias_hint">Der Name gilt nur in dieser App. Leer lassen, um den Bluetooth-Namen wiederherzustellen.</string>
     <string name="bt_devices">Geräte</string>
     <string name="bt_pair">Neues Gerät koppeln</string>
+    <string name="bt_paired">Mit %1$s gekoppelt · HID nicht verbunden</string>
     <string name="bt_ready">Am Computer %1$s wählen</string>
     <string name="pad_drag">Ziehen</string>
     <string name="pad_touchpad">Touchpad</string>

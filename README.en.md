@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.4](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.4) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.5](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.5) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · Version 0.8.4 keeps the host list and all terminal sessions in portrait on phones. Bluetooth controls stay in landscape. Tablets follow system rotation. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.4.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.8.5 keeps the host list and all terminal sessions in portrait on phones. Bluetooth controls stay in landscape. Tablets follow system rotation. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.5.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -20,7 +20,7 @@ Buy the author a coffee. Thank you!
 
 Stars and [issue reports](https://github.com/12Tall/robotou_mobile/issues) are welcome. Include steps to reproduce, device model and OS version. Remove account details, hostnames, keys and private terminal output.
 
-## 0.8.4 · CLI previews, sessions, Bluetooth input and SSH clipboard
+## 0.8.5 · CLI previews, sessions, Bluetooth input and SSH clipboard
 
 Bluetooth input requires HID Device support. Pairing a physical phone with a computer still needs testing.
 
@@ -44,7 +44,7 @@ Use **⚙ Global settings → Keep screen on** on the hosts screen. The setting 
 
 Switch Bluetooth input between paired computers. Only one receives input at a time. Mouse buttons, keyboard and trackpad share one screen. See the [legacy guide](docs/clipboard.md) for Bluetooth clipboard in 0.7.0–0.8.0.
 
-**USB / Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.4](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.4). Use Android USB tethering with a regular data cable or the same LAN. Tap **USB / Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
+**USB / Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.5](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.5). Use Android USB tethering with a regular data cable or the same LAN. Tap **USB / Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
 
 1. Open **BT input** from the hosts screen. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. Choose **Devices → Pair new device**, allow temporary discoverability and verify the pairing code on both devices. Select an already bonded computer directly. Wait for HID and the computer name on the phone. To switch, choose another computer under **Devices** and tap **Switch to this device**. A check mark indicates the current host. The app releases held keys and disconnects before switching. Choose **Rename** to set a local alias or save an empty name to restore the Bluetooth name.
@@ -53,7 +53,13 @@ Switch Bluetooth input between paired computers. Only one receives input at a ti
 5. Text transfer over SSH is available from **••• → Clipboard** in an online terminal.
 6. On phones the host list and terminal sessions stay in portrait. Keyboard and mouse controls open in landscape. Closing them restores portrait. Tablets follow system rotation.
 
-**Computer connects to the phone but receives no input** · Keep the controls open on the phone. If you see **● HID · computer name** but neither the keyboard nor the mouse works, tap **Devices → Reconnect from phone**. The phone releases held keys, disconnects and initiates one new HID connection to the checked computer. Pairing and local names are preserved. If the HID label is missing, select the paired computer under **Devices** and connect. If you see **HID send failed**, tap **Reconnect**. Bluetooth input needs no desktop helper.
+**Windows 11 asks to pair again** · If both devices show a second pairing prompt after you tap **Connect** or **Reconnect from phone**, cancel the repeated prompt. Keep pairing codes private.
+
+1. Keep the phone’s Bluetooth input screen open while Windows finishes device setup. If the phone shows **● HID · computer name**, try typing in a blank text editor.
+2. If paired but HID is still disconnected after setup, select the computer under **Devices** and tap **Connect** once. The phone waits 1.5 seconds and skips its own request if the computer starts reconnecting.
+3. If the problem repeats, tap ■ to stop input. Follow [Microsoft’s Bluetooth troubleshooting steps](https://support.microsoft.com/en-us/windows/hardware/bluetooth/troubleshoot-bluetooth-not-connecting-in-windows) to remove the phone under **Settings → Bluetooth & devices → Devices**. Forget this computer in the phone’s Bluetooth settings. Enable Bluetooth input in the app, choose **Devices → Pair new device**, then add the phone from Windows. Confirm once only if both numbers match.
+
+**Computer connects to the phone but receives no input** · Keep the controls open on the phone. If you see **● HID · computer name** and setup has finished but input still fails, tap **Devices → Reconnect from phone**. The phone releases held keys and disconnects. If the host does not reconnect, the phone makes one attempt to connect to the checked computer after verifying that it is still paired and HID is disconnected. The app keeps pairings and local names. If you see **HID send failed**, tap **Reconnect**. Bluetooth input needs no desktop helper.
 
 Run this command on Linux before and after connecting the phone. It lists Bluetooth input handlers without reading keystrokes.
 
@@ -117,9 +123,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.8.4
+## Installing 0.8.5
 
-Download `robotou-android-0.8.4.apk` from [android-v0.8.4](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.4) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+Download `robotou-android-0.8.5.apk` from [android-v0.8.5](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.5) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -138,7 +144,7 @@ Save work first. A language change can restart the app and disconnect plain SSH.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.8.4 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.8.5 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -168,7 +174,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Upload** opens the system picker. When a readable content URI is on the clipboard, Paste uploads the first item after you choose a folder and confirm the name. Plain text still uses a preview.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.4.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.5.
 
 ### Updates
 

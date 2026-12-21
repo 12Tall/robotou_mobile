@@ -207,6 +207,7 @@
     <string name="bt_title">Teclado e mouse Bluetooth</string>
     <string name="bt_permission">Permita dispositivos próximos para parear</string>
     <string name="bt_enable">Ativar</string>
+    <string name="bt_check_pairing">Conclua o pareamento nos dois aparelhos. Se o pedido se repetir, cancele e verifique o pareamento nos dois aparelhos.</string>
     <string name="bt_wait">Conectando…</string>
     <string name="bt_unavailable">Bluetooth HID indisponível. Verifique os ajustes.</string>
     <string name="bt_phone_reconnect">Reconectar pelo telefone</string>
@@ -214,6 +215,7 @@
     <string name="bt_alias_hint">Este nome é salvo apenas no aplicativo. Deixe em branco para restaurar o nome Bluetooth.</string>
     <string name="bt_devices">Aparelhos</string>
     <string name="bt_pair">Parear dispositivo</string>
+    <string name="bt_paired">Pareado com %1$s · HID desconectado</string>
     <string name="bt_ready">Selecione %1$s no computador</string>
     <string name="pad_drag">Arrastar</string>
     <string name="pad_touchpad">Touchpad</string>

@@ -58,6 +58,10 @@ public final class BluetoothInputActivity extends Activity {
     private final BroadcastReceiver radio=new BroadcastReceiver(){
         @Override public void onReceive(Context context,Intent intent){
             if(BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction()))startLink();
+            else if(BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(intent.getAction())&&link!=null&&granted()){
+                Parcelable extra=intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                if(extra instanceof BluetoothDevice device)link.bondChanged(device);
+            }
         }
     };
 
@@ -222,6 +226,7 @@ public final class BluetoothInputActivity extends Activity {
         active=true;
         if(network!=null){network.choose();return;}
         IntentFilter filter=new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
+        filter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
         if(Build.VERSION.SDK_INT>=33)registerReceiver(radio,filter,RECEIVER_EXPORTED);
         else registerReceiver(radio,filter);
         startLink();
@@ -277,6 +282,9 @@ public final class BluetoothInputActivity extends Activity {
             status.setText(R.string.bt_wait);action.setEnabled(false);
         }else if(connected){
             status.setText(getString(R.string.bt_active,deviceName(selected)));
+            action.setText(R.string.bt_devices);
+        }else if(link.pairedDuringDiscovery!=null){
+            status.setText(getString(R.string.bt_paired,deviceName(link.pairedDuringDiscovery)));
             action.setText(R.string.bt_devices);
         }else{
             long seconds=(visibleUntil-SystemClock.elapsedRealtime()+999)/1000;
@@ -374,11 +382,14 @@ public final class BluetoothInputActivity extends Activity {
                 }).show();
     }
     private void discover(){
+        if(!active||!started||link==null||!link.registered||link.failed||link.pending!=null
+                ||link.session.target()!=null)return;
         try{
             if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE)!=PERMISSION_GRANTED){
                 requestPermissions(new String[]{Manifest.permission.BLUETOOTH_ADVERTISE},ADVERTISE);
                 return;
             }
+            link.pairedDuringDiscovery=null;
             startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
                     .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION,120),PAIR);
         }catch(SecurityException|ActivityNotFoundException error){unavailable();}
@@ -419,16 +430,23 @@ public final class BluetoothInputActivity extends Activity {
     private final class Link extends BluetoothHidDevice.Callback implements BluetoothProfile.ServiceListener {
         BluetoothHidDevice hid;
         final HidSession<BluetoothDevice> session=new HidSession<>();
-        BluetoothDevice pending;
+        BluetoothDevice pending,pairedDuringDiscovery;
+        final HidConnect<BluetoothDevice> outgoing=new HidConnect<>();
+        final Runnable dial=this::dialIfIdle;
         boolean registered,failed,requested,pairAfterDisconnect;
         final Runnable timeout=()->{
             if(link!=this)return;
+            cancelDial();
             if(!registered)failed=true;
             if(pending!=null){
                 session.clear();pending=null;pairAfterDisconnect=false;failed=true;unavailable();
             }
             refresh();
         };
+        private void cancelDial(){
+            main.removeCallbacks(dial);
+            outgoing.clear();
+        }
         void start(){
             try{
                 if(adapter.getProfileProxy(BluetoothInputActivity.this,this,HID_DEVICE))
@@ -449,11 +467,13 @@ public final class BluetoothInputActivity extends Activity {
         }
         @Override public void onServiceDisconnected(int profile){
             if(link!=this)return;
+            cancelDial();
             main.removeCallbacks(timeout);
             session.clear();pending=null;pairAfterDisconnect=false;registered=false;failed=true;refresh();
         }
         @Override public void onAppStatusChanged(BluetoothDevice plugged,boolean ok){
             if(link!=this||(ok&&registered))return;
+            cancelDial();
             main.removeCallbacks(timeout);
             registered=ok;failed=!ok;pending=null;pairAfterDisconnect=false;
             if(!ok){session.clear();refresh();return;}
@@ -468,12 +488,16 @@ public final class BluetoothInputActivity extends Activity {
                 try{hid.disconnect(device);}catch(SecurityException|IllegalStateException ignored){}
                 return;
             }
-            main.removeCallbacks(timeout);pending=null;visibleUntil=0;
+            cancelDial();
+            main.removeCallbacks(timeout);pending=null;pairedDuringDiscovery=null;visibleUntil=0;
         }
         @Override public void onConnectionStateChanged(BluetoothDevice device,int state){
             if(link!=this||device==null)return;
             if(state==STATE_CONNECTED&&registered&&!failed)connected(device);
+            else if(state==STATE_CONNECTING&&outgoing.hostConnecting(device))main.removeCallbacks(dial);
             else if(state==STATE_DISCONNECTED){
+                // The old session may report disconnection twice before the delayed dial.
+                if(outgoing.waiting(device))return;
                 boolean leaving=session.disconnecting();
                 BluetoothDevice next=session.leave(device);
                 if(device.equals(pending)){
@@ -486,18 +510,75 @@ public final class BluetoothInputActivity extends Activity {
             refresh();
         }
         @Override public void onVirtualCableUnplug(BluetoothDevice device){
+            if(outgoing.waiting(device))cancelDial();
             onConnectionStateChanged(device,STATE_DISCONNECTED);
         }
-        void connect(BluetoothDevice device){
-            if(!session.begin(device))return;
+        void bondChanged(BluetoothDevice device){
+            boolean discovering=visibleUntil>SystemClock.elapsedRealtime()&&session.target()==null;
+            if(!discovering&&!device.equals(pairedDuringDiscovery)&&!outgoing.waiting(device))return;
+            // Treat broadcasts only as a hint. Never initiate a connection from one.
+            int bond;
+            try{bond=device.getBondState();}
+            catch(SecurityException|IllegalStateException ignored){return;}
+            if(bond==BluetoothDevice.BOND_BONDED){
+                if(discovering){
+                    pairedDuringDiscovery=device;
+                    visibleUntil=0;
+                }
+            }else{
+                if(device.equals(pairedDuringDiscovery))pairedDuringDiscovery=null;
+                if(outgoing.waiting(device)){
+                    cancelPendingConnect(device);
+                    checkPairing();
+                }
+            }
+            refresh();
+        }
+        private boolean paired(BluetoothDevice device){
             try{
-                if(hid.connect(device)){pending=device;main.postDelayed(timeout,15000);refresh();return;}
-            }catch(SecurityException|IllegalStateException ignored){}
-            session.leave(device);unavailable();
+                if(device.getBondState()==BluetoothDevice.BOND_BONDED)return true;
+                checkPairing();
+            }catch(SecurityException|IllegalStateException denied){unavailable();}
+            return false;
+        }
+        private void checkPairing(){
+            Toast.makeText(BluetoothInputActivity.this,R.string.bt_check_pairing,Toast.LENGTH_LONG).show();
+        }
+        void connect(BluetoothDevice device){
+            if(pending!=null||!registered||failed||!session.begin(device))return;
+            if(!paired(device)){session.leave(device);refresh();return;}
+            pending=device;
+            outgoing.queue(device);
+            main.postDelayed(dial,HidConnect.GRACE_MS);
+            main.postDelayed(timeout,15000);
+            refresh();
+        }
+        private void dialIfIdle(){
+            BluetoothDevice device=pending;
+            if(link!=this||!active||!registered||failed||!outgoing.waiting(device))return;
+            try{
+                switch(outgoing.take(device,device.getBondState(),hid.getConnectionState(device))){
+                    case IGNORE,WAIT -> {return;}
+                    case ADOPT -> {connected(device);refresh();return;}
+                    case CHECK_BOND -> checkPairing();
+                    case BUSY -> unavailable();
+                    case CONNECT -> {
+                        if(hid.connect(device))return;
+                        unavailable();
+                    }
+                }
+            }catch(SecurityException|IllegalStateException denied){unavailable();}
+            cancelPendingConnect(device);
+            refresh();
+        }
+        private void cancelPendingConnect(BluetoothDevice device){
+            cancelDial();
+            main.removeCallbacks(timeout);
+            session.leave(device);pending=null;
         }
         void disconnect(BluetoothDevice next,boolean pair){
             BluetoothDevice device=session.target();
-            if(device==null)return;
+            if(device==null||pending!=null||(next!=null&&!paired(next)))return;
             // Release held keys and pointer buttons while the original target is still valid.
             deck.online(false);
             try{
@@ -551,6 +632,7 @@ public final class BluetoothInputActivity extends Activity {
             if(link==this&&session.updateLeds(device,id,data))deck.leds(session.leds());
         }
         void close(){
+            cancelDial();
             main.removeCallbacks(timeout);
             if(hid==null)return;
             try{

@@ -207,6 +207,7 @@
     <string name="bt_title">藍牙鍵盤與滑鼠</string>
     <string name="bt_permission">請允許存取附近裝置以連線及配對</string>
     <string name="bt_enable">啟用</string>
+    <string name="bt_check_pairing">請先在兩端完成配對。若再次出現配對提示，請取消並檢查兩端的配對記錄。</string>
     <string name="bt_wait">連線中…</string>
     <string name="bt_unavailable">藍牙 HID 無法使用，請檢查藍牙後重試</string>
     <string name="bt_phone_reconnect">由手機重新連線</string>
@@ -214,6 +215,7 @@
     <string name="bt_alias_hint">別名僅儲存在本應用程式，留空可還原藍牙名稱。</string>
     <string name="bt_devices">裝置</string>
     <string name="bt_pair">配對新裝置</string>
+    <string name="bt_paired">已配對 · %1$s · HID 尚未連線</string>
     <string name="bt_ready">在電腦藍牙中選擇 %1$s</string>
     <string name="pad_drag">拖動</string>
     <string name="pad_touchpad">觸控板</string>

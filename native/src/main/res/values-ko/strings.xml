@@ -207,6 +207,7 @@
     <string name="bt_title">Bluetooth 키보드 및 마우스</string>
     <string name="bt_permission">연결 및 페어링을 위해 주변 기기를 허용하세요</string>
     <string name="bt_enable">사용</string>
+    <string name="bt_check_pairing">두 기기에서 먼저 페어링을 완료하세요. 다시 요청되면 취소하고 양쪽의 페어링 상태를 확인하세요.</string>
     <string name="bt_wait">연결 중…</string>
     <string name="bt_unavailable">Bluetooth HID를 사용할 수 없습니다. 설정을 확인하세요</string>
     <string name="bt_phone_reconnect">휴대전화에서 다시 연결</string>
@@ -214,6 +215,7 @@
     <string name="bt_alias_hint">별명은 이 앱에만 저장됩니다. 비워 두면 블루투스 이름으로 돌아갑니다.</string>
     <string name="bt_devices">기기</string>
     <string name="bt_pair">새 기기 페어링</string>
+    <string name="bt_paired">%1$s 페어링 완료 · HID 연결 안 됨</string>
     <string name="bt_ready">컴퓨터에서 %1$s 선택</string>
     <string name="pad_drag">드래그</string>
     <string name="pad_touchpad">터치패드</string>
