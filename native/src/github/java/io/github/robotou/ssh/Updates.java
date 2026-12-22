@@ -3,6 +3,9 @@ package io.github.robotou.ssh;
 import android.content.*;
 import android.content.pm.*;
 import android.net.Uri;
+import android.os.SystemClock;
+import android.text.format.Formatter;
+import android.view.View;
 import android.widget.*;
 import org.json.*;
 import java.io.*;
@@ -18,15 +21,25 @@ final class Updates {
     private static final String BASE=PROJECT+"/releases/download/";
     private static final String APK="application/vnd.android.package-archive";
     private static final int LIMIT=128*1024*1024;
-    // A side-by-side preview cannot install an update signed for the main package.
-    private static final boolean PREVIEW=BuildConfig.APPLICATION_ID.endsWith(".preview");
+    interface Connections { HttpsURLConnection open(URL url) throws IOException; }
+    private final Connections connections;
     private final NativeActivity a;
     private final SharedPreferences prefs;
-    private boolean checking,downloading;
+    private boolean checking;
+    private Download active;
+    private LinearLayout progress;
+    private ProgressBar bar;
+    private TextView status;
     private Button banner;
     private Release available;
 
-    Updates(NativeActivity a,SharedPreferences prefs){this.a=a;this.prefs=prefs;}
+    Updates(NativeActivity a,SharedPreferences prefs){
+        // A side-by-side preview cannot install an update signed for the main package.
+        this(a,prefs,BuildConfig.APPLICATION_ID.endsWith(".preview")?null:url->(HttpsURLConnection)url.openConnection());
+    }
+    Updates(NativeActivity a,SharedPreferences prefs,Connections connections){
+        this.a=a;this.prefs=prefs;this.connections=connections;
+    }
     static final class Release {
         final String version,url,digest;
         final long size;
@@ -67,13 +80,17 @@ final class Updates {
         }
         return best;
     }
-    private static void fetch(String url,OutputStream out,long limit,MessageDigest hash) throws Exception {
+    private void fetch(String url,OutputStream out,long limit,MessageDigest hash,Download task) throws Exception {
         URL next=new URL(url);
         for(int i=0;i<5;i++){
             if(!"https".equals(next.getProtocol())||!Arrays.asList("api.github.com","github.com",
                     "release-assets.githubusercontent.com","objects.githubusercontent.com").contains(next.getHost()))break;
-            HttpsURLConnection conn=(HttpsURLConnection)next.openConnection();
+            HttpsURLConnection conn=connections.open(next);
             try{
+                if(task!=null){
+                    task.connection=conn;
+                    if(task.cancelled)throw new InterruptedIOException();
+                }
                 conn.setRequestProperty("User-Agent","robotou-android/"+BuildConfig.VERSION_NAME);
                 conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(12000);conn.setReadTimeout(25000);
                 int code=conn.getResponseCode();
@@ -81,21 +98,28 @@ final class Updates {
                 if(code!=200)throw new IOException();
                 try(InputStream in=conn.getInputStream()){
                     byte[] buf=new byte[65536];long total=0;
+                    TransferMeter meter=new TransferMeter(SystemClock.elapsedRealtime());
                     int n;
                     while((n=in.read(buf))!=-1){
+                        if(task!=null&&task.cancelled)throw new InterruptedIOException();
                         if((total+=n)>limit)throw new IOException();
                         if(hash!=null)hash.update(buf,0,n);
                         out.write(buf,0,n);
+                        if(task!=null&&total<limit&&meter.sample(SystemClock.elapsedRealtime(),total))
+                            task.report(total);
                     }
                     if(hash!=null&&total!=limit)throw new IOException();
                 }
                 return;
-            }finally{conn.disconnect();}
+            }finally{
+                if(task!=null)task.connection=null;
+                conn.disconnect();
+            }
         }
         throw new IOException();
     }
     void settings(){
-        if(PREVIEW){a.openLink(PROJECT+"/releases");return;}
+        if(connections==null){a.openLink(PROJECT+"/releases");return;}
         CheckBox auto=new CheckBox(a);
         auto.setText(a.getString(R.string.check_daily));
         auto.setChecked(prefs.getBoolean("autoUpdate",true));
@@ -106,27 +130,53 @@ final class Updates {
     }
     private String cachedVersion(){return prefs.getString("available","");}
     void attach(LinearLayout body){
-        if(PREVIEW)return;
-        banner=a.button("",this::prompt);body.addView(banner);display();
+        if(connections==null)return;
+        banner=a.button("",this::prompt);
+        body.addView(banner);
+        progress=a.box(false);
+        progress.setBackground(a.fill(NativeActivity.palette.card));
+        progress.setPadding(a.dp(6),a.dp(2),a.dp(6),a.dp(4));
+        LinearLayout row=a.controls();
+        status=a.text("",14,NativeActivity.palette.ink);
+        a.expand(row,status);
+        row.addView(a.button(a.getString(android.R.string.cancel),this::cancel));
+        progress.addView(row);
+        bar=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(NativeActivity.palette.highlight));
+        progress.addView(bar);
+        LinearLayout.LayoutParams layout=new LinearLayout.LayoutParams(-1,-2);
+        layout.topMargin=a.dp(6);
+        body.addView(progress,layout);
+        display();
     }
     private void display(){
         String v=available==null?cachedVersion():available.version;
         boolean ready=v.matches("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}")&&compare(v,BuildConfig.VERSION_NAME)>0;
-        banner.setVisibility(ready?android.view.View.VISIBLE:android.view.View.GONE);
-        String label=a.getString(downloading?R.string.downloading:R.string.update_available,v);
-        banner.setText(label);
+        banner.setVisibility(ready&&active==null?View.VISIBLE:View.GONE);
+        banner.setText(a.getString(R.string.update_available,v));
+        progress.setVisibility(active==null?View.GONE:View.VISIBLE);
+        if(active!=null)showProgress(active);
+    }
+    private void showProgress(Download task){
+        long total=task.release.size,bytes=task.received;
+        int percent=(int)(bytes*100/total);
+        bar.setProgress(percent);
+        String label=bytes==total?a.getString(R.string.verifying_update):
+                a.getString(R.string.downloading,task.release.version);
+        status.setText(a.getString(R.string.update_progress,label,percent,
+                Formatter.formatFileSize(a,bytes),Formatter.formatFileSize(a,total)));
     }
     void check(boolean manual){
-        if(PREVIEW)return;
+        if(connections==null)return;
         long age=System.currentTimeMillis()-prefs.getLong("checked",0);
         if(!manual&&(!prefs.getBoolean("autoUpdate",true)||(age>=0&&age<86400000L)))return;
-        if(checking||downloading){if(manual)a.toast(a.getString(R.string.update_busy));return;}
+        if(checking||active!=null){if(manual)a.toast(a.getString(R.string.update_busy));return;}
         checking=true;
         if(manual)a.toast(a.getString(R.string.checking_updates));
         new Thread(()->{
             try{
                 ByteArrayOutputStream response=new ByteArrayOutputStream();
-                fetch(API,response,4*1024*1024,null);
+                fetch(API,response,4*1024*1024,null,null);
                 Release result=latest(response.toString("UTF-8"),BuildConfig.VERSION_NAME);
                 a.runOnUiThread(()->{
                     if(a.isDestroyed()||a.isFinishing())return;
@@ -142,10 +192,10 @@ final class Updates {
     }
     private void prompt(){
         Release r=available;
-        if(downloading)return;
+        if(active!=null)return;
         if(r==null){check(true);return;}
         new HandedDialog(a).setTitle("robotou "+r.version)
-                .setMessage("GitHub · "+REPO+"\n"+android.text.format.Formatter.formatFileSize(a,r.size)+"\n"+
+                .setMessage("GitHub · "+REPO+"\n"+Formatter.formatFileSize(a,r.size)+"\n"+
                         a.getString(R.string.verify_apk))
                 .setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(a.getString(R.string.download_update),(d,w)->download(r)).show();
@@ -160,28 +210,73 @@ final class Updates {
                 &&Arrays.equals(current.signingInfo.getApkContentsSigners(),next.signingInfo.getApkContentsSigners());
     }
     private void download(Release r){
-        if(downloading)return;
-        downloading=true;display();
-        new Thread(()->{
+        if(active!=null)return;
+        active=new Download(r);
+        display();
+        active.start();
+    }
+    void cancel(){
+        Download task=active;
+        if(task==null)return;
+        active=null;
+        task.cancelled=true;
+        task.interrupt();
+        HttpsURLConnection conn=task.connection;
+        if(conn!=null)new Thread(conn::disconnect,"update-cancel").start();
+        display();
+    }
+
+    private final class Download extends Thread {
+        final Release release;
+        volatile HttpsURLConnection connection;
+        volatile boolean cancelled;
+        long received; // Main thread only, retained when the host screen is rebuilt.
+
+        Download(Release release){super("update-download");this.release=release;}
+        void report(long bytes){
+            a.runOnUiThread(()->{
+                if(active!=this||a.isFinishing()||a.isDestroyed())return;
+                received=bytes;
+                showProgress(this);
+            });
+        }
+        @Override public void run(){
             File tmp=null;
             try{
                 tmp=File.createTempFile("update-",".apk",a.getCacheDir());
                 MessageDigest hash=MessageDigest.getInstance("SHA-256");
-                try(OutputStream out=new FileOutputStream(tmp)){fetch(r.url,out,r.size,hash);}
+                try(OutputStream out=new FileOutputStream(tmp)){
+                    fetch(release.url,out,release.size,hash,this);
+                }
+                if(cancelled)return;
+                report(release.size);
                 String actual=String.format(Locale.ROOT,"%064x",new java.math.BigInteger(1,hash.digest()));
-                if(!actual.equals(r.digest)||!verified(a.getPackageManager(),a.getPackageName(),tmp,r.version)
-                        ||!tmp.renameTo(UpdateProvider.file(a)))throw new IOException();
-                a.runOnUiThread(()->{
-                    downloading=false;display();
-                    if(a.isFinishing()||a.isDestroyed())return;
-                    Uri uri=Uri.parse("content://"+a.getPackageName()+".updates/update.apk");
-                    try{a.startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,APK)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}
-                    catch(RuntimeException unavailable){a.toast(a.getString(R.string.no_installer));}
-                });
+                if(!actual.equals(release.digest)||!verified(a.getPackageManager(),a.getPackageName(),tmp,release.version))
+                    throw new IOException();
+                File verifiedFile=tmp;
+                a.runOnUiThread(()->finish(verifiedFile));
+                tmp=null;
             }catch(Exception error){
-                a.runOnUiThread(()->{downloading=false;display();a.toast(a.getString(R.string.update_failed));});
-            }finally{if(tmp!=null&&tmp.exists())tmp.delete();}
-        },"update-download").start();
+                if(!cancelled)a.runOnUiThread(()->finish(null));
+            }finally{if(tmp!=null)tmp.delete();}
+        }
+        private void finish(File file){
+            // A cancelled attempt must never replace a later download or open its installer.
+            if(active!=this||a.isFinishing()||a.isDestroyed()){
+                if(file!=null)file.delete();
+                return;
+            }
+            active=null;
+            display();
+            if(file==null||!file.renameTo(UpdateProvider.file(a))){
+                if(file!=null)file.delete();
+                a.toast(a.getString(R.string.update_failed));
+                return;
+            }
+            Uri uri=Uri.parse("content://"+a.getPackageName()+".updates/update.apk");
+            try{a.startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,APK)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}
+            catch(RuntimeException unavailable){a.toast(a.getString(R.string.no_installer));}
+        }
     }
 }

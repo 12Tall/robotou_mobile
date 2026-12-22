@@ -220,6 +220,7 @@ public final class NativeActivity extends SshActivity {
         else if(pane!=null)pane.retire();
     }
     @Override protected void onDestroy(){
+        updates.cancel();
         retirePane();
         super.onDestroy();
     }
@@ -957,10 +958,18 @@ public final class NativeActivity extends SshActivity {
         return scroll;
     }
     private void fixedKey(LinearLayout group,String title,int code){
-        Button key=button(title,()->pane.key(code,0));
-        key.setSingleLine();key.setPadding(dp(2),0,dp(2),0);
-        key.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        group.addView(key,dp(48),dp(48));
+        shortcut(group,button(title,()->pane.key(code,0)));
+    }
+    private void shortcut(LinearLayout group,Button key){
+        key.setSingleLine();
+        key.setMinWidth(0);key.setMinimumWidth(0);
+        key.setPadding(dp(1),0,dp(1),0);
+        key.setAutoSizeTextTypeUniformWithConfiguration(9,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        group.addView(key,dp(38),dp(48));
+    }
+    private void keyWidth(View key,int width){
+        ViewGroup.LayoutParams lp=key.getLayoutParams();
+        if(lp.width!=width){lp.width=width;key.setLayoutParams(lp);}
     }
     // DirectionPad routes taps through Button.performClick(), also used by accessibility.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -977,37 +986,23 @@ public final class NativeActivity extends SshActivity {
         for(String digit:KeyOrder.load(store,true)){
             Button b=character(digit);
             b.setTextColor(palette.ink);
-            digits.addView(b,new LinearLayout.LayoutParams(dp(48),WRAP_CONTENT,1));
+            shortcut(digits,b);
         }
-        HorizontalScrollView numbers=strip(digits);
-        // Avoid a half-drawn digit at the initial scroll position on narrow screens.
-        numbers.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
-            int width=r-l;
-            int count=Math.max(1,Math.min(digits.getChildCount(),width/dp(48)));
-            int cell=Math.max(dp(48),width/count);
-            for(int i=0;i<digits.getChildCount();i++){
-                View digit=digits.getChildAt(i);
-                ViewGroup.LayoutParams lp=digit.getLayoutParams();
-                if(lp.width!=cell){lp.width=cell;digit.setLayoutParams(lp);}
-            }
-        });
-        expand(top,numbers);top.addView(end);page.addView(top);
+        digits.setGravity(Gravity.CENTER);
+        expand(top,strip(digits));top.addView(end);page.addView(top);
 
         Button tab=button("Tab",()->pane.key(KeyEvent.KEYCODE_TAB,0));
         ctrl=button("Ctrl",()->{pane.toggleCtrl();refreshModifiers();});
         shift=button("Shift",()->{pane.toggleShift();refreshModifiers();});
         alt=button("Alt",()->{pane.toggleAlt();refreshModifiers();});
-        for(Button b:new Button[]{tab,ctrl,shift,alt}){
-            b.setSingleLine();b.setPadding(dp(2),0,dp(2),0);
-            expand(modifiers,b);
-        }
+        for(Button b:new Button[]{tab,ctrl,shift,alt})shortcut(modifiers,b);
         // Equal viewport weights keep the pad centered regardless of key order or locale.
         expand(row,strip(modifiers));
         String hint=getString(R.string.pad_hint);
         Button pad=button("",()->DirectionPad.show(this,code->{if(current==s)pane.key(code,0);}));
         pad.setContentDescription(hint);pad.setBackground(new DirectionIcon());
         pad.setOnTouchListener(new DirectionPad(this,code->{if(current==s)pane.key(code,0);}));
-        row.addView(pad,dp(48),dp(48));
+        row.addView(pad,dp(38),dp(48));
         for(String key:KeyOrder.load(store,false)){
             Button b=switch(key){
                 case "PgUp" -> button(key,()->pane.key(KeyEvent.KEYCODE_PAGE_UP,0));
@@ -1019,10 +1014,21 @@ public final class NativeActivity extends SshActivity {
                 case "Files" -> button(KeyOrder.label(this,key),()->files(s,null));
                 default -> character(key);
             };
-            b.setPadding(dp(2),0,dp(2),0);b.setSingleLine();
-            keys.addView(b);
+            shortcut(keys,b);
         }
         expand(row,strip(keys));page.addView(row);
+
+        // An odd number of cells centers the pad and keeps the two rows aligned.
+        LinearLayout[] groups={start,digits,end,modifiers,keys};
+        top.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            int width=r-l;
+            if(width<=0)return;
+            int columns=Math.max(7,(width/dp(38))|1);
+            int cell=width/columns;
+            for(LinearLayout group:groups)
+                for(int i=0;i<group.getChildCount();i++)keyWidth(group.getChildAt(i),cell);
+            keyWidth(pad,cell);
+        });
         refreshModifiers();
     }
     private void arrange(){

@@ -2,6 +2,7 @@
     <string name="check_daily">Consultar GitHub a diario</string>
     <string name="check_now">Buscar ahora</string>
     <string name="downloading">Descargando… %1$s</string>
+    <string name="verifying_update">Verificando el APK…</string>
     <string name="update_available">Actualización disponible %1$s</string>
     <string name="update_busy">Procesando…</string>
     <string name="checking_updates">Buscando actualizaciones…</string>

@@ -2,6 +2,7 @@
     <string name="check_daily">GitHub を毎日確認</string>
     <string name="check_now">今すぐ確認</string>
     <string name="downloading">ダウンロード中… %1$s</string>
+    <string name="verifying_update">APK を検証中…</string>
     <string name="update_available">更新あり %1$s</string>
     <string name="update_busy">処理中…</string>
     <string name="checking_updates">更新を確認中…</string>

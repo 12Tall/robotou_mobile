@@ -2,6 +2,7 @@
     <string name="check_daily">Проверять GitHub ежедневно</string>
     <string name="check_now">Проверить</string>
     <string name="downloading">Скачивание… %1$s</string>
+    <string name="verifying_update">Проверка APK…</string>
     <string name="update_available">Доступно обновление %1$s</string>
     <string name="update_busy">Обработка…</string>
     <string name="checking_updates">Проверка обновлений…</string>

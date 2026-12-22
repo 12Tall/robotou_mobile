@@ -25,7 +25,7 @@ public final class NativeSmoke extends Instrumentation {
         step=label;
         Bundle b=new Bundle();b.putString("stage",label);sendStatus(1,b);
     }
-    private void until(BooleanSupplier predicate) throws InterruptedException {
+    void until(BooleanSupplier predicate) throws InterruptedException {
         long deadline=android.os.SystemClock.elapsedRealtime()+210000;
         while(android.os.SystemClock.elapsedRealtime()<deadline){
             boolean[] ok={false};
@@ -40,12 +40,12 @@ public final class NativeSmoke extends Instrumentation {
         all.add(view);
         if(view instanceof ViewGroup g)for(int i=0;i<g.getChildCount();i++)collect(g.getChildAt(i),all);
     }
-    private List<View> views(){
+    List<View> views(){
         List<View> all=new ArrayList<>();
         for(View w:WindowInspector.getGlobalWindowViews())collect(w,all);
         return all;
     }
-    private boolean click(String label){
+    boolean click(String label){
         return click(views(),label);
     }
     private boolean clickOn(android.app.Activity page,String label){
@@ -214,7 +214,7 @@ public final class NativeSmoke extends Instrumentation {
             return cancel.performClick();
         });
     }
-    private void captureMirror(String name) throws Exception {
+    void captureMirror(String name) throws Exception {
         Thread.sleep(400);
         android.graphics.Bitmap frame=getUiAutomation().takeScreenshot();
         try(var out=activity.openFileOutput(name+".png",0)){
@@ -1261,8 +1261,13 @@ public final class NativeSmoke extends Instrumentation {
         HorizontalScrollView shortcuts=(HorizontalScrollView)row.getChildAt(mirrored?0:2);
         HorizontalScrollView digits=(HorizontalScrollView)top.getChildAt(1);
         ViewGroup numbers=(ViewGroup)digits.getChildAt(0);
-        if(numbers.getChildCount()!=10||digits.getWidth()<activity.dp(48)
-                ||numbers.getChildAt(0).getWidth()<activity.dp(48))throw new AssertionError("digit strip");
+        int width=esc.getWidth();
+        if(numbers.getChildCount()!=10||digits.getWidth()<width||pad.getWidth()!=width
+                ||width>activity.dp(44)||width<activity.dp(30))throw new AssertionError("key size "+width);
+        for(ViewGroup group:new ViewGroup[]{start,end,numbers,(ViewGroup)modifiers.getChildAt(0),(ViewGroup)shortcuts.getChildAt(0)})
+            for(int i=0;i<group.getChildCount();i++)
+                if(group.getChildAt(i).getWidth()!=width)throw new AssertionError("unequal shortcut widths");
+        if(top.getWidth()>=activity.dp(320)&&digits.getWidth()<5*width)throw new AssertionError("too few digits");
         String[] names={"Tab","Ctrl","Shift","Alt"};
         for(int i=0;i<names.length;i++)
             if(!names[i].contentEquals(((Button)((ViewGroup)modifiers.getChildAt(0)).getChildAt(i)).getText()))
@@ -2478,6 +2483,12 @@ public final class NativeSmoke extends Instrumentation {
                 gallery();result.putString("gallery","ok");finish(-1,result);return;
             }
             launch();
+            if("yes".equals(params.getString("updateProgress"))){
+                stage("update progress");
+                UpdateChecks.verify(activity);
+                UpdateChecks.progress(this,activity);
+                result.putString("updateProgress","ok");finish(-1,result);return;
+            }
             if("yes".equals(params.getString("examples"))){
                 examples();result.putString("examples","ok");finish(-1,result);return;
             }

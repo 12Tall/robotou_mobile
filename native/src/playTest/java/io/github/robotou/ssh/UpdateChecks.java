@@ -4,6 +4,7 @@ import android.content.pm.PackageManager;
 import java.util.Arrays;
 
 final class UpdateChecks {
+    static void progress(NativeSmoke test,NativeActivity activity){}
     static void verify(NativeActivity activity) throws Exception {
         String id=activity.getPackageName();
         var info=activity.getPackageManager().getPackageInfo(id,PackageManager.GET_PERMISSIONS);

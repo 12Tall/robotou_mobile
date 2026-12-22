@@ -10,6 +10,7 @@ final class Updates {
     Updates(NativeActivity activity,SharedPreferences prefs){this.activity=activity;}
     void attach(LinearLayout body){}
     void check(boolean manual){}
+    void cancel(){}
     void settings(){
         activity.openLink("https://play.google.com/store/apps/details?id="+activity.getPackageName());
     }

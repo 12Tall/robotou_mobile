@@ -2,6 +2,7 @@
     <string name="check_daily">每天自動檢查 GitHub 更新</string>
     <string name="check_now">立即檢查</string>
     <string name="downloading">下載中… %1$s</string>
+    <string name="verifying_update">正在驗證安裝檔…</string>
     <string name="update_available">發現新版本 %1$s</string>
     <string name="update_busy">正在處理…</string>
     <string name="checking_updates">正在檢查更新…</string>

@@ -4,9 +4,9 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.8.15 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.15) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.8.16 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.16) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
-**GitHub 版**　0.8.15 在各会话的「远程文件」中加入 PDF、HTML、Markdown 和音视频预览。终端中的路径和网址可长按选择复制，点按不再打开预览。数字条可横滑，左右固定 Esc、Home 和 End、Enter。方向键支持长按，Robotou 会话在重连时会刷新共享名称。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.15.apk` 覆盖安装。
+**GitHub 版**　0.8.16 将终端底部两行快捷键改为紧凑等宽布局。安装本版后，下次下载更新时，主机页会显示进度条、百分比和已下载大小，也可以取消下载。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.16.apk` 覆盖安装。
 
 **Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
@@ -104,7 +104,7 @@ OTP 示例账号和蓝牙键鼠。点「设备」可选择要连接的电脑。
 
 **USB 键鼠和 USB 手柄**　电脑无需安装助手。手机系统必须事先提供可写的 [USB HID Gadget 接口](docs/usb-hid.md)。多数原厂未 Root 手机没有开放该接口。键鼠与手柄按各自节点的写入权限分别显示。系统配置变化后，重新展开工具箱即可检测。
 
-**Wi-Fi 键鼠**　从 [0.8.15 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.15) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
+**Wi-Fi 键鼠**　从 [0.8.16 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.16) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
 
 1. 从主机页点「蓝牙键鼠」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
 2. **从手机发起连接。** 已配对时，点「设备 → 电脑名称 → 由手机连接」。首次配对时，先让电脑可被发现，再在手机点「设备 → 搜索电脑」，选中电脑，点「配对并连接」，核对两端数字。Android 12 及以上需允许「附近的设备」。Android 9–11 或无法扫描时，从手机系统蓝牙设置配对，返回后选择电脑连接。
@@ -163,7 +163,7 @@ awk '/^I:/ { bt = ($2 == "Bus=0005") } bt && /^H:/ { print }' /proc/bus/input/de
 - **调整范围**　长按后继续拖动，或拖动选区两端的圆点，用放大镜对准字符。停在上、下边缘可连续滚动。轻点别处或按返回键取消。
 - **确认复制**　点「复制」或按 Ctrl+Shift+C，内容会写入手机剪贴板。复制后显示字符数和行数。开启系统触感反馈时还会轻振提示。
 - 点终端普通文字或空白处弹出软键盘。点带编号的文本选项仍会先要求确认。滚动、缩放和长按不会唤起键盘。
-- 上排左端固定 Esc、Home，右端固定 End、Enter。只有中间的数字条可横滑。下排左侧依次是 Tab、Ctrl、Shift、Alt，中间是方向键，右侧可横滑。窄屏上左侧也能单独横滑。热键栏与系统导航区或软键盘之间留出下滑空间。
+- 两行快捷键等宽，按屏幕宽度调整。上排左端固定 Esc、Home，右端固定 End、Enter。只有中间的数字条可横滑。下排左侧依次是 Tab、Ctrl、Shift、Alt，中间是方向键，右侧可横滑。窄屏上左侧也能单独横滑。热键栏与系统导航区或软键盘之间留出下滑空间。
 - 按住方向盘上的箭头可连续移动，松手即停。轻点可展开方向盘，展开后也能长按。Home 和 End 可配合 Ctrl、Shift、Alt 使用，具体行为取决于远端程序。升级后原有自定义排序会保留其他按键的相对顺序。
 - 中文等较窄字形在分配的格子里居中，过宽字形等比缩小。终端列宽、光标和表格边界保持对齐。
 - 在「⚙ → 热键排序」选一个键，再点同组目标位置。右侧热键和数字分开排序，常用键移到前面。可重置，保存后生效。
@@ -220,11 +220,11 @@ git diff
 GitHub 版的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 安装 0.8.15
+## 安装 0.8.16
 
 Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.8.15](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.15) 的 `robotou-android-0.8.15.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.8.16](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.16) 的 `robotou-android-0.8.16.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
 使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
@@ -247,7 +247,7 @@ Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView�
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.15 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.16 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
@@ -282,12 +282,12 @@ Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView�
 - **传输进度**　上传和下载时显示已传大小和速度。文件大小已知时还会显示进度条、百分比和预计剩余时间。连接仍有效时，传输失败可点「重试」，从头传输同一文件。下载重试会重新写入已选的本地文件。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.15 见[终端与平板](#终端与平板)。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.16 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 
 GitHub 版回到前台时每天最多自动检查一次本仓库。发现较新的 Android 版本后，主机页显示提示。「⚙ → 检查更新」可关闭或手动检查。
-确认下载后，客户端核对大小、SHA-256、包名、版本名、递增的版本号与签名，再交给 Android 系统安装器确认。系统可能要求允许此来源安装。
+确认下载后，主机页显示进度条、百分比和已下载大小。可随时取消，重新下载时从头开始。下载完成后显示校验状态，客户端核对大小、SHA-256、包名、版本名、递增的版本号与签名，再交给 Android 系统安装器确认。系统可能要求允许此来源安装。
 调试包与发布包的签名不同，无法相互覆盖。安装包校验失败时不会交给系统。
 
 ## 从原生调试版迁移
