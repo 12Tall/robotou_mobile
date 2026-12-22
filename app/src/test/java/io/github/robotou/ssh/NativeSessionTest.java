@@ -67,7 +67,7 @@ public class NativeSessionTest {
         final Thread thread;
         volatile String state = "", chosen;
         volatile boolean sharing;
-        volatile String offeredAlias;
+        volatile String offeredAlias, selectedAlias;
         Phone(String answer, boolean resume) {
             this.answer = answer;
             thread = new Thread(() -> connection.run(password.getBytes(StandardCharsets.UTF_8), null,
@@ -87,7 +87,7 @@ public class NativeSessionTest {
             if (answer.equals("corrupt")) return new ByteArrayInputStream(new byte[]{1,2,3});
             return Files.newInputStream(ARCHIVE.toPath());
         }
-        public void selected(String session) { chosen = session; }
+        public void selected(String session, String alias) { chosen = session; selectedAlias = alias; }
         public String choose(List<RobotouServer.Entry> list, String fresh) {
             offeredAlias=list.get(0).alias;
             sharing = list.size()==1 && list.get(0).clients>0;
@@ -197,6 +197,11 @@ public class NativeSessionTest {
         try(Phone first=new Phone("new",false)){
             first.await(()->first.text.length()>0);
             SessionLabels.write(first.connection.onlineSession(),name,"Android 测试");
+            try(Phone resumed=new Phone("resume",true)){
+                resumed.await(()->resumed.text.length()>0);
+                assertEquals("Android 测试",resumed.selectedAlias);
+                assertNull(resumed.offeredAlias);
+            }
             try(Phone second=new Phone("share",false)){
                 second.await(()->second.text.length()>0);
                 assertEquals("Android 测试",second.offeredAlias);
@@ -210,6 +215,10 @@ public class NativeSessionTest {
                     }
                     assertEquals(name,second.chosen);
                     assertFalse(new File(tmp.getRoot(),".robotou/session-labels-v1").exists());
+                    try(Phone resumed=new Phone("resume",true)){
+                        resumed.await(()->resumed.text.length()>0);
+                        assertEquals("",resumed.selectedAlias);
+                    }
                 } finally {watch.stop();}
             }
         } finally {server.stop(true);stopServer(exe);}

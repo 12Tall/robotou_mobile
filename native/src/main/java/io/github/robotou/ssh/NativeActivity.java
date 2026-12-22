@@ -18,7 +18,6 @@ import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import com.termux.view.TerminalPane;
-import com.termux.view.PreviewTarget;
 import org.json.*;
 import java.util.*;
 import static android.view.ViewGroup.LayoutParams.*;
@@ -95,7 +94,6 @@ public final class NativeActivity extends SshActivity {
     private RemoteTree tree;
     private RemoteBrowser browser;
     private ContentPreview preview;
-    private CliImages cliImages;
     private SshClipboard clipboard;
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
@@ -675,10 +673,6 @@ public final class NativeActivity extends SshActivity {
                 if(s.active())action(json("action","size","id",s.id,"cols",cols,"rows",rows));
             }
             public void copy(){if(current==s)copyText(s);}
-            public void preview(String target){if(current==s)showPreview(s,target,false);}
-            public void preview(String target,List<String> nearby){
-                if(current==s)showPreview(s,target,false,nearby);
-            }
             public void paste(){if(current==s)requestPaste(s);}
             public void submit(String line){
                 if(s.signals.command(line))signal(s,Signal.RUNNING);
@@ -705,37 +699,17 @@ public final class NativeActivity extends SshActivity {
         });
     }
     private void closePreview(){
-        if(cliImages!=null){cliImages.close();cliImages=null;}
         if(preview!=null)preview.close();
         preview=null;
     }
-    void previewClosed(CliImages page){if(cliImages==page)cliImages=null;}
     void previewClosed(ContentPreview page){if(preview==page)preview=null;}
     void copyPreview(String target){action(json("action","copy","data",target));}
-    void showPreview(Tab s,String target,boolean fromFiles){
-        showPreview(s,target,fromFiles,Collections.emptyList());
-    }
-    private void showPreview(Tab s,String target,boolean fromFiles,List<String> nearby){
-        if(current!=s||isFinishing()||isDestroyed())return;
+    void showPreview(Tab s,String target){
+        SshConnection ssh=connection(s.id);
+        if(ssh==null||!matches(s,ssh)){toast(getString(R.string.connect_first));return;}
         closePreview();
-        if(!fromFiles&&(target.isEmpty()||PreviewTarget.placeholder(target)||PreviewTarget.relative(target))){
-            SshConnection ssh=connection(s.id);
-            if(ssh==null||!matches(s,ssh)){toast(getString(R.string.connect_first));return;}
-            cliImages=new CliImages(this,s,ssh,target,nearby);
-            return;
-        }
-        preview=new ContentPreview(this,s,target,connection(s.id));
-        preview.show(fromFiles);
-    }
-    private void previewList(Tab s){
-        if(current!=s)open(s);
-        if(current!=s||s.buffer==null)return;
-        List<String> targets=s.buffer.recentTargets();
-        AlertDialog.Builder menu=new HandedDialog(this).setTitle(R.string.preview_list);
-        if(targets.isEmpty())menu.setMessage(R.string.preview_empty);
-        else menu.setItems(targets.toArray(new String[0]),(d,i)->showPreview(s,targets.get(i),false));
-        menu.setNeutralButton(R.string.cli_images,(d,i)->showPreview(s,"",false))
-                .setNegativeButton(android.R.string.cancel,null).show();
+        preview=new ContentPreview(this,s,target,ssh);
+        preview.show();
     }
     private void findText(){
         if(current==null||current.buffer==null||pane==null)return;
@@ -982,21 +956,42 @@ public final class NativeActivity extends SshActivity {
         scroll.addView(content);
         return scroll;
     }
+    private void fixedKey(LinearLayout group,String title,int code){
+        Button key=button(title,()->pane.key(code,0));
+        key.setSingleLine();key.setPadding(dp(2),0,dp(2),0);
+        key.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        group.addView(key,dp(48),dp(48));
+    }
     // DirectionPad routes taps through Button.performClick(), also used by accessibility.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private void addKeyboard(LinearLayout page,Tab s){
         printable.clear();
         LinearLayout top=controls(),digits=box(true),row=controls(),modifiers=box(true),keys=box(true);
         top.setBackgroundColor(palette.card);
-        Button esc=button("Esc",()->pane.key(KeyEvent.KEYCODE_ESCAPE,0));
-        esc.setPadding(0,0,0,0);
-        top.addView(esc);
+        LinearLayout start=box(true),end=box(true);
+        fixedKey(start,"Esc",KeyEvent.KEYCODE_ESCAPE);
+        fixedKey(start,"Home",KeyEvent.KEYCODE_MOVE_HOME);
+        fixedKey(end,"End",KeyEvent.KEYCODE_MOVE_END);
+        fixedKey(end,"Enter",KeyEvent.KEYCODE_ENTER);
+        top.addView(start);
         for(String digit:KeyOrder.load(store,true)){
             Button b=character(digit);
             b.setTextColor(palette.ink);
-            expand(digits,b);
+            digits.addView(b,new LinearLayout.LayoutParams(dp(48),WRAP_CONTENT,1));
         }
-        expand(top,strip(digits));page.addView(top);
+        HorizontalScrollView numbers=strip(digits);
+        // Avoid a half-drawn digit at the initial scroll position on narrow screens.
+        numbers.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            int width=r-l;
+            int count=Math.max(1,Math.min(digits.getChildCount(),width/dp(48)));
+            int cell=Math.max(dp(48),width/count);
+            for(int i=0;i<digits.getChildCount();i++){
+                View digit=digits.getChildAt(i);
+                ViewGroup.LayoutParams lp=digit.getLayoutParams();
+                if(lp.width!=cell){lp.width=cell;digit.setLayoutParams(lp);}
+            }
+        });
+        expand(top,numbers);top.addView(end);page.addView(top);
 
         Button tab=button("Tab",()->pane.key(KeyEvent.KEYCODE_TAB,0));
         ctrl=button("Ctrl",()->{pane.toggleCtrl();refreshModifiers();});
@@ -1011,15 +1006,12 @@ public final class NativeActivity extends SshActivity {
         String hint=getString(R.string.pad_hint);
         Button pad=button("",()->DirectionPad.show(this,code->{if(current==s)pane.key(code,0);}));
         pad.setContentDescription(hint);pad.setBackground(new DirectionIcon());
-        pad.setOnTouchListener(new DirectionPad(this,code->pane.key(code,0)));
+        pad.setOnTouchListener(new DirectionPad(this,code->{if(current==s)pane.key(code,0);}));
         row.addView(pad,dp(48),dp(48));
         for(String key:KeyOrder.load(store,false)){
             Button b=switch(key){
-                case "Enter" -> button(key,()->pane.key(KeyEvent.KEYCODE_ENTER,0));
                 case "PgUp" -> button(key,()->pane.key(KeyEvent.KEYCODE_PAGE_UP,0));
                 case "PgDn" -> button(key,()->pane.key(KeyEvent.KEYCODE_PAGE_DOWN,0));
-                case "Home" -> button(key,()->pane.key(KeyEvent.KEYCODE_MOVE_HOME,0));
-                case "End" -> button(key,()->pane.key(KeyEvent.KEYCODE_MOVE_END,0));
                 case "^C" -> button(key,()->pane.type("\003"));
                 case "Paste" -> button(KeyOrder.label(this,key),()->{pane.clearModifiers();requestPaste(s);});
                 case "Copy" -> button(KeyOrder.label(this,key),()->{pane.clearModifiers();copyText(s);});
@@ -1141,7 +1133,7 @@ public final class NativeActivity extends SshActivity {
                 runOnUiThread(()->{
                     s.savingLabel=false;
                     if(isDestroyed()||!records.contains(s))return;
-                    if(success&&remote.equals(s.remote)){
+                    if(success&&remote.equals(s.remote)&&connection(s.id)==ssh){
                         setSharedName(s,name);
                     }else toast(getString(R.string.label_failed));
                     watchLabel(s);
@@ -1451,10 +1443,10 @@ public final class NativeActivity extends SshActivity {
             // A session row needs Open. The active terminal already has the session open.
             boolean here=s==current;
             if(here){
-                menu(title,new String[]{getString(R.string.preview_list),getString(R.string.remote_files),
+                menu(title,new String[]{getString(R.string.remote_files),
                     getString(R.string.find_terminal),getString(R.string.bt_clip),rename,getString(R.string.settings),
                     getString(R.string.session_manage),detach},
-                    ()->previewList(s),()->files(s,null),this::findText,()->clipboard(s),()->rename(s),
+                    ()->files(s,null),this::findText,()->clipboard(s),()->rename(s),
                     ()->sessionSettings(s),()->sessionManagement(s),disconnect);
                 return;
             }
@@ -1559,9 +1551,9 @@ public final class NativeActivity extends SshActivity {
     }
     private void licenses(){
         String[] files={"NOTICE.txt","termux-LICENSE.md","GPL-3.0-only.txt","Apache-2.0.txt",
-                "wcwidth-LICENSE.txt","jsch-LICENSE.txt","JZlib-LICENSE.txt","jBCrypt-LICENSE.txt","bc-LICENSE.txt","usb-serial-LICENSE.txt"};
+                "wcwidth-LICENSE.txt","jsch-LICENSE.txt","JZlib-LICENSE.txt","jBCrypt-LICENSE.txt","bc-LICENSE.txt","usb-serial-LICENSE.txt","commonmark-LICENSE.txt","jsoup-LICENSE.txt"};
         String[] titles={"NOTICE · robotou Mobile","Termux v0.118.3","GPL-3.0-only","Apache-2.0",
-                "wcwidth","JSch 2.28.9","JZlib","jBCrypt","Bouncy Castle 1.83","usb-serial-for-android 3.12.0"};
+                "wcwidth","JSch 2.28.9","JZlib","jBCrypt","Bouncy Castle 1.83","usb-serial-for-android 3.12.0","commonmark-java 0.24.0","jsoup 1.21.2"};
         new HandedDialog(this).setTitle(R.string.licenses).setItems(titles,(dialog,i)->{
             try(var reader=new java.io.InputStreamReader(getAssets().open(files[i]),java.nio.charset.StandardCharsets.UTF_8)){
                 StringBuilder content=new StringBuilder();

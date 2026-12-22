@@ -17,12 +17,11 @@ OTP 密钥管理
 应用通过 SSH 直接连接你选择的主机，可能按设置自动重连。主机可看到你的网络地址、账号、登录验证信息、发送的命令和上传的文件。密码登录会通过加密通道将密码发送给主机，私钥登录时私钥留在本机。使用设备密钥安装功能时，应用会将公钥写入远端账号。启用自动安装时，应用可上传随包提供的 Linux 服务端并在远端运行。
 应用按你的复制、粘贴及文件选择操作读写剪贴板和文件，使用 SFTP 传输文件。系统文件提供方、远端主机和管理员可能按各自的规则留存文件、会话和日志。请核对主机指纹并只连接可信主机。
 
-链接与文件预览
-终端在本机识别可见地址和 OSC 8 文字链接的目标，不自动访问网站。选择预览 HTTPS 链接后，手机直接请求该地址，目标站点可以看到网络地址、请求路径和查询参数。选择外部打开会把链接交给系统处理。远端文件通过当前 SSH 连接的 SFTP 读取。选择预览超过 6 MiB 的远端图片时，支持分块预览的 Robotou 服务端可通过同一 SSH 连接接收文件路径、视口大小、缩放和平移位置及上一视图的文件版本，返回可见区域的图块。应用不保存预览文件或单独的预览历史。
-CLI 图片编号不会触发自动读取。选择目录后通过 SFTP 列出该目录。远端会话文件可能包含私密消息，只有选择并确认具体的 JSONL 文件后，才读取其末尾最多 12 MiB，在手机内存中提取内嵌图片。应用不会打开记录中的其他文件或访问其中的网址。语言、主题和键盘布局偏好保存在本机。
+远程文件预览
+在远程文件中选择「预览」后，应用通过当前 SFTP 连接读取所选文件。兼容的 Robotou 服务端还可通过 SSH 提供图片图块。HTML 和 Markdown 离线排版，不运行脚本或加载外部资源。PDF 和音视频预览会占用应用私有临时空间，关闭后释放。终端输出不会触发文件或链接预览。语言、主题和键盘设置保存在本机。
 
 可选的会话名称共享和蓝牙输入
-在线修改 robotou 终端名称时，应用通过 SSH 将新名称发送给主机。同一账号的客户端可以看到它。新版服务端在终端结束时清理名称。兼容旧版时，记录会保存在远端 ~/.robotou/session-labels-v1/，需在主机上单独删除。请勿在名称中放入秘密。
+在线修改 robotou 终端名称时，应用通过 SSH 将新名称发送给主机。同一账号的客户端可以看到它。每次连接时应用会读取共享名并更新本机记录。支持持久化的服务端按启动目录和终端标识在服务端私有目录下的 workspace-labels-v1 中保存名称。清空名称或用 server kill 关闭会话可删除记录。仅在内存中保存的服务端在终端结束时清理名称。兼容旧版时，记录会保存在远端 ~/.robotou/session-labels-v1/，需在主机上单独删除。请勿在名称中放入秘密。
 在 Android 12 及以上版本，点「搜索电脑」时应用使用附近设备权限扫描周围的蓝牙设备并显示名称和地址。关闭搜索即停止扫描。应用不用扫描结果推断位置。蓝牙键鼠由手机向你选定的电脑发起连接。
 手机蓝牙输入页面读取已配对设备的名称和地址，用于选择连接目标。使用重命名功能时，应用只在本机保存设备地址和对应别名。清空别名并保存会删除这条记录。键鼠或手柄操作只发送给当前连接的电脑，不记录这些输入。0.7.0 至 0.8.0 在本机保存由地址生成的标记，避免重复显示安装提示。停止或退出后释放连接。可在系统设置取消配对及撤销权限。
 
@@ -66,12 +65,11 @@ Connections and files
 The app connects directly over SSH to hosts you choose and may reconnect according to your settings. The host can see your network address, account, authentication information, commands and uploaded files. Password login sends the password to the host over the encrypted connection. Private key authentication keeps your private key on the device. Installing a device key adds its public key to your remote account. With automatic setup enabled, the app may upload and run a bundled Linux server on the remote host.
 The app accesses clipboard content and files for copy, paste and file operations you initiate and uses SFTP for transfers. System file providers, hosts and their administrators may retain files, sessions and logs under their own policies. Check fingerprints and connect only to trusted hosts.
 
-Links and file previews
-Visible addresses and OSC 8 link destinations are detected locally. No site is contacted automatically. Choosing to preview an HTTPS link sends a direct request from your phone. The destination can see your network address, request path and query parameters. Opening externally passes the link to Android. Remote files use SFTP over the current SSH connection. When you choose to preview a remote image larger than 6 MiB, a compatible Robotou server can receive the file path, viewport size, zoom, pan position and previous file version over that connection and return tiles for the visible area. The app does not save preview files or a separate preview history.
-A CLI image number never triggers a remote read. Choosing a folder lists it over SFTP. Session files may contain private messages. Only after you select and confirm a specific JSONL file does the app read up to the last 12 MiB to extract embedded images in memory. It does not open files or visit links mentioned in the log. Language, theme and keyboard preferences stay on the device.
+Remote file previews
+When you select Preview in the file browser, the app reads the selected file over SFTP. Compatible Robotou servers can also provide image tiles over SSH. HTML and Markdown render offline with no scripts or external resources. PDFs and media use temporary private storage while open. Closing the preview releases it. Terminal output does not trigger file or link previews. Language, theme and keyboard preferences stay on the device.
 
 Optional shared labels and Bluetooth input
-Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. New servers remove it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.
+Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. The app refreshes local records on each connection. Servers with persistent labels store them by launch directory and terminal ID in workspace-labels-v1 under the private server directory. Clear the name or use server kill to remove the record. Memory-only servers discard it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.
 On Android 12 and later, Find a computer uses the Nearby devices permission to scan for and display Bluetooth names and addresses. Closing the search stops scanning. The app does not use scan results to infer location. For keyboard and mouse input the phone initiates a connection to the computer you select.
 The Bluetooth input screen reads paired device names and addresses for selection. When you rename a device, the app stores its address and alias only on this phone. Save an empty alias to remove the entry. It sends keyboard, pointer or gamepad events to one computer without logging them. Versions 0.7.0 through 0.8.0 store an address-derived flag locally to avoid repeated setup prompts. Stopping or leaving disconnects. You can unpair devices and revoke permissions in system settings.
 

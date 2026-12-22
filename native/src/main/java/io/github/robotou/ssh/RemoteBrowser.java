@@ -219,7 +219,7 @@ final class RemoteBrowser {
         String rename=a.getString(R.string.rename),remove=a.getString(R.string.delete),paste=a.getString(R.string.paste_path);
         String name=join(dir,e.name);
         if(e.regular)a.menu(e.name,new String[]{a.getString(R.string.preview),a.getString(R.string.edit_remote),a.getString(R.string.download),paste,rename,remove},
-                ()->{if(validSession())a.showPreview(tab,name,true);},()->edit(name),()->pick(e.name),()->paste(name),()->rename(e),()->delete(e));
+                ()->{if(validSession())a.showPreview(tab,name);},()->edit(name),()->pick(e.name),()->paste(name),()->rename(e),()->delete(e));
         else a.menu(e.name,new String[]{paste,rename,remove},()->paste(name),()->rename(e),()->delete(e));
     }
     private void edit(String path){

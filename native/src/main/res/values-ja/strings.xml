@@ -17,12 +17,13 @@
     <string name="password_short">パス</string>
     <string name="files">ファイル</string>
     <string name="preview">プレビュー</string>
-    <string name="preview_list">リンクとファイル</string>
-    <string name="preview_external">外部で開く</string>
-    <string name="preview_empty">最近の出力にリンクや対応するパスがありません</string>
     <string name="image_changed">リモート画像が変更されました。プレビューを開き直してください。</string>
     <string name="preview_failed">プレビューできません。アドレス、形式、接続を確認してください。</string>
-    <string name="preview_large">上限を超えました。画像は 6 MiB、テキストは 128 KiB までです。</string>
+    <string name="page_previous">前のページ</string>
+    <string name="page_next">次のページ</string>
+    <string name="media_play">再生</string>
+    <string name="media_pause">一時停止</string>
+    <string name="preview_large">ファイルが大きすぎます。 PDF 64 MiB · ▶ 256 MiB · TXT 128 KiB</string>
     <string name="global_settings">全体設定</string>
     <string name="screen_awake">画面の点灯時間</string>
     <string name="screen_system">システム設定に従う</string>
@@ -122,7 +123,7 @@
     <string name="pad_right">右</string>
     <string name="pad_down">下</string>
     <string name="pad_left">左</string>
-    <string name="pad_hint">ドラッグで移動、タップで方向選択</string>
+    <string name="pad_hint">ドラッグで移動、タップで方向選択，長押しで連続入力</string>
     <string name="new_connection">＋ 新規接続</string>
     <string name="host_list">ホスト一覧</string>
     <string name="add_host_action">＋ ホストを追加</string>
@@ -171,7 +172,7 @@
     <string name="clipboard_empty">クリップボードが空です</string>
     <string name="clipboard_too_large">クリップボードの文字数が多すぎます</string>
     <string name="trust_removed">信頼済み鍵を削除しました</string>
-    <string name="help_body">URL や画像・テキストのパスをタップし、確認してプレビューします。「リンクとファイル」で最近の出力を確認できます。\n\nホスト · n 新規、Enter 開く、Ctrl+F / Alt+N 検索、F2 編集、Delete 削除、Ctrl+S 保存。Alt+A 操作、Alt+K ヘルプ。\n\nセッション · F2 名前変更、Delete 終了と削除の確認。切断後も robotou と tmux は継続。タイトルで名前変更、状態表示でホスト情報、タブで接続切替。設定でキー順、更新、通知、振動を変更。⚠ 要確認、✓ 完了、✕ 失敗。\n\nファイル · n フォルダ作成、F5 更新、F2 名前変更、Delete 削除。アップロード先を選び、転送後にパスを貼り付けられます。\n\nCtrl、Shift、Alt は次のキーに適用。方向キーはドラッグで移動。端末をタップしてキーボードを表示。中国語入力にも対応。マウス対応ボタンは直接タップ、番号付き選択は確認後送信。エコー無効を確認し、端末パスワード送信後は手動で Enter。\n\n下にドラッグして履歴を表示。会話のスクロールでモード選択。PgUp/PgDn は遠隔操作。ピンチで拡大、長押しで選択。Ctrl+Shift+C/V コピーと貼り付け。戻っても接続は維持。\n\n自動インストールはホスト編集で無効化できます。保存済み認証情報で前面時に最大5回再接続。通常 SSH は再開不可。</string>
+    <string name="help_body">リモートファイルを選択し、プレビューで PDF、HTML、Markdown、画像、テキストを表示したり、音声や動画を再生できます。\n\nホスト · n 新規、Enter 開く、Ctrl+F / Alt+N 検索、F2 編集、Delete 削除、Ctrl+S 保存。Alt+A 操作、Alt+K ヘルプ。\n\nセッション · F2 名前変更、Delete 終了と削除の確認。切断後も robotou と tmux は継続。タイトルで名前変更、状態表示でホスト情報、タブで接続切替。設定でキー順、更新、通知、振動を変更。⚠ 要確認、✓ 完了、✕ 失敗。\n\nファイル · n フォルダ作成、F5 更新、F2 名前変更、Delete 削除。アップロード先を選び、転送後にパスを貼り付けられます。\n\nCtrl、Shift、Alt は次のキーに適用。方向キーはドラッグで移動、長押しで連続入力。端末をタップしてキーボードを表示。中国語入力にも対応。マウス対応ボタンは直接タップ、番号付き選択は確認後送信。エコー無効を確認し、端末パスワード送信後は手動で Enter。\n\n下にドラッグして履歴を表示。会話のスクロールでモード選択。PgUp/PgDn は遠隔操作。ピンチで拡大、長押しで選択。Ctrl+Shift+C/V コピーと貼り付け。戻っても接続は維持。\n\n自動インストールはホスト編集で無効化できます。保存済み認証情報で前面時に最大5回再接続。通常 SSH は再開不可。</string>
     <string name="transfer_timeout">転送タイムアウト</string>
     <string name="parent_folder">上へ</string>
     <string name="new_item">新規</string>
@@ -277,11 +278,6 @@
     <string name="theme_classic">クラシック</string>
     <string name="theme_paper">ペーパー</string>
     <string name="theme_iris">アイリス</string>
-    <string name="cli_images">CLI の画像</string>
-    <string name="cli_hint">番号だけでは画像を特定できません。パスを確認するかリモートファイルを選んでください。</string>
-    <string name="cli_sources">候補とリモートフォルダ</string>
-    <string name="cli_read">このリモートセッションの末尾 12 MiB から埋め込み画像を探しますか？私的なメッセージを含む可能性があります。メモリ内でのみ処理します。</string>
-    <string name="cli_none">対応する画像がありません。元のファイルがあれば選択してください。</string>
     <string name="key_layout">キーボード配列 · %1$s</string>
     <string name="key_layout_hint">パソコンの配列と入力方式に合うキー表示を選んでください。アプリの言語とは別に設定できます。</string>
     <string name="bt_find">パソコンを検索</string>

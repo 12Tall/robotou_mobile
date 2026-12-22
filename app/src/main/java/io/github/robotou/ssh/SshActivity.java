@@ -291,18 +291,15 @@ abstract class SshActivity extends Activity {
                     return null;
                 return getAssets().open("servers/" + asset + ".payload");
             }
-            private String chosenAlias;
             @Override public String choose(java.util.List<RobotouServer.Entry> entries, String fresh) {
                 int which = ask(getString(R.string.select_session, m.optString("host")), null, entries);
                 if (which < 0) return null;
                 if (which == 0) return fresh;
-                RobotouServer.Entry entry=entries.get(which-1);
-                chosenAlias=entry.alias;
-                return entry.name;
+                return entries.get(which-1).name;
             }
-            @Override public void selected(String name) {
+            @Override public void selected(String name, String alias) {
                 runOnUiThread(() -> {
-                    if (tabs.get(id) == connection) sessionSelected(id,name,chosenAlias);
+                    if (tabs.get(id) == connection) sessionSelected(id,name,alias);
                 });
             }
             @Override public void installing() { state("installing"); }

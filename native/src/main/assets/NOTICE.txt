@@ -14,8 +14,8 @@ https://github.com/jackpal/Android-Terminal-Emulator
 The Android client uses selected terminal-emulator classes and TerminalRenderer
 from terminal-view. prepare-native.py changes TerminalEmulator.java to format
 diagnostics and mouse reports with Locale.ROOT and handle mode 1003 for wheel
-reports. TerminalEmulator.java, TerminalBuffer.java and TerminalRow.java
-retain OSC 8 links across wrapping, edits and resizing. TerminalRenderer.java
+reports. TerminalBuffer.java and TerminalRow.java preserve a stable view
+while selecting terminal text. TerminalRenderer.java
 draws one extra row for partial history scrolling and preserves glyph
 proportions when fitting text to the terminal grid.
 A reduced cursor interface and silent diagnostic adapter replace
@@ -54,3 +54,9 @@ Google · https://www.google.com/images/branding/googleg/1x/googleg_standard_col
 GitHub · https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
 GitLab · https://gitlab.com/apple-touch-icon.png
 Microsoft · https://learn.microsoft.com/en-us/media/logos/logo-ms-social.png
+
+commonmark-java 0.24.0 · https://github.com/commonmark/commonmark-java
+See commonmark-LICENSE.txt for the BSD license.
+
+jsoup 1.21.2 · https://jsoup.org/
+See jsoup-LICENSE.txt for the MIT license.

@@ -100,9 +100,18 @@ public class DeviceLoopTest {
         Path dir=tmp.getRoot().toPath();
         if(keyLogin){
             Files.write(Files.createDirectory(dir.resolve("docs")).resolve("guide.txt"),"leaf preview".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            Files.write(dir.resolve("report.md"),"SFTP preview · 你好".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            Files.write(dir.resolve("selected.jsonl"),("{\"payload\":{\"type\":\"image_generation_call\",\"result\":\""+
-                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"}}\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.write(dir.resolve("report.md"),"# SFTP preview\n\n**你好**".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.write(dir.resolve("index.html"),"<h1>Offline</h1><script>bad()</script><p>example</p>".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            for(String file:List.of("sample.pdf","ball.webm")){
+                try(InputStream in=DeviceLoopTest.class.getResourceAsStream("/preview/"+file)){
+                    Files.copy(Objects.requireNonNull(in),dir.resolve(file));
+                }
+            }
+            // Four seconds of mono silence, so playback tests do not make noise.
+            java.nio.ByteBuffer wav=java.nio.ByteBuffer.allocate(64044).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            wav.putInt(0x46464952).putInt(64036).putInt(0x45564157).putInt(0x20746d66).putInt(16)
+                    .putInt(0x00010001).putInt(8000).putInt(16000).putInt(0x00100002).putInt(0x61746164).putInt(64000);
+            Files.write(dir.resolve("silent.wav"),wav.array());
             Files.write(dir.resolve("plot.png"),Base64.getDecoder().decode(
                     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
         }
@@ -110,6 +119,7 @@ public class DeviceLoopTest {
         boolean images=imageServer!=null&&!automatic&&!keyLogin;
         if(images){
             assertTrue(Files.isExecutable(Path.of(imageServer)));
+            Files.write(dir.resolve("other.txt"),"switched document".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             Path png=dir.resolve("4k sample.png");
             largePng(png);
             assertTrue(Files.size(png)>PreviewContent.LIMIT);

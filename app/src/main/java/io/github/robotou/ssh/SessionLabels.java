@@ -124,13 +124,15 @@ final class SessionLabels {
         }
         try{
             String lines=RobotouServer.execute(ssh,READ,input(String.join("\n",keys.keySet())+"\n"),5);
-            if(lines.startsWith("robotou:labels-v1")){
+            if(lines.equals("robotou:labels-v1")||lines.startsWith("robotou:labels-v1\n")){
                 Map<String,String> names=new HashMap<>();
                 for(String line:lines.split("\n")){
                     int tab=line.indexOf('\t');
                     if(tab>0&&valid(line.substring(tab+1)))names.put(line.substring(0,tab),line.substring(tab+1));
                 }
-                for(RobotouServer.Entry entry:entries)entry.alias=names.get(entry.name);
+                // The server lists only named terminals. An omitted name in a successful
+                // snapshot means reset. On a failed read the caller keeps its local cache.
+                for(RobotouServer.Entry entry:entries)entry.alias=names.getOrDefault(entry.name,"");
                 return;
             }
             for(String line:lines.split("\n")){

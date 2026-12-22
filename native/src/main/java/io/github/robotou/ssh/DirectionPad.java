@@ -12,7 +12,7 @@ import android.widget.LinearLayout;
 import java.util.function.IntConsumer;
 
 /** Keep directional drags on the pad until the gesture ends. */
-final class DirectionPad implements View.OnTouchListener {
+final class DirectionPad implements View.OnTouchListener, Runnable, View.OnAttachStateChangeListener {
     private static final int[] CODES={KeyEvent.KEYCODE_DPAD_UP,KeyEvent.KEYCODE_DPAD_RIGHT,
             KeyEvent.KEYCODE_DPAD_DOWN,KeyEvent.KEYCODE_DPAD_LEFT};
     private static final int[] LABELS={R.string.pad_up,R.string.pad_right,R.string.pad_down,R.string.pad_left};
@@ -22,14 +22,24 @@ final class DirectionPad implements View.OnTouchListener {
     private final int step,slop;
     private long nextStep;
     private float x,y;
-    private boolean active,moved;
+    private boolean moved,repeated;
+    private Button held;
+    private int target=-1;
+    private final int fixed;
+    private final Runnable dismiss;
 
     DirectionPad(NativeActivity a,IntConsumer send){
+        this(a,send,-1,null);
+    }
+    private DirectionPad(NativeActivity a,IntConsumer send,int fixed,Runnable dismiss){
+        this.fixed=fixed;
+        this.dismiss=dismiss;
         step=a.dp(32);
         slop=ViewConfiguration.get(a).getScaledTouchSlop();
         this.send=send;
     }
 
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     static void show(NativeActivity a,IntConsumer send){
         LinearLayout panel=new LinearLayout(a);
         panel.setGravity(Gravity.CENTER);
@@ -46,6 +56,7 @@ final class DirectionPad implements View.OnTouchListener {
             int code=CODES[i];
             Button key=a.button("",()->{dialog.dismiss();send.accept(code);});
             key.setBackground(new DirectionIcon(i));
+            key.setOnTouchListener(new DirectionPad(a,send,i,dialog::dismiss));
             place(grid,key,cells[i][0],cells[i][1],a.dp(64),a.getString(LABELS[i]));
         }
         dialog.show();
@@ -60,47 +71,81 @@ final class DirectionPad implements View.OnTouchListener {
         return Math.abs(dx)>Math.abs(dy)?(dx<0?3:1):(dy<0?0:2);
     }
 
+    private void aim(int index){
+        if(target==index)return;
+        held.removeCallbacks(this);
+        target=index;
+        if(held.getBackground() instanceof DirectionIcon icon)icon.point(index);
+        if(index>=0)held.postDelayed(this,ViewConfiguration.getLongPressTimeout());
+    }
+    @Override public void run(){
+        if(held==null)return;
+        if(!held.isShown()||!held.hasWindowFocus()||!held.isEnabled()){reset();return;}
+        repeated=true;
+        long now=android.os.SystemClock.uptimeMillis();
+        if(now>=nextStep){
+            nextStep=now+REPEAT_MS;
+            send.accept(CODES[target]);
+        }
+        if(held!=null)held.postDelayed(this,REPEAT_MS);
+    }
     @Override public boolean onTouch(View view,MotionEvent event){
         Button button=(Button)view;
-        if(event.getActionMasked()==MotionEvent.ACTION_DOWN && view.getParent()!=null)
-            view.getParent().requestDisallowInterceptTouchEvent(true);
-        switch(event.getActionMasked()){
-            case MotionEvent.ACTION_DOWN -> {
+        int action=event.getActionMasked();
+        if(action==MotionEvent.ACTION_DOWN){
+            reset();
+            if(view.getParent()!=null)view.getParent().requestDisallowInterceptTouchEvent(true);
+            held=button;
+            button.addOnAttachStateChangeListener(this);
+            button.setPressed(true);
+            x=event.getX();y=event.getY();
+            repeated=moved=false;nextStep=0;
+            float dx=x-view.getWidth()/2f,dy=y-view.getHeight()/2f;
+            aim(fixed>=0?fixed:Math.max(Math.abs(dx),Math.abs(dy))>slop?direction(dx,dy):-1);
+            return true;
+        }
+        if(held==null)return true;
+        if(action==MotionEvent.ACTION_CANCEL||action==MotionEvent.ACTION_POINTER_DOWN){
+            reset();return true;
+        }
+        if(action!=MotionEvent.ACTION_MOVE&&action!=MotionEvent.ACTION_UP)return true;
+        if(fixed>=0){
+            if(event.getX() < -slop || event.getX() > view.getWidth()+slop ||
+                    event.getY() < -slop || event.getY() > view.getHeight()+slop){
+                reset();return true;
+            }
+        }else{
+            float dx=event.getX()-x,dy=event.getY()-y;
+            float distance=Math.max(Math.abs(dx),Math.abs(dy));
+            if(distance>slop||distance>=step){
+                moved=true;
+                aim(direction(dx,dy));
+            }
+            if(distance>=step){
+                // Drop excess distance rather than replaying a fast swipe on release.
                 x=event.getX();y=event.getY();
-                active=true;moved=false;nextStep=0;
-                float dx=x-view.getWidth()/2f,dy=y-view.getHeight()/2f;
-                if(button.getBackground() instanceof DirectionIcon icon)
-                    icon.point(Math.max(Math.abs(dx),Math.abs(dy))>slop?direction(dx,dy):-1);
-                button.setPressed(true);
-            }
-            case MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP -> {
-                if(!active)return true;
-                float dx=event.getX()-x,dy=event.getY()-y;
-                float distance=Math.max(Math.abs(dx),Math.abs(dy));
-                if(distance>slop){
-                    moved=true;
-                    if(button.getBackground() instanceof DirectionIcon icon)icon.point(direction(dx,dy));
-                }
-                if(distance>=step){
-                    // Drop excess distance rather than replaying a fast swipe on release.
-                    moved=true;x=event.getX();y=event.getY();
-                    if(event.getEventTime()>=nextStep){
-                        nextStep=event.getEventTime()+REPEAT_MS;
-                        send.accept(CODES[direction(dx,dy)]);
-                    }
-                }
-                if(event.getActionMasked()==MotionEvent.ACTION_UP){
-                    reset(button);
-                    if(!moved)button.performClick();
+                if(event.getEventTime()>=nextStep){
+                    nextStep=event.getEventTime()+REPEAT_MS;
+                    send.accept(CODES[target]);
                 }
             }
-            case MotionEvent.ACTION_CANCEL,MotionEvent.ACTION_POINTER_DOWN -> reset(button);
+        }
+        if(action==MotionEvent.ACTION_UP){
+            reset();
+            if(!moved&&!repeated)button.performClick();
+            else if(dismiss!=null)dismiss.run();
         }
         return true;
     }
-    private void reset(Button button){
-        active=false;
-        button.setPressed(false);
-        if(button.getBackground() instanceof DirectionIcon icon)icon.point(-1);
+    private void reset(){
+        if(held==null)return;
+        held.removeCallbacks(this);
+        held.removeOnAttachStateChangeListener(this);
+        held.setPressed(false);
+        if(held.getBackground() instanceof DirectionIcon icon)icon.point(-1);
+        held=null;
+        target=-1;
     }
+    @Override public void onViewDetachedFromWindow(View v){reset();}
+    @Override public void onViewAttachedToWindow(View v){}
 }

@@ -31,8 +31,6 @@ public final class TerminalPane extends View {
         default void interaction(){}
         default void submit(String line){}
         default void choice(String line,String key){}
-        default void preview(String target){}
-        default void preview(String target,java.util.List<String> nearby){preview(target);}
     }
 
     public enum ScrollMode { AUTO, LOCAL, PAGES }
@@ -79,28 +77,6 @@ public final class TerminalPane extends View {
             return vt.getSelectedText(0,vt.getCursorRow(),vt.mColumns-1,vt.getCursorRow());
         }
         public String text(){return vt.getScreen().getTranscriptText();}
-        public java.util.List<String> recentTargets(){
-            int start=Math.max(-vt.getScreen().getActiveTranscriptRows(),rows()-500);
-            return targets(start,rows()-1);
-        }
-        private java.util.List<String> targets(int start,int last){
-            if(start>-vt.getScreen().getActiveTranscriptRows()){
-                while(start<rows()&&vt.getScreen().getLineWrap(start-1))start++;
-            }
-            java.util.Set<String> targets=new java.util.LinkedHashSet<>();
-            while(last>=start&&last<rows()-1&&vt.getScreen().getLineWrap(last))last--;
-            for(int end=last;end>=start&&targets.size()<50;){
-                int first=end;
-                while(first>start&&vt.getScreen().getLineWrap(first-1))first--;
-                targets.addAll(PreviewTarget.recent(vt.getSelectedText(0,first,cols()-1,end)));
-                for(int y=first;y<=end&&targets.size()<50;y++)for(int x=0;x<cols()&&targets.size()<50;x++){
-                    String link=vt.linkAt(y,x);
-                    if(link!=null)targets.add(link);
-                }
-                end=first-1;
-            }
-            return new java.util.ArrayList<>(targets).subList(0,Math.min(50,targets.size()));
-        }
         public void paste(String value){listener.interaction();vt.paste(value);}
         @Override public void write(byte[] bytes,int offset,int length) {
             listener.write(Arrays.copyOfRange(bytes,offset,offset+length));
@@ -143,7 +119,7 @@ public final class TerminalPane extends View {
     private boolean selecting,adjustingStart,dragged;
     private float downX,downY,handleDx,handleDy;
     private int tapRow,tapCol;
-    private String tapLine,tapTarget;
+    private String tapLine;
     private final ScaleGestureDetector zoom;
     private TerminalRenderer renderer;
     private float font,dy;
@@ -177,22 +153,11 @@ public final class TerminalPane extends View {
                 tapCol=column(e);tapRow=row(e);
                 trackedTap=buffer.vt.isMouseTrackingActive();
                 tapLine=moving?null:liveLine(tapRow,tapCol);
-                tapTarget=moving?null:targetAt(tapRow,tapCol);
                 return true;
             }
             @Override public boolean onSingleTapUp(MotionEvent e){
                 if(multi||retired||zoom.isInProgress())return true;
                 String line=tapLine;tapLine=null;
-                if(tapTarget!=null){
-                    if(trackedTap==buffer.vt.isMouseTrackingActive()&&tapTarget.equals(targetAt(tapRow,tapCol))){
-                        if(PreviewTarget.placeholder(tapTarget)){
-                            int y=buffer.top+tapRow-1;
-                            buffer.listener.preview(tapTarget,buffer.targets(Math.max(-historyRows(),y-4),
-                                    Math.min(buffer.rows()-1,y+4)));
-                        }else buffer.listener.preview(tapTarget);
-                    }
-                    return true;
-                }
                 if(line==null)return performClick();
                 if(!line.equals(liveLine(tapRow,tapCol))||trackedTap!=buffer.vt.isMouseTrackingActive())return true;
                 if(trackedTap){
@@ -289,7 +254,7 @@ public final class TerminalPane extends View {
         MotionEvent cancel=MotionEvent.obtain(e);
         cancel.setAction(MotionEvent.ACTION_CANCEL);
         gestures.onTouchEvent(cancel);zoom.onTouchEvent(cancel);cancel.recycle();
-        tapLine=tapTarget=null;drag=null;
+        tapLine=null;drag=null;
         downX=e.getX();downY=e.getY();
         handleDx=handleDy=0;
         selecting=true;dragged=false;
@@ -431,32 +396,6 @@ public final class TerminalPane extends View {
         if(buffer.top!=0||buffer.mode==ScrollMode.LOCAL||row<1||row>buffer.rows()||col<1||col>buffer.cols())
             return null;
         return buffer.vt.getSelectedText(0,row-1,buffer.cols()-1,row-1);
-    }
-    private String targetAt(int row,int col){
-        if(row<1||row>buffer.rows()+(offset()>0?1:0)||col<1||col>buffer.cols())return null;
-        int y=buffer.top+row-1,start=y,end=y;
-        var screen=buffer.vt.getScreen();
-        String visible=screen.getSelectedText(0,y,buffer.cols()-1,y);
-        int index=PromptChoice.indexAt(visible,col-1);
-        if(index<0)return null;
-        // Join only real VT soft wraps, never separate lines printed by the host.
-        int limit=4096/buffer.cols()+2;
-        while(start>-historyRows()&&screen.getLineWrap(start-1)){
-            start--;
-            if(y-start>limit)return null;
-        }
-        while(end<buffer.rows()-1&&screen.getLineWrap(end)){
-            end++;
-            if(end-start>limit)return null;
-        }
-        if(start<y)index+=screen.getSelectedText(0,start,buffer.cols()-1,y-1).length();
-        String target=PreviewTarget.at(start==end?visible:screen.getSelectedText(0,start,buffer.cols()-1,end),index);
-        // Absolute visible targets win. A short filename or image label may have a full OSC 8 path.
-        if(target!=null&&!PreviewTarget.placeholder(target)&&!PreviewTarget.relative(target))return target;
-        int x=col-1;
-        if(x>0&&PromptChoice.indexAt(visible,x-1)==PromptChoice.indexAt(visible,x))x--;
-        String link=buffer.vt.linkAt(y,x);
-        return link!=null?link:target;
     }
     private void scroll(Route target,int steps,MotionEvent event){
         if(target==Route.HISTORY){localPixels(steps*renderer.mFontLineSpacing);return;}

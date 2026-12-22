@@ -12,7 +12,7 @@ import static io.github.robotou.ssh.NativeActivity.*;
 final class KeyOrder {
     static final String DIGITS="1 2 3 4 5 6 7 8 9 0";
     // restore() filters out fixed keys from earlier saved layouts.
-    static final String KEYS=". / Enter PgUp PgDn Home End - : | ~ ^C Paste Copy _ = @ \\ , ; ' \" [ ] Files Password";
+    static final String KEYS=". / PgUp PgDn - : | ~ ^C Paste Copy _ = @ \\ , ; ' \" [ ] Files Password";
     static List<String> restore(String defaults,String saved){
         Set<String> allowed=new LinkedHashSet<>(Arrays.asList(defaults.split(" ")));
         List<String> result=new ArrayList<>();

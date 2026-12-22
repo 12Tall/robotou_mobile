@@ -17,12 +17,13 @@
     <string name="password_short">Passw.</string>
     <string name="files">Dateien</string>
     <string name="preview">Vorschau</string>
-    <string name="preview_list">Links und Dateien</string>
-    <string name="preview_external">Extern öffnen</string>
-    <string name="preview_empty">Keine Links oder unterstützten Pfade in der letzten Ausgabe</string>
     <string name="image_changed">Das Bild wurde geändert. Öffnen Sie die Vorschau erneut.</string>
     <string name="preview_failed">Vorschau nicht verfügbar. Adresse, Format oder Verbindung prüfen.</string>
-    <string name="preview_large">Vorschau zu groß. Bilder bis 6 MiB und Text bis 128 KiB.</string>
+    <string name="page_previous">Vorherige Seite</string>
+    <string name="page_next">Nächste Seite</string>
+    <string name="media_play">Abspielen</string>
+    <string name="media_pause">Pause</string>
+    <string name="preview_large">Datei zu groß für die Vorschau. PDF 64 MiB · ▶ 256 MiB · TXT 128 KiB</string>
     <string name="global_settings">Globale Einstellungen</string>
     <string name="screen_awake">Bildschirm anlassen</string>
     <string name="screen_system">Systemstandard</string>
@@ -122,7 +123,7 @@
     <string name="pad_right">Rechts</string>
     <string name="pad_down">Unten</string>
     <string name="pad_left">Links</string>
-    <string name="pad_hint">Ziehen zum Bewegen, Tippen zur Pfeilauswahl</string>
+    <string name="pad_hint">Ziehen zum Bewegen, Tippen zur Pfeilauswahl, Zum Wiederholen Pfeil gedrückt halten</string>
     <string name="new_connection">＋ Neue Verbindung</string>
     <string name="host_list">Hosts</string>
     <string name="add_host_action">＋ Host hinzufügen</string>
@@ -171,7 +172,7 @@
     <string name="clipboard_empty">Zwischenablage leer</string>
     <string name="clipboard_too_large">Text in Zwischenablage zu lang</string>
     <string name="trust_removed">Vertrauenswürdiger Schlüssel entfernt</string>
-    <string name="help_body">URL, Bild- oder Textpfad antippen und mit Vorschau laden. Links und Dateien zeigt die letzte Ausgabe.\n\nHosts · n neu, Enter öffnen, Ctrl+F / Alt+N suchen, F2 bearbeiten, Delete löschen, Ctrl+S speichern. Alt+A Aktionen, Alt+K Hilfe.\n\nSitzungen · F2 benennt um. Delete fragt vor dem Beenden und Entfernen nach. Beim Trennen laufen robotou und tmux weiter. Titel zum Umbenennen antippen, Status für Hostinfo, Tabs zum Wechseln. Tasten, Updates und Vibration unter Einstellungen. ⚠ Achtung, ✓ fertig, ✕ Fehler.\n\nDateien · n neuer Ordner, F5 aktualisieren, F2 umbenennen, Delete löschen. Vor dem Hochladen Ordner wählen, danach Pfad einfügen.\n\nCtrl, Shift und Alt wirken auf die nächste Taste. Pfeiltaste zum Bewegen ziehen. Für die Tastatur und chinesische Eingabe auf das Terminal tippen. Schaltflächen mit Mausunterstützung antippen oder angezeigtes Kürzel bestätigen. Echo muss ausgeschaltet sein. Erst nach dem Senden des Passworts Enter drücken.\n\nFür ältere Nachrichten nach unten ziehen. Scrollmodus im Sitzungsmenü wählen. PgUp/PgDn gehen zum Host. Mit zwei Fingern zoomen, zum Markieren gedrückt halten. Ctrl+Shift+C/V kopiert und fügt ein. Zurück erhält die Verbindung.\n\nAutomatische Installation beim Bearbeiten des Hosts ausschalten. Gespeicherte Zugangsdaten erlauben bis zu 5 Versuche im Vordergrund. Einfache SSH-Sitzungen lassen sich nicht fortsetzen.</string>
+    <string name="help_body">Wähle eine Datei im Remote-Verzeichnis, um PDF, HTML, Markdown, Bilder oder Text anzuzeigen oder Audio und Video abzuspielen.\n\nHosts · n neu, Enter öffnen, Ctrl+F / Alt+N suchen, F2 bearbeiten, Delete löschen, Ctrl+S speichern. Alt+A Aktionen, Alt+K Hilfe.\n\nSitzungen · F2 benennt um. Delete fragt vor dem Beenden und Entfernen nach. Beim Trennen laufen robotou und tmux weiter. Titel zum Umbenennen antippen, Status für Hostinfo, Tabs zum Wechseln. Tasten, Updates und Vibration unter Einstellungen. ⚠ Achtung, ✓ fertig, ✕ Fehler.\n\nDateien · n neuer Ordner, F5 aktualisieren, F2 umbenennen, Delete löschen. Vor dem Hochladen Ordner wählen, danach Pfad einfügen.\n\nCtrl, Shift und Alt wirken auf die nächste Taste. Zum Bewegen ziehen, zum Wiederholen eine Pfeiltaste gedrückt halten. Für die Tastatur und chinesische Eingabe auf das Terminal tippen. Schaltflächen mit Mausunterstützung antippen oder angezeigtes Kürzel bestätigen. Echo muss ausgeschaltet sein. Erst nach dem Senden des Passworts Enter drücken.\n\nFür ältere Nachrichten nach unten ziehen. Scrollmodus im Sitzungsmenü wählen. PgUp/PgDn gehen zum Host. Mit zwei Fingern zoomen, zum Markieren gedrückt halten. Ctrl+Shift+C/V kopiert und fügt ein. Zurück erhält die Verbindung.\n\nAutomatische Installation beim Bearbeiten des Hosts ausschalten. Gespeicherte Zugangsdaten erlauben bis zu 5 Versuche im Vordergrund. Einfache SSH-Sitzungen lassen sich nicht fortsetzen.</string>
     <string name="transfer_timeout">Zeitlimit überschritten</string>
     <string name="parent_folder">Höher</string>
     <string name="new_item">Neu</string>
@@ -277,11 +278,6 @@
     <string name="theme_classic">Klassisch</string>
     <string name="theme_paper">Papier</string>
     <string name="theme_iris">Iris</string>
-    <string name="cli_images">CLI-Bilder</string>
-    <string name="cli_hint">Die Nummer ist nicht eindeutig. Pfad prüfen oder eine entfernte Datei auswählen.</string>
-    <string name="cli_sources">Mögliche Pfade und entfernte Ordner</string>
-    <string name="cli_read">Die letzten 12 MiB dieser Sitzungsdatei nach Bildern durchsuchen? Sie kann private Nachrichten enthalten und wird nur im Arbeitsspeicher gelesen.</string>
-    <string name="cli_none">Keine unterstützten Bilder gefunden. Wenn möglich, die Originaldatei auswählen.</string>
     <string name="key_layout">Tastaturbelegung · %1$s</string>
     <string name="key_layout_hint">Wähle die Tastenbeschriftung passend zur Belegung und Eingabemethode am Computer. Die App-Sprache bleibt unverändert.</string>
     <string name="bt_find">Computer suchen</string>

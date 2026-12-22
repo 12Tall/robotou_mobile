@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.14](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.14) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.15](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.15) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · In 0.8.14, panning a zoomed remote image can reuse pixels already on screen to reduce transfers. This requires a server with `image-pan-scaled-v1`. Double-tap for original pixels, pinch to zoom and drag to pan. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.14.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · In 0.8.15, open Remote files in a session to preview PDFs, HTML, Markdown, audio and video. Long-press paths and URLs in the terminal to copy them. Tapping them no longer opens a preview. Scroll the digits between fixed Esc, Home, End and Enter keys. Hold an arrow to repeat it. Robotou refreshes shared session names on reconnect. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.15.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -21,7 +21,7 @@ Hosts and sessions, terminal output and a selected path. Screenshots use sample 
 </p>
 
 <details>
-<summary>More screens · Search, quick keys, session menu, links, key order and themes</summary>
+<summary>More screens · Search, quick keys, session menu, key order and themes</summary>
 
 <p align="center">
   <img src="docs/images/en/find.png" width="25%" alt="Current search match highlighted in the terminal" />
@@ -29,10 +29,9 @@ Hosts and sessions, terminal output and a selected path. Screenshots use sample 
 </p>
 
 <p align="center">
-  <img src="docs/images/en/session-menu.png" width="24%" alt="Session menu" />
-  <img src="docs/images/en/links.png" width="24%" alt="Links and paths from terminal output" />
-  <img src="docs/images/en/shortcuts.png" width="24%" alt="Arrange shortcuts and number keys" />
-  <img src="docs/images/en/themes.png" width="24%" alt="Theme picker" />
+  <img src="docs/images/en/session-menu.png" width="31%" alt="Remote files in the session menu" />
+  <img src="docs/images/en/shortcuts.png" width="31%" alt="Arrange shortcuts and number keys" />
+  <img src="docs/images/en/themes.png" width="31%" alt="Theme picker" />
 </p>
 
 </details>
@@ -74,28 +73,25 @@ Open **Toolbox → OTP authenticator** on the hosts screen. Codes are generated 
 
 Keys are stored locally with Android Keystore and AES-GCM. The app does not sync them or automatically send codes over SSH. Anyone who can open the app on your unlocked device can use or export the keys. Both plaintext files and QR codes expose secrets. Use trusted devices and delete plaintext files after transfer. Verify your backup before clearing app data or uninstalling.
 
-## 0.8.8 · CLI images, languages, themes and keyboard layouts
+## Remote file previews, languages, themes and keyboard layouts
 
 Bluetooth input requires HID Device support. Pairing a physical phone with a computer still needs testing.
 
-### Terminal links, images and files
+### Preview remote files in a session
 
-Tap a visible URL or remote path, check the full address and choose **Preview** or **Copy**. In an online session, **••• → Links and files** lists up to 50 distinct targets from the last 500 rows. Even in mouse mode, tapping a URL or OSC 8 text link shows the destination first. Other clicks go to the CLI. Long press still selects text.
+In a Robotou, plain SSH or tmux session, open **Files** or **••• → Remote files**, select a file and choose **Preview**. The tablet sidebar uses the same viewer. Previews use the current SFTP connection. URLs, paths and image numbers in terminal output are ordinary selectable text.
 
-- HTTPS previews show page titles and descriptions, direct images or UTF-8 text. HTTP links can be copied or opened externally. For HTTPS redirects, tap the new address next to the arrow and confirm the preview again. The app never runs page scripts.
-- Common image, document and source paths such as `/tmp/plot.png` and `~/report.md` use the current SFTP connection. Quote paths containing spaces. The `~/` prefix refers to the SFTP home directory. You can also choose **Preview** in the file browser or tablet file tree.
-- Tap `[Image #1]` in Codex, Claude Code or another CLI. Review the remote path if the label includes a supported `file://` link. For a bare number, choose a nearby image, browse remote folders or enter a path. Relative paths use the current file browser directory or SFTP home, which can differ from the shell directory.
-- **••• → Links and files → CLI images** also lets you select an original image or a remote session file. After confirmation the app looks for embedded images in the last 12 MiB of the selected `.jsonl` file, up to 12 images and 6 MiB total. Numbers can repeat across sessions. A number, database reference or deleted path alone cannot restore the image.
-- **Inspect details** · Pinch to zoom, drag to pan or double-tap to switch between fit and original pixels. For images up to 6 MiB, supported formats decode the visible region from the existing download. Text is limited to 128 KiB. Markdown and code appear as plain text. Inline graphics protocols are unsupported.
+- **Documents** · Page through PDFs up to 64 MiB, pinch to zoom and drag to pan. UTF-8 text, HTML and Markdown are limited to 128 KiB. Static formatting runs no scripts and loads no external resources. Source code displays as plain text.
+- **Media** · Play, pause and seek after loading up to 256 MiB. Playback of MP3, WAV, M4A, MP4, WebM and other formats depends on device codecs. Closing the viewer or leaving the session releases temporary content.
+- **Images** · Double-tap to switch between fit and original size, pinch to zoom or drag to pan. Images up to 6 MiB decode locally.
 - **Large remote images** · In Robotou sessions, servers advertising `scoped-files` and `image-preview-v1` can preview PNG, JPEG and the first frame of GIF files over 6 MiB and up to 64 MiB under your home directory. The source limit is 32 million pixels and 32768 pixels per side. The client fetches an overview first, then PNG tiles for the visible area. With `image-pan-v1`, panning at original size reuses overlapping pixels. With `image-pan-scaled-v1`, this also works at a fixed manual zoom level. Reopen the preview if the file changes.
-- SFTP and Robotou must report the same home directory. Paths with symbolic links are unsupported. The server may still read and decode the entire source. The bundled v0.8.1 server, older servers without these capabilities, plain SSH, tmux and web previews retain the 6 MiB limit. Previewing a file never automatically upgrades the server.
-- Your phone contacts the destination directly when you request a web preview. Check links for temporary tokens before opening or copying them.
+- SFTP and Robotou must report the same home directory. Paths with symbolic links are unsupported. The server may still read and decode the entire source. The bundled v0.8.1 server, older servers without these capabilities, plain SSH and tmux retain the 6 MiB limit. Previewing a file never automatically upgrades the server.
 
 ### Left-handed mode and screen timeout
 
 Use **⚙ Global settings → Keep screen on** on the hosts screen. The setting applies to all screens, including terminals, input and serial tools. Each edition keeps its previous choice. Left-handed mode is also available under **••• → Settings** in a session and **?** on the input screen.
 
-- **Left-handed mode** moves in-app dialog buttons, host and session actions, customizable shortcuts and upload controls to the left. Esc and the modifier group move right. The direction pad stays centered. The tablet sidebar moves right so the terminal sits on the left. The Bluetooth trackpad moves left, with mouse buttons on the right. Tap the checked option again to restore the default. Text, key order, mouse button functions and pointer direction stay the same.
+- **Left-handed mode** moves in-app dialog buttons, host and session actions, customizable shortcuts and upload controls to the left. Esc, Home and the modifier group move right. End and Enter move left. The direction pad stays centered. The tablet sidebar moves right so the terminal sits on the left. The Bluetooth trackpad moves left, with mouse buttons on the right. Tap the checked option again to restore the default. Text, key order, mouse button functions and pointer direction stay the same.
 - **Keep screen on** uses the system default unless you choose 1, 5, 10, 15, 30 or 60 minutes after your last input, or **Always while in foreground**. Input restarts the timer. Terminal output alone does not. When the timer expires or you leave the app, Android controls when the screen turns off. Returning to the app starts a fresh timer. System settings stay unchanged.
 
 ### Phone controls and SSH clipboard
@@ -108,7 +104,7 @@ Switch Bluetooth input between paired computers. Only one receives input at a ti
 
 **USB input and USB gamepad**　The computer needs no helper. The phone must already expose writable [USB HID Gadget interfaces](docs/usb-hid.md#english). Most stock phones do not. Each USB tool appears only when its own nodes are writable. Reopen Tools to check again.
 
-**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.14](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.14). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
+**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.15](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.15). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
 
 1. Open **BT input** from the hosts screen. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. **Connect from the phone.** For paired computers, choose **Devices → computer name → Connect from phone**. For a new computer, make it discoverable, open **Devices → Find a computer** on the phone, select the computer, tap **Pair and connect** and check that both numbers match. Allow Nearby devices on Android 12 or later. On Android 9–11 or if scanning is unavailable, pair in the phone’s Bluetooth settings, then return to select and connect.
@@ -152,11 +148,11 @@ Choose **Drag** or **Touchpad** in the top bar. Bluetooth, USB and Wi-Fi input r
 
 ### Session actions and scrolling
 
-The active terminal menu offers links and files, remote files, terminal search, clipboard, rename, settings, session management and disconnect. Find host details, terminal passwords, key installation and shutdown under **Manage session**. Local history scrolls by pixel. The hosts screen and sidebar reuse visible rows.
+The active terminal menu offers remote files, terminal search, clipboard, rename, settings, session management and disconnect. Find host details, terminal passwords, key installation and shutdown under **Manage session**. Local history scrolls by pixel. The hosts screen and sidebar reuse visible rows.
 
 The host session picker shows shared names first, falling back to a saved name for the same host and remote ID when metadata is absent. IDs and client counts help distinguish duplicates. Tap a terminal title or use its menu to rename it. An online robotou session shares its label with updated clients on the same SSH account. Use up to 64 UTF-16 units or clear the name to reset. The original attach and shutdown identifier stays unchanged. Plain SSH, tmux and offline edits use local names. Shared names take precedence on reconnect.
 
-Servers advertising `session-labels-v1` notify subscribers on a separate channel and drop the name when the terminal exits. With the bundled v0.8.1 server, Android stores labels in `~/.robotou/session-labels-v1/` and watches for changes about every two seconds while connected in the foreground. These files remain until removed. Reusing a terminal ID can reuse its label. Desktop display requires updated clients and server support. See upstream [issue #319](https://github.com/12Tall/robotou/issues/319) and [PR #320](https://github.com/12Tall/robotou/pull/320).
+The app refreshes its cached name on each connection and reconnect. Servers with `session-labels-v1` send live updates on a separate channel. Servers with [persistent labels](https://github.com/12Tall/robotou/pull/328) restore them for the same launch directory and terminal ID after a normal exit or server restart. Clear the name or use `server kill` to remove it. Memory-only servers forget labels when the terminal ends. With the bundled v0.8.1 server, Android stores labels in `~/.robotou/session-labels-v1/` and watches for changes about every two seconds while connected in the foreground. These files remain until removed. Reusing a terminal ID can reuse its label. Desktop display requires updated clients and server support. See upstream [issue #319](https://github.com/12Tall/robotou/issues/319) and [PR #320](https://github.com/12Tall/robotou/pull/320).
 
 ## Terminal and tablet controls
 
@@ -167,8 +163,8 @@ These instructions use the default layout. Left-handed mode swaps the control gr
 - **Adjust the range** · Keep dragging or move either handle. The magnifier helps you position the endpoint. Pause at the top or bottom edge to scroll continuously. Tap elsewhere or press Back to cancel.
 - **Copy** · Tap **Copy** or press Ctrl+Shift+C to copy to the phone clipboard. A message shows the character and line counts. You also get a light tap if system haptics are enabled.
 - Tap plain text or empty space in the terminal to bring up the keyboard. Numbered text choices still ask for confirmation. Dragging, pinching and holding do not open the keyboard.
-- Esc stays at the left of the scrolling number row. Below it, Tab, Ctrl, Shift and Alt sit to the left of the centered direction pad. Swipe the right side to reach more shortcuts. On narrow screens, the left side scrolls independently. Extra space above system navigation and the on-screen keyboard lets you finish a downward swipe.
-- Home and End follow PgDn in the default layout. Existing custom layouts keep their order and append the two keys at the end. They support Ctrl, Shift and Alt and follow the remote terminal mode. The active program decides their behavior.
+- Esc and Home stay on the left, End and Enter on the right. Only the digits in between scroll. Below it, Tab, Ctrl, Shift and Alt sit to the left of the centered direction pad. Swipe the right side to reach more shortcuts. On narrow screens, the left side scrolls independently. Extra space above system navigation and the on-screen keyboard lets you finish a downward swipe.
+- Hold an arrow on the compact or expanded pad to repeat. Release to stop. Tap the compact pad to expand it. Home and End support Ctrl, Shift and Alt and follow the remote terminal mode. Custom layouts retain the relative order of the remaining keys.
 - The terminal centers narrower glyphs such as Chinese characters and scales wide glyphs proportionally. Columns, cursors and box borders stay aligned.
 - In **Settings → Arrange keys**, tap a key, then its destination in the same group. Sort the right-hand shortcuts and digits separately. Put frequent keys first. Save to apply or reset to restore the default order.
 - Tablets show a sidebar when both the smallest screen width and the current width reach 600 dp. Use ☰ to hide or show it. Select **Tabs** to switch connections. Hold a session for its menu.
@@ -222,9 +218,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.8.14
+## Installing 0.8.15
 
-Download `robotou-android-0.8.14.apk` from [android-v0.8.14](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.14) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
+Download `robotou-android-0.8.15.apk` from [android-v0.8.15](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.15) and open **robotou Native**. It uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -245,7 +241,7 @@ The legacy WebView interface supports Chinese and English.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.8.14 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.8.15 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -276,7 +272,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Transfer progress** · Uploads and downloads show bytes transferred and speed. When size is known, a progress bar shows the percentage and estimated time remaining. If a transfer fails while still connected, **Retry** restarts the file from the beginning. A download retry rewrites the chosen local file.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.14.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.15.
 
 ### Updates
 
@@ -366,7 +362,7 @@ The phone stores hosts, trusted fingerprints, persistent session IDs and optiona
 | Forms | Tab and Shift+Tab change fields. Ctrl+S saves and Esc cancels. |
 | Sessions | F2 renames, Enter opens and Alt+A opens actions. Pinch the terminal to zoom. |
 | Files | n creates a folder, Enter opens, F5 refreshes, F2 renames, Delete asks before removal and Esc closes. |
-| Direction pad | Drag 32 dp per step with at least 90 ms between steps. Tap to open a cross-shaped pad. Choose an arrow for one step or tap × to cancel. Press or drag to highlight the direction. |
+| Direction pad | Drag 32 dp per step with at least 90 ms between steps. Tap to open a cross-shaped pad. Tap an arrow for one step or hold it to repeat every 90 ms. Release to stop. Tap × to cancel. |
 | Modifiers | Ctrl, Shift and Alt apply to the next key. Tap again to cancel. Shift changes digits to symbols and combines with Tab and arrows. |
 | Terminal | With a selection, Esc cancels and Ctrl+Shift+C copies. Otherwise Esc goes to the host and Ctrl+Shift+C opens the transcript. Ctrl+Shift+V previews a paste. |
 | Screenshots | Hosts and terminals allow screenshots. Password and passphrase prompts stay protected. Check for private output before sharing. |
@@ -389,7 +385,7 @@ adb shell am instrument -w io.github.robotou.ssh.nativeui.test/io.github.robotou
 
 Use `./gradlew :native:assembleRelease :native:lintRelease` for an unsigned release. Maintainers sign outside the repository. Never add signing keys or passwords.
 
-NativeSmoke checks wrapped links, handedness, Bluetooth controls, language fallback, the privacy link, support codes, fingerprints, startup, Keystore, form validation, cancellation, modifiers, gestures and parsing. For the Linux x86_64 loopback suite, replace the serial below with the dedicated emulator from `adb devices`. It leaves temporary host records. Do not use a daily device.
+NativeSmoke checks terminal taps, handedness, Bluetooth controls, language fallback, the privacy link, support codes, fingerprints, startup, Keystore, form validation, cancellation, modifiers, gestures and parsing. For the Linux x86_64 loopback suite, replace the serial below with the dedicated emulator from `adb devices`. It leaves temporary host records. Do not use a daily device.
 
 ```sh
 ROBOTOU_TEST_AVD=emulator-5582 ./gradlew :native:testDebugUnitTest --tests '*DeviceLoopTest*' --rerun-tasks

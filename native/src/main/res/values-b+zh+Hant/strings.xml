@@ -17,12 +17,13 @@
     <string name="password_short">密碼</string>
     <string name="files">檔案</string>
     <string name="preview">預覽</string>
-    <string name="preview_list">連結與檔案</string>
-    <string name="preview_external">在外部開啟</string>
-    <string name="preview_empty">最近的輸出中找不到連結或支援的檔案路徑</string>
     <string name="image_changed">遠端圖片已變更，請重新開啟預覽。</string>
     <string name="preview_failed">無法預覽，請檢查位址、格式或連線。</string>
-    <string name="preview_large">超出預覽限制。圖片最大 6 MiB，文字最大 128 KiB。</string>
+    <string name="page_previous">上一頁</string>
+    <string name="page_next">下一頁</string>
+    <string name="media_play">播放</string>
+    <string name="media_pause">暫停</string>
+    <string name="preview_large">檔案過大，無法預覽。 PDF 64 MiB · ▶ 256 MiB · TXT 128 KiB</string>
     <string name="global_settings">全域設定</string>
     <string name="screen_awake">保持螢幕開啟</string>
     <string name="screen_system">跟隨系統</string>
@@ -122,7 +123,7 @@
     <string name="pad_right">向右</string>
     <string name="pad_down">向下</string>
     <string name="pad_left">向左</string>
-    <string name="pad_hint">拖動發送方向鍵，輕點選擇方向</string>
+    <string name="pad_hint">拖動發送方向鍵，輕點選擇方向，按住方向鍵連發</string>
     <string name="new_connection">＋ 新增連線</string>
     <string name="host_list">主機清單</string>
     <string name="add_host_action">＋ 新增主機</string>
@@ -171,7 +172,7 @@
     <string name="clipboard_empty">剪貼簿沒有文字</string>
     <string name="clipboard_too_large">貼上內容過長</string>
     <string name="trust_removed">已忘記主機指紋</string>
-    <string name="help_body">點選網址或圖片、文字檔路徑，確認後點「預覽」讀取內容。也可從「連結與檔案」查看最近的輸出。\n\n主機頁：n 新增，Enter 打開，Ctrl+F / Alt+N 搜尋，F2 編輯，Delete 刪除。Ctrl+S 儲存。Alt+A 操作，Alt+K 說明。\n\n工作階段清單按 F2 重新命名，Delete 確認關閉遠端工作階段並移除記錄。斷開連線可保留遠端 robotou 和 tmux 工作階段。點終端標題改名，點狀態查看主機資訊，點工作階段切換或新增連線。齒輪選單可排序熱鍵、檢查更新、設定狀態圖示和振動。⚠ 提醒查看，✓ 完成，✕ 異常結束。遠端檔案支援 n 新增資料夾、F5 重新整理、F2 重新命名、Delete 刪除。貼上檔案先選資料夾，上傳後可貼上路徑。\n\n點 Ctrl、Shift 或 Alt 對下一鍵生效。拖動方向鍵 連續移動，輕點選擇方向。數字行隨 Shift 切換符號。在線工作階段選單可安裝本機公鑰。預設自動安裝缺失的服務端並進入 robotou。編輯主機可關閉自動安裝。\n\n點終端機開啟鍵盤，支援中文選詞。遠端支援滑鼠時可直接點按鈕。純文字選項帶編號或快捷鍵時，點選並確認發送。密碼提示時可用「終端機密碼」遮擋輸入，發送後自行按 Enter。下拉查看更早對話，上推回到後續內容。全屏程式優先用滾輪，否則翻頁。「••• → 設定 → 對話捲動」可切換本機歷史或遠端翻頁，PgUp/PgDn 直接發給遠端。雙指縮放，長按選擇文字。Ctrl+Shift+C/V 複製或貼上。返回鍵離開終端但不斷開連線。\n\n勾選儲存後，應用在前台最多自動接回 5 次。主機選單可清除憑證。使用 robotou 時可重新登入接回。一般 SSH 無法保留。遠端重啟或退出 Shell 後工作階段可能結束。</string>
+    <string name="help_body">在工作階段的「遠端檔案」選取檔案，點「預覽」即可查看 PDF、HTML、Markdown、圖片和文字，或播放影音。\n\n主機頁：n 新增，Enter 打開，Ctrl+F / Alt+N 搜尋，F2 編輯，Delete 刪除。Ctrl+S 儲存。Alt+A 操作，Alt+K 說明。\n\n工作階段清單按 F2 重新命名，Delete 確認關閉遠端工作階段並移除記錄。斷開連線可保留遠端 robotou 和 tmux 工作階段。點終端標題改名，點狀態查看主機資訊，點工作階段切換或新增連線。齒輪選單可排序熱鍵、檢查更新、設定狀態圖示和振動。⚠ 提醒查看，✓ 完成，✕ 異常結束。遠端檔案支援 n 新增資料夾、F5 重新整理、F2 重新命名、Delete 刪除。貼上檔案先選資料夾，上傳後可貼上路徑。\n\n點 Ctrl、Shift 或 Alt 對下一鍵生效。拖動方向鍵移動，按住箭頭連發，放開停止。輕點可展開方向盤。上排固定 Esc、Home 和 End、Enter，中間數字列可橫滑。數字行隨 Shift 切換符號。在線工作階段選單可安裝本機公鑰。預設自動安裝缺失的服務端並進入 robotou。編輯主機可關閉自動安裝。\n\n點終端機開啟鍵盤，支援中文選詞。遠端支援滑鼠時可直接點按鈕。純文字選項帶編號或快捷鍵時，點選並確認發送。密碼提示時可用「終端機密碼」遮擋輸入，發送後自行按 Enter。下拉查看更早對話，上推回到後續內容。全屏程式優先用滾輪，否則翻頁。「••• → 設定 → 對話捲動」可切換本機歷史或遠端翻頁，PgUp/PgDn 直接發給遠端。雙指縮放，長按選擇文字。Ctrl+Shift+C/V 複製或貼上。返回鍵離開終端但不斷開連線。\n\n勾選儲存後，應用在前台最多自動接回 5 次。主機選單可清除憑證。使用 robotou 時可重新登入接回。一般 SSH 無法保留。遠端重啟或退出 Shell 後工作階段可能結束。</string>
     <string name="transfer_timeout">傳輸超時</string>
     <string name="parent_folder">上級資料夾</string>
     <string name="new_item">新增</string>
@@ -277,11 +278,6 @@
     <string name="theme_classic">經典深色</string>
     <string name="theme_paper">淺色紙張</string>
     <string name="theme_iris">鳶尾夜色</string>
-    <string name="cli_images">CLI 圖片</string>
-    <string name="cli_hint">編號無法唯一識別圖片。請確認路徑，或選擇遠端檔案。</string>
-    <string name="cli_sources">候選路徑與遠端目錄</string>
-    <string name="cli_read">要在此遠端工作階段檔案最後的 12 MiB 尋找內嵌圖片嗎？可能包含私人訊息，僅在記憶體中讀取。</string>
-    <string name="cli_none">找不到支援的圖片。若有原始檔案，請直接選擇。</string>
     <string name="key_layout">鍵盤配置 · %1$s</string>
     <string name="key_layout_hint">請選擇與電腦鍵盤配置和輸入法相符的鍵帽。此設定與介面語言分開儲存。</string>
     <string name="bt_find">搜尋電腦</string>

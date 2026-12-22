@@ -17,12 +17,13 @@
     <string name="password_short">Senha</string>
     <string name="files">Arquivos</string>
     <string name="preview">Prévia</string>
-    <string name="preview_list">Links e arquivos</string>
-    <string name="preview_external">Abrir externamente</string>
-    <string name="preview_empty">Nenhum link ou caminho compatível na saída recente</string>
     <string name="image_changed">A imagem remota mudou. Abra a prévia novamente.</string>
     <string name="preview_failed">Prévia indisponível. Verifique o endereço, o formato ou a conexão.</string>
-    <string name="preview_large">Limite excedido. Imagens até 6 MiB e texto até 128 KiB.</string>
+    <string name="page_previous">Página anterior</string>
+    <string name="page_next">Próxima página</string>
+    <string name="media_play">Reproduzir</string>
+    <string name="media_pause">Pausar</string>
+    <string name="preview_large">Arquivo muito grande. PDF 64 MiB · ▶ 256 MiB · TXT 128 KiB</string>
     <string name="global_settings">Configurações gerais</string>
     <string name="screen_awake">Manter tela ligada</string>
     <string name="screen_system">Padrão do sistema</string>
@@ -122,7 +123,7 @@
     <string name="pad_right">Direita</string>
     <string name="pad_down">Baixo</string>
     <string name="pad_left">Esquerda</string>
-    <string name="pad_hint">Arraste para mover ou toque para escolher a seta</string>
+    <string name="pad_hint">Arraste para mover ou toque para escolher a seta, mantenha uma seta pressionada para repetir</string>
     <string name="new_connection">＋ Nova conexão</string>
     <string name="host_list">Servidores</string>
     <string name="add_host_action">＋ Adicionar servidor</string>
@@ -171,7 +172,7 @@
     <string name="clipboard_empty">Área de transferência vazia</string>
     <string name="clipboard_too_large">Texto muito longo</string>
     <string name="trust_removed">Chave confiável removida</string>
-    <string name="help_body">Toque na URL ou no caminho de imagem ou texto e escolha Prévia para carregar. Acesse Links e arquivos para ver a saída recente.\n\nServidores · n criar, Enter abrir, Ctrl+F / Alt+N buscar, F2 editar, Delete excluir, Ctrl+S salvar. Alt+A ações, Alt+K ajuda.\n\nSessões · F2 renomeia. Delete pede confirmação para encerrar e remover. Desconectar mantém robotou e tmux ativos. Toque no título para renomear, no status para dados do servidor e em Abas para trocar. Ajuste teclas, atualizações e vibração nas configurações. ⚠ atenção, ✓ concluído, ✕ falha.\n\nArquivos · n nova pasta, F5 atualizar, F2 renomear, Delete excluir. Escolha a pasta antes de enviar e cole o caminho depois.\n\nCtrl, Shift e Alt afetam a próxima tecla. Arraste as setas para mover. Toque no terminal para abrir o teclado e digitar em chinês. Toque em botões com suporte a mouse ou confirme atalhos exibidos. Verifique se o eco está desativado e pressione Enter após enviar a senha.\n\nArraste para baixo para ver mensagens antigas. Escolha o modo de rolagem. PgUp/PgDn vão ao servidor. Use dois dedos para zoom e segure para selecionar. Ctrl+Shift+C/V copia e cola. Voltar mantém a conexão.\n\nDesative a instalação automática ao editar o servidor. Credenciais salvas permitem até 5 tentativas em primeiro plano. SSH simples não permite retomar.</string>
+    <string name="help_body">Selecione um arquivo remoto para visualizar PDF, HTML, Markdown, imagens ou texto ou reproduzir áudio e vídeo.\n\nServidores · n criar, Enter abrir, Ctrl+F / Alt+N buscar, F2 editar, Delete excluir, Ctrl+S salvar. Alt+A ações, Alt+K ajuda.\n\nSessões · F2 renomeia. Delete pede confirmação para encerrar e remover. Desconectar mantém robotou e tmux ativos. Toque no título para renomear, no status para dados do servidor e em Abas para trocar. Ajuste teclas, atualizações e vibração nas configurações. ⚠ atenção, ✓ concluído, ✕ falha.\n\nArquivos · n nova pasta, F5 atualizar, F2 renomear, Delete excluir. Escolha a pasta antes de enviar e cole o caminho depois.\n\nCtrl, Shift e Alt afetam a próxima tecla. Arraste para mover ou mantenha uma seta pressionada para repetir. Toque no terminal para abrir o teclado e digitar em chinês. Toque em botões com suporte a mouse ou confirme atalhos exibidos. Verifique se o eco está desativado e pressione Enter após enviar a senha.\n\nArraste para baixo para ver mensagens antigas. Escolha o modo de rolagem. PgUp/PgDn vão ao servidor. Use dois dedos para zoom e segure para selecionar. Ctrl+Shift+C/V copia e cola. Voltar mantém a conexão.\n\nDesative a instalação automática ao editar o servidor. Credenciais salvas permitem até 5 tentativas em primeiro plano. SSH simples não permite retomar.</string>
     <string name="transfer_timeout">Tempo de transferência esgotado</string>
     <string name="parent_folder">Acima</string>
     <string name="new_item">Novo</string>
@@ -277,11 +278,6 @@
     <string name="theme_classic">Clássico</string>
     <string name="theme_paper">Papel</string>
     <string name="theme_iris">Íris</string>
-    <string name="cli_images">Imagens da CLI</string>
-    <string name="cli_hint">O número não identifica a imagem. Confira o caminho ou escolha um arquivo remoto.</string>
-    <string name="cli_sources">Possíveis caminhos e pastas remotas</string>
-    <string name="cli_read">Procurar imagens incorporadas nos últimos 12 MiB desta sessão remota? Pode conter mensagens privadas. A leitura ocorre apenas na memória.</string>
-    <string name="cli_none">Nenhuma imagem compatível. Se possível, escolha o arquivo original.</string>
     <string name="key_layout">Layout do teclado · %1$s</string>
     <string name="key_layout_hint">Escolha as teclas de acordo com o teclado e o método de entrada do computador. O idioma da aplicação não muda.</string>
     <string name="bt_find">Buscar computador</string>

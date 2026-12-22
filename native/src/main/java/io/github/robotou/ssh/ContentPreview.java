@@ -6,9 +6,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.*;
-import com.termux.view.PreviewTarget;
+import android.os.ParcelFileDescriptor;
+import static io.github.robotou.ssh.PreviewContent.Kind;
 import java.io.*;
-import java.net.*;
+
 import static android.view.ViewGroup.LayoutParams.*;
 import static io.github.robotou.ssh.NativeActivity.*;
 
@@ -18,13 +19,14 @@ final class ContentPreview {
     private final Tab tab;
     private final SshConnection ssh;
     private final String target;
-    private final URI uri;
+    private final Kind kind;
+    private FilePlayer player;
+    private TextView loading;
     private final FrameLayout frame;
     private final AlertDialog dialog;
     private final Handler main=new Handler(Looper.getMainLooper());
     private volatile RemoteFiles files;
     private volatile RemoteImage remote;
-    private volatile HttpURLConnection http;
     private Thread worker;
     private boolean stopped;
     private final Runnable timeout=this::timedOut;
@@ -35,106 +37,114 @@ final class ContentPreview {
 
     ContentPreview(NativeActivity activity,Tab tab,String target,SshConnection ssh){
         a=activity;this.tab=tab;this.target=target;this.ssh=ssh;
-        uri=PreviewTarget.web(target)?URI.create(target):null;
+        kind=PreviewContent.kind(target);
         frame=new FrameLayout(a);
         frame.setPadding(a.dp(12),a.dp(4),a.dp(12),0);
-        AlertDialog.Builder builder=new HandedDialog(a)
-                .setTitle(uri==null?address(tab.host):uri.getHost()).setView(frame)
-                .setNegativeButton(android.R.string.cancel,null)
-                .setNeutralButton(R.string.copy,(d,i)->a.copyPreview(target));
-        if(uri==null||"https".equalsIgnoreCase(uri.getScheme()))
-            builder.setPositiveButton(R.string.preview,null);
-        dialog=builder.create();
+        dialog=new HandedDialog(a).setTitle(address(tab.host)+" · "+target.substring(target.lastIndexOf('/')+1))
+                .setView(frame).setNegativeButton(android.R.string.cancel,null)
+                .setNeutralButton(R.string.copy,(d,i)->a.copyPreview(target)).create();
         dialog.setOnDismissListener(d->{stop();frame.removeAllViews();a.previewClosed(this);});
     }
-    void show(boolean fromFileMenu){
-        display(details(null));
+    void show(){
+        loading=a.text(a.getString(R.string.loading),16,palette.mute);
+        display(loading);
         dialog.show();
-        Button preview=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        if(preview!=null)preview.setOnClickListener(v->load());
-        if(fromFileMenu&&uri==null)frame.post(this::load);
+        frame.post(this::load);
     }
-    private View details(String message){return details(message,null);}
-    private View details(String message,String next){
-        ScrollView scroll=new ScrollView(a);
-        LinearLayout body=a.box(false);scroll.addView(body);
-        if(message!=null)body.addView(a.text(message,16,palette.ink));
-        TextView path=a.text(target,15,palette.highlight);
-        path.setTextIsSelectable(true);
-        path.setTextDirection(View.TEXT_DIRECTION_LTR);
-        body.addView(path);
-        if(next!=null)body.addView(a.button("→ "+next,()->a.showPreview(tab,next,false)));
-        if(uri!=null)body.addView(a.button(a.getString(R.string.preview_external),()->{
-            dialog.dismiss();a.openLink(target);
-        }));
-        return scroll;
+    private View details(String message){
+        TextView text=a.text(message+"\n"+target,15,palette.ink);
+        text.setTextIsSelectable(true);
+        return text;
+    }
+    private int percent=-1;
+    private long lastProgress;
+    private void progress(long bytes,long total){
+        int next=(int)(bytes*100/Math.max(total,1));
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(next==percent&&now-lastProgress<1000)return;
+        lastProgress=now;
+        percent=next;
+        main.post(()->{
+            if(stopped)return;
+            loading.setText(a.getString(R.string.preview_percent,a.getString(R.string.loading),next));
+            main.removeCallbacks(timeout);
+            main.postDelayed(timeout,30000);
+        });
+    }
+    // Keep a seekable descriptor for platform decoders, unlink before receiving any data.
+    private void spool(RemoteFiles files)throws Exception{
+        File file=File.createTempFile("preview-", ".tmp",a.getCacheDir());
+        ParcelFileDescriptor fd=ParcelFileDescriptor.open(file,ParcelFileDescriptor.MODE_READ_ONLY);
+        boolean handedOff=false;
+        try{
+            try(FileOutputStream out=new FileOutputStream(file)){
+                if(!file.delete())throw new IOException();
+                int limit=kind==Kind.PDF?PreviewContent.DOCUMENT_LIMIT:PreviewContent.MEDIA_LIMIT;
+                files.download(target,out,this::progress,limit);
+            }
+            handedOff=main.post(()->{
+                if(!active()){FilePlayer.discard(fd);return;}
+                player=new FilePlayer(a,this::failed);
+                display(player);
+                player.open(fd,kind);
+            });
+        }finally{
+            if(!handedOff)FilePlayer.discard(fd);
+        }
     }
     private void display(View view){
         frame.removeAllViews();
-        frame.addView(view,MATCH_PARENT,view instanceof PreviewImage
+        frame.addView(view,MATCH_PARENT,view instanceof PreviewImage||view instanceof FilePlayer
                 ?a.dp(Math.min(520,a.getResources().getConfiguration().screenHeightDp*2/3)):WRAP_CONTENT);
     }
     private void load(){
         if(worker!=null||stopped||!dialog.isShowing())return;
-        if(uri==null&&!a.matches(tab,ssh)){a.toast(a.getString(R.string.connect_first));return;}
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(View.GONE);
-        display(a.text(a.getString(R.string.loading),16,palette.mute));
+        if(!active())return;
         int width=frame.getWidth()>0?frame.getWidth():a.getResources().getDisplayMetrics().widthPixels;
         int height=a.dp(Math.min(520,a.getResources().getConfiguration().screenHeightDp*2/3));
         main.postDelayed(timeout,25000);
         worker=new Thread(()->{
             try{
                 byte[] data;
-                if(uri==null){
-                    try(RemoteFiles f=new RemoteFiles(ssh.onlineSession())){
-                        files=f;
-                        if(Thread.currentThread().isInterrupted())return;
-                        f.connect();
-                        try{data=f.preview(target);}
-                        catch(PreviewContent.TooLarge large){
-                            if(!ROBOTOU.equals(tab.mode)||!target.toLowerCase(java.util.Locale.ROOT)
-                                    .matches(".*\\.(?:png|jpe?g|gif)"))throw large;
-                            String full=f.expand(target),home=f.home();
-                            RemoteImage tiles=new RemoteImage(ssh.onlineSession(),home,full);
-                            remote=tiles;
-                            if(Thread.currentThread().isInterrupted()){tiles.close();return;}
-                            RemoteImage.Frame first=tiles.read(ImageTiles.View.fit(width,height),null);
-                            ImageTiles.Box source=first.shape().crop();
-                            PreviewImage.Source overview=new PreviewImage.Source(first.bitmap(),null,
-                                    source.width(),source.height(),1);
-                            finish(()->new PreviewImage(a,overview,target,tiles,this::failed));
-                            return;
-                        }
-                    }finally{files=null;}
-                }else{
-                    HttpURLConnection conn=(HttpURLConnection)uri.toURL().openConnection();
-                    http=conn;
-                    try{
-                        if(Thread.currentThread().isInterrupted())return;
-                        PreviewContent response=PreviewContent.fetch(conn);
-                        if(response.title!=null){
-                            finish(()->details(response.title));return;
-                        }
-                        data=response.bytes;
-                    }finally{conn.disconnect();http=null;}
-                }
+                try(RemoteFiles f=new RemoteFiles(ssh.onlineSession())){
+                    files=f;
+                    if(Thread.currentThread().isInterrupted())return;
+                    f.connect();
+                    if(kind==Kind.PDF||kind==Kind.AUDIO||kind==Kind.VIDEO){spool(f);return;}
+                    try{data=f.preview(target);}
+                    catch(PreviewContent.TooLarge large){
+                        if(!ROBOTOU.equals(tab.mode)||!target.toLowerCase(java.util.Locale.ROOT)
+                                .matches(".*\\.(?:png|jpe?g|gif)"))throw large;
+                        String full=f.expand(target),home=f.home();
+                        RemoteImage tiles=new RemoteImage(ssh.onlineSession(),home,full);
+                        remote=tiles;
+                        if(Thread.currentThread().isInterrupted()){tiles.close();return;}
+                        RemoteImage.Frame first=tiles.read(ImageTiles.View.fit(width,height),null);
+                        ImageTiles.Box source=first.shape().crop();
+                        PreviewImage.Source overview=new PreviewImage.Source(first.bitmap(),null,
+                                source.width(),source.height(),1);
+                        finish(()->new PreviewImage(a,overview,target,tiles,this::failed));
+                        return;
+                    }
+                }finally{files=null;}
                 PreviewImage.Source image=decode(data);
                 if(image!=null)finish(()->new PreviewImage(a,image,target));
                 else{
-                    String value=PreviewContent.text(data);
+                    String source=PreviewContent.text(data);
+                    boolean rich=kind==Kind.MARKDOWN||kind==Kind.HTML;
+                    CharSequence value=rich?android.text.Html.fromHtml(PreviewContent.markup(kind,source),
+                            android.text.Html.FROM_HTML_MODE_COMPACT):source;
                     finish(()->{
                         ScrollView scroll=new ScrollView(a);
-                        TextView text=a.text(value,14,palette.ink);
-                        text.setTypeface(Typeface.MONOSPACE);text.setTextIsSelectable(true);
+                        TextView text=a.text("",rich?16:14,palette.ink);
+                        text.setText(value);
+                        if(!rich)text.setTypeface(Typeface.MONOSPACE);
+                        text.setTextIsSelectable(true);
                         scroll.addView(text);
                         return scroll;
                     });
                 }
-            }catch(PreviewContent.Redirect redirect){
-                // A different destination requires another explicit preview.
-                finish(()->details(null,redirect.target));
-            }catch(PreviewContent.TooLarge large){finish(()->details(a.getString(R.string.preview_large)));}
-            catch(Exception failure){finish(()->details(a.getString(R.string.preview_failed)));}
+            }catch(Exception failure){main.post(()->failed(failure));}
         },"terminal-preview");
         worker.start();
     }
@@ -153,19 +163,21 @@ final class ContentPreview {
         if(bitmap==null)throw new IOException();
         return new PreviewImage.Source(bitmap,sample>1?bytes:null,w,h,sample);
     }
+    private boolean active(){
+        main.removeCallbacks(timeout);
+        if(stopped||!dialog.isShowing())return false;
+        if(!a.matches(tab,ssh)){close();return false;}
+        return true;
+    }
     private void finish(java.util.function.Supplier<View> content){
-        main.post(()->{
-            main.removeCallbacks(timeout);
-            if(stopped||!dialog.isShowing())return;
-            if(tab!=a.current||(uri==null&&!a.matches(tab,ssh))){close();return;}
-            display(content.get());
-        });
+        main.post(()->{if(active())display(content.get());});
     }
     private void failed(Exception failure){
         if(stopped||!dialog.isShowing())return;
         if(!a.matches(tab,ssh)){close();return;}
         stop();
-        display(details(a.getString(failure instanceof RemoteImage.Changed?R.string.image_changed:R.string.preview_failed)));
+        display(details(a.getString(failure instanceof RemoteImage.Changed?R.string.image_changed:
+                failure instanceof PreviewContent.TooLarge?R.string.preview_large:R.string.preview_failed)));
     }
     void close(){stop();dialog.dismiss();}
     private void stop(){
@@ -173,12 +185,11 @@ final class ContentPreview {
         stopped=true;
         main.removeCallbacks(timeout);
         if(worker!=null)worker.interrupt();
-        HttpURLConnection conn=http;
+        if(player!=null)player.close();
         RemoteFiles channel=files;
         RemoteImage tiles=remote;
-        if(conn!=null||channel!=null||tiles!=null)new Thread(()->{
+        if(channel!=null||tiles!=null)new Thread(()->{
             if(tiles!=null)tiles.close();
-            if(conn!=null)conn.disconnect();
             if(channel!=null)channel.close();
         },"close-preview").start();
     }

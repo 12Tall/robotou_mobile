@@ -9,6 +9,8 @@ This inventory covers external components. It grants no new license for robotou 
 
 | 组件 / Component | 来源和许可 / Source and terms |
 | --- | --- |
+| [commonmark-java 0.24.0](https://github.com/commonmark/commonmark-java) | [BSD-2-Clause](native/src/main/assets/commonmark-LICENSE.txt) |
+| [jsoup 1.21.2](https://jsoup.org/) | [MIT](native/src/main/assets/jsoup-LICENSE.txt) |
 | Termux v0.118.3 | [Upstream license and exceptions](https://github.com/termux/termux-app/blob/v0.118.3/LICENSE.md) · [GPL-3.0-only](native/src/main/assets/GPL-3.0-only.txt) · [Apache-2.0](native/src/main/assets/Apache-2.0.txt) |
 | WcWidth | [jquast/wcwidth](https://github.com/jquast/wcwidth) · [MIT and Markus Kuhn notice](native/src/main/assets/wcwidth-LICENSE.txt) |
 | [JSch 2.28.9](https://github.com/mwiede/jsch) | [BSD-style license](app/src/main/assets/jsch-LICENSE.txt) · [JZlib](app/src/main/assets/JZlib-LICENSE.txt) · [jBCrypt](app/src/main/assets/jBCrypt-LICENSE.txt) |

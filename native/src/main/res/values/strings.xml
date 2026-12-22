@@ -16,13 +16,16 @@
     <string name="copy">Copy</string>
     <string name="password_short">Pwd</string>
     <string name="files">Files</string>
+    <string name="preview_position" translatable="false">%1$s / %2$s</string>
+    <string name="preview_percent" translatable="false">%1$s %2$d%%</string>
     <string name="preview">Preview</string>
-    <string name="preview_list">Links and files</string>
-    <string name="preview_external">Open externally</string>
-    <string name="preview_empty">No links or supported paths in recent output</string>
     <string name="image_changed">The remote image changed. Reopen the preview.</string>
     <string name="preview_failed">Cannot preview this content. Check the address, format or connection.</string>
-    <string name="preview_large">Preview limit exceeded. Images up to 6 MiB and text up to 128 KiB.</string>
+    <string name="page_previous">Previous page</string>
+    <string name="page_next">Next page</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="preview_large">File too large for preview. PDF 64 MiB · ▶ 256 MiB · TXT 128 KiB</string>
     <string name="global_settings">Global settings</string>
     <string name="screen_awake">Keep screen on</string>
     <string name="screen_system">System default</string>
@@ -122,7 +125,7 @@
     <string name="pad_right">Right</string>
     <string name="pad_down">Down</string>
     <string name="pad_left">Left</string>
-    <string name="pad_hint">Drag to move or tap to choose an arrow</string>
+    <string name="pad_hint">Drag to move or tap to choose an arrow, hold an arrow to repeat</string>
     <string name="new_connection">＋ New connection</string>
     <string name="host_list">Hosts</string>
     <string name="add_host_action">＋ Add host</string>
@@ -171,7 +174,7 @@
     <string name="clipboard_empty">Clipboard is empty</string>
     <string name="clipboard_too_large">Clipboard text too large</string>
     <string name="trust_removed">Trusted key removed</string>
-    <string name="help_body">Tap a URL or an image or text file path to review it. Choose Preview to load it. Use Links and files for recent output.\n\nHosts · n new, Enter open, Ctrl+F / Alt+N search, F2 edit, Delete remove. Ctrl+S saves. Alt+A actions, Alt+K help.\n\nIn the session list, F2 renames and Delete asks to shut down and remove. Disconnect keeps robotou and tmux sessions running. Tap the title to rename or the status for host info or Tabs to switch or connect. Use settings for key order, updates and vibration. ⚠ attention, ✓ done, ✕ failed. Remote files · n creates a folder, F5 refreshes, F2 renames, Delete removes. Choose a folder before uploading clipboard files. Tap to paste the path afterward.\n\nCtrl, Shift and Alt apply to the next key. Drag the pad to move or tap to choose a direction. Shift switches digits to symbols. Install a device key from the online session menu. By default SSH installs robotou if missing and opens a robotou session. Edit a host to disable automatic installation.\n\nTap the terminal to open the keyboard and use Chinese input. Tap mouse-enabled buttons directly. Confirm printed shortcuts for text prompts. Terminal password masks input and sends without Enter. Drag down for older messages or up for newer ones. Full-screen apps use wheel events or page keys. Choose local history or remote paging in Conversation scrolling. PgUp/PgDn go to the host. Pinch to zoom, hold for selection. Ctrl+Shift+C/V copies or pastes. Back keeps the connection open.\n\nSaved credentials allow up to 5 foreground reconnects. Clear them from the host menu. Sign in again to resume robotou sessions. Plain SSH is temporary. Server restarts and shell exit can end sessions.</string>
+    <string name="help_body">In Remote files, select a file and tap Preview to read PDF, HTML or Markdown, view images or play audio and video.\n\nHosts · n new, Enter open, Ctrl+F / Alt+N search, F2 edit, Delete remove. Ctrl+S saves. Alt+A actions, Alt+K help.\n\nIn the session list, F2 renames and Delete asks to shut down and remove. Disconnect keeps robotou and tmux sessions running. Tap the title to rename or the status for host info or Tabs to switch or connect. Use settings for key order, updates and vibration. ⚠ attention, ✓ done, ✕ failed. Remote files · n creates a folder, F5 refreshes, F2 renames, Delete removes. Choose a folder before uploading clipboard files. Tap to paste the path afterward.\n\nCtrl, Shift and Alt apply to the next key. Drag to move, hold an arrow to repeat or tap the pad to expand. Scroll the digits between Esc, Home and End, Enter. Shift switches digits to symbols. Install a device key from the online session menu. By default SSH installs robotou if missing and opens a robotou session. Edit a host to disable automatic installation.\n\nTap the terminal to open the keyboard and use Chinese input. Tap mouse-enabled buttons directly. Confirm printed shortcuts for text prompts. Terminal password masks input and sends without Enter. Drag down for older messages or up for newer ones. Full-screen apps use wheel events or page keys. Choose local history or remote paging in Conversation scrolling. PgUp/PgDn go to the host. Pinch to zoom, hold for selection. Ctrl+Shift+C/V copies or pastes. Back keeps the connection open.\n\nSaved credentials allow up to 5 foreground reconnects. Clear them from the host menu. Sign in again to resume robotou sessions. Plain SSH is temporary. Server restarts and shell exit can end sessions.</string>
     <string name="transfer_timeout">Transfer timed out</string>
     <string name="parent_folder">Parent</string>
     <string name="new_item">New</string>
@@ -281,11 +284,6 @@
     <string name="theme_classic">Classic</string>
     <string name="theme_paper">Paper</string>
     <string name="theme_iris">Iris</string>
-    <string name="cli_images">CLI images</string>
-    <string name="cli_hint">A number alone does not identify an image. Check the path or choose a remote file.</string>
-    <string name="cli_sources">Nearby paths and remote folders</string>
-    <string name="cli_read">Look for embedded images in the last 12 MiB of this remote session file? It may contain private messages. The app reads it in memory only.</string>
-    <string name="cli_none">No supported images found. Choose the original file if available.</string>
     <string name="key_layout">Keyboard layout · %1$s</string>
     <string name="key_layout_hint">Match the computer’s keyboard and input method. This changes key labels independently of the app language.</string>
     <string name="bt_find">Find a computer</string>

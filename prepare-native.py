@@ -44,31 +44,7 @@ with zipfile.ZipFile(io.BytesIO(archive)) as z:
             data = data.replace(b'case 1002:\n                return DECSET_BIT_MOUSE_TRACKING_BUTTON_EVENT;',
                                 b'case 1003:\n            case 1002:\n                return DECSET_BIT_MOUSE_TRACKING_BUTTON_EVENT;')
             data = data.replace(b'String.format("\\033[<%d;', b'String.format(Locale.ROOT, "\\033[<%d;')
-            # Keep OSC 8 metadata separate from display style and terminal output.
-            data = data.replace(b'public final class TerminalEmulator {', b"""public final class TerminalEmulator {
-    private final TerminalLinks links = new TerminalLinks();
-    public String linkAt(int row, int column) {
-        return links.resolve(mScreen.linkAt(row, column));
-    }""")
-            data = data.replace(b'case 0: // Change icon name', b"""case 8:
-                links.begin(textParameter);
-                break;
-            case 0: // Change icon name""")
-            data = data.replace(b'public void reset() {', b'public void reset() { links.active = 0;')
-            data = data.replace(b'mScreen.setChar(column, mCursorRow, codePoint, getStyle());',
-                                b'mScreen.setChar(column, mCursorRow, codePoint, getStyle(), links.active);')
         if out.name == 'TerminalBuffer.java':
-            data = data.replace(b'public void setChar(int column, int row, int codePoint, long style) {', b"""
-    int linkAt(int row, int column) {
-        TerminalRow line = mLines[externalToInternalRow(row)];
-        return line == null ? 0 : line.linkAt(column);
-    }
-    public void setChar(int column, int row, int codePoint, long style) {
-        setChar(column, row, codePoint, style, 0);
-    }
-    void setChar(int column, int row, int codePoint, long style, int link) {""")
-            data = data.replace(b'.setChar(column, codePoint, style);', b'.setChar(column, codePoint, style, link);')
-            data = data.replace(b'codePoint, styleAtCol);', b'codePoint, styleAtCol, oldLine.linkAt(currentOldCol));')
             # A selection owns a stable row table. Live output only clones a row
             # the first time it changes, including style-only and soft-wrap edits.
             data = data.replace(b'public TerminalBuffer(int columns, int totalRows, int screenRows) {', b"""
@@ -99,9 +75,7 @@ with zipfile.ZipFile(io.BytesIO(archive)) as z:
                     raise SystemExit('Unexpected terminal mutation site: ' + original.decode())
                 data = data.replace(original, replacement)
         if out.name == 'TerminalRow.java':
-            # Track only leading cells, including the leading cell of wide characters.
             data = data.replace(b'final long[] mStyle;', b"""final long[] mStyle;
-    private int[] links;
     boolean shared;
     TerminalRow(TerminalRow row) {
         mColumns = row.mColumns;
@@ -110,27 +84,7 @@ with zipfile.ZipFile(io.BytesIO(archive)) as z:
         mStyle = row.mStyle.clone();
         mLineWrap = row.mLineWrap;
         mHasNonOneWidthOrSurrogateChars = row.mHasNonOneWidthOrSurrogateChars;
-        links = row.links == null ? null : row.links.clone();
-    }
-    int linkAt(int column) {
-        return links == null || column >= mColumns ? 0 : links[column];
     }""")
-            data = data.replace(b'Arrays.fill(mStyle, style);', b'Arrays.fill(mStyle, style); links = null;')
-            data = data.replace(b'final char[] sourceChars =', b"""int[] sourceLinks = line.links;
-        if (this == line && sourceLinks != null) sourceLinks = sourceLinks.clone();
-        final char[] sourceChars =""")
-            data = data.replace(b'line.getStyle(sourceX1));',
-                                b'line.getStyle(sourceX1), sourceLinks == null ? 0 : sourceLinks[sourceX1]);')
-            data = data.replace(b'public void setChar(int columnToSet, int codePoint, long style) {', b"""public void setChar(int columnToSet, int codePoint, long style) {
-        setChar(columnToSet, codePoint, style, 0);
-    }
-    void setChar(int columnToSet, int codePoint, long style, int link) {""")
-            data = data.replace(b'final int newCodePointDisplayWidth = WcWidth.width(codePoint);', b"""final int newCodePointDisplayWidth = WcWidth.width(codePoint);
-        if (newCodePointDisplayWidth > 0 && (link != 0 || links != null)) {
-            if (links == null) links = new int[mColumns];
-            links[columnToSet] = link;
-            if (newCodePointDisplayWidth == 2 && columnToSet + 1 < mColumns) links[columnToSet + 1] = 0;
-        }""")
         if out.name == 'TerminalRenderer.java':
             # A translated history viewport needs the next row at the lower edge.
             data = data.replace(b'int selectionX2) {', b'int selectionX2, boolean partialRow) {')

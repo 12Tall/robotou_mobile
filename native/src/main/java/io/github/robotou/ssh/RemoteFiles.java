@@ -72,12 +72,13 @@ final class RemoteFiles implements AutoCloseable {
     void delete(String path,boolean dir) throws SftpException {
         if(dir)channel.rmdir(literal(path));else channel.rm(literal(path));
     }
-    private long copy(InputStream in,OutputStream out,LongConsumer progress) throws IOException {
+    private long copy(InputStream in,OutputStream out,LongConsumer progress,long limit) throws IOException {
         long total=0;
         byte[] block=new byte[65536];
         int n;
         while((n=in.read(block))!=-1){
             if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+            if(n>limit-total)throw new PreviewContent.TooLarge();
             out.write(block,0,n);total+=n;progress.accept(total);
         }
         return total;
@@ -90,7 +91,7 @@ final class RemoteFiles implements AutoCloseable {
             long count;
             try(OutputStream out=channel.put(literal(tmp))){
                 cleanup=true;
-                count=copy(in,out,progress);
+                count=copy(in,out,progress,Long.MAX_VALUE);
             }
             if(channel.lstat(literal(tmp)).getSize()!=count||Thread.currentThread().isInterrupted())throw new IOException();
             if(channel.getExtension("hardlink@openssh.com")!=null){
@@ -105,11 +106,15 @@ final class RemoteFiles implements AutoCloseable {
     }
     interface DownloadProgress {void update(long bytes,long size);}
     void download(String path,OutputStream out,DownloadProgress progress) throws Exception {
-        String src=literal(path);
+        download(path,out,progress,Long.MAX_VALUE);
+    }
+    void download(String path,OutputStream out,DownloadProgress progress,long limit) throws Exception {
+        String src=literal(expand(path));
         SftpATTRS attrs=channel.lstat(src);
+        if(attrs.getSize()>limit)throw new PreviewContent.TooLarge();
         if(!attrs.isReg())throw new IOException();
         try(InputStream in=channel.get(src)){
-            if(copy(in,out,n->progress.update(n,attrs.getSize()))!=attrs.getSize())throw new IOException();
+            if(copy(in,out,n->progress.update(n,attrs.getSize()),limit)!=attrs.getSize())throw new IOException();
         }
     }
     String expand(String path)throws SftpException,IOException{
@@ -120,23 +125,6 @@ final class RemoteFiles implements AutoCloseable {
         }
         if(!path.startsWith("/")||path.startsWith("//")||unsafe(path))throw new IOException();
         return path;
-    }
-    byte[] sessionTail(String path)throws Exception{
-        String src=literal(expand(path));
-        SftpATTRS attrs=channel.lstat(src);
-        if(!attrs.isReg()||!path.endsWith(".jsonl"))throw new IOException();
-        long start=Math.max(0,attrs.getSize()-CliTranscript.LIMIT);
-        try(InputStream in=channel.get(src,null,start)){
-            byte[] data=new byte[(int)(attrs.getSize()-start)];
-            int pos=0;
-            while(pos<data.length){
-                if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
-                int count=in.read(data,pos,data.length-pos);
-                if(count<0)throw new EOFException();
-                pos+=count;
-            }
-            return data;
-        }
     }
     RemoteDocument document(String path)throws Exception{
         String src=literal(expand(path));

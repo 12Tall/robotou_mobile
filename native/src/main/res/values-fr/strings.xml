@@ -17,12 +17,13 @@
     <string name="password_short">Mdp</string>
     <string name="files">Fichiers</string>
     <string name="preview">Aperçu</string>
-    <string name="preview_list">Liens et fichiers</string>
-    <string name="preview_external">Ouvrir à l’extérieur</string>
-    <string name="preview_empty">Aucun lien ou chemin compatible dans la sortie récente</string>
     <string name="image_changed">L’image distante a changé. Rouvrez l’aperçu.</string>
     <string name="preview_failed">Aperçu indisponible. Vérifiez l’adresse, le format ou la connexion.</string>
-    <string name="preview_large">Limite dépassée. Images jusqu’à 6 Mio et texte jusqu’à 128 Kio.</string>
+    <string name="page_previous">Page précédente</string>
+    <string name="page_next">Page suivante</string>
+    <string name="media_play">Lire</string>
+    <string name="media_pause">Pause</string>
+    <string name="preview_large">Fichier trop volumineux. PDF 64 MiB · ▶ 256 MiB · TXT 128 KiB</string>
     <string name="global_settings">Paramètres généraux</string>
     <string name="screen_awake">Garder l’écran allumé</string>
     <string name="screen_system">Réglage du système</string>
@@ -122,7 +123,7 @@
     <string name="pad_right">Droite</string>
     <string name="pad_down">Bas</string>
     <string name="pad_left">Gauche</string>
-    <string name="pad_hint">Glissez pour déplacer ou touchez pour choisir une flèche</string>
+    <string name="pad_hint">Glissez pour déplacer ou touchez pour choisir une flèche, maintenez une flèche pour répéter</string>
     <string name="new_connection">＋ Nouvelle connexion</string>
     <string name="host_list">Hôtes</string>
     <string name="add_host_action">＋ Ajouter un hôte</string>
@@ -171,7 +172,7 @@
     <string name="clipboard_empty">Presse-papiers vide</string>
     <string name="clipboard_too_large">Texte du presse-papiers trop long</string>
     <string name="trust_removed">Clé de confiance supprimée</string>
-    <string name="help_body">Touchez une URL ou un chemin d’image ou de texte, puis Aperçu pour charger le contenu. Liens et fichiers affiche les éléments récents.\n\nHôtes · n créer, Entrée ouvrir, Ctrl+F / Alt+N rechercher, F2 modifier, Delete supprimer, Ctrl+S enregistrer. Alt+A actions, Alt+K aide.\n\nSessions · F2 renomme. Delete demande confirmation avant arrêt et suppression. La déconnexion laisse robotou et tmux actifs. Touchez le titre pour renommer, le statut pour les infos et Onglets pour changer de session. Réglages gère les touches, les mises à jour et les vibrations. ⚠ attention, ✓ terminé, ✕ échec.\n\nFichiers · n nouveau dossier, F5 actualiser, F2 renommer, Delete supprimer. Choisissez un dossier avant l’envoi puis collez le chemin.\n\nCtrl, Shift et Alt agissent sur la touche suivante. Faites glisser les flèches pour bouger. Touchez le terminal pour ouvrir le clavier et saisir du chinois. Touchez les boutons compatibles avec la souris ou confirmez les raccourcis affichés. Vérifiez que l’écho est désactivé et appuyez sur Entrée après l’envoi du mot de passe.\n\nGlissez vers le bas pour remonter. Choisissez le mode de défilement. PgUp/PgDn vont à l’hôte. Pincez pour zoomer, appui long pour sélectionner. Ctrl+Shift+C/V copie et colle. Retour maintient la connexion.\n\nDésactivez l’installation automatique dans la fiche de l’hôte. Les identifiants enregistrés permettent 5 tentatives au premier plan. Pas de reprise en SSH simple.</string>
+    <string name="help_body">Sélectionnez un fichier distant pour afficher un PDF, du HTML, du Markdown, du texte ou une image, ou lire un fichier audio ou vidéo.\n\nHôtes · n créer, Entrée ouvrir, Ctrl+F / Alt+N rechercher, F2 modifier, Delete supprimer, Ctrl+S enregistrer. Alt+A actions, Alt+K aide.\n\nSessions · F2 renomme. Delete demande confirmation avant arrêt et suppression. La déconnexion laisse robotou et tmux actifs. Touchez le titre pour renommer, le statut pour les infos et Onglets pour changer de session. Réglages gère les touches, les mises à jour et les vibrations. ⚠ attention, ✓ terminé, ✕ échec.\n\nFichiers · n nouveau dossier, F5 actualiser, F2 renommer, Delete supprimer. Choisissez un dossier avant l’envoi puis collez le chemin.\n\nCtrl, Shift et Alt agissent sur la touche suivante. Glissez pour bouger ou maintenez une flèche pour répéter. Touchez le terminal pour ouvrir le clavier et saisir du chinois. Touchez les boutons compatibles avec la souris ou confirmez les raccourcis affichés. Vérifiez que l’écho est désactivé et appuyez sur Entrée après l’envoi du mot de passe.\n\nGlissez vers le bas pour remonter. Choisissez le mode de défilement. PgUp/PgDn vont à l’hôte. Pincez pour zoomer, appui long pour sélectionner. Ctrl+Shift+C/V copie et colle. Retour maintient la connexion.\n\nDésactivez l’installation automatique dans la fiche de l’hôte. Les identifiants enregistrés permettent 5 tentatives au premier plan. Pas de reprise en SSH simple.</string>
     <string name="transfer_timeout">Délai de transfert dépassé</string>
     <string name="parent_folder">Parent</string>
     <string name="new_item">Créer</string>
@@ -277,11 +278,6 @@
     <string name="theme_classic">Classique</string>
     <string name="theme_paper">Papier</string>
     <string name="theme_iris">Iris</string>
-    <string name="cli_images">Images CLI</string>
-    <string name="cli_hint">Le numéro seul ne suffit pas. Vérifiez le chemin ou choisissez un fichier distant.</string>
-    <string name="cli_sources">Chemins possibles et dossiers distants</string>
-    <string name="cli_read">Chercher des images intégrées dans les 12 derniers Mio de cette session distante ? Elle peut contenir des messages privés. Lecture en mémoire uniquement.</string>
-    <string name="cli_none">Aucune image compatible. Choisissez le fichier original si possible.</string>
     <string name="key_layout">Disposition du clavier · %1$s</string>
     <string name="key_layout_hint">Choisissez les touches selon le clavier et la méthode de saisie de l’ordinateur. La langue de l’application reste inchangée.</string>
     <string name="bt_find">Rechercher un ordinateur</string>

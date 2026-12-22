@@ -17,7 +17,7 @@ final class RobotouServer {
     interface Dialogs {
         InputStream approveInstall(String arch, String asset) throws IOException;
         String choose(List<Entry> entries, String fresh);
-        void selected(String name);
+        void selected(String name, String alias);
         void installing();
     }
 
@@ -140,8 +140,11 @@ final class RobotouServer {
         String name = resume ? previous : entries.isEmpty() ? fresh : dialogs.choose(entries, fresh);
         if (name == null) throw new Failure("cancelled");
         boolean existing = resume || !name.equals(fresh);
-        if (existing && entries.stream().noneMatch(e -> e.name.equals(name))) throw new Failure("missing");
-        dialogs.selected(name);
+        Entry selected = entries.stream().filter(e -> e.name.equals(name)).findFirst().orElse(null);
+        if (existing && selected == null) throw new Failure("missing");
+        // Resume skips the picker. Refresh its saved name even if a live watcher is unavailable.
+        if (resume) SessionLabels.load(ssh, java.util.Collections.singletonList(selected));
+        dialogs.selected(name, selected == null ? null : selected.alias);
         return attach(name, existing);
     }
 

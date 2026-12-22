@@ -1154,6 +1154,40 @@ public final class NativeSmoke extends Instrumentation {
             sent.clear();
         }
     }
+    private static void padTouch(Button button,int action){
+        long now=android.os.SystemClock.uptimeMillis();
+        MotionEvent event=MotionEvent.obtain(now,now,action,button.getWidth()*.8f,button.getHeight()*.5f,0);
+        try{button.dispatchTouchEvent(event);}finally{event.recycle();}
+    }
+    private void holdDirections() throws Exception {
+        stage("hold direction and release");
+        List<Integer> sent=new ArrayList<>();
+        Button[] key=new Button[1];
+        for(boolean expanded:new boolean[]{true,false}){
+            runOnMainSync(()->DirectionPad.show(activity,sent::add));
+            until(()->padKey(R.string.pad_right).hasWindowFocus());
+            runOnMainSync(()->{
+                key[0]=padKey(R.string.pad_right);
+                if(!expanded)key[0].setOnTouchListener(new DirectionPad(activity,sent::add));
+                padTouch(key[0],MotionEvent.ACTION_DOWN);
+            });
+            Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout()+390L);
+            int[] count={0};
+            runOnMainSync(()->{
+                count[0]=sent.size();
+                if(count[0]<2||sent.stream().anyMatch(c->c!=KeyEvent.KEYCODE_DPAD_RIGHT))
+                    throw new AssertionError("repeat "+sent);
+                padTouch(key[0],expanded?MotionEvent.ACTION_UP:MotionEvent.ACTION_CANCEL);
+            });
+            Thread.sleep(210);
+            runOnMainSync(()->{
+                if(sent.size()!=count[0]||key[0].isPressed())throw new AssertionError("stuck direction");
+                if(!expanded)padKey(android.R.string.cancel).performClick();
+                sent.clear();
+            });
+            until(()->activity.hasWindowFocus());
+        }
+    }
     private void swipeDownOnPad() throws Exception {
         stage("swipe down above navigation");
         int[] point={-1,-1};
@@ -1211,14 +1245,24 @@ public final class NativeSmoke extends Instrumentation {
         }
         if(pad==null || !activity.pane.hasFocus())throw new AssertionError("pad");
         boolean mirrored=HandedRow.enabled(activity);
-        if(esc==null||tab==null||((ViewGroup)esc.getParent()).getChildAt(mirrored?1:0)!=esc)
+        if(esc==null||tab==null)throw new AssertionError("fixed keys missing");
+        ViewGroup top=(ViewGroup)esc.getParent().getParent();
+        ViewGroup start=(ViewGroup)top.getChildAt(mirrored?2:0);
+        ViewGroup end=(ViewGroup)top.getChildAt(mirrored?0:2);
+        if(start.getChildAt(0)!=esc||!"Home".contentEquals(((Button)start.getChildAt(1)).getText())
+                ||!"End".contentEquals(((Button)end.getChildAt(0)).getText())
+                ||!"Enter".contentEquals(((Button)end.getChildAt(1)).getText())
+                ||start.getLeft()<0||end.getLeft()<0||Math.max(start.getRight(),end.getRight())>top.getWidth())
             throw new AssertionError("fixed key layout");
         ViewGroup row=(ViewGroup)pad.getParent();
         if(Math.abs(pad.getLeft()+pad.getRight()-row.getWidth())>1)
             throw new AssertionError("centered pad");
         HorizontalScrollView modifiers=(HorizontalScrollView)row.getChildAt(mirrored?2:0);
         HorizontalScrollView shortcuts=(HorizontalScrollView)row.getChildAt(mirrored?0:2);
-        HorizontalScrollView digits=(HorizontalScrollView)((ViewGroup)esc.getParent()).getChildAt(mirrored?0:1);
+        HorizontalScrollView digits=(HorizontalScrollView)top.getChildAt(1);
+        ViewGroup numbers=(ViewGroup)digits.getChildAt(0);
+        if(numbers.getChildCount()!=10||digits.getWidth()<activity.dp(48)
+                ||numbers.getChildAt(0).getWidth()<activity.dp(48))throw new AssertionError("digit strip");
         String[] names={"Tab","Ctrl","Shift","Alt"};
         for(int i=0;i<names.length;i++)
             if(!names[i].contentEquals(((Button)((ViewGroup)modifiers.getChildAt(0)).getChildAt(i)).getText()))
@@ -1401,14 +1445,12 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void scrollTest(){
         StringBuilder sent=new StringBuilder();
-        List<String> targets=new ArrayList<>();
         TerminalPane.Buffer buffer=new TerminalPane.Buffer(new TerminalPane.Listener(){
             public void write(byte[] data){sent.append(new String(data,StandardCharsets.UTF_8));}
             public void resize(int w,int h){}
             public void copy(){}
             public void paste(){}
             public void modifiersConsumed(){}
-            public void preview(String target){targets.add(target);}
         });
         TerminalPane pane=new TerminalPane(activity,buffer);
         pane.layout(0,0,480,620);
@@ -1417,8 +1459,8 @@ public final class NativeSmoke extends Instrumentation {
         tapCell(pane,buffer,8,1,true);
         tapCell(pane,buffer,8,1,false);
         tapCell(pane,buffer,2,2,false);
-        if(!targets.equals(Arrays.asList(url,url))||sent.length()!=0)throw new AssertionError("wrapped link");
-        // TUI mouse tracking must still allow web previews, including OSC 8 labels.
+        if(sent.length()!=0)throw new AssertionError("plain text tap");
+        // URLs, OSC 8 and image placeholders are ordinary terminal cells.
         String on="\033[?1049h\033[?1000h\033[?1006h\033[H";
         String label="https://example.org/help";
         String end="\033]8;;\007";
@@ -1426,20 +1468,13 @@ public final class NativeSmoke extends Instrumentation {
                 "https://a.co\r\n\033]8;;file:///etc/passwd\007local"+end).getBytes(StandardCharsets.UTF_8));
         tapCell(pane,buffer,2,1,false);
         tapCell(pane,buffer,4,2,false);
-        if(targets.size()!=4||!targets.get(2).equals(label)||!targets.get(3).equals("https://a.co")
-                ||sent.length()!=0||!buffer.recentTargets().equals(Arrays.asList("https://a.co",label)))
-            throw new AssertionError("CLI link targets "+targets+" "+buffer.recentTargets());
+        if(!sent.toString().startsWith("\033[<0;"))throw new AssertionError("mouse over URL");
+        sent.setLength(0);
         buffer.append(("\033[4;1H\033]8;;file:///tmp/shot%201.png\007[Image #1]"+end+"\r\n[Image #2]").getBytes(StandardCharsets.UTF_8));
         tapCell(pane,buffer,4,4,false);
         tapCell(pane,buffer,4,5,false);
-        if(!targets.subList(4,targets.size()).equals(Arrays.asList("/tmp/shot 1.png","[Image #2]"))||sent.length()!=0)
-            throw new AssertionError("CLI images "+targets);
-        buffer.append("\033[H\033[2Kmenu".getBytes(StandardCharsets.UTF_8));
-        tapCell(pane,buffer,2,1,false);
-        if(buffer.recentTargets().contains(label)||!sent.toString().startsWith("\033[<0;"))
-            throw new AssertionError("stale OSC label or missing mouse event");
+        if(!sent.toString().startsWith("\033[<0;"))throw new AssertionError("mouse over image label");
         buffer.append("\033[?1006l\033[?1000l\033[?1049l".getBytes(StandardCharsets.UTF_8));
-        targets.subList(2,targets.size()).clear();
         sent.setLength(0);
         StringBuilder output=new StringBuilder();
         for(int i=0;i<1600;i++)output.append("line ").append(i).append("\r\n");
@@ -1464,7 +1499,7 @@ public final class NativeSmoke extends Instrumentation {
         if(pane.rowsBack()==0||!buffer.text().contains("line 0\n")||sent.length()!=0)throw new AssertionError("local scroll");
         pane.jump(true);
         tapCell(pane,buffer,2,2,false);
-        if(targets.size()!=3||!url.equals(targets.get(2)))throw new AssertionError("history link");
+        if(sent.length()!=0)throw new AssertionError("history tap");
         if(pane.rowsBack()!=pane.historyRows())throw new AssertionError("oldest");
         pane.layout(0,0,480,440);
         if(pane.rowsBack()!=pane.historyRows())throw new AssertionError("keyboard anchor");
@@ -1703,55 +1738,57 @@ public final class NativeSmoke extends Instrumentation {
         until(()->contains("hidden input ok"));
         if(contains("中文42"))throw new AssertionError("password echoed");
     }
+    private boolean previewControl(int label){
+        String name=activity.getString(label);
+        return views().stream().anyMatch(v->v.hasWindowFocus()&&name.equals(v.getContentDescription())&&v.isEnabled()&&v.performClick());
+    }
     private void previews() throws Exception {
-        stage("link card");
-        runOnMainSync(()->tapCell(activity.pane,2,2,false));
-        until(()->{
-            for(View v:views())if(v instanceof TextView t&&activity.getString(R.string.preview_external).contentEquals(t.getText()))
-                return cancelDialog();
-            return false;
-        });
         if(!"yes".equals(params.getString("sftp")))return;
-        stage("CLI placeholder to selected remote image");
-        until(()->click("•••"));until(()->item(activity.getString(R.string.preview_list)));
-        until(()->item("[Image #1]"));
-        until(()->item("~/plot.png"));until(this::accept);
-        until(()->views().stream().anyMatch(PreviewImage.class::isInstance)&&cancelDialog());
-        stage("CLI screenshot from selected session");
-        until(()->click("•••"));until(()->item(activity.getString(R.string.preview_list)));
-        until(()->item("[Image #1]"));
-        until(()->{
-            for(View v:views())if(v instanceof EditText field&&"~/".contentEquals(field.getHint())){
-                field.setText("~/selected.jsonl");
-                return click(activity.getString(R.string.open));
-            }
-            return false;
-        });
-        until(this::accept);
-        until(()->views().stream().anyMatch(PreviewImage.class::isInstance)&&cancelDialog());
-        for(String file:new String[]{"~/report.md","~/plot.png"}){
-            stage("preview "+file);
-            until(()->click("•••"));until(()->item(activity.getString(R.string.preview_list)));
-            until(()->item(file));until(this::accept);
+        for(String file:new String[]{"plot.png","report.md","index.html","sample.pdf","silent.wav","ball.webm"}){
+            stage("SFTP preview "+file);
+            runOnMainSync(()->activity.files(activity.current,null,file));
+            until(()->item(activity.getString(R.string.preview)));
             until(()->{
                 for(View v:views()){
-                    if(v instanceof TextView t&&"SFTP preview · 你好".contentEquals(t.getText())&&file.endsWith(".md"))
-                        return cancelDialog();
-                    if(v instanceof PreviewImage&&v.getWidth()>0&&v.getHeight()>0&&file.endsWith(".png"))
-                        return cancelDialog();
-                    if(v instanceof TextView t&&activity.getString(R.string.preview_failed).contentEquals(t.getText()))
-                        throw new AssertionError("preview failed");
+                    if(!v.hasWindowFocus())continue;
+                    if(v instanceof PreviewImage && file.endsWith(".png"))return true;
+                    if(v instanceof TextView text){
+                        String shown=text.getText().toString();
+                        if(shown.startsWith(activity.getString(R.string.preview_failed)))
+                            throw new AssertionError("failed to preview "+file);
+                        if(file.endsWith(".md")&&shown.contains("你好")&&shown.contains("SFTP preview")
+                                &&!shown.contains("**")&&!shown.contains("#"))return true;
+                        if(file.endsWith(".html")&&shown.contains("Offline")&&shown.contains("example")
+                                &&!shown.contains("bad()")&&!shown.contains("<h1>"))return true;
+                        if(file.endsWith(".pdf")&&shown.equals("1 / 2"))return previewControl(R.string.page_next);
+                        if("▶".equals(shown)&&v.isEnabled())return v.performClick();
+                    }
                 }
                 return false;
             });
+            if("yes".equals(params.getString("capture")))captureMirror("file-"+file);
+            if(file.endsWith(".pdf")){
+                until(()->views().stream().anyMatch(v->v instanceof TextView t&&"2 / 2".contentEquals(t.getText())));
+                until(()->previewControl(R.string.page_previous));
+                until(()->views().stream().anyMatch(v->v instanceof TextView t&&"1 / 2".contentEquals(t.getText())));
+            }
+            if(file.endsWith(".webm")||file.endsWith(".wav")){
+                until(()->views().stream().anyMatch(v->v instanceof SeekBar bar&&bar.getProgress()>0&&bar.getMax()>=3000));
+                until(()->click("Ⅱ"));
+                until(()->views().stream().anyMatch(v->v instanceof Button b&&"▶".contentEquals(b.getText())));
+            }
+            until(()->views().stream().anyMatch(v->v.hasWindowFocus()&&v.getId()==android.R.id.button2&&v.performClick()));
+            waitForIdleSync();
+            until(this::cancelDialog);
+            until(activity::hasWindowFocus);
         }
     }
     private void features() throws Exception {
         stage("compact session actions");
         until(()->click("•••"));
         until(()->{
-            for(View v:views())if(v instanceof ListView list&&list.getCount()==8
-                    &&activity.getString(R.string.find_terminal).equals(list.getItemAtPosition(2))){
+            for(View v:views())if(v instanceof ListView list&&list.getCount()==7
+                    &&activity.getString(R.string.find_terminal).equals(list.getItemAtPosition(1))){
                 for(int i=0;i<list.getCount();i++)if(activity.getString(R.string.shutdown_remove).equals(list.getItemAtPosition(i)))
                     throw new AssertionError("shutdown beside disconnect");
                 return item(activity.getString(R.string.rename_session));
@@ -1876,19 +1913,6 @@ public final class NativeSmoke extends Instrumentation {
         until(()->item(activity.getString(R.string.app_language)));
         until(()->item(activity.getString(R.string.screen_system)));
         until(()->activity.hasWindowFocus()&&Appearance.selected(activity).isEmpty());
-    }
-    private void cliTranscript()throws Exception{
-        stage("CLI image blocks");
-        String png="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
-        String log="partial record\n"+
-                "{\"message\":{\"content\":[{\"type\":\"tool_result\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\""+png+"\"}}]}]}}\n"+
-                "{\"type\":\"response_item\",\"payload\":{\"output\":[{\"type\":\"input_image\",\"image_url\":\"data:image/png;base64,"+png+"\"}]}}\n"+
-                "{\"type\":\"image_generation_call\",\"result\":\""+png+"\"}\n"+
-                "{\"type\":\"input_image\",\"image_url\":\"https://example.org/not-loaded.png\"}\n"+
-                "{\"type\":\"input_text\",\"image_url\":\"data:image/png;base64,"+png+"\"}\n{";
-        List<byte[]> images=CliTranscript.read(log.getBytes(StandardCharsets.UTF_8));
-        if(images.size()!=3)throw new AssertionError("CLI image count "+images.size());
-        for(byte[] data:images)if(ContentPreview.decode(data)==null)throw new AssertionError("image");
     }
     private void testLocales(){
         String[][] cases={
@@ -2116,10 +2140,6 @@ public final class NativeSmoke extends Instrumentation {
             captureMirror("selection");
             runOnMainSync(()->activity.pane.clearSelection());
             until(()->click("•••"));captureMirror("session-menu");
-            until(()->item(activity.getString(R.string.preview_list)));
-            captureMirror("links");
-            until(this::cancelDialog);
-            until(()->activity.hasWindowFocus()&&click("•••"));
             until(()->item(activity.getString(R.string.find_terminal)));
             findQuery("PASS",4);matchStep(R.string.find_prev,3,4);
             captureMirror("find");
@@ -2391,7 +2411,7 @@ public final class NativeSmoke extends Instrumentation {
             catch(RemoteImage.Changed expected){}
         }
         stage("image loop dialog");
-        runOnMainSync(()->activity.showPreview(activity.current,name,true));
+        runOnMainSync(()->activity.showPreview(activity.current,name));
         PreviewImage[] dialog=new PreviewImage[1];
         until(()->{
             for(View v:views())if(v instanceof PreviewImage image&&image.getWidth()>=128&&image.getHeight()>=64){
@@ -2417,8 +2437,8 @@ public final class NativeSmoke extends Instrumentation {
         stage("image loop rendered pixels 2048/2048 drag "+dx);
         runOnMainSync(()->dragImage(image,-dx));
         Thread.sleep(160);
-        runOnMainSync(()->activity.showPreview(activity.current,"~/other.txt",false));
-        until(()->views().stream().anyMatch(v->v instanceof TextView t&&"~/other.txt".contentEquals(t.getText())));
+        runOnMainSync(()->activity.showPreview(activity.current,"~/other.txt"));
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&"switched document".contentEquals(t.getText())));
         Thread.sleep(500);
         runOnMainSync(()->{
             if(views().stream().anyMatch(v->v instanceof PreviewImage))throw new AssertionError("stale image");
@@ -2464,7 +2484,6 @@ public final class NativeSmoke extends Instrumentation {
             if("yes".equals(params.getString("otp"))){
                 otpPage();result.putString("otp","ok");finish(-1,result);return;
             }
-            cliTranscript();
             if("yes".equals(params.getString("appearance"))){
                 appearance();result.putString("appearance","ok");finish(-1,result);return;
             }
@@ -2625,6 +2644,7 @@ public final class NativeSmoke extends Instrumentation {
                 if(keyLogin){
                     stage("keyboard");
                     captureTerminal("fixture-terminal.png");
+                    holdDirections();
                     swipeDownOnPad();
                     directionPicker(true);
                     runOnMainSync(this::keyboardTest);
