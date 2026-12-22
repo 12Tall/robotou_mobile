@@ -1233,6 +1233,23 @@ public final class NativeSmoke extends Instrumentation {
         }
         throw new AssertionError("no direction pad");
     }
+    private void checkIconColor(ImageButton key,int color){
+        android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(key.getWidth(),key.getHeight(),
+                android.graphics.Bitmap.Config.ARGB_8888);
+        key.draw(new android.graphics.Canvas(bitmap));
+        int ink=0;
+        for(int y=0;y<bitmap.getHeight();y++)for(int x=0;x<bitmap.getWidth();x++)
+            if(bitmap.getPixel(x,y)==color)ink++;
+        bitmap.recycle();
+        if(ink<8)throw new AssertionError("icon not visible "+key.getContentDescription());
+    }
+    private ImageButton iconKey(View view,String name){
+        if(!(view instanceof ImageButton key)||key.getDrawable()==null
+                ||!name.equals(key.getContentDescription())||!name.equals(key.getTooltipText()))
+            throw new AssertionError("missing icon "+name);
+        checkIconColor(key,NativeActivity.palette.accent);
+        return key;
+    }
     private void keyboardTest(){
         checkPadClearance();
         Button pad=null;
@@ -1249,9 +1266,9 @@ public final class NativeSmoke extends Instrumentation {
         ViewGroup top=(ViewGroup)esc.getParent().getParent();
         ViewGroup start=(ViewGroup)top.getChildAt(mirrored?2:0);
         ViewGroup end=(ViewGroup)top.getChildAt(mirrored?0:2);
-        if(start.getChildAt(0)!=esc||!"Home".contentEquals(((Button)start.getChildAt(1)).getText())
-                ||!"End".contentEquals(((Button)end.getChildAt(0)).getText())
-                ||!"Enter".contentEquals(((Button)end.getChildAt(1)).getText())
+        ImageButton home=iconKey(start.getChildAt(1),"Home");
+        ImageButton enter=iconKey(end.getChildAt(1),"Enter");
+        if(start.getChildAt(0)!=esc||!"End".contentEquals(((Button)end.getChildAt(0)).getText())
                 ||start.getLeft()<0||end.getLeft()<0||Math.max(start.getRight(),end.getRight())>top.getWidth())
             throw new AssertionError("fixed key layout");
         ViewGroup row=(ViewGroup)pad.getParent();
@@ -1268,20 +1285,24 @@ public final class NativeSmoke extends Instrumentation {
             for(int i=0;i<group.getChildCount();i++)
                 if(group.getChildAt(i).getWidth()!=width)throw new AssertionError("unequal shortcut widths");
         if(top.getWidth()>=activity.dp(320)&&digits.getWidth()<5*width)throw new AssertionError("too few digits");
-        String[] names={"Tab","Ctrl","Shift","Alt"};
-        for(int i=0;i<names.length;i++)
-            if(!names[i].contentEquals(((Button)((ViewGroup)modifiers.getChildAt(0)).getChildAt(i)).getText()))
-                throw new AssertionError("modifier order");
+        ViewGroup group=(ViewGroup)modifiers.getChildAt(0);
+        ImageButton shift=iconKey(group.getChildAt(2),"Shift");
+        if(group.getChildAt(0)!=tab||!"Ctrl".contentEquals(((Button)group.getChildAt(1)).getText())
+                ||!"Alt".contentEquals(((Button)group.getChildAt(3)).getText()))
+            throw new AssertionError("modifier order");
         for(HorizontalScrollView strip:new HorizontalScrollView[]{modifiers,shortcuts,digits}){
             strip.scrollTo(10000,0);
             if(strip.getChildAt(0).getWidth()>strip.getWidth() && strip.getScrollX()==0)
                 throw new AssertionError("scroll");
             strip.scrollTo(0,0);
         }
-        if(!click("Home")||!click("End"))throw new AssertionError("session Home/End");
+        if(!home.performClick()||!click("End")||!enter.performClick())throw new AssertionError("session Home/End/Enter");
         if(!click("Alt")||!activity.pane.alt()||!click("Alt")||activity.pane.alt())
             throw new AssertionError("Alt toggle");
-        if(!click("Shift")||!click("!")||activity.pane.shift())throw new AssertionError("shift");
+        if(!shift.performClick()||!shift.isSelected()||!activity.pane.shift())throw new AssertionError("shift on");
+        checkIconColor(shift,NativeActivity.palette.highlight);
+        if(!click("!")||activity.pane.shift()||shift.isSelected())throw new AssertionError("shift off");
+        checkIconColor(shift,NativeActivity.palette.accent);
         float step=activity.dp(33);
         for(int[] dir:new int[][]{{0,-1},{0,1},{-1,0},{1,0}}){
             for(int a:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP}){

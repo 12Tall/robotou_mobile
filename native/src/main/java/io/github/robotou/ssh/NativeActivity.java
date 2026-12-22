@@ -3,6 +3,7 @@ package io.github.robotou.ssh;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -98,7 +99,8 @@ public final class NativeActivity extends SshActivity {
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
     private Updates updates;
-    private Button retry,newSession,ctrl,shift,alt,tabsButton;
+    private Button retry,newSession,ctrl,alt,tabsButton;
+    private ImageButton shift;
     private long lastBuzz=-3000;
     private final Map<Button,String> printable=new LinkedHashMap<>();
     private final Set<String> installingKeys=new HashSet<>();
@@ -232,7 +234,7 @@ public final class NativeActivity extends SshActivity {
             current.buffer=null;
             if(!current.started||!current.persistent())records.remove(current);
         }
-        current=null;pane=null;keyboard=null;ctrl=shift=alt=null;printable.clear();retry=null;newSession=null;status=null;
+        current=null;pane=null;keyboard=null;ctrl=alt=null;shift=null;printable.clear();retry=null;newSession=null;status=null;
         root.removeAllViews();
     }
     private boolean phone(){return getResources().getConfiguration().smallestScreenWidthDp<600;}
@@ -945,7 +947,6 @@ public final class NativeActivity extends SshActivity {
         ctrl.setSelected(pane.ctrl());shift.setSelected(pane.shift());
         alt.setSelected(pane.alt());alt.setTextColor(pane.alt()?palette.highlight:palette.accent);
         ctrl.setTextColor(pane.ctrl()?palette.highlight:palette.accent);
-        shift.setTextColor(pane.shift()?palette.highlight:palette.accent);
         for(Map.Entry<Button,String> item:printable.entrySet()){
             String value=item.getValue();
             item.getKey().setText(pane.shift()?TerminalPane.shifted(value):value);
@@ -957,14 +958,26 @@ public final class NativeActivity extends SshActivity {
         scroll.addView(content);
         return scroll;
     }
-    private void fixedKey(LinearLayout group,String title,int code){
-        shortcut(group,button(title,()->pane.key(code,0)));
+    private ImageButton iconKey(String name,int icon,Runnable click){
+        ImageButton key=new ImageButton(this,null,android.R.attr.borderlessButtonStyle);
+        key.setOnClickListener(v->click.run());
+        key.setContentDescription(name);
+        key.setTooltipText(name);
+        key.setImageResource(icon);
+        key.setScaleType(ImageView.ScaleType.CENTER);
+        key.setImageTintList(new ColorStateList(
+                new int[][]{{android.R.attr.state_selected},{}},
+                new int[]{palette.highlight,palette.accent}));
+        return key;
     }
-    private void shortcut(LinearLayout group,Button key){
-        key.setSingleLine();
-        key.setMinWidth(0);key.setMinimumWidth(0);
+    private void shortcut(LinearLayout group,View key){
+        if(key instanceof Button label){
+            label.setSingleLine();
+            label.setMinWidth(0);
+            label.setAutoSizeTextTypeUniformWithConfiguration(9,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        }
+        key.setMinimumWidth(0);
         key.setPadding(dp(1),0,dp(1),0);
-        key.setAutoSizeTextTypeUniformWithConfiguration(9,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         group.addView(key,dp(38),dp(48));
     }
     private void keyWidth(View key,int width){
@@ -978,10 +991,10 @@ public final class NativeActivity extends SshActivity {
         LinearLayout top=controls(),digits=box(true),row=controls(),modifiers=box(true),keys=box(true);
         top.setBackgroundColor(palette.card);
         LinearLayout start=box(true),end=box(true);
-        fixedKey(start,"Esc",KeyEvent.KEYCODE_ESCAPE);
-        fixedKey(start,"Home",KeyEvent.KEYCODE_MOVE_HOME);
-        fixedKey(end,"End",KeyEvent.KEYCODE_MOVE_END);
-        fixedKey(end,"Enter",KeyEvent.KEYCODE_ENTER);
+        shortcut(start,button("Esc",()->pane.key(KeyEvent.KEYCODE_ESCAPE,0)));
+        shortcut(start,iconKey("Home",R.drawable.key_home,()->pane.key(KeyEvent.KEYCODE_MOVE_HOME,0)));
+        shortcut(end,button("End",()->pane.key(KeyEvent.KEYCODE_MOVE_END,0)));
+        shortcut(end,iconKey("Enter",R.drawable.key_enter,()->pane.key(KeyEvent.KEYCODE_ENTER,0)));
         top.addView(start);
         for(String digit:KeyOrder.load(store,true)){
             Button b=character(digit);
@@ -993,9 +1006,9 @@ public final class NativeActivity extends SshActivity {
 
         Button tab=button("Tab",()->pane.key(KeyEvent.KEYCODE_TAB,0));
         ctrl=button("Ctrl",()->{pane.toggleCtrl();refreshModifiers();});
-        shift=button("Shift",()->{pane.toggleShift();refreshModifiers();});
+        shift=iconKey("Shift",R.drawable.key_shift,()->{pane.toggleShift();refreshModifiers();});
         alt=button("Alt",()->{pane.toggleAlt();refreshModifiers();});
-        for(Button b:new Button[]{tab,ctrl,shift,alt})shortcut(modifiers,b);
+        for(View b:new View[]{tab,ctrl,shift,alt})shortcut(modifiers,b);
         // Equal viewport weights keep the pad centered regardless of key order or locale.
         expand(row,strip(modifiers));
         String hint=getString(R.string.pad_hint);
