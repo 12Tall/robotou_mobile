@@ -30,6 +30,12 @@
     <string name="screen_minutes">最後一次操作後 %1$d 分鐘</string>
     <string name="screen_always">前景常亮</string>
     <string name="left_handed">左手模式</string>
+    <string name="terminal_font">終端機字型與大小</string>
+    <string name="font_size">字型大小</string>
+    <string name="font_mono">等寬</string>
+    <string name="font_bold">粗體等寬</string>
+    <string name="font_sans">無襯線</string>
+    <string name="font_serif">襯線</string>
     <string name="arrange_keys">熱鍵排序</string>
     <string name="reset">重設</string>
     <string name="save">儲存</string>

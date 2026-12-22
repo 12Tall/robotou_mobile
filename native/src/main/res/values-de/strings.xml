@@ -30,6 +30,12 @@
     <string name="screen_minutes">%1$d Min. nach der letzten Eingabe</string>
     <string name="screen_always">Im Vordergrund immer an</string>
     <string name="left_handed">Linkshändermodus</string>
+    <string name="terminal_font">Terminalschrift und Größe</string>
+    <string name="font_size">Schriftgröße</string>
+    <string name="font_mono">Festbreite</string>
+    <string name="font_bold">Festbreite fett</string>
+    <string name="font_sans">Serifenlos</string>
+    <string name="font_serif">Serifenschrift</string>
     <string name="arrange_keys">Tasten anordnen</string>
     <string name="reset">Zurücksetzen</string>
     <string name="save">Speichern</string>

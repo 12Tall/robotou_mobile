@@ -30,6 +30,12 @@
     <string name="screen_minutes">最後の操作から %1$d 分</string>
     <string name="screen_always">使用中は常に点灯</string>
     <string name="left_handed">左利きモード</string>
+    <string name="terminal_font">端末のフォントとサイズ</string>
+    <string name="font_size">文字サイズ</string>
+    <string name="font_mono">等幅</string>
+    <string name="font_bold">等幅（太字）</string>
+    <string name="font_sans">サンセリフ</string>
+    <string name="font_serif">セリフ</string>
     <string name="arrange_keys">キーの並べ替え</string>
     <string name="reset">リセット</string>
     <string name="save">保存</string>

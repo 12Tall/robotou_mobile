@@ -12,7 +12,7 @@ import static io.github.robotou.ssh.NativeActivity.*;
 final class KeyOrder {
     static final String DIGITS="1 2 3 4 5 6 7 8 9 0";
     // restore() filters out fixed keys from earlier saved layouts.
-    static final String KEYS=". / PgUp PgDn - : | ~ ^C Paste Copy _ = @ \\ , ; ' \" [ ] Files Password";
+    static final String KEYS=". / PgUp PgDn - : | ~ ^C Paste Copy _ = @ \\ , ; ' \" [ ] Password";
     static List<String> restore(String defaults,String saved){
         Set<String> allowed=new LinkedHashSet<>(Arrays.asList(defaults.split(" ")));
         List<String> result=new ArrayList<>();
@@ -28,7 +28,6 @@ final class KeyOrder {
             case "Paste" -> a.getString(R.string.paste_action);
             case "Copy" -> a.getString(R.string.copy);
             case "Password" -> a.getString(R.string.password_short);
-            case "Files" -> a.getString(R.string.files);
             default -> key;
         };
     }
@@ -38,7 +37,7 @@ final class KeyOrder {
     private final LinearLayout grid;
     private int selected=-1;
     private List<String> group;
-    KeyOrder(NativeActivity activity,SharedPreferences prefs,Runnable refresh){
+    KeyOrder(NativeActivity activity,SharedPreferences prefs){
         a=activity;
         digits=load(prefs,true);keys=load(prefs,false);
         grid=a.box(false);
@@ -49,7 +48,6 @@ final class KeyOrder {
                 .setPositiveButton(a.getString(R.string.save),(d,w)->{
                     prefs.edit().putString("keys",String.join(" ",keys))
                             .putString("digits",String.join(" ",digits)).apply();
-                    refresh.run();
                 }).show();
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
             keys.clear();keys.addAll(restore(KEYS,""));

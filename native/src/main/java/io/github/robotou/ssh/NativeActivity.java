@@ -99,8 +99,8 @@ public final class NativeActivity extends SshActivity {
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
     private Updates updates;
-    private Button retry,newSession,ctrl,alt,tabsButton;
-    private ImageButton shift;
+    private Button retry,newSession,ctrl,shift,alt,tabsButton;
+    private ImageButton folder;
     private long lastBuzz=-3000;
     private final Map<Button,String> printable=new LinkedHashMap<>();
     private final Set<String> installingKeys=new HashSet<>();
@@ -234,7 +234,7 @@ public final class NativeActivity extends SshActivity {
             current.buffer=null;
             if(!current.started||!current.persistent())records.remove(current);
         }
-        current=null;pane=null;keyboard=null;ctrl=alt=null;shift=null;printable.clear();retry=null;newSession=null;status=null;
+        current=null;pane=null;keyboard=null;ctrl=shift=alt=null;folder=null;printable.clear();retry=null;newSession=null;status=null;
         root.removeAllViews();
     }
     private boolean phone(){return getResources().getConfiguration().smallestScreenWidthDp<600;}
@@ -253,8 +253,8 @@ public final class NativeActivity extends SshActivity {
         brand.setAutoSizeTextTypeUniformWithConfiguration(14,23,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         expand(header,brand);
         Button settings=button("⚙",()->menu(getString(R.string.global_settings)+" · "+BuildConfig.VERSION_NAME,
-                new String[]{getString(R.string.app_language),getString(R.string.app_theme),getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title),getString(R.string.about_app)},
-                ()->Appearance.language(this),()->Appearance.theme(this),this::arrange,()->HandedRow.toggle(this),()->ScreenAwake.show(this),updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support,this::about));
+                new String[]{getString(R.string.app_language),getString(R.string.app_theme),getString(R.string.terminal_font),getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title),getString(R.string.about_app)},
+                ()->Appearance.language(this),()->Appearance.theme(this),()->TerminalFont.show(this),()->new KeyOrder(this,store),()->HandedRow.toggle(this),()->ScreenAwake.show(this),updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support,this::about));
         settings.setContentDescription(getString(R.string.settings));header.addView(settings);
         Button add=button(getString(R.string.host_add_short),()->edit(null));
         add.setBackground(fill(palette.accent));add.setTextColor(palette.bg);
@@ -793,12 +793,22 @@ public final class NativeActivity extends SshActivity {
         heading=text(s.label(),16,palette.ink);heading.setSingleLine();heading.setEllipsize(TextUtils.TruncateAt.MIDDLE);info.addView(heading);
         heading.setOnClickListener(v->rename(current));
         info.setOnLongClickListener(v->{hostInfo(current);return true;});
-        status=text("",12,palette.mute);status.setSingleLine();info.addView(status);expand(bar,info);
+        status=text("",12,palette.mute);status.setSingleLine();info.addView(status);
+        // Keep the folder beside the title, including when the outer header is mirrored.
+        LinearLayout title=box(true);
+        expand(title,info);
+        folder=iconKey(getString(R.string.remote_files),R.drawable.session_folder,()->files(current,null));
+        title.addView(folder,dp(48),dp(48));
+        expand(bar,title);
         status.setOnClickListener(v->hostInfo(current));
         heading.setOnLongClickListener(v->{hostInfo(current);return true;});
         splitToggle=button("◫",this::toggleSplit);
         splitToggle.setTextSize(23);bar.addView(splitToggle);
-        tabsButton=button(getString(R.string.tabs),this::switcher);bar.addView(tabsButton);bar.addView(button("•••",()->sessionMenu(current)));page.addView(bar);
+        tabsButton=button(getString(R.string.tabs),this::switcher);
+        tabsButton.setSingleLine();
+        tabsButton.setMaxWidth(dp(88));
+        tabsButton.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        bar.addView(tabsButton);bar.addView(button("•••",()->sessionMenu(current)));page.addView(bar);
         if((connect&&!s.active())||s.buffer==null)s.buffer=createBuffer(s);
         pane=new TerminalPane(this,s.buffer);
         pane.setContentDescription(getString(R.string.remote_terminal));
@@ -947,6 +957,7 @@ public final class NativeActivity extends SshActivity {
         ctrl.setSelected(pane.ctrl());shift.setSelected(pane.shift());
         alt.setSelected(pane.alt());alt.setTextColor(pane.alt()?palette.highlight:palette.accent);
         ctrl.setTextColor(pane.ctrl()?palette.highlight:palette.accent);
+        shift.setTextColor(pane.shift()?palette.highlight:palette.accent);
         for(Map.Entry<Button,String> item:printable.entrySet()){
             String value=item.getValue();
             item.getKey().setText(pane.shift()?TerminalPane.shifted(value):value);
@@ -965,9 +976,7 @@ public final class NativeActivity extends SshActivity {
         key.setTooltipText(name);
         key.setImageResource(icon);
         key.setScaleType(ImageView.ScaleType.CENTER);
-        key.setImageTintList(new ColorStateList(
-                new int[][]{{android.R.attr.state_selected},{}},
-                new int[]{palette.highlight,palette.accent}));
+        key.setImageTintList(ColorStateList.valueOf(palette.accent));
         return key;
     }
     private void shortcut(LinearLayout group,View key){
@@ -992,7 +1001,7 @@ public final class NativeActivity extends SshActivity {
         top.setBackgroundColor(palette.card);
         LinearLayout start=box(true),end=box(true);
         shortcut(start,button("Esc",()->pane.key(KeyEvent.KEYCODE_ESCAPE,0)));
-        shortcut(start,iconKey("Home",R.drawable.key_home,()->pane.key(KeyEvent.KEYCODE_MOVE_HOME,0)));
+        shortcut(start,button("Home",()->pane.key(KeyEvent.KEYCODE_MOVE_HOME,0)));
         shortcut(end,button("End",()->pane.key(KeyEvent.KEYCODE_MOVE_END,0)));
         shortcut(end,iconKey("Enter",R.drawable.key_enter,()->pane.key(KeyEvent.KEYCODE_ENTER,0)));
         top.addView(start);
@@ -1006,7 +1015,7 @@ public final class NativeActivity extends SshActivity {
 
         Button tab=button("Tab",()->pane.key(KeyEvent.KEYCODE_TAB,0));
         ctrl=button("Ctrl",()->{pane.toggleCtrl();refreshModifiers();});
-        shift=iconKey("Shift",R.drawable.key_shift,()->{pane.toggleShift();refreshModifiers();});
+        shift=button("Shift",()->{pane.toggleShift();refreshModifiers();});
         alt=button("Alt",()->{pane.toggleAlt();refreshModifiers();});
         for(View b:new View[]{tab,ctrl,shift,alt})shortcut(modifiers,b);
         // Equal viewport weights keep the pad centered regardless of key order or locale.
@@ -1024,7 +1033,6 @@ public final class NativeActivity extends SshActivity {
                 case "Paste" -> button(KeyOrder.label(this,key),()->{pane.clearModifiers();requestPaste(s);});
                 case "Copy" -> button(KeyOrder.label(this,key),()->{pane.clearModifiers();copyText(s);});
                 case "Password" -> button(KeyOrder.label(this,key),()->terminalPassword(s));
-                case "Files" -> button(KeyOrder.label(this,key),()->files(s,null));
                 default -> character(key);
             };
             shortcut(keys,b);
@@ -1043,11 +1051,6 @@ public final class NativeActivity extends SshActivity {
             keyWidth(pad,cell);
         });
         refreshModifiers();
-    }
-    private void arrange(){
-        new KeyOrder(this,store,()->{
-            if(keyboard!=null){keyboard.removeAllViews();addKeyboard(keyboard,current);pane.requestFocus();}
-        });
     }
     private void switcher(){
         List<Tab> list=new ArrayList<>(records);
@@ -1427,9 +1430,9 @@ public final class NativeActivity extends SshActivity {
     }
     private void sessionSettings(Tab s){
         menu(getString(R.string.settings),new String[]{
-            getString(R.string.scroll_title),getString(R.string.arrange_keys),HandedRow.label(this),
+            getString(R.string.scroll_title),HandedRow.label(this),
             getString(R.string.help)},
-            ()->scrolling(s),this::arrange,()->HandedRow.toggle(this),this::help);
+            ()->scrolling(s),()->HandedRow.toggle(this),this::help);
     }
     private void sessionManagement(Tab s){
         menu(s.label()+"\n"+address(s.host),new String[]{
@@ -1462,17 +1465,15 @@ public final class NativeActivity extends SshActivity {
             // A session row needs Open. The active terminal already has the session open.
             boolean here=s==current;
             if(here){
-                menu(title,new String[]{getString(R.string.remote_files),
-                    getString(R.string.find_terminal),getString(R.string.bt_clip),rename,getString(R.string.settings),
+                menu(title,new String[]{getString(R.string.find_terminal),getString(R.string.bt_clip),rename,getString(R.string.settings),
                     getString(R.string.session_manage),detach},
-                    ()->files(s,null),this::findText,()->clipboard(s),()->rename(s),
+                    this::findText,()->clipboard(s),()->rename(s),
                     ()->sessionSettings(s),()->sessionManagement(s),disconnect);
                 return;
             }
             menu(title,new String[]{
-                getString(R.string.open),getString(R.string.remote_files),
-                getString(R.string.bt_clip),rename,getString(R.string.settings),getString(R.string.session_manage),detach},
-                ()->open(s),()->files(s,null),()->clipboard(s),()->rename(s),
+                getString(R.string.open),getString(R.string.bt_clip),rename,getString(R.string.settings),getString(R.string.session_manage),detach},
+                ()->open(s),()->clipboard(s),()->rename(s),
                 ()->sessionSettings(s),()->sessionManagement(s),disconnect);
         }
     }
@@ -1494,6 +1495,9 @@ public final class NativeActivity extends SshActivity {
         }
         updateSide();
         heading.setText(current.label());
+        boolean online="online".equals(current.state);
+        folder.setEnabled(online);
+        folder.setAlpha(online?1f:.4f);
         String indicator="";
         for(Tab tab:records)if(tab!=current){
             if(tab.signal==Signal.ATTENTION&&!badge(tab).isEmpty()){indicator="⚠ ";break;}

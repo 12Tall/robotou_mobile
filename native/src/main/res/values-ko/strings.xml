@@ -30,6 +30,12 @@
     <string name="screen_minutes">마지막 조작 후 %1$d분</string>
     <string name="screen_always">앱 사용 중 항상 켜기</string>
     <string name="left_handed">왼손 모드</string>
+    <string name="terminal_font">터미널 글꼴 및 크기</string>
+    <string name="font_size">글꼴 크기</string>
+    <string name="font_mono">고정폭</string>
+    <string name="font_bold">굵은 고정폭</string>
+    <string name="font_sans">고딕체</string>
+    <string name="font_serif">명조체</string>
     <string name="arrange_keys">키 순서 변경</string>
     <string name="reset">초기화</string>
     <string name="save">저장</string>

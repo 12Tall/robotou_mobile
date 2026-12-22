@@ -30,6 +30,12 @@
     <string name="screen_minutes">%1$d min após a última ação</string>
     <string name="screen_always">Sempre em primeiro plano</string>
     <string name="left_handed">Modo para canhotos</string>
+    <string name="terminal_font">Fonte e tamanho do terminal</string>
+    <string name="font_size">Tamanho da fonte</string>
+    <string name="font_mono">Monoespaçada</string>
+    <string name="font_bold">Monoespaçada em negrito</string>
+    <string name="font_sans">Sem serifa</string>
+    <string name="font_serif">Com serifa</string>
     <string name="arrange_keys">Organizar teclas</string>
     <string name="reset">Redefinir</string>
     <string name="save">Salvar</string>

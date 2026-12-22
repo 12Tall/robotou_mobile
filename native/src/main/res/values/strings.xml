@@ -32,6 +32,13 @@
     <string name="screen_minutes">%1$d min after last input</string>
     <string name="screen_always">Always while in foreground</string>
     <string name="left_handed">Left-handed mode</string>
+    <string name="terminal_font">Terminal font and size</string>
+    <string name="font_size">Font size</string>
+    <string name="font_mono">Monospace</string>
+    <string name="font_bold">Bold monospace</string>
+    <string name="font_sans">Sans serif</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_size_value" translatable="false">%1$s · %2$d</string>
     <string name="arrange_keys">Arrange keys</string>
     <string name="reset">Reset</string>
     <string name="save">Save</string>

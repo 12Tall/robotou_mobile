@@ -10,6 +10,7 @@ import android.view.*;
 import android.widget.OverScroller;
 import android.widget.Magnifier;
 import io.github.robotou.ssh.R;
+import io.github.robotou.ssh.TerminalFont;
 import android.view.inputmethod.*;
 import com.termux.terminal.KeyHandler;
 import com.termux.terminal.TerminalEmulator;
@@ -122,6 +123,7 @@ public final class TerminalPane extends View {
     private String tapLine;
     private final ScaleGestureDetector zoom;
     private TerminalRenderer renderer;
+    private final Typeface typeface;
     private float font,dy;
     private int inset; // Pixels scrolled past the first visible history row.
     private boolean ctrl,shift,alt;
@@ -134,16 +136,17 @@ public final class TerminalPane extends View {
         setBackgroundColor(buffer.vt.mColors.mCurrentColors[TextStyle.COLOR_INDEX_BACKGROUND]);
         thumb.setColor(0xcc7de1bf);
         setImportantForAutofill(IMPORTANT_FOR_AUTOFILL_NO);
-        font=c.getSharedPreferences("display",0).getFloat("font",14);
+        font=TerminalFont.size(c);
+        typeface=TerminalFont.face(c);
         renderer=makeRenderer();
         zoom=new ScaleGestureDetector(c,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
             @Override public boolean onScale(ScaleGestureDetector detector) {
-                font=Math.max(9f,Math.min(26f,font*detector.getScaleFactor()));
+                font=TerminalFont.clamp(font*detector.getScaleFactor());
                 if (px()!=renderer.mTextSize) {renderer=makeRenderer();fit();}
                 return true;
             }
             @Override public void onScaleEnd(ScaleGestureDetector detector) {
-                c.getSharedPreferences("display",0).edit().putFloat("font",font).apply();
+                TerminalFont.saveZoom(c,font);
             }
         });
         gestures=new GestureDetector(c,new GestureDetector.SimpleOnGestureListener(){
@@ -427,7 +430,7 @@ public final class TerminalPane extends View {
     @Override protected int computeVerticalScrollOffset(){return historyRows()+buffer.top;}
     @Override protected int computeVerticalScrollExtent(){return buffer.rows();}
     private int px(){return Math.round(font*getResources().getDisplayMetrics().density);}
-    private TerminalRenderer makeRenderer(){return new TerminalRenderer(px(),Typeface.MONOSPACE);}
+    private TerminalRenderer makeRenderer(){return new TerminalRenderer(px(),typeface);}
     public boolean ctrl(){return ctrl;}
     public boolean shift(){return shift;}
     public boolean alt(){return alt;}

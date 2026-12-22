@@ -1250,6 +1250,53 @@ public final class NativeSmoke extends Instrumentation {
         checkIconColor(key,NativeActivity.palette.accent);
         return key;
     }
+    private void globalTerminalSettings() throws Exception {
+        stage("terminal font and size");
+        until(()->activity.hasWindowFocus()&&click("⚙"));
+        until(()->item(activity.getString(R.string.terminal_font)));
+        until(()->{
+            for(View v:views())if(v instanceof RadioButton b&&activity.getString(R.string.font_bold).contentEquals(b.getText())){
+                b.performClick();
+                return b.isChecked();
+            }
+            return false;
+        });
+        stage("save font size");
+        until(()->{
+            for(View v:views())if(v instanceof SeekBar size&&size.getMin()==9&&size.getMax()==26){
+                size.setProgress(18);return accept();
+            }
+            return false;
+        });
+        until(()->activity.hasWindowFocus()&&TerminalFont.face(activity).isBold()&&TerminalFont.size(activity)==18);
+        stage("cancel font reset");
+        until(()->click("⚙"));until(()->item(activity.getString(R.string.terminal_font)));
+        until(()->views().stream().anyMatch(v->v instanceof SeekBar b&&b.getProgress()==18)
+                &&click(activity.getString(R.string.reset)));
+        until(this::cancelDialog);
+        until(()->activity.hasWindowFocus()&&TerminalFont.face(activity).isBold()&&TerminalFont.size(activity)==18);
+        until(()->click("⚙"));until(()->item(activity.getString(R.string.terminal_font)));
+        until(()->click(activity.getString(R.string.reset)));
+        until(this::accept);
+        until(()->activity.hasWindowFocus()&&TerminalFont.face(activity)==android.graphics.Typeface.MONOSPACE
+                &&TerminalFont.size(activity)==14);
+        stage("key order");
+        until(()->activity.hasWindowFocus()&&click("⚙"));
+        until(()->item(activity.getString(R.string.arrange_keys)));
+        for(String key:new String[]{"/","."}){
+            until(()->{
+                for(View v:views())if(v instanceof Button b&&key.contentEquals(b.getText())&&
+                    v.getRootView()!=activity.getWindow().getDecorView())return b.performClick();
+                return false;
+            });
+        }
+        until(this::accept);
+        until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("/"));
+        until(()->activity.hasWindowFocus()&&click("⚙"));
+        until(()->item(activity.getString(R.string.arrange_keys)));
+        until(()->click(activity.getString(R.string.reset)));until(this::accept);
+        until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("."));
+    }
     private void keyboardTest(){
         checkPadClearance();
         Button pad=null;
@@ -1266,7 +1313,12 @@ public final class NativeSmoke extends Instrumentation {
         ViewGroup top=(ViewGroup)esc.getParent().getParent();
         ViewGroup start=(ViewGroup)top.getChildAt(mirrored?2:0);
         ViewGroup end=(ViewGroup)top.getChildAt(mirrored?0:2);
-        ImageButton home=iconKey(start.getChildAt(1),"Home");
+        Button home=(Button)start.getChildAt(1);
+        if(!"Home".contentEquals(home.getText()))throw new AssertionError("Home text");
+        ImageButton folder=views().stream().filter(v->v instanceof ImageButton
+                &&activity.getString(R.string.remote_files).equals(v.getContentDescription()))
+                .map(v->iconKey(v,activity.getString(R.string.remote_files))).findFirst().orElseThrow();
+        if(!folder.isEnabled()||folder.getLeft()<=0)throw new AssertionError("folder action");
         ImageButton enter=iconKey(end.getChildAt(1),"Enter");
         if(start.getChildAt(0)!=esc||!"End".contentEquals(((Button)end.getChildAt(0)).getText())
                 ||start.getLeft()<0||end.getLeft()<0||Math.max(start.getRight(),end.getRight())>top.getWidth())
@@ -1286,7 +1338,8 @@ public final class NativeSmoke extends Instrumentation {
                 if(group.getChildAt(i).getWidth()!=width)throw new AssertionError("unequal shortcut widths");
         if(top.getWidth()>=activity.dp(320)&&digits.getWidth()<5*width)throw new AssertionError("too few digits");
         ViewGroup group=(ViewGroup)modifiers.getChildAt(0);
-        ImageButton shift=iconKey(group.getChildAt(2),"Shift");
+        Button shift=(Button)group.getChildAt(2);
+        if(!"Shift".contentEquals(shift.getText()))throw new AssertionError("Shift text");
         if(group.getChildAt(0)!=tab||!"Ctrl".contentEquals(((Button)group.getChildAt(1)).getText())
                 ||!"Alt".contentEquals(((Button)group.getChildAt(3)).getText()))
             throw new AssertionError("modifier order");
@@ -1300,9 +1353,9 @@ public final class NativeSmoke extends Instrumentation {
         if(!click("Alt")||!activity.pane.alt()||!click("Alt")||activity.pane.alt())
             throw new AssertionError("Alt toggle");
         if(!shift.performClick()||!shift.isSelected()||!activity.pane.shift())throw new AssertionError("shift on");
-        checkIconColor(shift,NativeActivity.palette.highlight);
+        if(shift.getCurrentTextColor()!=NativeActivity.palette.highlight)throw new AssertionError("shift color");
         if(!click("!")||activity.pane.shift()||shift.isSelected())throw new AssertionError("shift off");
-        checkIconColor(shift,NativeActivity.palette.accent);
+        if(shift.getCurrentTextColor()!=NativeActivity.palette.accent)throw new AssertionError("shift color");
         float step=activity.dp(33);
         for(int[] dir:new int[][]{{0,-1},{0,1},{-1,0},{1,0}}){
             for(int a:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP}){
@@ -1770,6 +1823,11 @@ public final class NativeSmoke extends Instrumentation {
     }
     private void previews() throws Exception {
         if(!"yes".equals(params.getString("sftp")))return;
+        stage("open SFTP from title");
+        until(()->previewControl(R.string.remote_files));
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&v.hasWindowFocus()
+                &&activity.getString(R.string.file_actions).contentEquals(t.getText()))&&cancelDialog());
+        until(activity::hasWindowFocus);
         for(String file:new String[]{"plot.png","report.md","index.html","sample.pdf","silent.wav","ball.webm"}){
             stage("SFTP preview "+file);
             runOnMainSync(()->activity.files(activity.current,null,file));
@@ -1813,8 +1871,8 @@ public final class NativeSmoke extends Instrumentation {
         stage("compact session actions");
         until(()->click("•••"));
         until(()->{
-            for(View v:views())if(v instanceof ListView list&&list.getCount()==7
-                    &&activity.getString(R.string.find_terminal).equals(list.getItemAtPosition(1))){
+            for(View v:views())if(v instanceof ListView list&&list.getCount()==6
+                    &&activity.getString(R.string.find_terminal).equals(list.getItemAtPosition(0))){
                 for(int i=0;i<list.getCount();i++)if(activity.getString(R.string.shutdown_remove).equals(list.getItemAtPosition(i)))
                     throw new AssertionError("shutdown beside disconnect");
                 return item(activity.getString(R.string.rename_session));
@@ -1843,29 +1901,20 @@ public final class NativeSmoke extends Instrumentation {
         });
         stage("conversation scrolling menu");
         until(()->click("•••"));until(()->item(activity.getString(R.string.settings)));
-        until(()->item(activity.getString(R.string.scroll_title)));
+        until(()->{
+            for(View v:views())if(v instanceof ListView list&&list.hasWindowFocus()){
+                for(int i=0;i<list.getCount();i++)
+                    if(activity.getString(R.string.arrange_keys).equals(list.getItemAtPosition(i)))
+                        throw new AssertionError("per-session key order");
+            }
+            return item(activity.getString(R.string.scroll_title));
+        });
         until(()->item(activity.getString(R.string.scroll_remote)));
         until(()->activity.pane.scrollMode()==TerminalPane.ScrollMode.PAGES);
         until(()->click("•••"));until(()->item(activity.getString(R.string.settings)));
         until(()->item(activity.getString(R.string.scroll_title)));
         until(()->item(activity.getString(R.string.scroll_auto)));
         until(()->activity.pane.scrollMode()==TerminalPane.ScrollMode.AUTO);
-        stage("key order");
-        until(()->click("•••"));until(()->item(activity.getString(R.string.settings)));
-        until(()->item(activity.getString(R.string.arrange_keys)));
-        for(String key:new String[]{"/","."}){
-            until(()->{
-                for(View v:views())if(v instanceof Button b&&key.contentEquals(b.getText())&&
-                    v.getRootView()!=activity.getWindow().getDecorView())return b.performClick();
-                return false;
-            });
-        }
-        until(this::accept);
-        until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("/"));
-        until(()->click("•••"));until(()->item(activity.getString(R.string.settings)));
-        until(()->item(activity.getString(R.string.arrange_keys)));
-        until(()->click(activity.getString(R.string.reset)));until(this::accept);
-        until(()->KeyOrder.load(activity.getSharedPreferences("library",0),false).get(0).equals("."));
         stage("alerts");
         runOnMainSync(()->{
             NativeActivity.Tab s=activity.current;
@@ -2100,6 +2149,10 @@ public final class NativeSmoke extends Instrumentation {
             launch();
             until(()->activity.hasWindowFocus()&&buttonShown(R.string.toolbox));
             stage("hosts");captureMirror("hosts");
+            until(()->click("⚙"));until(()->item(activity.getString(R.string.terminal_font)));
+            stage("terminal font");captureMirror("terminal-font");
+            until(this::cancelDialog);
+            until(activity::hasWindowFocus);
             until(()->click("⚙"));until(()->item(activity.getString(R.string.arrange_keys)));
             stage("shortcuts");captureMirror("shortcuts");
             until(this::cancelDialog);
@@ -2592,6 +2645,7 @@ public final class NativeSmoke extends Instrumentation {
                     return cancelDialog();
                 return false;
             });
+            if("yes".equals(params.getString("keyLogin")))globalTerminalSettings();
             stage("native form");
             until(()->click(activity.getString(R.string.host_add_short)));
             String port=params.getString("port","");

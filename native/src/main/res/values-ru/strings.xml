@@ -30,6 +30,12 @@
     <string name="screen_minutes">%1$d мин после последнего действия</string>
     <string name="screen_always">Пока приложение на экране</string>
     <string name="left_handed">Режим для левшей</string>
+    <string name="terminal_font">Шрифт и размер терминала</string>
+    <string name="font_size">Размер шрифта</string>
+    <string name="font_mono">Моноширинный</string>
+    <string name="font_bold">Моноширинный жирный</string>
+    <string name="font_sans">Без засечек</string>
+    <string name="font_serif">С засечками</string>
     <string name="arrange_keys">Порядок клавиш</string>
     <string name="reset">Сбросить</string>
     <string name="save">Сохранить</string>

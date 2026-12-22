@@ -30,6 +30,12 @@
     <string name="screen_minutes">%1$d min après la dernière action</string>
     <string name="screen_always">Toujours au premier plan</string>
     <string name="left_handed">Mode gaucher</string>
+    <string name="terminal_font">Police et taille du terminal</string>
+    <string name="font_size">Taille du texte</string>
+    <string name="font_mono">Chasse fixe</string>
+    <string name="font_bold">Chasse fixe en gras</string>
+    <string name="font_sans">Sans empattement</string>
+    <string name="font_serif">Avec empattement</string>
     <string name="arrange_keys">Organiser les touches</string>
     <string name="reset">Réinitialiser</string>
     <string name="save">Enregistrer</string>
