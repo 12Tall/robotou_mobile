@@ -16,15 +16,52 @@ public class PreviewTest {
         assertThrows(PreviewContent.TooLarge.class,()->PreviewContent.text(new byte[PreviewContent.TEXT_LIMIT+1]));
     }
     @Test public void richTextIsInertAndReadable()throws Exception{
-        String html=PreviewContent.markup(PreviewContent.Kind.HTML,
+        PreviewPage page=PreviewPage.parse(PreviewContent.Kind.HTML,
                 "<h1 onclick='foo()'>标题</h1><script>bad()</script><iframe src='https://a.co'></iframe>"
-                +"<a href='file:///private'>text</a><img src='https://a.co' alt='chart'>");
+                +"<a href='file:///private'>text</a><img src='https://a.co' alt='chart'>","/doc/index.html");
+        String html=page.html();
         assertTrue(html.contains("<h1>标题</h1>"));
         assertTrue(html.contains("text")&&html.contains("chart"));
-        for(String unwanted:new String[]{"onclick","script","bad()","https:","file:","<img","href"})
+        for(String unwanted:new String[]{"onclick","script","bad()","https://a.co","file:","<img src=","href=\"file"})
             assertFalse(html,html.contains(unwanted));
-        String md=PreviewContent.markup(PreviewContent.Kind.MARKDOWN,"# title\n\n**bold** and `code`");
-        assertTrue(md,md.contains("<h1>title</h1>")&&md.contains("<strong>bold</strong>")&&md.contains("<tt>code</tt>"));
+        String md=PreviewPage.parse(PreviewContent.Kind.MARKDOWN,"# title\n\n**bold** and `code`","/a.md").html();
+        assertTrue(md,md.contains("<h1>title</h1>")&&md.contains("<strong>bold</strong>")&&md.contains("<code>code</code>"));
+    }
+    @Test public void markdownLayoutAndRawHtml()throws Exception{
+        String source="\ufeff# 标题\n\n| Name | Value |\n| --- | ---: |\n| 工作区 | **你好** |\n\n"
+                +"- [x] done\n- [ ] ~~pending~~\n\n```sh\n  echo '<hello>'\n```\n\n"
+                +"<details><summary>info</summary><b onclick='bad()'>ok</b></details>\n";
+        PreviewPage page=PreviewPage.parse(PreviewContent.Kind.MARKDOWN,source,"/work/a.md");
+        String html=page.html();
+        for(String expected:new String[]{"<h1>标题","<table>","<thead>","<strong>你好</strong>","☑","☐","<del>pending",
+                "  echo '&lt;hello&gt;'","<details>","<summary>info","<b>ok</b>"})assertTrue(expected+" "+html,html.contains(expected));
+        assertFalse(html.contains("bad()"));
+        assertTrue(page.fallback().contains("工作区"));
+    }
+    @Test public void offlineLinksImagesAndStyles()throws Exception{
+        PreviewPage page=PreviewPage.parse(PreviewContent.Kind.HTML,"""
+                <head><base href="https://external/"><style>.box{color:teal}</style>
+                <meta http-equiv=refresh content="0;url=https://external/"></head>
+                <section class=box style="margin:1em"><a href="docs/用户%20指南.md#intro">read</a>
+                <a href="https://example.org/guide">link</a><a href="javascript:bad()">bad</a>
+                <img src="img/a+b.png" alt="plot"><img src="https://cdn.example.org/chart.png" alt="remote">
+                <img src="../secret.png"><img src="%2fetc/passwd"><img src="file:///internal">
+                <table><tr><th colspan=2>A</th></tr></table></section>
+                ""","/repo/index.html");
+        String html=page.html();
+        assertTrue(html.contains(".box{color:teal}")&&html.contains("style=\"margin:1em\"")&&html.contains("colspan=\"2\""));
+        assertTrue(html.contains("default-src 'none'"));
+        for(String bad:new String[]{"external/","example.org","javascript:","secret.png","file:","<base","<img src="})
+            assertFalse(bad,html.contains(bad));
+        assertEquals("/repo/docs/用户 指南.md",page.lookup(PreviewPage.BASE+"1").target());
+        assertTrue(page.lookup(PreviewPage.BASE+"2").external());
+        assertNull(page.lookup("https://example.org/"));
+        assertTrue(page.hasImages());
+        java.util.List<String> paths=new java.util.ArrayList<>();
+        page.loadImages(path->{paths.add(path);return "data:image/png;base64,AAAA";});
+        assertEquals(java.util.List.of("/repo/img/a+b.png"),paths);
+        assertTrue(page.html().contains("<img src=\"data:image/png;base64,AAAA\""));
+        assertFalse(page.hasImages());
     }
     @Test public void fileKindsUseTheFinalExtension(){
         assertEquals(PreviewContent.Kind.PDF,PreviewContent.kind("/a/A.PDF"));

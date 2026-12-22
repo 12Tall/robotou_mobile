@@ -4,9 +4,9 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.8.18 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.18) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.8.19 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
-**GitHub 版**　0.8.18 可在全局设置调整终端字体和字号。点会话标题右侧的文件夹图标打开远程文件。Home 和 Shift 恢复文字，Enter 保留回车图标。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.18.apk` 覆盖安装。
+**GitHub 版**　0.8.19 打开文件管理时跟随当前会话工作目录，并修复 Markdown 和 HTML 的表格、代码块、图片及链接预览。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.19.apk` 覆盖安装。
 
 **Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
@@ -82,7 +82,8 @@ OTP 示例账号和蓝牙键鼠。点「设备」可选择要连接的电脑。
 
 连接 Robotou、普通 SSH 或 tmux 后，点会话标题右侧的文件夹图标，选中文件并点「预览」。平板侧栏也可选择文件。预览使用当前会话的 SFTP 连接。终端中的网址、文件路径和图片编号按普通文字处理，可长按选择复制。
 
-- **文档**　PDF 最大 64 MiB，支持前后翻页、双指缩放和拖动。UTF-8 文本、HTML 和 Markdown 最大 128 KiB。HTML 和 Markdown 使用静态排版，不执行脚本、不加载外部资源。源码按纯文本显示。
+- **文档**　PDF 最大 64 MiB，支持前后翻页、双指缩放和拖动。UTF-8 文本、HTML 和 Markdown 最大 128 KiB。HTML 和 Markdown 支持表格、代码块和页面内样式，可双指缩放。Markdown 还支持任务列表和删除线。不执行脚本，不自动联网。其他源码按纯文本显示。
+- **文档图片和链接**　点「加载图片」读取文档同目录及子目录中的 PNG、JPEG、GIF 和 WebP，每页最多 12 张，合计 6 MiB、800 万像素。点相对链接查看路径，确认后可预览目标文件。外部网址可查看和复制。
 - **音视频**　最大 256 MiB，读取完成后点播放，可暂停、拖动进度。支持 MP3、WAV、M4A、MP4、WebM 等常见格式，具体取决于设备解码器。关闭预览或离开会话后释放临时内容。
 - **图片**　双击可在适应窗口与原像素之间切换，也可双指缩放、单指拖动。6 MiB 以内的图片在本地解码。
 - **远程大图**　Robotou 会话在服务端声明 `scoped-files` 和 `image-preview-v1` 时，支持预览主目录内超过 6 MiB、最大 64 MiB 的 PNG、JPEG 和 GIF 首帧。图片最多 3200 万像素，每边最多 32768 像素。先读取适应窗口的概览，放大后只传输可见区域的 PNG 图块。若支持 `image-pan-v1`，原像素平移时可复用重叠区域。若还支持 `image-pan-scaled-v1`，保持手动缩放比例不变时也可复用。图片发生变化时，请重新打开预览。
@@ -105,7 +106,7 @@ OTP 示例账号和蓝牙键鼠。点「设备」可选择要连接的电脑。
 
 **USB 键鼠和 USB 手柄**　电脑无需安装助手。手机系统必须事先提供可写的 [USB HID Gadget 接口](docs/usb-hid.md)。多数原厂未 Root 手机没有开放该接口。键鼠与手柄按各自节点的写入权限分别显示。系统配置变化后，重新展开工具箱即可检测。
 
-**Wi-Fi 键鼠**　从 [0.8.18 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.18) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
+**Wi-Fi 键鼠**　从 [0.8.19 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
 
 1. 从主机页点「蓝牙键鼠」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
 2. **从手机发起连接。** 已配对时，点「设备 → 电脑名称 → 由手机连接」。首次配对时，先让电脑可被发现，再在手机点「设备 → 搜索电脑」，选中电脑，点「配对并连接」，核对两端数字。Android 12 及以上需允许「附近的设备」。Android 9–11 或无法扫描时，从手机系统蓝牙设置配对，返回后选择电脑连接。
@@ -170,8 +171,8 @@ awk '/^I:/ { bt = ($2 == "Bus=0005") } bt && /^H:/ { print }' /proc/bus/input/de
 - 在主机页「⚙ → 终端字体和字号」选择等宽、粗体等宽、无衬线或衬线字体，预览并调整字号（9–26，默认 14）。保存后打开或切回会话即可使用。双指缩放也会更新全局字号。重置后点「保存」恢复默认等宽字体和字号。
 - 热键排序仅在主机页的全局设置中提供。在「⚙ → 热键排序」选一个键，再点同组目标位置。右侧热键和数字分开排序，常用键移到前面。可重置，保存后生效。
 - 平板在最小宽度和当前宽度均达到 600 dp 时显示左侧栏。点 ☰ 收起或展开。点「会话」切换连接，长按打开会话菜单。
-- 点「文件」从当前连接的 SFTP 主目录开始。点目录展开或折叠，点文件或长按项目打开操作菜单。点 ↻ 刷新。
-- 文件管理器记住上次打开的目录，上传前请核对目标路径。点侧栏的 `~` 回到 SFTP 主目录。
+- 点「文件」从当前会话的工作目录开始。点目录展开或折叠，点文件或长按项目打开操作菜单。点 ↻ 刷新。
+- 重新打开文件管理器时，会重新读取工作目录。上传前请核对目标路径。点侧栏的 `~` 回到 SFTP 主目录。
 
 平板开启左手模式后，SFTP 文件树在右侧。展开示例目录 `docs`，可直接打开终端里列出的 `guide.txt`。
 
@@ -222,11 +223,11 @@ git diff
 GitHub 版的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 安装 0.8.18
+## 安装 0.8.19
 
-Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
+Android 9 及以上。终端使用 Android Views 和 Canvas。仅 HTML 和 Markdown 排版使用系统 WebView，不可用时回退到基础文字排版。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.8.18](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.18) 的 `robotou-android-0.8.18.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.8.19](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19) 的 `robotou-android-0.8.19.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
 使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
@@ -249,7 +250,7 @@ Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView�
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.18 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.19 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
@@ -278,13 +279,13 @@ Android 9 及以上。原生版使用 Android Views 和 Canvas，无需 WebView�
 
 ### 文件和剪贴板
 
-- 在线时点会话标题右侧的文件夹图标。使用当前 SSH 连接的 SFTP 子系统。起点是 SFTP 主目录，可能与终端工作目录不同。
+- 在线时点会话标题右侧的文件夹图标。每次打开时，Robotou 从服务端读取当前会话目录，tmux 使用活动窗格目录，普通 SSH 使用 Shell 通过 OSC 7 报告的目录。服务端可能只提供启动目录。如果无法获取或访问目标目录，则使用当前连接的 SFTP 主目录。
 - 点目录进入，↑ 返回上级，长按可重命名、粘贴路径或确认删除。删除仅支持文件和空目录。点普通文件可预览或[编辑文本](#远程文本编辑)，也可选下载后在系统选择器中指定保存位置。
 - 点「上传」选本机文件。剪贴板含可读的内容 URI 时，点「粘贴」上传第一项，先选目录，再确认名称。纯文本沿用粘贴预览。
 - **传输进度**　上传和下载时显示已传大小和速度。文件大小已知时还会显示进度条、百分比和预计剩余时间。连接仍有效时，传输失败可点「重试」，从头传输同一文件。下载重试会重新写入已选的本地文件。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.18 见[终端与平板](#终端与平板)。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.19 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 

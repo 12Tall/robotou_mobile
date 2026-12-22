@@ -16,6 +16,7 @@
     <string name="copy">Copiar</string>
     <string name="password_short">Clave</string>
     <string name="files">Archivos</string>
+    <string name="load_images">Cargar imágenes</string>
     <string name="preview">Vista previa</string>
     <string name="image_changed">La imagen remota ha cambiado. Vuelve a abrir la vista previa.</string>
     <string name="preview_failed">Vista previa no disponible. Comprueba la dirección, el formato o la conexión.</string>

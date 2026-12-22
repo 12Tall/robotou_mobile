@@ -13,7 +13,7 @@ import java.io.*;
 import static android.view.ViewGroup.LayoutParams.*;
 import static io.github.robotou.ssh.NativeActivity.*;
 
-/** One opt-in read per dialog. Never feed remote output to a WebView or a shell. */
+/** File reads are user initiated and tied to the current authenticated connection. */
 final class ContentPreview {
     private final NativeActivity a;
     private final Tab tab;
@@ -21,6 +21,8 @@ final class ContentPreview {
     private final String target;
     private final Kind kind;
     private FilePlayer player;
+    private OfflineDocument document;
+    private Button images;
     private TextView loading;
     private final FrameLayout frame;
     private final AlertDialog dialog;
@@ -41,7 +43,7 @@ final class ContentPreview {
         frame=new FrameLayout(a);
         frame.setPadding(a.dp(12),a.dp(4),a.dp(12),0);
         dialog=new HandedDialog(a).setTitle(address(tab.host)+" · "+target.substring(target.lastIndexOf('/')+1))
-                .setView(frame).setNegativeButton(android.R.string.cancel,null)
+                .setView(frame).setPositiveButton(R.string.load_images,null).setNegativeButton(android.R.string.cancel,null)
                 .setNeutralButton(R.string.copy,(d,i)->a.copyPreview(target)).create();
         dialog.setOnDismissListener(d->{stop();frame.removeAllViews();a.previewClosed(this);});
     }
@@ -49,6 +51,8 @@ final class ContentPreview {
         loading=a.text(a.getString(R.string.loading),16,palette.mute);
         display(loading);
         dialog.show();
+        images=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        images.setVisibility(View.GONE);
         frame.post(this::load);
     }
     private View details(String message){
@@ -94,7 +98,7 @@ final class ContentPreview {
     }
     private void display(View view){
         frame.removeAllViews();
-        frame.addView(view,MATCH_PARENT,view instanceof PreviewImage||view instanceof FilePlayer
+        frame.addView(view,MATCH_PARENT,view instanceof PreviewImage||view instanceof FilePlayer||view instanceof OfflineDocument
                 ?a.dp(Math.min(520,a.getResources().getConfiguration().screenHeightDp*2/3)):WRAP_CONTENT);
     }
     private void load(){
@@ -131,14 +135,24 @@ final class ContentPreview {
                 if(image!=null)finish(()->new PreviewImage(a,image,target));
                 else{
                     String source=PreviewContent.text(data);
-                    boolean rich=kind==Kind.MARKDOWN||kind==Kind.HTML;
-                    CharSequence value=rich?android.text.Html.fromHtml(PreviewContent.markup(kind,source),
-                            android.text.Html.FROM_HTML_MODE_COMPACT):source;
-                    finish(()->{
+                    if(kind==Kind.MARKDOWN||kind==Kind.HTML){
+                        PreviewPage page=PreviewPage.parse(kind,source,target);
+                        String html=page.html(),fallback=page.fallback();
+                        finish(()->{
+                            document=new OfflineDocument(a,page,html,fallback,path->{
+                                if(!stopped&&dialog.isShowing()&&a.matches(tab,ssh))a.showPreview(tab,path);
+                            });
+                            if(document.available()&&page.hasImages()){
+                                images.setVisibility(View.VISIBLE);
+                                images.setOnClickListener(v->loadImages(page));
+                            }
+                            return document;
+                        });
+                    }else finish(()->{
                         ScrollView scroll=new ScrollView(a);
-                        TextView text=a.text("",rich?16:14,palette.ink);
-                        text.setText(value);
-                        if(!rich)text.setTypeface(Typeface.MONOSPACE);
+                        TextView text=a.text("",14,palette.ink);
+                        text.setText(source);
+                        text.setTypeface(Typeface.MONOSPACE);
                         text.setTextIsSelectable(true);
                         scroll.addView(text);
                         return scroll;
@@ -146,6 +160,34 @@ final class ContentPreview {
                 }
             }catch(Exception failure){main.post(()->failed(failure));}
         },"terminal-preview");
+        worker.start();
+    }
+    private void loadImages(PreviewPage page){
+        if(!active()||!images.isEnabled())return;
+        images.setEnabled(false);
+        images.setText(R.string.loading);
+        main.postDelayed(timeout,30000);
+        worker=new Thread(()->{
+            try(RemoteFiles f=new RemoteFiles(ssh.onlineSession())){
+                files=f;
+                if(Thread.currentThread().isInterrupted())return;
+                f.connect();
+                page.loadImages(new InlineImages(f,page.folder));
+                String html=page.html();
+                main.post(()->{
+                    if(!active())return;
+                    images.setVisibility(View.GONE);
+                    document.display(html);
+                });
+            }catch(Exception unavailable){
+                main.post(()->{
+                    if(!active())return;
+                    images.setEnabled(true);
+                    images.setText(R.string.load_images);
+                    a.toast(a.getString(R.string.preview_failed));
+                });
+            }finally{files=null;}
+        },"document-images");
         worker.start();
     }
     static PreviewImage.Source decode(byte[] bytes) throws IOException {
@@ -186,6 +228,8 @@ final class ContentPreview {
         main.removeCallbacks(timeout);
         if(worker!=null)worker.interrupt();
         if(player!=null)player.close();
+        if(document!=null)document.close();
+        if(images!=null)images.setVisibility(View.GONE);
         RemoteFiles channel=files;
         RemoteImage tiles=remote;
         if(channel!=null||tiles!=null)new Thread(()->{

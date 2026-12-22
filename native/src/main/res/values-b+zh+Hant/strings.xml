@@ -16,6 +16,7 @@
     <string name="copy">複製</string>
     <string name="password_short">密碼</string>
     <string name="files">檔案</string>
+    <string name="load_images">載入圖片</string>
     <string name="preview">預覽</string>
     <string name="image_changed">遠端圖片已變更，請重新開啟預覽。</string>
     <string name="preview_failed">無法預覽，請檢查位址、格式或連線。</string>

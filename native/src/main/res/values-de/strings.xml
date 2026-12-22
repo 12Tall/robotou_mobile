@@ -16,6 +16,7 @@
     <string name="copy">Kopieren</string>
     <string name="password_short">Passw.</string>
     <string name="files">Dateien</string>
+    <string name="load_images">Bilder laden</string>
     <string name="preview">Vorschau</string>
     <string name="image_changed">Das Bild wurde geändert. Öffnen Sie die Vorschau erneut.</string>
     <string name="preview_failed">Vorschau nicht verfügbar. Adresse, Format oder Verbindung prüfen.</string>

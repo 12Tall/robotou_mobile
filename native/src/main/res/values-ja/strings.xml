@@ -16,6 +16,7 @@
     <string name="copy">コピー</string>
     <string name="password_short">パス</string>
     <string name="files">ファイル</string>
+    <string name="load_images">画像を読み込む</string>
     <string name="preview">プレビュー</string>
     <string name="image_changed">リモート画像が変更されました。プレビューを開き直してください。</string>
     <string name="preview_failed">プレビューできません。アドレス、形式、接続を確認してください。</string>

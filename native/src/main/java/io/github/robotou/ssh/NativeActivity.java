@@ -62,7 +62,7 @@ public final class NativeActivity extends SshActivity {
     static final class Tab {
         final String id,mode;
         final JSONObject host;
-        String alias="",directory="",remote="",state="offline";
+        String alias="",remote="",state="offline";
         boolean unread,started,automatic,resuming;
         TerminalSignals signals=new TerminalSignals();
         Signal signal=Signal.NONE;
@@ -1252,15 +1252,15 @@ public final class NativeActivity extends SshActivity {
         new HostInfo(this,s,connection(s.id),()->edit(s.host));
     }
     void files(Tab s,android.net.Uri clip){
-        files(s,clip,null);
+        files(s,clip,null,null);
     }
-    void files(Tab s,android.net.Uri clip,String selected){
+    void files(Tab s,android.net.Uri clip,String directory,String selected){
         if(current!=s)open(s);
         SshConnection ssh=connection(s.id);
         if(!matches(s,ssh)){toast(getString(R.string.connect_first));return;}
         pane.clearModifiers();
         if(browser!=null)browser.close();
-        browser=new RemoteBrowser(this,s,ssh,clip,selected);
+        browser=new RemoteBrowser(this,s,ssh,clip,directory,selected);
     }
     @Override protected void onActivityResult(int request,int result,android.content.Intent data){
         super.onActivityResult(request,result,data);

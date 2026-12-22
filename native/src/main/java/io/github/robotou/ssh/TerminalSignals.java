@@ -2,7 +2,7 @@ package io.github.robotou.ssh;
 
 import java.util.regex.Pattern;
 
-/** Bounded streaming recognizer. No remote message body is displayed or retained. */
+/** Bounded streaming recognizer. Retain only a validated directory hint for this connection. */
 final class TerminalSignals {
     enum Signal { NONE, ATTENTION, DONE, FAILED, RUNNING }
     private static final Pattern CONFIRM=Pattern.compile(
@@ -13,6 +13,7 @@ final class TerminalSignals {
     // Fallback for common interactive shells without OSC 133. Match only the
     // original prompt after local Enter. Do not retain the command or output.
     private static final Pattern SHELL=Pattern.compile("^([^\\r\\n]{0,96}?[#$%❯])\\s+\\S.*$");
+    String directory;
     private String prompt;
     boolean command(String line){
         java.util.regex.Matcher match=SHELL.matcher(line);
@@ -27,6 +28,10 @@ final class TerminalSignals {
     }
     private Signal marker(){
         String value=osc.toString();
+        if(value.startsWith("7;")){
+            directory=value.length()<=8192?Workspace.osc(value.substring(2)):null;
+            return Signal.NONE;
+        }
         if(value.equals("133;C")||value.equals("633;C"))return Signal.RUNNING;
         if(value.matches("(133|633);D(;[0-9]+)?"))
             return value.endsWith(";D")||value.endsWith(";0")?Signal.DONE:Signal.FAILED;
@@ -60,7 +65,7 @@ final class TerminalSignals {
                         }
                         state=State.TEXT;osc.setLength(0);
                     }else if(ch==27)state=State.END;
-                    else{state=State.OSC;if(osc.length()<64)osc.append(ch);}
+                    else{state=State.OSC;if(osc.length()<64||osc.length()<=8192&&osc.indexOf("7;")==0)osc.append(ch);}
                 }
             }
         }

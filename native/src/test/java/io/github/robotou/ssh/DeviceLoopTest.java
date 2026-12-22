@@ -34,18 +34,19 @@ public class DeviceLoopTest {
         out.writeInt(bytes.length);out.writeBytes(type);out.write(bytes);out.writeInt((int)crc.getValue());
     }
     // A reproducible RGB test pattern without java.desktop in the Android test classpath.
-    private static void largePng(Path path)throws IOException{
+    private static void testPng(Path path,int width,int height)throws IOException{
         try(DataOutputStream out=new DataOutputStream(Files.newOutputStream(path))){
             out.writeLong(0x89504e470d0a1a0aL);
-            chunk(out,"IHDR",java.nio.ByteBuffer.allocate(13).putInt(3840).putInt(2160)
+            chunk(out,"IHDR",java.nio.ByteBuffer.allocate(13).putInt(width).putInt(height)
                     .put((byte)8).put((byte)2).array());
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();
             try(java.util.zip.DeflaterOutputStream z=new java.util.zip.DeflaterOutputStream(bytes)){
-                byte[] row=new byte[1+3840*3];
-                for(int y=0;y<2160;y++){
-                    for(int x=0;x<3840;x++){
-                        int seed=(y*3840+x)*0x45d9f3b;
+                byte[] row=new byte[1+width*3];
+                for(int y=0;y<height;y++){
+                    for(int x=0;x<width;x++){
+                        int seed=(y*width+x)*0x45d9f3b;
                         int rgb=(seed^(seed>>>16))*0x45d9f3b;
+                        if(width==240)rgb=y>height-10-(x/40+1)*8&&x%40>4?0x138a83:0xe7f2f4;
                         row[3*x+1]=(byte)(rgb>>16);row[3*x+2]=(byte)(rgb>>8);row[3*x+3]=(byte)rgb;
                     }
                     z.write(row);
@@ -100,8 +101,26 @@ public class DeviceLoopTest {
         Path dir=tmp.getRoot().toPath();
         if(keyLogin){
             Files.write(Files.createDirectory(dir.resolve("docs")).resolve("guide.txt"),"leaf preview".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            Files.write(dir.resolve("report.md"),"# SFTP preview\n\n**你好**".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            Files.write(dir.resolve("index.html"),"<h1>Offline</h1><script>bad()</script><p>example</p>".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.write(dir.resolve("report.md"),"""
+                    # SFTP preview
+                    **你好** · [Guide](docs/guide.txt)
+
+                    | Task | State |
+                    | --- | ---: |
+                    | 构建 | OK |
+
+                    ```sh
+                    echo "hello"
+                    ```
+
+                    ![Plot](plot.png)
+                    """.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.write(dir.resolve("index.html"),"""
+                    <style>h1 {background:#155e75;color:white;padding:8px}td{color:#085}</style>
+                    <h1>Offline</h1><script>bad()</script><p>example · <a href="https://example.org/">Docs</a></p>
+                    <table><tr><th>测试</th><th>Status</th></tr><tr><td>HTML</td><td>OK</td></tr></table>
+                    <img src="./plot.png" alt="Plot">
+                    """.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             for(String file:List.of("sample.pdf","ball.webm")){
                 try(InputStream in=DeviceLoopTest.class.getResourceAsStream("/preview/"+file)){
                     Files.copy(Objects.requireNonNull(in),dir.resolve(file));
@@ -112,8 +131,7 @@ public class DeviceLoopTest {
             wav.putInt(0x46464952).putInt(64036).putInt(0x45564157).putInt(0x20746d66).putInt(16)
                     .putInt(0x00010001).putInt(8000).putInt(16000).putInt(0x00100002).putInt(0x61746164).putInt(64000);
             Files.write(dir.resolve("silent.wav"),wav.array());
-            Files.write(dir.resolve("plot.png"),Base64.getDecoder().decode(
-                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
+            testPng(dir.resolve("plot.png"),240,72);
         }
         String imageServer=System.getenv("ROBOTOU_TEST_IMAGE_SERVER");
         boolean images=imageServer!=null&&!automatic&&!keyLogin;
@@ -121,13 +139,14 @@ public class DeviceLoopTest {
             assertTrue(Files.isExecutable(Path.of(imageServer)));
             Files.write(dir.resolve("other.txt"),"switched document".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             Path png=dir.resolve("4k sample.png");
-            largePng(png);
+            testPng(png,3840,2160);
             assertTrue(Files.size(png)>PreviewContent.LIMIT);
             System.out.println("Image fixture bytes "+Files.size(png));
         }
         Path task=dir.resolve("task");
         Files.write(task, """
                 #!/bin/sh
+                cd "$HOME" || exit 1
                 echo "test session $$"
                 echo 'https://example.org/docs ~/report.md ~/plot.png'
                 echo '[Image #1]'
@@ -141,6 +160,8 @@ public class DeviceLoopTest {
                         masked) stty -echo; printf 'test hidden input'; read -r answer; stty echo
                                 if [ "$answer" = '中文42!' ]; then echo 'hidden input ok'; else echo 'unexpected input'; fi;;
                         check) echo "$$" > "$HOME/verified"; echo "connected $$";;
+                        ws-docs) cd "$HOME/docs" && echo "workspace inside";;
+                        ws-home) cd "$HOME" && echo "workspace outside";;
                         retry-upload) touch "$HOME/.fail-next-sftp"; echo "transfer fault armed";;
                         report)
                             printf '\\033[?1049h\\033[2J\\033[H\\033[1;32mandroid\\033[0m:\\033[36m~\\033[0m $ ./task report\\n\\n'
@@ -275,7 +296,7 @@ public class DeviceLoopTest {
                 Thread.sleep(100);
             }
             String result=readText(status);
-            if(images)result.lines().filter(line->line.contains("image loop")||line.contains("failure=")).forEach(System.out::println);
+            if(images||keyLogin)result.lines().filter(line->line.contains("image loop")||line.contains("failure=")).forEach(System.out::println);
             String stage=result.lines().filter(line->line.startsWith("INSTRUMENTATION_STATUS: stage="))
                 .reduce((a,b)->b).orElse("no stage");
             assertFalse(stage,probe.isAlive());

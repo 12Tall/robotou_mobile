@@ -18,8 +18,8 @@ android {
         resourceConfigurations += ['en','zh','b+zh+Hant','ja','es','fr','de','pt','ru']
         minSdk 28
         targetSdk = play ? 36 : 35
-        versionCode 34
-        versionName '0.8.18'
+        versionCode 35
+        versionName '0.8.19'
         buildConfigField 'boolean', 'HAS_EXPERIMENTS', (!play).toString()
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
     }
@@ -79,6 +79,9 @@ dependencies {
     testImplementation "org.apache.sshd:sshd-core:2.16.0"
     if (!play) implementation('com.github.mik3y:usb-serial-for-android:3.12.0') { transitive = false }
     implementation 'org.commonmark:commonmark:0.24.0'
+    implementation 'org.commonmark:commonmark-ext-gfm-tables:0.24.0'
+    implementation 'org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0'
+    implementation 'org.commonmark:commonmark-ext-task-list-items:0.24.0'
     implementation 'org.jsoup:jsoup:1.21.2'
     implementation 'com.google.zxing:core:3.5.3'
     implementation 'com.github.mwiede:jsch:2.28.9'

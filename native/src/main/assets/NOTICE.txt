@@ -55,7 +55,7 @@ GitHub · https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.
 GitLab · https://gitlab.com/apple-touch-icon.png
 Microsoft · https://learn.microsoft.com/en-us/media/logos/logo-ms-social.png
 
-commonmark-java 0.24.0 · https://github.com/commonmark/commonmark-java
+commonmark-java 0.24.0 (core, GFM tables, strikethrough, task list items) · https://github.com/commonmark/commonmark-java
 See commonmark-LICENSE.txt for the BSD license.
 
 jsoup 1.21.2 · https://jsoup.org/

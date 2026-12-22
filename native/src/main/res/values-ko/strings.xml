@@ -16,6 +16,7 @@
     <string name="copy">복사</string>
     <string name="password_short">암호</string>
     <string name="files">파일</string>
+    <string name="load_images">이미지 불러오기</string>
     <string name="preview">미리보기</string>
     <string name="image_changed">원격 이미지가 변경되었습니다. 미리보기를 다시 여세요.</string>
     <string name="preview_failed">미리보기를 열 수 없습니다. 주소, 형식 또는 연결을 확인하세요.</string>

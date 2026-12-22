@@ -16,6 +16,7 @@
     <string name="copy">Copiar</string>
     <string name="password_short">Senha</string>
     <string name="files">Arquivos</string>
+    <string name="load_images">Carregar imagens</string>
     <string name="preview">Prévia</string>
     <string name="image_changed">A imagem remota mudou. Abra a prévia novamente.</string>
     <string name="preview_failed">Prévia indisponível. Verifique o endereço, o formato ou a conexão.</string>

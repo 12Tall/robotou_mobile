@@ -44,7 +44,7 @@ final class RemoteBrowser {
         if(current!=null)new Thread(current::close,"sftp-timeout").start();
     }
 
-    RemoteBrowser(NativeActivity a,Tab tab,SshConnection ssh,Uri clip,String selected){
+    RemoteBrowser(NativeActivity a,Tab tab,SshConnection ssh,Uri clip,String directory,String selected){
         this.a=a;this.tab=tab;this.ssh=ssh;this.clip=clip;
         LinearLayout body=a.box(false),bar=a.controls();
         body.addView(a.text(address(tab.host),14,palette.highlight));
@@ -87,7 +87,7 @@ final class RemoteBrowser {
             else return false;
             return true;
         });
-        load(tab.directory,selected);
+        load(directory,selected);
     }
     private boolean validSession(){return dialog.isShowing()&&a.matches(tab,ssh);}
     private boolean ready(){return validSession()&&worker==null&&picker==0&&dir!=null;}
@@ -170,7 +170,6 @@ final class RemoteBrowser {
                     controls(true);
                     if(done!=null)done.run();
                     else{
-                        if(dir==null)tab.directory="";
                         status.setText(expired?a.getString(R.string.transfer_timeout):failure);
                         if(editor!=null)editor.state(false,failure);
                         if(transfer&&!failure.equals(a.getString(R.string.name_exists))){
@@ -185,9 +184,11 @@ final class RemoteBrowser {
     }
     private void load(String target){load(target,null);}
     private void load(String target,String selected){
+        Workspace workspace=Workspace.of(tab);
         run(f->{
-            String next=target==null||target.isEmpty()?f.home():target;
-            List<Entry> result=f.list(next);
+            RemoteFiles.Listing initial=f.listAt(target,workspace);
+            String next=initial.path();
+            List<Entry> result=initial.entries();
             // Formatting thousands of sizes can take longer than the directory request.
             List<String> rows=new ArrayList<>(result.size());
             for(Entry e:result){
@@ -196,7 +197,7 @@ final class RemoteBrowser {
                         (e.regular?"   ·   "+Formatter.formatFileSize(a,e.size):""));
             }
             return ()->{
-                dir=tab.directory=next;path.setText(next);entries=result;
+                dir=next;path.setText(next);entries=result;
                 list.setAdapter(new ArrayAdapter<>(a,android.R.layout.simple_list_item_1,rows));
                 controls(true);
                 status.setText(clip!=null?a.getString(R.string.upload_hint):

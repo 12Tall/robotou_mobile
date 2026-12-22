@@ -22,10 +22,12 @@ final class RobotouServer {
     }
 
     static final class Entry {
-        final String name;
+        final String name, directory;
         final int clients;
         String alias;
-        Entry(String name, int clients) { this.name = name; this.clients = clients; }
+        Entry(String name, int clients, String directory) {
+            this.name = name; this.clients = clients; this.directory = directory;
+        }
     }
 
     static final class Failure extends Exception {
@@ -99,7 +101,7 @@ final class RobotouServer {
             String[] fields = line.split("\t", 5);
             if (fields.length != 5 || !valid(fields[3]) || !fields[0].matches("[0-9]{1,8}")
                     || !fields[1].matches("[0-9]+")) continue;
-            result.add(new Entry(fields[3], Integer.parseInt(fields[0])));
+            result.add(new Entry(fields[3], Integer.parseInt(fields[0]), fields[4]));
         }
         return result;
     }

@@ -16,6 +16,7 @@
     <string name="copy">Копир.</string>
     <string name="password_short">Пароль</string>
     <string name="files">Файлы</string>
+    <string name="load_images">Загрузить изображения</string>
     <string name="preview">Просмотр</string>
     <string name="image_changed">Изображение изменилось. Откройте предпросмотр ещё раз.</string>
     <string name="preview_failed">Просмотр недоступен. Проверьте адрес, формат или подключение.</string>

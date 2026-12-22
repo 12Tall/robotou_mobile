@@ -16,7 +16,9 @@ final class RemoteFiles implements AutoCloseable {
         }
     }
     private final ChannelSftp channel;
+    private final Session session;
     RemoteFiles(Session session) throws JSchException {
+        this.session=session;
         channel=(ChannelSftp)session.openChannel("sftp");
     }
     void connect() throws JSchException {channel.connect(10000);}
@@ -45,8 +47,25 @@ final class RemoteFiles implements AutoCloseable {
         if(!home.startsWith("/")||unsafe(home))throw new IllegalArgumentException();
         return home;
     }
+    record Listing(String path,List<Entry> entries){}
+    // null follows the current terminal. An explicit path (including ~ from the
+    // tablet sidebar) must never redirect an operation to a different folder.
+    Listing listAt(String target,Workspace workspace)throws SftpException,InterruptedException{
+        if(target==null){
+            String cwd=workspace.current(session);
+            if(Thread.currentThread().isInterrupted())throw new InterruptedException();
+            if(cwd!=null)try{
+                if(channel.stat(literal(cwd)).isDir())return new Listing(cwd,list(cwd));
+            }catch(SftpException unavailable){
+                // The shell may see a different root, or have left a deleted directory.
+            }
+        }
+        String dir=target==null||target.isEmpty()?home():target;
+        return new Listing(dir,list(dir));
+    }
     boolean truncated;
     List<Entry> list(String path) throws SftpException {
+        truncated=false;
         List<Entry> entries=new ArrayList<>();
         channel.ls(literal(path),entry->{
             if(entries.size()>=5000){truncated=true;return ChannelSftp.LsEntrySelector.BREAK;}
@@ -171,13 +190,26 @@ final class RemoteFiles implements AutoCloseable {
             if(cleanup)try{channel.rm(staged);}catch(SftpException ignored){}
         }
     }
-    byte[] preview(String path) throws Exception {
+    byte[] inlineImage(String folder,String path,int limit)throws Exception{
+        if(!path.startsWith(folder)||!path.substring(folder.length()).matches("(?i).+\\.(png|jpg|jpeg|gif|webp)"))
+            throw new IOException();
+        String dir=folder;
+        String[] parts=path.substring(folder.length()).split("/",-1);
+        if(parts.length>10)throw new IOException();
+        for(int i=0;i<parts.length;i++){
+            dir=join(dir,parts[i]);
+            if(i<parts.length-1&&!channel.lstat(literal(dir)).isDir())throw new IOException();
+        }
+        return preview(dir,limit);
+    }
+    byte[] preview(String path) throws Exception {return preview(path,PreviewContent.LIMIT);}
+    private byte[] preview(String path,int limit) throws Exception {
         String src=literal(expand(path));
         SftpATTRS attrs=channel.lstat(src);
         if(!attrs.isReg())throw new IOException();
-        if(attrs.getSize()>PreviewContent.LIMIT)throw new PreviewContent.TooLarge();
+        if(attrs.getSize()>limit)throw new PreviewContent.TooLarge();
         try(InputStream in=channel.get(src)){
-            return PreviewContent.read(in,PreviewContent.LIMIT,false);
+            return PreviewContent.read(in,limit,false);
         }
     }
 }

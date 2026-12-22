@@ -16,6 +16,7 @@
     <string name="copy">复制</string>
     <string name="password_short">密码</string>
     <string name="files">文件</string>
+    <string name="load_images">加载图片</string>
     <string name="preview">预览</string>
     <string name="image_changed">远程图片已更改，请重新打开预览。</string>
     <string name="preview_failed">无法预览，请检查地址、格式或连接。</string>

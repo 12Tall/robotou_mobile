@@ -49,6 +49,11 @@ public class RemoteFilesTest {
             Path clip=tmp.getRoot().toPath().resolve("clipboard");
             server.setCommandFactory((channel,command)->{
                 String script;
+                if(command.equals(RobotouServer.LIST)){
+                    return new ProcessShellFactory("sh","sh","-c",
+                            "printf '0\\t1\\tsh\\tother\\t/\\n1\\t2\\tsh\\tbest\\t%s\\n' \"$1\"",
+                            "sh",home+"/? 目录*").createShell(channel);
+                }
                 if(command.contains("exec pbcopy"))script="cat > \"$1\"";
                 else if(command.contains("exec pbpaste"))script="cat \"$1\"";
                 else throw new IOException("unexpected command");
@@ -67,6 +72,13 @@ public class RemoteFilesTest {
                 files.connect();assertEquals(home,files.home());
                 String dir=join(home,"? 目录*"),name="*? ' 图片\\ 1.png";
                 files.mkdir(dir);
+                Workspace ws=new Workspace("robotou","","best","/");
+                assertEquals(dir,files.listAt(null,ws).path());
+                assertEquals(home,files.listAt("",ws).path());
+                assertEquals(home,files.listAt(null,new Workspace("robotou","","missing",null)).path());
+                assertEquals(dir,files.listAt(null,new Workspace("plain","","",dir)).path());
+                assertEquals(home,files.listAt(null,new Workspace("plain","","",dir+"/absent")).path());
+                assertThrows(com.jcraft.jsch.SftpException.class,()->files.listAt(dir+"/absent",ws));
                 String path=join(dir,name);
                 byte[] expected=new byte[270001];new java.util.Random(0).nextBytes(expected);
                 files.upload(dir,name,new ByteArrayInputStream(expected),n->{});
@@ -86,6 +98,13 @@ public class RemoteFilesTest {
                 assertEquals(expected.length,received[0]);
                 assertArrayEquals(expected,copy.toByteArray());
                 assertArrayEquals(expected,files.preview(path));
+                assertArrayEquals(expected,files.inlineImage(home+"/",path,expected.length));
+                assertThrows(PreviewContent.TooLarge.class,()->files.inlineImage(home+"/",path,expected.length-1));
+                assertThrows(IOException.class,()->files.inlineImage(home+"/docs/",path,expected.length));
+                Path alias=Files.createSymbolicLink(Path.of(home,"linked"),Path.of(dir));
+                try{
+                    assertThrows(IOException.class,()->files.inlineImage(home+"/",alias+"/"+name,expected.length));
+                }finally{Files.delete(alias);}
                 assertArrayEquals(expected,files.preview("~"+path.substring(home.length())));
                 assertThrows(IOException.class,()->files.preview(dir));
                 assertThrows(IOException.class,()->files.preview("unknown.png"));

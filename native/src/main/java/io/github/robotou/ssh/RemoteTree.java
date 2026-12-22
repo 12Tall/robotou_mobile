@@ -30,6 +30,7 @@ final class RemoteTree extends BaseAdapter {
     private final ListView list;
     private final class Listing extends Thread {
         final Row folder;
+        final Workspace workspace=Workspace.of(tab);
         volatile RemoteFiles channel;
         Listing(Row folder){super("sftp-tree");this.folder=folder;}
         @Override public void run(){read(this);}
@@ -66,8 +67,7 @@ final class RemoteTree extends BaseAdapter {
     }
     private void browse(String dir,String name){
         if(!active(ssh))return;
-        tab.directory=dir;
-        a.files(tab,null,name);
+        a.files(tab,null,dir,name);
     }
     boolean active(SshConnection current){return !closed&&current==ssh&&a.matches(tab,ssh);}
     @Override public int getCount(){return rows.size();}
@@ -100,8 +100,9 @@ final class RemoteTree extends BaseAdapter {
             if(worker!=task)return;
             files.connect();
             if(worker!=task||!a.trusted(ssh))return;
-            String path=folder==null?files.home():folder.path();
-            List<Entry> entries=files.list(path);
+            RemoteFiles.Listing listing=files.listAt(folder==null?null:folder.path(),task.workspace);
+            String path=listing.path();
+            List<Entry> entries=listing.entries();
             List<Row> children=new ArrayList<>();
             for(Entry e:entries)children.add(new Row(path,e,folder==null?0:folder.depth+1));
             boolean truncated=files.truncated;

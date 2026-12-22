@@ -16,6 +16,7 @@
     <string name="copy">Copier</string>
     <string name="password_short">Mdp</string>
     <string name="files">Fichiers</string>
+    <string name="load_images">Charger les images</string>
     <string name="preview">Aperçu</string>
     <string name="image_changed">L’image distante a changé. Rouvrez l’aperçu.</string>
     <string name="preview_failed">Aperçu indisponible. Vérifiez l’adresse, le format ou la connexion.</string>

@@ -163,11 +163,11 @@ public final class NativeSmoke extends Instrumentation {
             String saved=NativeActivity.savedName(records,fresh,remote);
             if(!old.alias.equals(saved)||NativeActivity.savedName(records,fresh,"unrelated")!=null)
                 throw new AssertionError("match saved name by host and remote id");
-            RobotouServer.Entry local=new RobotouServer.Entry(remote,1);
-            RobotouServer.Entry shared=new RobotouServer.Entry("build",2);
-            RobotouServer.Entry cleared=new RobotouServer.Entry("cleared",0);
+            RobotouServer.Entry local=new RobotouServer.Entry(remote,1,"/work");
+            RobotouServer.Entry shared=new RobotouServer.Entry("build",2,"/work");
+            RobotouServer.Entry cleared=new RobotouServer.Entry("cleared",0,"/work");
             local.alias=saved;shared.alias="新名称";cleared.alias="";
-            RobotouServer.Entry duplicate=new RobotouServer.Entry("stage",1);
+            RobotouServer.Entry duplicate=new RobotouServer.Entry("stage",1,"/work");
             duplicate.alias=shared.alias;
             CharSequence[] labels=activity.sessionChoices("c",Arrays.asList(local,shared,cleared,duplicate));
             if(!labels[1].toString().startsWith("工作台\n…89abcdef · ")||
@@ -1821,35 +1821,121 @@ public final class NativeSmoke extends Instrumentation {
         String name=activity.getString(label);
         return views().stream().anyMatch(v->v.hasWindowFocus()&&name.equals(v.getContentDescription())&&v.isEnabled()&&v.performClick());
     }
+    private static boolean near(int color,int rgb){
+        for(int shift=0;shift<24;shift+=8)
+            if(Math.abs((color>>shift&255)-(rgb>>shift&255))>12)return false;
+        return true;
+    }
+    private void checkDocument(String file)throws Exception{
+        android.webkit.WebView[] viewer={null};
+        until(()->{
+            for(View v:views())if(v instanceof android.webkit.WebView web&&v.hasWindowFocus()
+                    &&web.getProgress()==100&&web.getContentHeight()>0){
+                var settings=web.getSettings();
+                if(settings.getJavaScriptEnabled()||settings.getAllowFileAccess()
+                        ||settings.getAllowContentAccess()||!settings.getBlockNetworkLoads())
+                    throw new AssertionError("viewer permissions");
+                viewer[0]=web;return true;
+            }
+            return false;
+        });
+        var web=viewer[0];
+        var found=new java.util.concurrent.atomic.AtomicInteger(-1);
+        for(String needle:Arrays.asList(file.endsWith(".md")?"你好":"example","bad()","<h1>","**你好**")){
+            found.set(-1);
+            runOnMainSync(()->{
+                web.setFindListener((index,count,done)->{if(done)found.set(count);});
+                web.findAllAsync(needle);
+            });
+            until(()->found.get()>=0);
+            if((found.get()>0)!=("你好".equals(needle)||"example".equals(needle)))
+                throw new AssertionError("document text "+needle+" "+found.get());
+        }
+        runOnMainSync(()->{web.clearMatches();web.setFindListener(null);});
+        stage("check link "+file);
+        boolean markdown=file.endsWith(".md");
+        // WebView does not consistently expose link nodes to instrumentation.
+        // Tap the first visible link using its rendered underline.
+        android.graphics.Rect bounds=new android.graphics.Rect();
+        runOnMainSync(()->web.getGlobalVisibleRect(bounds));
+        int[] origin=new int[2];
+        runOnMainSync(()->web.getLocationOnScreen(origin));
+        bounds.offsetTo(origin[0],origin[1]);
+        int tapX=-1,tapY=-1;
+        android.graphics.Bitmap frame=getUiAutomation().takeScreenshot();
+        for(int y=bounds.top;y<bounds.bottom&&tapX<0;y++){
+            int run=0;
+            for(int x=bounds.left;x<bounds.right;x++){
+                run=near(frame.getPixel(x,y),0x2264b5)?run+1:0;
+                if(run>=activity.dp(18)){tapX=x;tapY=y-activity.dp(5);break;}
+            }
+        }
+        frame.recycle();
+        if(tapX<0)throw new AssertionError("missing link "+file);
+        long start=android.os.SystemClock.uptimeMillis();
+        for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}){
+            MotionEvent e=MotionEvent.obtain(start,android.os.SystemClock.uptimeMillis(),action,tapX,tapY,0);
+            e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            try{sendPointerSync(e);}finally{e.recycle();}
+            Thread.sleep(60);
+        }
+        until(()->views().stream().anyMatch(v->v.hasWindowFocus()&&v instanceof TextView t
+                &&t.getText().toString().endsWith(markdown?"/docs/guide.txt":"https://example.org/")));
+        until(()->views().stream().anyMatch(v->v.hasWindowFocus()&&v.getId()==android.R.id.button2&&v.performClick()));
+        until(web::hasWindowFocus);
+        stage("inline image "+file);
+        until(()->click(activity.getString(R.string.load_images)));
+        until(()->views().stream().noneMatch(v->v instanceof Button&&v.getId()==android.R.id.button1)
+                &&web.getProgress()==100&&web.getContentHeight()>0);
+        // Verify pixels, not just successful parsing or the absence of a loading indicator.
+        for(int i=0;i<20;i++){
+            Thread.sleep(150);
+            android.graphics.Bitmap screen=getUiAutomation().takeScreenshot();
+            int hits=0;
+            for(int y=0;y<screen.getHeight();y+=6)for(int x=0;x<screen.getWidth();x+=6)
+                if(near(screen.getPixel(x,y),0x138a83))hits++;
+            screen.recycle();
+            if(hits>50)return;
+            if(i==8)runOnMainSync(()->web.pageDown(true));
+        }
+        throw new AssertionError("missing inline image "+file);
+    }
     private void previews() throws Exception {
         if(!"yes".equals(params.getString("sftp")))return;
-        stage("open SFTP from title");
+        stage("open SFTP from title after cd");
+        runOnMainSync(()->activity.pane.type("ws-docs\r"));
+        until(()->contains("workspace inside"));
+        until(()->previewControl(R.string.remote_files));
+        until(()->views().stream().anyMatch(v->v instanceof TextView t&&v.hasWindowFocus()
+                &&t.getText().toString().startsWith("guide.txt"))&&cancelDialog());
+        until(activity::hasWindowFocus);
+        runOnMainSync(()->activity.pane.type("ws-home\r"));
+        until(()->contains("workspace outside"));
+        stage("reopen SFTP after leaving docs");
         until(()->previewControl(R.string.remote_files));
         until(()->views().stream().anyMatch(v->v instanceof TextView t&&v.hasWindowFocus()
                 &&activity.getString(R.string.file_actions).contentEquals(t.getText()))&&cancelDialog());
         until(activity::hasWindowFocus);
         for(String file:new String[]{"plot.png","report.md","index.html","sample.pdf","silent.wav","ball.webm"}){
             stage("SFTP preview "+file);
-            runOnMainSync(()->activity.files(activity.current,null,file));
+            runOnMainSync(()->activity.files(activity.current,null,null,file));
             until(()->item(activity.getString(R.string.preview)));
             until(()->{
                 for(View v:views()){
                     if(!v.hasWindowFocus())continue;
                     if(v instanceof PreviewImage && file.endsWith(".png"))return true;
+                    if(v instanceof android.webkit.WebView&&(file.endsWith(".md")||file.endsWith(".html")))return true;
                     if(v instanceof TextView text){
                         String shown=text.getText().toString();
                         if(shown.startsWith(activity.getString(R.string.preview_failed)))
                             throw new AssertionError("failed to preview "+file);
-                        if(file.endsWith(".md")&&shown.contains("你好")&&shown.contains("SFTP preview")
-                                &&!shown.contains("**")&&!shown.contains("#"))return true;
-                        if(file.endsWith(".html")&&shown.contains("Offline")&&shown.contains("example")
-                                &&!shown.contains("bad()")&&!shown.contains("<h1>"))return true;
                         if(file.endsWith(".pdf")&&shown.equals("1 / 2"))return previewControl(R.string.page_next);
                         if("▶".equals(shown)&&v.isEnabled())return v.performClick();
                     }
                 }
                 return false;
             });
+            if(file.endsWith(".md")||file.endsWith(".html"))checkDocument(file);
             if("yes".equals(params.getString("capture")))captureMirror("file-"+file);
             if(file.endsWith(".pdf")){
                 until(()->views().stream().anyMatch(v->v instanceof TextView t&&"2 / 2".contentEquals(t.getText())));
