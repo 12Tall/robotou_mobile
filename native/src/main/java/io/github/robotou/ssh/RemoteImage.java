@@ -9,11 +9,11 @@ import org.json.*;
 import java.io.*;
 import java.util.concurrent.*;
 import static io.github.robotou.ssh.ImageTiles.*;
-import static io.github.robotou.ssh.ImageWire.require;
+import static io.github.robotou.ssh.ServerWire.require;
+import static io.github.robotou.ssh.ServerWire.has;
 
 /** Optional scoped preview. Only the existing, authenticated SSH transport is used. */
 final class RemoteImage implements AutoCloseable {
-    static final String COMMAND=RobotouServer.FIND+"exec \"$r\" server stdio";
     private final ChannelExec exec;
     private final String root,path;
     private ImageWire wire;
@@ -54,16 +54,12 @@ final class RemoteImage implements AutoCloseable {
         for(String part:absolute.substring(1).split("/",-1))require(RemoteFiles.valid(part));
         return absolute.substring(home.length()+1);
     }
-    private static boolean has(JSONArray can,String name){
-        if(can!=null)for(int i=0;i<can.length();i++)if(name.equals(can.optString(i)))return true;
-        return false;
-    }
     private void connect()throws Exception{
-        exec.setCommand(COMMAND);
+        exec.setCommand(ServerWire.COMMAND);
         wire=new ImageWire(exec.getInputStream(),exec.getOutputStream());
         exec.connect(8000);
         if(closed)throw new InterruptedIOException();
-        JSONObject welcome=new JSONObject(wire.exchange(1,"{\"version\":2,\"token\":\"\",\"parts\":false}"));
+        JSONObject welcome=wire.hello();
         require(welcome.isNull("error"));
         JSONArray can=welcome.optJSONArray("can");
         if(welcome.getInt("version")!=2||!has(can,"scoped-files")||!has(can,"image-preview-v1"))

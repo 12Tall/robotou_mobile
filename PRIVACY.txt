@@ -1,5 +1,5 @@
 robotou SSH / robotou Native 隐私政策
-开发者 12Tall · 生效日期 2026-12-22
+开发者 12Tall · 生效日期 2026-12-23
 
 适用范围
 本政策适用于 robotou Mobile 的 Google Play 版 robotou SSH 和 GitHub 版 robotou Native。应用没有开发者账号系统、广告或分析 SDK。开发者不运营中转服务器，不接收你的 SSH 登录信息、终端内容或传输的文件，也不出售个人数据。
@@ -18,6 +18,8 @@ OTP 密钥管理
 应用按你的复制、粘贴及文件选择操作读写剪贴板和文件，使用 SFTP 传输文件。系统文件提供方、远端主机和管理员可能按各自的规则留存文件、会话和日志。请核对主机指纹并只连接可信主机。
 
 远程文件预览
+主机监控通过现有 SSH 连接读取远端资源使用情况和网卡地址。默认的自动选线可在前台定期查询主机名的 DNS 记录，并在原 SSH 端口比较连接耗时。备选地址须同时出现在 DNS 结果和远端网卡列表中。测速不发送登录信息，主机可能记录这些连接。可在「SSH 智能选线」中改为「跟随系统」关闭主动比较。手动选择移动网络可能产生流量费用。
+
 在远程文件中选择「预览」后，应用通过当前 SFTP 连接读取所选文件。兼容的 Robotou 服务端还可通过 SSH 提供图片图块。HTML 和 Markdown 离线排版，不运行脚本，不自动加载外部资源。点「加载图片」后，应用通过当前 SFTP 连接读取文档目录及子目录内的相对图片。相对文件链接需确认后才会读取，外部网址仅供查看和复制。PDF 和音视频预览会占用应用私有临时空间，关闭后释放。终端输出不会触发文件或链接预览。语言、主题和键盘设置保存在本机。
 
 可选的会话名称共享和蓝牙输入
@@ -47,7 +49,7 @@ https://github.com/12Tall/robotou_mobile/issues
 
 
 Privacy policy for robotou SSH and robotou Native
-Developer 12Tall · Effective December 22, 2026
+Developer 12Tall · Effective December 23, 2026
 
 Scope
 This policy covers robotou SSH on Google Play and robotou Native on GitHub, both part of robotou Mobile. There is no developer account system, advertising or analytics SDK. The developer operates no relay, receives no SSH credentials, terminal content or transferred files and does not sell personal data.
@@ -66,6 +68,8 @@ The app connects directly over SSH to hosts you choose and may reconnect accordi
 The app accesses clipboard content and files for copy, paste and file operations you initiate and uses SFTP for transfers. System file providers, hosts and their administrators may retain files, sessions and logs under their own policies. Check fingerprints and connect only to trusted hosts.
 
 Remote file previews
+Host monitoring reads resource usage and network addresses over the active SSH connection. Automatic routing is on by default. While the session is in the foreground, it may repeat DNS lookups and compare TCP connection times on the original SSH port. Alternate addresses must appear in both DNS results and the remote interface list. Timing checks send no credentials. The host may log these connections. Select the system routing option in SSH routing settings to disable comparisons. Selecting mobile data may incur charges.
+
 When you select Preview in the file browser, the app reads the selected file over SFTP. Compatible Robotou servers can also provide image tiles over SSH. HTML and Markdown render offline without scripts or automatic requests for external resources. Selecting Load images reads relative images in the document folder and its subfolders over the same SFTP connection. Relative file links require confirmation before reading. External URLs are available for viewing and copying only. PDFs and media use temporary private storage while open. Closing the preview releases it. Terminal output does not trigger file or link previews. Language, theme and keyboard preferences stay on the device.
 
 Optional shared labels and Bluetooth input

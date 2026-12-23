@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.19](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.20](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · Version 0.8.19 opens the file manager in the current session directory and fixes tables, code blocks, images and links in Markdown and HTML previews. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.19.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.8.20 adds SSH routing and live host monitoring. Tap the status line below the terminal title to view the active route, remote interfaces and resource usage. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.20.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -106,7 +106,7 @@ Switch Bluetooth input between paired computers. Only one receives input at a ti
 
 **USB input and USB gamepad**　The computer needs no helper. The phone must already expose writable [USB HID Gadget interfaces](docs/usb-hid.md#english). Most stock phones do not. Each USB tool appears only when its own nodes are writable. Reopen Tools to check again.
 
-**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.19](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
+**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.20](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
 
 1. Open **BT input** from the hosts screen. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. **Connect from the phone.** For paired computers, choose **Devices → computer name → Connect from phone**. For a new computer, make it discoverable, open **Devices → Find a computer** on the phone, select the computer, tap **Pair and connect** and check that both numbers match. Allow Nearby devices on Android 12 or later. On Android 9–11 or if scanning is unavailable, pair in the phone’s Bluetooth settings, then return to select and connect.
@@ -147,6 +147,30 @@ Choose **Drag** or **Touchpad** in the top bar. Bluetooth, USB and Wi-Fi input r
 **Keyboard layout** · Open **? → Keyboard layout** on the input screen. Bluetooth, USB and Wi-Fi share this setting. US is the default. Other key labels include Traditional Chinese Zhuyin, Japanese kana, German QWERTZ, French AZERTY, Spanish, Portuguese and Russian. Enable the matching layout or input method on the computer. Kana and Zhuyin use existing physical keys. Dedicated Japanese conversion keys are unavailable. This setting leaves the app language, SSH soft keyboard and clipboard typing unchanged.
 
 **Bluetooth keyboard** · Caps sits beside A and Shift beside Z. Caps turns gold when the computer reports Caps Lock. Tap Shift for one chord or hold it for several. Shift turns green while active. On a US layout, Caps only affects letters. With both keys active, letters are lowercase and Shift + 1 still types `!`.
+
+### SSH routing and host monitor
+
+Tap the status line under the terminal title or open **Tabs → Host info**. In the connection center, expand **Remote IPv4 and IPv6 addresses**. A dot marks the current SSH peer. Edit **SSH routing** for that host or set a global default from the hosts screen. Hosts inherit the global setting unless overridden.
+
+| Mode | Behavior |
+|---|---|
+| Automatic routing (default) | Follows the system route and compares eligible addresses every five minutes in the foreground. Skips literal IPs, detected proxies and hosts without alternatives. |
+| System default | Uses the system route without comparing other addresses. |
+| Choose networks | Restricts SSH to one network or ranks several by TCP connection time, failures and active connections. Retries stay within the selection. History expires after ten minutes. |
+
+**Automatic routing** follows the [upstream v0.10.0 design](https://github.com/12Tall/robotou/blob/ea782f4cf501f7bdda2781a851e403e2c4619021/docs/usage.md#automatic-ssh-routing-on-linux). Alternatives must appear in both local DNS for the original host and the authenticated host inventory. Each round compares the current address with up to four alternatives on the original SSH port. These short TCP connections send no login data and may appear in server logs.
+
+A suggestion requires the same address to save at least 20 ms and 30% in three consecutive rounds. Repeat notices for that address are muted for a day within the connection. Active terminals stay connected. Confirm to reconnect robotou or tmux now. Plain SSH uses the preference on the next login.
+
+Preferences expire after eleven minutes. Reconnection checks the network and DNS again and retains the original host key identity. TCP failure allows another resolved address. Authentication failure or a changed host key stops login.
+
+**Choose networks** offers available Wi-Fi, Ethernet, mobile data and VPN links. When a VPN is the default, only VPN links are eligible. Select VPN alone to require it. Mobile data charges may apply.
+
+**Host monitor** refreshes details every two seconds by default. Adjust the interval or enable the terminal status bar to see CPU, temperature, memory, disk usage and I/O, network rates, battery, load, uptime and request round-trip time. A dash indicates an unavailable reading or a rate awaiting its second sample.
+
+- The app uses `workspace_metrics` or `metrics` over the existing SSH connection. Disk space follows the directory reported by the terminal, defaulting to home. Linux fallback timing includes read-only command execution.
+- Servers supporting `network-addresses-v1` check once a minute and only return changed address lists. Older hosts get one read-only query. Lists are limited to 256 rows.
+- Only the focused foreground terminal is monitored. When details and the status bar are hidden, automatic routing can still request address updates once a minute. Sampling and comparisons stop on leaving the terminal or backgrounding the app.
 
 ### Session actions and scrolling
 
@@ -221,9 +245,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.8.19
+## Installing 0.8.20
 
-Download `robotou-android-0.8.19.apk` from [android-v0.8.19](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19) and open **robotou Native**. The terminal uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux. Only the HTML and Markdown viewer uses system WebView, with basic text formatting as a fallback.
+Download `robotou-android-0.8.20.apk` from [android-v0.8.20](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20) and open **robotou Native**. The terminal uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux. Only the HTML and Markdown viewer uses system WebView, with basic text formatting as a fallback.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -244,7 +268,7 @@ The legacy WebView interface supports Chinese and English.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.8.19 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.8.20 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -275,7 +299,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Transfer progress** · Uploads and downloads show bytes transferred and speed. When size is known, a progress bar shows the percentage and estimated time remaining. If a transfer fails while still connected, **Retry** restarts the file from the beginning. A download retry rewrites the chosen local file.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.19.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.20.
 
 ### Updates
 
@@ -393,6 +417,8 @@ NativeSmoke checks terminal taps, handedness, Bluetooth controls, language fallb
 ```sh
 ROBOTOU_TEST_AVD=emulator-5582 ./gradlew :native:testDebugUnitTest --tests '*DeviceLoopTest*' --rerun-tasks
 ```
+
+Set `ROBOTOU_TEST_ADDRESS_SERVER`, `ROBOTOU_TEST_METRICS_SERVER` and `ROBOTOU_TEST_LEGACY_SERVER` to absolute paths of Linux v0.10.0, preview.2 and v0.8.1 binaries respectively. Run `./gradlew :native:testDebugUnitTest` for the address and monitoring protocol checks. Routing tests use loopback and simulated links. Multi-network behavior requires a separate device check.
 
 Set `ROBOTOU_TEST_IMAGE_SERVER` to the absolute path of an image-capable Linux server binary to activate the optional `DeviceLoopTest.manualResume` image checks. They require `/usr/lib/openssh/sftp-server`. The test generates a 3840 × 2160 PNG, checks three original-size viewports pixel by pixel and logs tile bytes, overview time and peak process RSS in the JUnit XML.
 

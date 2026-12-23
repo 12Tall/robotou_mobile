@@ -1,34 +1,11 @@
 package io.github.robotou.ssh;
 
 import java.io.*;
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 
-/** One outstanding request and one download channel on a dedicated server stdio stream. */
-final class ImageWire {
-    private final DataInputStream in;
-    private final DataOutputStream out;
+/** One download channel with credit-based flow control. */
+final class ImageWire extends ServerWire {
     static final int MAX_TILE=2<<20,MAX_WIRE=40<<20;
-    ImageWire(InputStream input,OutputStream output){
-        in=new DataInputStream(input);out=new DataOutputStream(output);
-    }
-    static void require(boolean ok)throws IOException{
-        if(!ok)throw new IOException("Invalid image response");
-    }
-    private String json(int length)throws IOException{
-        require(length>0&&length<=1<<20);
-        byte[] data=new byte[length];
-        in.readFully(data);
-        return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(data)).toString();
-    }
-    String exchange(int kind,String value)throws IOException{
-        byte[] bytes=value.getBytes(StandardCharsets.UTF_8);
-        require(bytes.length<=1<<20);
-        out.writeInt(1+bytes.length);out.writeByte(kind);out.write(bytes);out.flush();
-        int size=in.readInt();
-        require(size>1&&size<=1+(1<<20)&&in.readUnsignedByte()==kind+1);
-        return json(size-1);
-    }
+    ImageWire(InputStream input,OutputStream output){super(input,output);}
     final class Download extends InputStream {
         final int channel;
         private int left,credit;

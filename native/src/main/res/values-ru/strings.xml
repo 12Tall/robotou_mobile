@@ -321,4 +321,26 @@
     <string name="edit_conflict">Файл изменён. Скопируйте правки и откройте файл заново.</string>
     <string name="edit_disconnected">Соединение прервано. Скопируйте черновик перед закрытием.</string>
     <string name="edit_saved">Файл сохранён</string>
+    <string name="ssh_routes">Выбор сети SSH</string>
+    <string name="cellular">Мобильные данные</string>
+    <string name="system_route">Как в системе</string>
+    <string name="inherit_routes">Общие настройки</string>
+    <string name="current_route">Сейчас · %1$s</string>
+    <string name="next_route">Следующее подключение · %1$s</string>
+    <string name="no_route">Выбранные сети недоступны</string>
+    <string name="route_reconnect">Переподключить сеанс через сохранённые сети сейчас?</string>
+    <string name="route_help">Выберите одну сеть для фиксации или несколько для автовыбора. Используются только отмеченные сети. При активном VPN выберите VPN. × соединения, ⚠ недавние сбои.</string>
+    <string name="host_monitor">Монитор хоста</string>
+    <string name="show_metrics">Показывать показатели над терминалом</string>
+    <string name="monitor_help">Опрос хоста по SSH, пока видны сведения или строка состояния. Интервал</string>
+    <string name="workspace_disk">Рабочий диск</string>
+    <string name="io_rates">Чтение / запись</string>
+    <string name="net_rates">Приём / отправка</string>
+    <string name="battery_level">Батарея</string>
+    <string name="connection_center">Центр подключений</string>
+    <string name="route_auto">Автовыбор маршрута</string>
+    <string name="route_manual">Выбрать сети</string>
+    <string name="auto_help">Каждые 5 минут сравнивается время TCP-подключения к адресам хоста через системный маршрут без отправки учётных данных. «Как в системе» отключает сравнение.</string>
+    <string name="remote_addresses">%1$s  Адреса IPv4 и IPv6 хоста</string>
+    <string name="faster_route">Более быстрый маршрут · %1$s · %2$d → %3$d мс</string>
 </resources>

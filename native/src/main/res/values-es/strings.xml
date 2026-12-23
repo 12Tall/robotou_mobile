@@ -321,4 +321,26 @@
     <string name="edit_conflict">El archivo remoto cambió. Copia tus cambios y vuelve a abrirlo.</string>
     <string name="edit_disconnected">Sin conexión. Copia el borrador antes de cerrar.</string>
     <string name="edit_saved">Archivo guardado</string>
+    <string name="ssh_routes">Rutas SSH</string>
+    <string name="cellular">Datos móviles</string>
+    <string name="system_route">Red del sistema</string>
+    <string name="inherit_routes">Usar ajustes globales</string>
+    <string name="current_route">Actual · %1$s</string>
+    <string name="next_route">Próxima conexión · %1$s</string>
+    <string name="no_route">Redes elegidas inaccesibles</string>
+    <string name="route_reconnect">¿Reconectar la sesión ahora con las redes guardadas?</string>
+    <string name="route_help">Elige una red fija o varias para la selección automática. Solo se probarán esas redes. Si usas una VPN, marca VPN. × conexiones, ⚠ fallos recientes.</string>
+    <string name="host_monitor">Monitor del host</string>
+    <string name="show_metrics">Mostrar métricas sobre el terminal</string>
+    <string name="monitor_help">Actualizar el host activo por SSH cuando se vean los detalles o la barra de estado. Intervalo</string>
+    <string name="workspace_disk">Disco de trabajo</string>
+    <string name="io_rates">Lectura / escritura</string>
+    <string name="net_rates">Recepción / envío</string>
+    <string name="battery_level">Batería</string>
+    <string name="connection_center">Centro de conexiones</string>
+    <string name="route_auto">Selección automática</string>
+    <string name="route_manual">Elegir redes</string>
+    <string name="auto_help">Cada 5 minutos se comparan tiempos TCP del mismo host por la ruta del sistema sin enviar credenciales. Para desactivar elige Red del sistema.</string>
+    <string name="remote_addresses">%1$s  Direcciones IPv4 e IPv6 remotas</string>
+    <string name="faster_route">Ruta más rápida · %1$s · %2$d → %3$d ms</string>
 </resources>

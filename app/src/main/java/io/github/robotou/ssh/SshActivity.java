@@ -74,6 +74,8 @@ abstract class SshActivity extends Activity {
     protected abstract void post(String action, String id, String value);
     protected abstract void output(String id, byte[] bytes);
 
+    protected SshRoute routeFor(String profile,String target) { return null; }
+
     protected final SshConnection connection(String id) { return tabs.get(id); }
 
     protected final boolean trusted(SshConnection connection) {
@@ -325,7 +327,8 @@ abstract class SshActivity extends Activity {
         Listener listener = new Listener();
         SshConnection ssh;
         try {
-            ssh = new SshConnection(m.optString("host"), m.optInt("port"), m.optString("user"), listener);
+            ssh = new SshConnection(m.optString("host"), m.optInt("port"), m.optString("user"), listener, routeFor(profile,
+                    m.optString("user")+"@"+m.optString("host")+":"+m.optInt("port")));
         } catch (IllegalArgumentException bad) {
             if(supplied!=null) Arrays.fill(supplied, (byte) 0);
             post("state", id, "offline");

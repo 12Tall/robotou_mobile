@@ -329,4 +329,26 @@
     <string name="edit_conflict">The remote file changed. Copy your edits and reopen the file.</string>
     <string name="edit_disconnected">Disconnected. Copy your draft before closing.</string>
     <string name="edit_saved">File saved</string>
+    <string name="ssh_routes">SSH routing</string>
+    <string name="cellular">Mobile data</string>
+    <string name="system_route">System default</string>
+    <string name="inherit_routes">Use global settings</string>
+    <string name="current_route">Current · %1$s</string>
+    <string name="next_route">Next connection · %1$s</string>
+    <string name="no_route">Selected networks unreachable</string>
+    <string name="route_reconnect">Reconnect this session now using the saved networks?</string>
+    <string name="route_help">Select one network to lock it or several for smart routing. Only selected networks are tried. When a VPN is active, select VPN. × shows active connections and ⚠ recent failures.</string>
+    <string name="host_monitor">Host monitor</string>
+    <string name="show_metrics">Show metrics above the terminal</string>
+    <string name="monitor_help">Refresh the active host over SSH while details or the status bar are visible. Refresh interval</string>
+    <string name="workspace_disk">Workspace disk</string>
+    <string name="io_rates">Disk read / write</string>
+    <string name="net_rates">Receive / send</string>
+    <string name="battery_level">Battery</string>
+    <string name="connection_center">Connection center</string>
+    <string name="route_auto">Automatic routing</string>
+    <string name="route_manual">Choose networks</string>
+    <string name="auto_help">Every 5 minutes, compare TCP connection times for verified host addresses on the system route. No login data is sent. Choose System default to disable comparisons.</string>
+    <string name="remote_addresses">%1$s  Remote IPv4 and IPv6 addresses</string>
+    <string name="faster_route">Faster route · %1$s · %2$d → %3$d ms</string>
 </resources>

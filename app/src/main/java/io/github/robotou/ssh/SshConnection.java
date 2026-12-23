@@ -45,6 +45,7 @@ final class SshConnection implements AutoCloseable {
     private final Semaphore window = new Semaphore(12);
     private volatile boolean stopped;
     private volatile Session session;
+    final SshRoute route;
     private volatile Channel channel;
     private volatile OutputStream input;
     private volatile int cols = 80, rows = 24;
@@ -52,6 +53,11 @@ final class SshConnection implements AutoCloseable {
     private volatile String verifiedFingerprint;
 
     SshConnection(String host, int port, String user, Events events) {
+        this(host,port,user,events,null);
+    }
+
+    SshConnection(String host, int port, String user, Events events, SshRoute route) {
+        this.route = route;
         this.endpoint = endpoint(host, port);
         if (user.trim().isEmpty() || user.length() > 128 || user.matches("(?s).*\\p{Cntrl}.*"))
             throw new IllegalArgumentException("user");
@@ -113,6 +119,7 @@ final class SshConnection implements AutoCloseable {
             client.setHostKeyRepository(new Pins());
             Session s = client.getSession(user, host, port);
             session = s;
+            if(route!=null)s.setSocketFactory(route);
             s.setConfig("StrictHostKeyChecking", "yes");
             s.setConfig("PreferredAuthentications", key == null ? "password" : "publickey");
             if (key == null) s.setPassword(secret);
@@ -179,7 +186,8 @@ final class SshConnection implements AutoCloseable {
         } catch (RobotouServer.Failure failure) {
             end = failure.state;
         } catch (JSchException ex) {
-            if (refused) end = "untrusted";
+            if (route!=null && route.unavailable()) end="noRoute";
+            else if (refused) end = "untrusted";
             else if (String.valueOf(ex.getMessage()).contains("Auth fail")) end = "authFailed";
             else if (String.valueOf(ex.getMessage()).contains("Algorithm negotiation")) end = "algorithm";
         } catch (InterruptedException interrupted) {
@@ -276,6 +284,7 @@ final class SshConnection implements AutoCloseable {
 
     @Override public void close() {
         stopped = true;
+        if(route!=null)route.close();
         window.release();
         writer.shutdownNow();
         Session s = session;

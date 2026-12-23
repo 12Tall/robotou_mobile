@@ -321,4 +321,26 @@
     <string name="edit_conflict">Datei wurde geändert. Änderungen kopieren und Datei neu öffnen.</string>
     <string name="edit_disconnected">Verbindung getrennt. Entwurf vor dem Schließen kopieren.</string>
     <string name="edit_saved">Datei gespeichert</string>
+    <string name="ssh_routes">SSH-Netzwahl</string>
+    <string name="cellular">Mobile Daten</string>
+    <string name="system_route">Systemstandard</string>
+    <string name="inherit_routes">Globale Einstellung</string>
+    <string name="current_route">Aktuell · %1$s</string>
+    <string name="next_route">Nächste Verbindung · %1$s</string>
+    <string name="no_route">Gewählte Netze nicht erreichbar</string>
+    <string name="route_reconnect">Sitzung jetzt über die gespeicherten Netze neu verbinden?</string>
+    <string name="route_help">Ein Netz festlegen oder mehrere für die automatische Auswahl markieren. Nur markierte Netze werden verwendet. Bei aktivem VPN das VPN wählen. × Verbindungen, ⚠ letzte Fehler.</string>
+    <string name="host_monitor">Hostmonitor</string>
+    <string name="show_metrics">Hostdaten über dem Terminal anzeigen</string>
+    <string name="monitor_help">Aktuellen Host nur bei sichtbaren Details oder sichtbarer Statusleiste per SSH abfragen. Intervall</string>
+    <string name="workspace_disk">Arbeitsbereich</string>
+    <string name="io_rates">Lesen / Schreiben</string>
+    <string name="net_rates">Empfang / Versand</string>
+    <string name="battery_level">Akku</string>
+    <string name="connection_center">Verbindungszentrale</string>
+    <string name="route_auto">Automatische Auswahl</string>
+    <string name="route_manual">Netze auswählen</string>
+    <string name="auto_help">Alle 5 Minuten werden TCP-Zeiten für denselben Host über die Systemroute verglichen. Keine Anmeldedaten. Systemstandard deaktiviert den Vergleich.</string>
+    <string name="remote_addresses">%1$s  IPv4- und IPv6-Adressen des Hosts</string>
+    <string name="faster_route">Schnellere Route · %1$s · %2$d → %3$d ms</string>
 </resources>

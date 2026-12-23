@@ -211,7 +211,7 @@ public class DeviceLoopTest {
         AtomicInteger shutdowns=new AtomicInteger(),imageStreams=new AtomicInteger();
         AtomicInteger attaches=new AtomicInteger(),deployments=new AtomicInteger();
         server.setCommandFactory((channel,command)->{
-            if(images&&command.equals(RemoteImage.COMMAND)){
+            if(images&&command.equals(ServerWire.COMMAND)){
                 // One legacy daemon, one interrupted stream, then the image-capable fixture.
                 int attempt=imageStreams.incrementAndGet();
                 if(attempt==1)return new ProcessShellFactory("env",List.of("/usr/bin/env","-i","HOME="+home,
@@ -231,7 +231,7 @@ public class DeviceLoopTest {
             if(install)installed.incrementAndGet();
             if(command.equals(RobotouServer.install("x86_64")))deployments.incrementAndGet();
             boolean labels=command.equals(SessionLabels.READ)||command.equals(SessionLabels.WRITE)||command.equals(SessionLabels.WATCH);
-            if(!labels && !pty && !kill && !install && !command.equals(HostInfo.REPORT) && !command.equals(RobotouServer.PROBE) && !command.equals(RobotouServer.LIST)
+            if(!labels && !pty && !kill && !install && !command.equals(MetricSource.ADDRESSES) && !command.equals(MetricSource.REPORT) && !command.equals(ServerWire.COMMAND) && !command.equals(RobotouServer.PROBE) && !command.equals(RobotouServer.LIST)
                     && !command.equals(RobotouServer.install("x86_64")))throw new IOException("Unexpected command");
             List<String> args=new ArrayList<>(List.of("/usr/bin/env","-i","HOME="+home,
                 "ROBOTOU_SERVER_DIR="+home+"/run","TERM=xterm-256color","SHELL=/bin/sh","PATH=/usr/bin:/bin"));

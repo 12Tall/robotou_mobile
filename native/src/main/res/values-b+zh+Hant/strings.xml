@@ -321,4 +321,26 @@
     <string name="edit_conflict">遠端檔案已變更，請複製編輯內容再重新開啟。</string>
     <string name="edit_disconnected">連線已中斷，關閉前請複製草稿。</string>
     <string name="edit_saved">已儲存檔案</string>
+    <string name="ssh_routes">SSH 智慧選線</string>
+    <string name="cellular">行動數據</string>
+    <string name="system_route">跟隨系統</string>
+    <string name="inherit_routes">沿用全域設定</string>
+    <string name="current_route">目前線路 · %1$s</string>
+    <string name="next_route">下次連線 · %1$s</string>
+    <string name="no_route">所選網路均無法連線</string>
+    <string name="route_reconnect">現在中斷並依已儲存的線路重新連線？</string>
+    <string name="route_help">單選固定線路，多選智慧均衡。只嘗試所選網路。使用 VPN 時請勾選 VPN。× 表示連線數，⚠ 表示近期失敗次數。</string>
+    <string name="host_monitor">主機監控</string>
+    <string name="show_metrics">在終端上方顯示主機狀態</string>
+    <string name="monitor_help">僅在主機詳細資料或狀態列可見時透過 SSH 更新目前主機。更新間隔</string>
+    <string name="workspace_disk">工作區磁碟</string>
+    <string name="io_rates">磁碟讀 / 寫</string>
+    <string name="net_rates">網路收 / 發</string>
+    <string name="battery_level">電池</string>
+    <string name="connection_center">連線中心</string>
+    <string name="route_auto">自動選線</string>
+    <string name="route_manual">手動指定網路</string>
+    <string name="auto_help">依系統路由每 5 分鐘比較同一主機的候選位址，只建立 TCP 連線，不傳送登入資訊。選擇「跟隨系統」可關閉比較。</string>
+    <string name="remote_addresses">%1$s  遠端網卡與 IPv4 / IPv6 位址</string>
+    <string name="faster_route">更快的線路 · %1$s · %2$d → %3$d 毫秒</string>
 </resources>

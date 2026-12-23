@@ -321,4 +321,26 @@
     <string name="edit_conflict">リモートファイルが更新されました。編集内容をコピーし、開き直してください。</string>
     <string name="edit_disconnected">接続が切れました。閉じる前に下書きをコピーしてください。</string>
     <string name="edit_saved">保存しました</string>
+    <string name="ssh_routes">SSH 経路選択</string>
+    <string name="cellular">モバイルデータ</string>
+    <string name="system_route">システム既定</string>
+    <string name="inherit_routes">全体設定に従う</string>
+    <string name="current_route">現在 · %1$s</string>
+    <string name="next_route">次の接続 · %1$s</string>
+    <string name="no_route">選択した回線で接続できません</string>
+    <string name="route_reconnect">保存した回線で今すぐ再接続しますか？</string>
+    <string name="route_help">1 つで回線を固定、複数で自動選択します。選択した回線のみ使用します。VPN 使用中は VPN を選択してください。× は接続数、⚠ は最近の失敗数です。</string>
+    <string name="host_monitor">ホスト監視</string>
+    <string name="show_metrics">端末の上にホストの状態を表示</string>
+    <string name="monitor_help">詳細またはステータスバーの表示中のみ SSH で現在のホストを更新します。更新間隔</string>
+    <string name="workspace_disk">作業領域のディスク</string>
+    <string name="io_rates">ディスク読み / 書き</string>
+    <string name="net_rates">受信 / 送信</string>
+    <string name="battery_level">バッテリー</string>
+    <string name="connection_center">接続センター</string>
+    <string name="route_auto">自動経路選択</string>
+    <string name="route_manual">ネットワークを指定</string>
+    <string name="auto_help">5 分ごとに同じホストのアドレスをシステム経路で比較します。ログイン情報は送信しません。システム既定で比較をオフにできます。</string>
+    <string name="remote_addresses">%1$s  リモート IPv4 / IPv6 アドレス</string>
+    <string name="faster_route">より速い経路 · %1$s · %2$d → %3$d ms</string>
 </resources>

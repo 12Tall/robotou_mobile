@@ -72,6 +72,7 @@ public final class NativeActivity extends SshActivity {
         boolean waiting(){return "waiting".equals(state);}
         SessionShutdown ending;
         SessionLabels labels;
+        HostMonitor.Comparison comparison;
         boolean savingLabel;
         TerminalPane.Buffer buffer;
         Tab(JSONObject h,String id,String mode){host=h;this.id=id;this.mode=mode;}
@@ -83,6 +84,8 @@ public final class NativeActivity extends SshActivity {
     private final List<JSONObject> hosts=new ArrayList<>();
     private final List<Tab> records=new ArrayList<>();
     private SharedPreferences store;
+    NetworkRoutes routes;
+    private HostMonitor monitor;
     private FrameLayout root;
     private HomeRows listing;
     private SideRows sideRows;
@@ -130,6 +133,8 @@ public final class NativeActivity extends SshActivity {
         updateOrientation();
         credentials=new CredentialStore(this);
         store=getSharedPreferences("library",MODE_PRIVATE);
+        routes=new NetworkRoutes(this,store);
+        monitor=new HostMonitor(this,store);
         updates=new Updates(this,store);
         root=new FrameLayout(this);
         root.setBackgroundColor(palette.bg);
@@ -212,6 +217,7 @@ public final class NativeActivity extends SshActivity {
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
     }
     private void retirePane(){
+        monitor.detach();
         if(clipboard!=null){clipboard.close();clipboard=null;}
         closePreview();
         clearSide();
@@ -253,8 +259,8 @@ public final class NativeActivity extends SshActivity {
         brand.setAutoSizeTextTypeUniformWithConfiguration(14,23,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         expand(header,brand);
         Button settings=button("⚙",()->menu(getString(R.string.global_settings)+" · "+BuildConfig.VERSION_NAME,
-                new String[]{getString(R.string.app_language),getString(R.string.app_theme),getString(R.string.terminal_font),getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title),getString(R.string.about_app)},
-                ()->Appearance.language(this),()->Appearance.theme(this),()->TerminalFont.show(this),()->new KeyOrder(this,store),()->HandedRow.toggle(this),()->ScreenAwake.show(this),updates::settings,this::alertSettings,this::help,this::privacy,this::licenses,this::support,this::about));
+                new String[]{getString(R.string.app_language),getString(R.string.app_theme),getString(R.string.terminal_font),getString(R.string.arrange_keys),HandedRow.label(this),getString(R.string.screen_awake),getString(R.string.updates),getString(R.string.activity_alerts),getString(R.string.ssh_routes),getString(R.string.host_monitor),getString(R.string.help),getString(R.string.privacy_policy),getString(R.string.licenses),getString(R.string.support_title),getString(R.string.about_app)},
+                ()->Appearance.language(this),()->Appearance.theme(this),()->TerminalFont.show(this),()->new KeyOrder(this,store),()->HandedRow.toggle(this),()->ScreenAwake.show(this),updates::settings,this::alertSettings,()->routes.show(null,null,()->policyChanged(null)),monitor::settings,this::help,this::privacy,this::licenses,this::support,this::about));
         settings.setContentDescription(getString(R.string.settings));header.addView(settings);
         Button add=button(getString(R.string.host_add_short),()->edit(null));
         add.setBackground(fill(palette.accent));add.setTextColor(palette.bg);
@@ -382,7 +388,8 @@ public final class NativeActivity extends SshActivity {
     private ConnectivityManager connectivity;
     private boolean foreground,watching;
     private final ConnectivityManager.NetworkCallback networkEvents=new ConnectivityManager.NetworkCallback(){
-        @Override public void onAvailable(Network network){scheduleWaiting();}
+        @Override public void onAvailable(Network network){scheduleWaiting();monitor.networkChanged();}
+        @Override public void onLost(Network network){monitor.networkChanged();}
     };
 
     @Override public void onUserInteraction(){
@@ -396,6 +403,7 @@ public final class NativeActivity extends SshActivity {
     @Override protected void onStart(){
         super.onStart();
         foreground=true;
+        monitor.foreground(true);
         refreshTools();
         for(Tab tab:records)watchLabel(tab);
         updates.check(false);
@@ -410,6 +418,7 @@ public final class NativeActivity extends SshActivity {
         if(clipboard!=null){clipboard.close();clipboard=null;}
         closePreview();
         foreground=false;
+        monitor.foreground(false);
         for(Tab tab:records)stopLabels(tab);
         if(watching)connectivity.unregisterNetworkCallback(networkEvents);
         watching=false;
@@ -500,12 +509,13 @@ public final class NativeActivity extends SshActivity {
         if(established&&"failed".equals(value))signal(s,Signal.FAILED);
         if("online".equals(value)){
             s.signal=Signal.NONE;s.signals=new TerminalSignals();
+            s.comparison=null;
             s.since=SystemClock.elapsedRealtime();
             watchLabel(s);
             s.automatic=false;
         }else if(!s.active()){
             if(established && SystemClock.elapsedRealtime()-s.since>=30000)s.attempts=0;
-            boolean transientLoss="offline".equals(value) || (s.automatic && "probeFailed".equals(value));
+            boolean transientLoss="offline".equals(value) || "noRoute".equals(value) || (s.automatic && "probeFailed".equals(value));
             if((established||s.automatic) && transientLoss && eligible(s)){
                 s.state=s.attempts<5?"waiting":"exhausted";
                 schedule(s);
@@ -521,8 +531,11 @@ public final class NativeActivity extends SshActivity {
         stopPending(h);
     }
     @Override protected void pinForgotten(String endpoint){
-        for(JSONObject h:hosts)if(endpoint.equals(SshConnection.endpoint(h.optString("host"),h.optInt("port"))))
+        for(JSONObject h:hosts)if(endpoint.equals(SshConnection.endpoint(h.optString("host"),h.optInt("port")))){
+            routes.reset(h.optString("id"));
             clearCredentials(h);
+        }
+        monitor.sync();
     }
     private void manageCredentials(JSONObject h){
         String kind=h.optBoolean("key")?getString(R.string.key_and_passphrase):getString(R.string.password_label);
@@ -549,15 +562,38 @@ public final class NativeActivity extends SshActivity {
         });
         b.show();
     }
+    @Override protected SshRoute routeFor(String profile,String target){return routes.create(profile,target);}
+    private void policyChanged(JSONObject host){
+        for(Tab t:records)if(host==null||t.host==host)t.comparison=null;
+        monitor.policyChanged();
+    }
+    void confirmRoute(Tab tab,SshConnection before,String note){
+        if(!tab.persistent()||!matches(tab,before))return;
+        ask(getString(R.string.reconnect),note,()->{
+            if(!matches(tab,before))return;
+            stopLabels(tab);
+            action(json("action","detach","id",tab.id));
+            tab.state="offline";
+            open(tab);
+        });
+    }
+    void routeSettings(JSONObject h,Tab tab){
+        String target=SshConnection.endpoint(h.optString("host"),h.optInt("port"));
+        SshConnection before=tab==null?null:connection(tab.id);
+        routes.show(h.optString("id"),target,()->{
+            policyChanged(h);
+            if(tab!=null)confirmRoute(tab,before,getString(R.string.route_reconnect));
+        });
+    }
     private void hostMenu(JSONObject h){
-        menu(title(h),new String[]{getString(R.string.new_session),getString(R.string.edit_host),getString(R.string.credentials),getString(R.string.forget_action),getString(R.string.delete_host)},
-            ()->start(h),()->edit(h),()->manageCredentials(h),()->action(json("action","forget","host",h.optString("host"),"port",h.optInt("port"))),()->removeHost(h));
+        menu(title(h),new String[]{getString(R.string.new_session),getString(R.string.edit_host),getString(R.string.credentials),getString(R.string.ssh_routes),getString(R.string.forget_action),getString(R.string.delete_host)},
+            ()->start(h),()->edit(h),()->manageCredentials(h),()->routeSettings(h,null),()->action(json("action","forget","host",h.optString("host"),"port",h.optInt("port"))),()->removeHost(h));
     }
     private void removeHost(JSONObject h){
         if(records.stream().anyMatch(s->s.host==h)){toast(getString(R.string.remove_sessions_first));return;}
-        ask(getString(R.string.delete_host),address(h),()->{clearCredentials(h);hosts.remove(h);save();home();});
+        ask(getString(R.string.delete_host),address(h),()->{clearCredentials(h);routes.forget(h.optString("id"));hosts.remove(h);save();home();});
     }
-    private Spinner choices(String[] labels,int selected){
+    Spinner choices(String[] labels,int selected){
         Spinner s=new Spinner(this);
         s.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,labels));
         s.setMinimumHeight(dp(48));s.setSelection(selected);return s;
@@ -622,8 +658,10 @@ public final class NativeActivity extends SshActivity {
             JSONObject next=json("host",endpoint,"user",login,"port",p,"name",name.getText().toString().trim(),
                     "autoInstall",mode.getSelectedItemPosition()==0 && install.isChecked(),
                     "keepAlive",seconds[interval.getSelectedItemPosition()],"auto",auto.isChecked(),"mode",modes[mode.getSelectedItemPosition()],"key",auth.getSelectedItemPosition()==1);
-            if(previous!=null && (!address(h).equals(address(next)) || h.optBoolean("key")!=next.optBoolean("key")))
+            if(previous!=null && (!address(h).equals(address(next)) || h.optBoolean("key")!=next.optBoolean("key"))){
+                routes.reset(h.optString("id"));
                 clearCredentials(h);
+            }
             if(!auto.isChecked())stopPending(h);
             try{for(Iterator<String> it=next.keys();it.hasNext();){String key=it.next();h.put(key,next.get(key));}}
             catch(JSONException bad){throw new IllegalArgumentException(bad);}
@@ -654,6 +692,7 @@ public final class NativeActivity extends SshActivity {
             case "untrusted" -> getString(R.string.untrusted);
             case "authFailed" -> getString(R.string.auth_failed);
             case "invalidKey" -> getString(R.string.bad_key);
+            case "noRoute" -> getString(R.string.no_route);
             case "noTmux" -> getString(R.string.tmux_unavailable);
             case "algorithm" -> getString(R.string.algorithm_error);
             case "installFailed" -> getString(R.string.install_failed);
@@ -809,6 +848,11 @@ public final class NativeActivity extends SshActivity {
         tabsButton.setMaxWidth(dp(88));
         tabsButton.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         bar.addView(tabsButton);bar.addView(button("•••",()->sessionMenu(current)));page.addView(bar);
+        TextView metrics=text("",13,palette.highlight);
+        metrics.setSingleLine();metrics.setVisibility(View.GONE);
+        metrics.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        metrics.setOnClickListener(v->hostInfo(current));
+        page.addView(metrics,MATCH_PARENT,dp(28));monitor.attach(metrics);
         if((connect&&!s.active())||s.buffer==null)s.buffer=createBuffer(s);
         pane=new TerminalPane(this,s.buffer);
         pane.setContentDescription(getString(R.string.remote_terminal));
@@ -1059,9 +1103,13 @@ public final class NativeActivity extends SshActivity {
         labels[1]=getString(R.string.host_list);
         for(int i=0;i<list.size();i++){
             Tab s=list.get(i);
-            labels[i+2]=badge(s)+(s==current?"✓ ":s.unread?"● ":"")+s.label()+" · "+stateLabel(s)+"\n"+address(s.host);
+            SshConnection ssh=connection(s.id);
+            String path=ssh!=null&&ssh.route!=null&&"online".equals(s.state)?" · "+routes.current(ssh):"";
+            labels[i+2]=badge(s)+(s==current?"✓ ":s.unread?"● ":"")+s.label()+" · "+stateLabel(s)+"\n"+address(s.host)+path;
         }
-        new HandedDialog(this).setItems(labels,(d,i)->{
+        new HandedDialog(this).setTitle(R.string.connection_center)
+                .setNeutralButton(R.string.host_info,(d,w)->{if(current!=null)hostInfo(current);})
+                .setItems(labels,(d,i)->{
             if(i==0){
                 String[] names=new String[hosts.size()+1];
                 names[0]=getString(R.string.add_host_action);
@@ -1249,7 +1297,7 @@ public final class NativeActivity extends SshActivity {
     }
     private void hostInfo(Tab s){
         if(current!=s)open(s);
-        new HostInfo(this,s,connection(s.id),()->edit(s.host));
+        new HostInfo(this,s,connection(s.id),monitor,()->edit(s.host));
     }
     void files(Tab s,android.net.Uri clip){
         files(s,clip,null,null);
@@ -1295,7 +1343,7 @@ public final class NativeActivity extends SshActivity {
                         if(!credentials.stageDeviceKey(profile,version,sealed))return;
                     }
                     if(credentials.revision(profile)==version && trusted(ssh))
-                        fingerprint=DeviceIdentity.installAndVerify(ssh.onlineSession(),key);
+                        fingerprint=DeviceIdentity.installAndVerify(ssh.onlineSession(),key,ssh.route);
                 }catch(Exception failed){
                     // Never surface host output or key material in errors.
                 }finally{
@@ -1509,6 +1557,7 @@ public final class NativeActivity extends SshActivity {
         tabsButton.setText(tabsLabel);
         String detail=badge(current)+(current.state.equals("online")?"● ":stateLabel(current)+" · ")+address(current.host);
         status.setText(detail);
+        monitor.sync();
         status.setTextColor(current.state.equals("online")?palette.highlight:palette.mute);
         boolean pending=current.waiting()||current.automatic;
         retry.setVisibility(current.active()&&!pending?View.GONE:View.VISIBLE);

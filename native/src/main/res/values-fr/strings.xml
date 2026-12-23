@@ -321,4 +321,26 @@
     <string name="edit_conflict">Le fichier distant a changé. Copiez vos modifications et rouvrez le fichier.</string>
     <string name="edit_disconnected">Connexion perdue. Copiez votre brouillon avant de fermer.</string>
     <string name="edit_saved">Fichier enregistré</string>
+    <string name="ssh_routes">Routage SSH</string>
+    <string name="cellular">Données mobiles</string>
+    <string name="system_route">Choix du système</string>
+    <string name="inherit_routes">Réglages globaux</string>
+    <string name="current_route">Réseau actuel · %1$s</string>
+    <string name="next_route">Prochaine connexion · %1$s</string>
+    <string name="no_route">Réseaux sélectionnés inaccessibles</string>
+    <string name="route_reconnect">Reconnecter la session avec les réseaux enregistrés maintenant ?</string>
+    <string name="route_help">Sélectionnez un réseau fixe ou plusieurs pour un choix automatique. Seuls ces réseaux seront utilisés. Si un VPN est actif, cochez VPN. × connexions, ⚠ échecs récents.</string>
+    <string name="host_monitor">Suivi de l’hôte</string>
+    <string name="show_metrics">Afficher les mesures au-dessus du terminal</string>
+    <string name="monitor_help">Actualiser l’hôte actif via SSH quand les détails ou la barre d’état sont visibles. Intervalle</string>
+    <string name="workspace_disk">Disque de travail</string>
+    <string name="io_rates">Lecture / écriture</string>
+    <string name="net_rates">Réception / envoi</string>
+    <string name="battery_level">Batterie</string>
+    <string name="connection_center">Centre de connexion</string>
+    <string name="route_auto">Routage automatique</string>
+    <string name="route_manual">Choisir les réseaux</string>
+    <string name="auto_help">Toutes les 5 minutes, compare les temps TCP du même hôte via le système, sans envoyer d’identifiants. Choix du système désactive la comparaison.</string>
+    <string name="remote_addresses">%1$s  Adresses IPv4 et IPv6 distantes</string>
+    <string name="faster_route">Route plus rapide · %1$s · %2$d → %3$d ms</string>
 </resources>

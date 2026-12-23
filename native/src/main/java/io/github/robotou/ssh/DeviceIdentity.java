@@ -55,7 +55,7 @@ final class DeviceIdentity {
         return "SHA256:"+Base64.getEncoder().withoutPadding().encodeToString(digest);
     }
 
-    static String installAndVerify(Session ssh,byte[] privateKey) throws Exception {
+    static String installAndVerify(Session ssh,byte[] privateKey,SshRoute route) throws Exception {
         KeyPair pair=KeyPair.load(new JSch(),privateKey,null);
         String fingerprint;
         try {
@@ -72,7 +72,8 @@ final class DeviceIdentity {
         String known="target "+host.getType()+" "+host.getKey()+"\n";
         client.setKnownHosts(new ByteArrayInputStream(known.getBytes(StandardCharsets.US_ASCII)));
         Session verify=client.getSession(ssh.getUserName(),ssh.getHost(),ssh.getPort());
-        try {
+        try (SshRoute check=route==null?null:route.sameNetwork()) {
+            if(check!=null)verify.setSocketFactory(check);
             client.addIdentity("device",privateKey,null,null);
             verify.setHostKeyAlias("target");
             verify.setConfig("StrictHostKeyChecking","yes");

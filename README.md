@@ -4,9 +4,9 @@
 
 免费的 Android SSH 客户端。可在手机和平板上接回远端终端、切换主机、操作命令行菜单、用 SFTP 传输文件。支持 Android 9 及以上。
 
-[下载 0.8.19 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
+[下载 0.8.20 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
-**GitHub 版**　0.8.19 打开文件管理时跟随当前会话工作目录，并修复 Markdown 和 HTML 的表格、代码块、图片及链接预览。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.19.apk` 覆盖安装。
+**GitHub 版**　0.8.20 新增 SSH 智能选线和主机监控。点终端标题下方的状态行，查看线路、远端网卡和实时负载。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.20.apk` 覆盖安装。
 
 **Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
@@ -106,7 +106,7 @@ OTP 示例账号和蓝牙键鼠。点「设备」可选择要连接的电脑。
 
 **USB 键鼠和 USB 手柄**　电脑无需安装助手。手机系统必须事先提供可写的 [USB HID Gadget 接口](docs/usb-hid.md)。多数原厂未 Root 手机没有开放该接口。键鼠与手柄按各自节点的写入权限分别显示。系统配置变化后，重新展开工具箱即可检测。
 
-**Wi-Fi 键鼠**　从 [0.8.19 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
+**Wi-Fi 键鼠**　从 [0.8.20 发布页](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20) 下载并解压对应平台的 robotou-remote 电脑助手。两端接入同一局域网。手机在工具箱点「Wi-Fi 键鼠」，扫码或手动配对，核对两端数字后在电脑确认。[连接步骤和平台限制](docs/network-input.md)。蓝牙键鼠仍可独立使用。
 
 1. 从主机页点「蓝牙键鼠」。只有确认「启用」后才会注册蓝牙模拟。此时 [Android 会暂时停用手机的外接蓝牙键鼠输入](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback))。点 ■ 或离开即可停止。应用不会修改音频配置或解除配对。
 2. **从手机发起连接。** 已配对时，点「设备 → 电脑名称 → 由手机连接」。首次配对时，先让电脑可被发现，再在手机点「设备 → 搜索电脑」，选中电脑，点「配对并连接」，核对两端数字。Android 12 及以上需允许「附近的设备」。Android 9–11 或无法扫描时，从手机系统蓝牙设置配对，返回后选择电脑连接。
@@ -147,6 +147,30 @@ awk '/^I:/ { bt = ($2 == "Bus=0005") } bt && /^H:/ { print }' /proc/bus/input/de
 **键盘布局**　在键鼠页点「? → 键盘布局」。蓝牙、USB 和 Wi-Fi 键鼠共用这项偏好，默认美式。另有繁中大千注音、日文假名、德语 QWERTZ、法语 AZERTY、西班牙语、葡萄牙语和俄语键帽。请在电脑端启用对应布局或输入法。注音和假名标在现有实体键位上，日文专用转换键不包含在内。此设置不改变界面语言、SSH 软键盘或剪贴板模拟输入。
 
 **蓝牙键盘**　Caps 在 A 左侧，Shift 在 Z 左侧。电脑回报大写锁定后，Caps 亮金色。轻点 Shift 用于下一组按键，按住可连续输入，生效时亮绿色。美式布局下，Caps 只切换字母大小写，Caps 和 Shift 同时开启时输入小写，Shift + 1 仍为 `!`。
+
+### SSH 智能选线与主机监控
+
+点终端标题下方的状态行，或打开「会话 → 主机信息」进入连接中心。展开「远端网卡与 IPv4 / IPv6 地址」查看地址表，● 标记当前 SSH 对端。点「SSH 智能选线」调整这台主机，或在主机页设置全局策略。单台主机默认继承全局。
+
+| 模式 | 连接行为 |
+|---|---|
+| 自动选线（默认） | 走系统网络，在前台每 5 分钟比较当前主机的可用地址。只有一个 IP、检测到代理或没有合适的备选地址时跳过。 |
+| 跟随系统 | 保留系统路由，不主动比较其他地址。 |
+| 手动指定网络 | 单选限定出口，多选按建连耗时、近期失败和活动连接数均衡。仅在勾选的网络内回退，历史保留 10 分钟。 |
+
+**自动选线**　沿用[上游 v0.10.0 设计](https://github.com/12Tall/robotou/blob/ea782f4cf501f7bdda2781a851e403e2c4619021/docs/usage.md#automatic-ssh-routing-on-linux)。备选地址须同时出现在原主机名的本地 DNS 结果和已验证主机的地址表中。每轮只在原 SSH 端口比较当前地址和最多 4 个备选地址，TCP 建连后立即关闭。不会发送登录信息，服务端可能记录连接。
+
+同一地址连续 3 次节省至少 20 毫秒且缩短至少 30% 才提示。同一连接内对该地址静默 24 小时。当前会话保持在线。robotou 或 tmux 可确认立即接回。普通 SSH 下次登录时生效。
+
+优选结果在 11 分钟后过期。重连会重新检查当前网络和 DNS，并沿用原主机指纹。候选地址 TCP 连接失败时尝试其他解析结果。认证失败或指纹不符时停止。
+
+**手动选线**　可选 Android 当前提供的 Wi-Fi、以太网、移动数据和 VPN。默认网络为 VPN 时只允许 VPN 出口。若必须走 VPN，请单选 VPN。移动数据可能产生流量费用。
+
+**主机监控**　详情默认每两秒刷新，可调整间隔或开启终端上方的状态栏。显示 CPU、温度、内存、磁盘容量与读写速度、网络收发、电池、负载、运行时间和请求往返耗时。缺项或等待第二次采样时显示「—」。
+
+- 复用现有 SSH 连接调用 `workspace_metrics` 或 `metrics`。按终端报告的工作目录读取容量，缺少目录提示时使用主目录。兼容模式用只读 Linux 命令，往返耗时包含命令执行时间。
+- 支持 `network-addresses-v1` 的服务端每分钟核对一次网卡信息，只有变化时返回地址表。旧版尝试一次只读查询。地址表最多 256 条。
+- 只跟踪前台当前会话。关闭详情和常驻栏后，自动选线仍可每分钟读取一次地址信息。离开终端或应用进入后台会停止采样和比较。
 
 ### 会话操作与滚动
 
@@ -223,11 +247,11 @@ git diff
 GitHub 版的应用更新指向 [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases)，沿用 `android-vX.Y.Z` 和 `robotou-android-X.Y.Z.apk` 命名。
 旧版应用仍查询原项目。首次迁移到独立仓库的发布版时，请从新仓库下载同签名且版本号更高的 APK。
 
-## 安装 0.8.19
+## 安装 0.8.20
 
 Android 9 及以上。终端使用 Android Views 和 Canvas。仅 HTML 和 Markdown 排版使用系统 WebView，不可用时回退到基础文字排版。手机通过 SSH 直接连接主机。默认使用 robotou 原生会话，不依赖 tmux。
 
-下载 [android-v0.8.19](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.19) 的 `robotou-android-0.8.19.apk`，安装后打开 **robotou Native**。
+下载 [android-v0.8.20](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20) 的 `robotou-android-0.8.20.apk`，安装后打开 **robotou Native**。
 包名为 `io.github.robotou.ssh.nativeui`。旧版 WebView 客户端使用不同包名，可以同时安装。
 
 使用长期签名的 0.4.0 至 0.4.3 预发布包可手动覆盖升级。
@@ -250,7 +274,7 @@ Android 9 及以上。终端使用 Android Views 和 Canvas。仅 HTML 和 Markd
 | 离线会话「仅移除记录」 | 只删除本机快捷方式，不向主机发送关闭命令。 |
 | 远端程序支持鼠标 | 直接轻点按钮，发送对应位置的鼠标按下和释放。滑动、长按、取消触摸和本地回看不会触发点击。 |
 | 纯文本选项 | 点带编号或快捷键的选项，例如 `1. Allow`、`Yes (y)`、`[Y/n]`，核对提示后发送一个键。不会自动回车。 |
-| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.19 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
+| 中文输入 | 0.4.3 按 ⌨ 调出输入法，0.8.20 直接点终端，拼音选词后发送。需要键盘操作的程序仍可用方向键、Enter、Tab 和 Ctrl。 |
 | SSH 密码、私钥口令 | 默认使用系统密码键盘。需要中文时，可在弹窗勾选「允许中文输入」，请只使用可信输入法。 |
 | 远端命令等待密码 | 先确认程序已关闭回显。用「终端密码」或「密码」热键输入，点发送后自行按 Enter。应用不保存此密码，无法控制远端回显。 |
 
@@ -285,7 +309,7 @@ Android 9 及以上。终端使用 Android Views 和 Canvas。仅 HTML 和 Markd
 - **传输进度**　上传和下载时显示已传大小和速度。文件大小已知时还会显示进度条、百分比和预计剩余时间。连接仍有效时，传输失败可点「重试」，从头传输同一文件。下载重试会重新写入已选的本地文件。
 - 已有同名文件会提示改名。上传完成后可点「粘贴路径」，以 POSIX Shell 单引号转义，不发回车。使用嵌套 SSH 或其他 Shell 时请先核对路径。
 - 关闭文件窗口会取消正在进行的传输。中断可能留下部分下载或远端临时文件。每个目录最多显示 5000 项，隐藏不安全名称，符号链接不直接下载。
-- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.19 见[终端与平板](#终端与平板)。
+- 「⚙ → 热键排序」先点按键，再点同组目标位置，可重置或取消。0.4.2 和 0.4.3 的前四个热键常驻，0.8.20 见[终端与平板](#终端与平板)。
 
 ### 应用更新
 
@@ -423,6 +447,8 @@ adb shell am instrument -w io.github.robotou.ssh.nativeui.test/io.github.robotou
 ```sh
 ROBOTOU_TEST_AVD=emulator-5582 ./gradlew :native:testDebugUnitTest --tests '*DeviceLoopTest*' --rerun-tasks
 ```
+
+用 `ROBOTOU_TEST_ADDRESS_SERVER`、`ROBOTOU_TEST_METRICS_SERVER` 和 `ROBOTOU_TEST_LEGACY_SERVER` 分别指定 Linux 版 v0.10.0、preview.2 和 v0.8.1 可执行文件的绝对路径。运行 `./gradlew :native:testDebugUnitTest` 验证地址表和监控协议。选线测试使用本机回环与模拟线路，真机多网需单独复验。
 
 另设 `ROBOTOU_TEST_IMAGE_SERVER` 为支持分块预览的 Linux 服务端可执行文件绝对路径，可在 `DeviceLoopTest.manualResume` 中启用大图测试。需要本机的 `/usr/lib/openssh/sftp-server`。测试生成 3840 × 2160 的 PNG，逐像素核对三个原像素视口，并在 JUnit XML 中记录图块字节数、概览耗时和应用进程峰值驻留内存。
 

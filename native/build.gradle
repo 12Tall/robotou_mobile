@@ -18,8 +18,8 @@ android {
         resourceConfigurations += ['en','zh','b+zh+Hant','ja','es','fr','de','pt','ru']
         minSdk 28
         targetSdk = play ? 36 : 35
-        versionCode 35
-        versionName '0.8.19'
+        versionCode 36
+        versionName '0.8.20'
         buildConfigField 'boolean', 'HAS_EXPERIMENTS', (!play).toString()
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
     }
@@ -76,6 +76,7 @@ tasks.register('nativeAssets', Sync) {
 preBuild.dependsOn nativeAssets
 dependencies {
     testImplementation "junit:junit:4.13.2"
+    testImplementation "org.json:json:20250517"
     testImplementation "org.apache.sshd:sshd-core:2.16.0"
     if (!play) implementation('com.github.mik3y:usb-serial-for-android:3.12.0') { transitive = false }
     implementation 'org.commonmark:commonmark:0.24.0'
@@ -92,5 +93,12 @@ dependencies {
 tasks.withType(Test).configureEach {
     inputs.property('testAvd', System.getenv('ROBOTOU_TEST_AVD') ?: '')
     inputs.property('imageDevice', System.getenv('ROBOTOU_TEST_IMAGE_DEVICE') ?: '')
-    outputs.upToDateWhen { !System.getenv('ROBOTOU_TEST_AVD') && !System.getenv('ROBOTOU_TEST_IMAGE_DEVICE') }
+    inputs.property('metricsServer', System.getenv('ROBOTOU_TEST_METRICS_SERVER') ?: '')
+    inputs.property('addressServer', System.getenv('ROBOTOU_TEST_ADDRESS_SERVER') ?: '')
+    inputs.property('legacyServer', System.getenv('ROBOTOU_TEST_LEGACY_SERVER') ?: '')
+    outputs.upToDateWhen {
+        !System.getenv('ROBOTOU_TEST_AVD') && !System.getenv('ROBOTOU_TEST_IMAGE_DEVICE') &&
+            !System.getenv('ROBOTOU_TEST_ADDRESS_SERVER') &&
+            !System.getenv('ROBOTOU_TEST_METRICS_SERVER') && !System.getenv('ROBOTOU_TEST_LEGACY_SERVER')
+    }
 }
