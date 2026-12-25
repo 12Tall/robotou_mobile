@@ -6,9 +6,20 @@
 
 [下载 0.8.21 正式版](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.21) · [使用与构建](#开发与验证) · [支持项目](#support) · [上游项目](https://github.com/12Tall/robotou)
 
+> [!IMPORTANT]
+> **招募 Google Play 封闭测试者** · [English](README.en.md#google-play-closed-test)
+>
+> 我们想邀请至少 12 位 Android 用户试用 robotou。请用同一个 Google 账号依次完成以下三步，并连续参加测试至少 14 天。
+>
+> **[① 加入 Google 群组](https://groups.google.com/g/robotou-testers) → [② 加入封闭测试](https://play.google.com/apps/testing/io.github.robotou.ssh.play) → [③ 从 Google Play 安装](https://play.google.com/store/apps/details?id=io.github.robotou.ssh.play)**
+>
+> 测试版已送审，审核期间后两步可能暂时不可用。只加入群组不会计入测试人数。参加过内部测试的朋友，请先退出内部测试，再进行第 ② 步。
+>
+> 欢迎试试 SSH 登录、会话恢复或 SFTP 文件传输，在 [Issues](https://github.com/12Tall/robotou_mobile/issues) 告诉我们哪里好用、哪里不顺手。请勿公开邮箱、主机地址或登录凭据。
+
 **GitHub 版**　0.8.21 新增[局域网主机发现与远端会话查询](#内网换址与远端会话)。登录后可接回运行中的终端，或查看该账号已保存的工作区。使用 0.5.0 及以后版本时，可在主机页点更新提示，或在设置中手动检查。0.4.3 只检查上游仓库，请手动下载 `robotou-android-0.8.21.apk` 覆盖安装。
 
-**Google Play 构建**　robotou SSH 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
+**Google Play 构建**　robotou 使用独立包名，通过商店更新。两版可共存，主机和凭据分开保存。[上架说明](docs/google-play.md) · [隐私政策](PRIVACY.txt)
 
 ## 效果图
 

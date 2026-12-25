@@ -6,9 +6,22 @@ A free SSH client for Android 9 and later. Resume remote terminals, switch hosts
 
 [Download 0.8.21](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.21) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
+<a id="google-play-closed-test"></a>
+
+> [!IMPORTANT]
+> **Help test robotou on Google Play**
+>
+> We're looking for at least 12 Android users to try robotou. Use the same Google account for all three steps and stay opted in for at least 14 consecutive days.
+>
+> **[1. Join the Google Group](https://groups.google.com/g/robotou-testers) → [2. Join the closed test](https://play.google.com/apps/testing/io.github.robotou.ssh.play) → [3. Install from Google Play](https://play.google.com/store/apps/details?id=io.github.robotou.ssh.play)**
+>
+> Steps 2 and 3 may be unavailable while the release is under review. Joining the group alone doesn't count. If you're in the internal test, leave it before step 2.
+>
+> Try signing in over SSH, resuming a session or transferring files over SFTP. Tell us what worked and what was difficult in [Issues](https://github.com/12Tall/robotou_mobile/issues). Please keep email addresses, host details and credentials private.
+
 **GitHub edition** · Version 0.8.21 adds [LAN host discovery and remote session browsing](#lan-address-changes-and-remote-sessions). Sign in to resume a running terminal or view saved workspaces on the host. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.21.apk` and install it over the old release. That version checks the upstream project.
 
-**Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
+**Google Play build** · robotou uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
 ## Screenshots
 
