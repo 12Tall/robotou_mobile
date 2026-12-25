@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Privacy policy for robotou and robotou Native</title>
+<link rel="alternate" hreflang="zh-Hans" href="../">
+<style>
+:root{color-scheme:light dark;--paper:#fcfcfa;--ink:#17252e;--body:#33434e;--muted:#566874;
+ --line:#dbe2e3;--accent:#a44010;--link:#00675f;--bar:#12232e;--peach:#ffb47e}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--body);font:16px/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--link);text-underline-offset:.23em}
+a:hover{text-decoration:underline}
+.wrap{width:min(1100px,90%);margin:auto}
+header{background:var(--bar);color:white}
+header .wrap,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:18px 0}
+.brand{font:bold 24px ui-monospace,monospace;letter-spacing:-1px}
+.brand span{color:var(--peach);margin-right:10px}
+header a{color:white;font-size:15px}
+.layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:7%;padding:52px 0}
+aside{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto}
+nav strong{color:var(--muted);font-size:14px}
+nav a{display:flex;gap:14px;margin-top:13px;text-decoration:none;color:var(--body);font-size:14px;line-height:1.5}
+nav a:hover,nav a:focus,nav a::before,section:target h2{color:var(--accent)}
+nav a::before{flex:none;white-space:nowrap;content:attr(data-number);font:13px/1.65 monospace}
+h1,h2{color:var(--ink);line-height:1.35;margin:0}
+h1{text-wrap:balance;font-size:clamp(28px,3.3vw,39px);letter-spacing:-.025em}
+h2{font-size:clamp(21px,2.4vw,25px)}
+.meta,footer{font-size:14px;color:var(--muted)}
+.meta{margin:12px 0 28px}
+section,footer{border-top:1px solid var(--line)}
+section{padding:28px 0}
+p{margin:14px 0 0}
+summary{cursor:pointer;color:var(--link)}
+details{display:none}
+@media(max-width:820px){
+ .layout{display:flex;flex-direction:column;gap:24px;padding:24px 0}
+ aside{display:none}details{display:block;margin-bottom:20px}.meta{margin-bottom:16px}
+ .wrap{width:min(92%,680px)}
+ section{padding:24px 0}
+}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#111920;--ink:#f1f5f6;--body:#d1dce2;--line:#33444f;--muted:#acbec9;
+ --accent:var(--peach);--link:#7ae1ca;--bar:#182832}
+}
+@media print{header,aside,details,footer{display:none}.layout{display:block;padding:0}h2{break-after:avoid}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap"><div class="brand"><span aria-hidden="true">&gt;_</span>robotou</div>
+<a href="../" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></header>
+<div class="wrap">
+<div class="layout">
+<aside><nav aria-label="On this page"><strong>On this page</strong><a data-number="01" href="#scope">Scope</a><a data-number="02" href="#device">On your device</a><a data-number="03" href="#otp">OTP authenticator</a><a data-number="04" href="#connections">Connections and files</a><a data-number="05" href="#previews">Remote file previews</a><a data-number="06" href="#bluetooth">Optional shared labels and Bluetooth input</a><a data-number="07" href="#usb">Optional USB input and gamepad</a><a data-number="08" href="#network">Optional network input, desktop mirroring and serial access</a><a data-number="09" href="#updates">Updates, feedback and voluntary tips</a><a data-number="10" href="#deletion">Retention and deletion</a><a data-number="11" href="#contact">Contact 12Tall</a></nav></aside>
+<main><h1>Privacy policy for robotou and robotou Native</h1><p class="meta">Developer 12Tall · Effective December 25, 2026</p>
+<details><summary>On this page</summary><nav aria-label="On this page"><a data-number="01" href="#scope">Scope</a><a data-number="02" href="#device">On your device</a><a data-number="03" href="#otp">OTP authenticator</a><a data-number="04" href="#connections">Connections and files</a><a data-number="05" href="#previews">Remote file previews</a><a data-number="06" href="#bluetooth">Optional shared labels and Bluetooth input</a><a data-number="07" href="#usb">Optional USB input and gamepad</a><a data-number="08" href="#network">Optional network input, desktop mirroring and serial access</a><a data-number="09" href="#updates">Updates, feedback and voluntary tips</a><a data-number="10" href="#deletion">Retention and deletion</a><a data-number="11" href="#contact">Contact 12Tall</a></nav></details>
+<section id="scope"><h2>Scope</h2>
+<p>This policy covers robotou on Google Play and robotou Native on GitHub, both part of robotou Mobile. There is no developer account system, advertising or analytics SDK. The developer operates no relay, receives no SSH credentials, terminal content or transferred files and does not sell personal data.</p>
+</section>
+<section id="device"><h2>On your device</h2>
+<p>Private app storage holds host addresses (including verified changes), ports, usernames, preferences, trusted host fingerprints and tmux records. New Robotou session lists, directories and terminal scrollback stay in memory. Verified legacy shortcuts are retired after reconnection. You can remove unmatched records or those with differing local labels manually.</p>
+<p>Only if you opt in, after a successful login the app saves an encrypted password or a copy of the private key file and its passphrase using AES-GCM and a key managed by Android Keystore. You can also generate a device SSH key. Anyone with access to your unlocked device may be able to use saved login methods.</p>
+</section>
+<section id="otp"><h2>OTP authenticator</h2>
+<p>If you use this feature, accounts, keys, counters, notes, tags and logo settings are encrypted locally using AES-GCM and a separate Android Keystore key. Codes are generated on the device and are never automatically uploaded or sent to SSH hosts. Only scanning requests camera permission. Frames are decoded locally and never saved or uploaded. Tapping a code copies it to the system clipboard. Anyone using your unlocked device may be able to use or export keys.</p>
+<p>Built-in icons work offline. Tapping Load logo contacts the HTTPS address you enter. The host sees the requested URL and your IP address. The app adds no account data, keys or codes to the request. It saves only a thumbnail and discards the URL. Importing does not fetch images. Encrypted backups and plaintext lists include notes, tags, pins and logo settings. Individual setup QR codes omit these fields.</p>
+<p>Imports and exports use the file provider you choose, which may sync or retain files. A password you choose protects encrypted mobile backups. Plaintext exports and individual account QR codes contain secret keys that let others generate your codes. Removing an entry locally does not delete exported files or revoke the key with the service.</p>
+</section>
+<section id="connections"><h2>Connections and files</h2>
+<p>The app connects directly over SSH to hosts you choose and may reconnect according to your settings. The host can see your network address, account, authentication information, commands and uploaded files. Password login sends the password to the host over the encrypted connection. Private key authentication keeps your private key on the device. Installing a device key adds its public key to your remote account. With automatic setup enabled, the app may upload and run a bundled Linux server on the remote host.</p>
+<p>The app accesses clipboard content and files for copy, paste and file operations you initiate and uses SFTP for transfers. System file providers, hosts and their administrators may retain files, sessions and logs under their own policies. Check fingerprints and connect only to trusted hosts.</p>
+<p>When you tap Discover hosts, Android looks for advertised SSH services on your local network for up to 15 seconds. Closing the dialog or leaving the app stops discovery. Discovery uses service names, addresses and ports for selection and sends no credentials. Confirmed changes are stored with your host settings. The Saved workspaces view reads account metadata over the existing SSH connection on request. Names and paths are displayed in memory only.</p>
+<p>Host monitoring reads resource usage and network addresses over the active SSH connection. Automatic routing is on by default. While the session is in the foreground, it may repeat DNS lookups and compare TCP connection times on the original SSH port. Alternate addresses must appear in both DNS results and the remote interface list. Timing checks send no credentials. The host may log these connections. Select the system routing option in SSH routing settings to disable comparisons. Selecting mobile data may incur charges.</p>
+</section>
+<section id="previews"><h2>Remote file previews</h2>
+<p>When you select Preview in the file browser, the app reads the selected file over SFTP. Compatible Robotou servers can also provide image tiles over SSH. HTML and Markdown render offline without scripts or automatic requests for external resources. Selecting Load images reads relative images in the document folder and its subfolders over the same SFTP connection. Relative file links require confirmation before reading. External URLs are available for viewing and copying only. PDFs and media use temporary private storage while open. Closing the preview releases it. Terminal output does not trigger file or link previews. Language, theme and keyboard preferences stay on the device.</p>
+</section>
+<section id="bluetooth"><h2>Optional shared labels and Bluetooth input</h2>
+<p>Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. The app refreshes labels in memory on each connection. Servers with persistent labels store them by launch directory and terminal ID in workspace-labels-v1 under the private server directory. Clear the name or use server kill to remove the record. Memory-only servers discard it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.</p>
+<p>On Android 12 and later, Find a computer uses the Nearby devices permission to scan for and display Bluetooth names and addresses. Closing the search stops scanning. The app does not use scan results to infer location. For keyboard and mouse input the phone initiates a connection to the computer you select.</p>
+<p>The Bluetooth input screen reads paired device names and addresses for selection. When you rename a device, the app stores its address and alias only on this phone. Save an empty alias to remove the entry. It sends keyboard, pointer or gamepad events to one computer without logging them. Versions 0.7.0 through 0.8.0 store an address-derived flag locally to avoid repeated setup prompts. Stopping or leaving disconnects. You can unpair devices and revoke permissions in system settings.</p>
+</section>
+<section id="usb"><h2>Optional USB input and gamepad</h2>
+<p>The toolbox and USB input screens check whether the phone’s local HID Gadget nodes exist and are writable. After you tap Enable, the app sends keyboard and mouse or gamepad events to the USB host through those nodes. This feature does not use the network or Bluetooth to transmit input or save an input log.</p>
+</section>
+<section id="network"><h2>Optional network input, desktop mirroring and serial access</h2>
+<p>In builds with this feature, the pairing dialog briefly listens for local helper announcements and shows candidate addresses. Only QR scanning requests camera access. Images are decoded on the device and never stored or uploaded. Manual pairing works without the camera. Each endpoint sees the peer network address. After desktop approval, an encrypted connection carries keyboard and mouse events, Caps Lock status and latency echoes. The helper applies input to the current desktop. Bluetooth and ordinary network input do not transmit the screen. Selecting PC mirror and consenting on the computer shares the entire main screen, including visible notifications, and cursor position over the encrypted connection until stopped. The app and helper do not save frames, log keystrokes or monitor the clipboard. Stopping or leaving the controls disconnects. You can revoke camera access in system settings.</p>
+<p>On devices supporting USB Host, the serial console defaults to local access to the USB device you authorize in Android. In PC port mode the computer user selects and approves a port. The encrypted connection carries serial data only, without screen sharing or input control. Neither app writes a serial log. The phone shows recent messages in memory until the console is closed.</p>
+<p>From 0.8.1, clipboard transfers use only an SSH session you select. Bluetooth input does not read or write clipboard text. The following Bluetooth transfer description applies only to versions 0.7.0 through 0.8.0. Choosing to send or type reads local text, then confirmation sends it over the selected Bluetooth connection or SSH session. The optional desktop helper uses a separate Bluetooth connection with confirmation on the computer for each exchange. Incoming text replaces the phone clipboard only when you choose Copy. The app and helper do not monitor the clipboard in the background or log its contents. Clipboard history, operating systems or receiving apps may retain content.</p>
+</section>
+<section id="updates"><h2>Updates, feedback and voluntary tips</h2>
+<p>The GitHub edition checks for releases automatically at most once a day by default. You can disable checks in Settings. Checks and downloads send network requests to GitHub including your IP address and client version. Google Play manages updates for the Play edition. Opening this policy or project pages contacts GitHub. Feedback you submit to public issues may be visible to anyone. Tip codes are bundled locally. Your chosen payment service handles payments and the app does not read payment details. External services process data under their own policies.</p>
+</section>
+<section id="deletion"><h2>Retention and deletion</h2>
+<p>Other local records remain until removed, app data is cleared or the app is uninstalled. Use the host menu to clear credentials, forget fingerprints or delete a host. Remove original key files, downloads, remote public keys, sessions and server files separately. Closing the app can leave remote sessions running.</p>
+</section>
+<section id="contact"><h2>Contact 12Tall</h2>
+<p><a href="https://github.com/12Tall/robotou_mobile/issues">https://github.com/12Tall/robotou_mobile/issues</a></p>
+<p>Never post passwords, private keys, host addresses, terminal output or other sensitive information in public issues.</p>
+</section>
+</main>
+</div>
+<footer>robotou · 12Tall<a href="#top">Back to top ↑</a></footer>
+</div>
+</body>
+</html>
