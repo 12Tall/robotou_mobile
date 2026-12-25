@@ -1,11 +1,11 @@
 robotou SSH / robotou Native 隐私政策
-开发者 12Tall · 生效日期 2026-12-23
+开发者 12Tall · 生效日期 2026-12-25
 
 适用范围
 本政策适用于 robotou Mobile 的 Google Play 版 robotou SSH 和 GitHub 版 robotou Native。应用没有开发者账号系统、广告或分析 SDK。开发者不运营中转服务器，不接收你的 SSH 登录信息、终端内容或传输的文件，也不出售个人数据。
 
 本机数据
-应用在私有存储中保存主机地址、端口、用户名、设置、已信任的主机指纹和会话记录，以便你重新连接。会话记录包含会话标识、名称和连接方式。终端回看缓冲区保存在内存中。
+应用在私有存储中保存主机地址（含验证后的新地址）、端口、用户名、设置、已信任的主机指纹和 tmux 会话记录。新 Robotou 会话列表、目录及终端回看缓冲区保存在内存中。旧版会话记录核对后逐步清理，未匹配或本地名称有差异的记录可手动移除。
 只有勾选保存后，应用才会在登录成功后用 Android Keystore 管理的密钥和 AES-GCM 加密保存密码或私钥文件副本及口令。你也可以生成本机 SSH 密钥。能操作已解锁设备的人可能使用已保存的登录方式。
 
 OTP 密钥管理
@@ -14,16 +14,17 @@ OTP 密钥管理
 导入和导出使用你选择的文件提供方，该提供方可能同步或保留文件。手机端加密备份使用你设置的密码保护。明文导出和单个账号的二维码包含密钥，能读取它们的人也能生成验证码。删除本机条目不会删除已导出的文件或使密钥在服务商处失效。
 
 连接与文件
+点击「发现主机」后，Android 通过局域网服务发现查找广播 SSH 的设备。搜索最多持续 15 秒，关闭窗口或应用进入后台时停止。设备名、候选地址和端口仅用于选择。发现过程不发送登录凭据。确认添加或换址后按主机配置保存。点「已保存的工作区」时，应用通过现有 SSH 连接读取该账号的工作区元数据，名称和路径仅在内存中显示。
 应用通过 SSH 直接连接你选择的主机，可能按设置自动重连。主机可看到你的网络地址、账号、登录验证信息、发送的命令和上传的文件。密码登录会通过加密通道将密码发送给主机，私钥登录时私钥留在本机。使用设备密钥安装功能时，应用会将公钥写入远端账号。启用自动安装时，应用可上传随包提供的 Linux 服务端并在远端运行。
 应用按你的复制、粘贴及文件选择操作读写剪贴板和文件，使用 SFTP 传输文件。系统文件提供方、远端主机和管理员可能按各自的规则留存文件、会话和日志。请核对主机指纹并只连接可信主机。
 
-远程文件预览
 主机监控通过现有 SSH 连接读取远端资源使用情况和网卡地址。默认的自动选线可在前台定期查询主机名的 DNS 记录，并在原 SSH 端口比较连接耗时。备选地址须同时出现在 DNS 结果和远端网卡列表中。测速不发送登录信息，主机可能记录这些连接。可在「SSH 智能选线」中改为「跟随系统」关闭主动比较。手动选择移动网络可能产生流量费用。
 
+远程文件预览
 在远程文件中选择「预览」后，应用通过当前 SFTP 连接读取所选文件。兼容的 Robotou 服务端还可通过 SSH 提供图片图块。HTML 和 Markdown 离线排版，不运行脚本，不自动加载外部资源。点「加载图片」后，应用通过当前 SFTP 连接读取文档目录及子目录内的相对图片。相对文件链接需确认后才会读取，外部网址仅供查看和复制。PDF 和音视频预览会占用应用私有临时空间，关闭后释放。终端输出不会触发文件或链接预览。语言、主题和键盘设置保存在本机。
 
 可选的会话名称共享和蓝牙输入
-在线修改 robotou 终端名称时，应用通过 SSH 将新名称发送给主机。同一账号的客户端可以看到它。每次连接时应用会读取共享名并更新本机记录。支持持久化的服务端按启动目录和终端标识在服务端私有目录下的 workspace-labels-v1 中保存名称。清空名称或用 server kill 关闭会话可删除记录。仅在内存中保存的服务端在终端结束时清理名称。兼容旧版时，记录会保存在远端 ~/.robotou/session-labels-v1/，需在主机上单独删除。请勿在名称中放入秘密。
+在线修改 robotou 终端名称时，应用通过 SSH 将新名称发送给主机。同一账号的客户端可以看到它。每次连接时应用会读取共享名并更新内存中的标签。支持持久化的服务端按启动目录和终端标识在服务端私有目录下的 workspace-labels-v1 中保存名称。清空名称或用 server kill 关闭会话可删除记录。仅在内存中保存的服务端在终端结束时清理名称。兼容旧版时，记录会保存在远端 ~/.robotou/session-labels-v1/，需在主机上单独删除。请勿在名称中放入秘密。
 在 Android 12 及以上版本，点「搜索电脑」时应用使用附近设备权限扫描周围的蓝牙设备并显示名称和地址。关闭搜索即停止扫描。应用不用扫描结果推断位置。蓝牙键鼠由手机向你选定的电脑发起连接。
 手机蓝牙输入页面读取已配对设备的名称和地址，用于选择连接目标。使用重命名功能时，应用只在本机保存设备地址和对应别名。清空别名并保存会删除这条记录。键鼠或手柄操作只发送给当前连接的电脑，不记录这些输入。0.7.0 至 0.8.0 在本机保存由地址生成的标记，避免重复显示安装提示。停止或退出后释放连接。可在系统设置取消配对及撤销权限。
 
@@ -41,7 +42,7 @@ OTP 密钥管理
 GitHub 版默认每天最多自动检查一次发布信息，可在设置中关闭。检查和下载会向 GitHub 发送网络请求，包括 IP 地址和客户端版本。Play 版更新由 Google Play 管理。打开本政策和项目页面会访问 GitHub。反馈内容由你决定，公开的 Issue 可能被任何人查看。打赏码随应用提供，扫码支付由你选用的支付服务处理，应用不读取支付资料。外部服务按各自的隐私政策处理数据。
 
 保留与删除
-本机记录会保留到你移除相应记录、清除应用数据或卸载。可在主机菜单清除登录凭据、忘记指纹或删除主机。卸载不能删除原始私钥文件、下载文件、远端公钥、会话或服务端文件，请在对应位置单独清理。关闭应用可能让远端会话继续运行。
+其余本机记录会保留到你移除相应记录、清除应用数据或卸载。可在主机菜单清除登录凭据、忘记指纹或删除主机。卸载不能删除原始私钥文件、下载文件、远端公钥、会话或服务端文件，请在对应位置单独清理。关闭应用可能让远端会话继续运行。
 
 联系 12Tall
 https://github.com/12Tall/robotou_mobile/issues
@@ -49,13 +50,13 @@ https://github.com/12Tall/robotou_mobile/issues
 
 
 Privacy policy for robotou SSH and robotou Native
-Developer 12Tall · Effective December 23, 2026
+Developer 12Tall · Effective December 25, 2026
 
 Scope
 This policy covers robotou SSH on Google Play and robotou Native on GitHub, both part of robotou Mobile. There is no developer account system, advertising or analytics SDK. The developer operates no relay, receives no SSH credentials, terminal content or transferred files and does not sell personal data.
 
 On your device
-Private app storage holds host addresses, ports, usernames, preferences, trusted host fingerprints and session records for reconnection. Records include session IDs, names and connection modes. Terminal scrollback is held in memory.
+Private app storage holds host addresses (including verified changes), ports, usernames, preferences, trusted host fingerprints and tmux records. New Robotou session lists, directories and terminal scrollback stay in memory. Verified legacy shortcuts are retired after reconnection. You can remove unmatched records or those with differing local labels manually.
 Only if you opt in, after a successful login the app saves an encrypted password or a copy of the private key file and its passphrase using AES-GCM and a key managed by Android Keystore. You can also generate a device SSH key. Anyone with access to your unlocked device may be able to use saved login methods.
 
 OTP authenticator
@@ -67,13 +68,15 @@ Connections and files
 The app connects directly over SSH to hosts you choose and may reconnect according to your settings. The host can see your network address, account, authentication information, commands and uploaded files. Password login sends the password to the host over the encrypted connection. Private key authentication keeps your private key on the device. Installing a device key adds its public key to your remote account. With automatic setup enabled, the app may upload and run a bundled Linux server on the remote host.
 The app accesses clipboard content and files for copy, paste and file operations you initiate and uses SFTP for transfers. System file providers, hosts and their administrators may retain files, sessions and logs under their own policies. Check fingerprints and connect only to trusted hosts.
 
-Remote file previews
+When you tap Discover hosts, Android looks for advertised SSH services on your local network for up to 15 seconds. Closing the dialog or leaving the app stops discovery. Discovery uses service names, addresses and ports for selection and sends no credentials. Confirmed changes are stored with your host settings. The Saved workspaces view reads account metadata over the existing SSH connection on request. Names and paths are displayed in memory only.
+
 Host monitoring reads resource usage and network addresses over the active SSH connection. Automatic routing is on by default. While the session is in the foreground, it may repeat DNS lookups and compare TCP connection times on the original SSH port. Alternate addresses must appear in both DNS results and the remote interface list. Timing checks send no credentials. The host may log these connections. Select the system routing option in SSH routing settings to disable comparisons. Selecting mobile data may incur charges.
 
+Remote file previews
 When you select Preview in the file browser, the app reads the selected file over SFTP. Compatible Robotou servers can also provide image tiles over SSH. HTML and Markdown render offline without scripts or automatic requests for external resources. Selecting Load images reads relative images in the document folder and its subfolders over the same SFTP connection. Relative file links require confirmation before reading. External URLs are available for viewing and copying only. PDFs and media use temporary private storage while open. Closing the preview releases it. Terminal output does not trigger file or link previews. Language, theme and keyboard preferences stay on the device.
 
 Optional shared labels and Bluetooth input
-Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. The app refreshes local records on each connection. Servers with persistent labels store them by launch directory and terminal ID in workspace-labels-v1 under the private server directory. Clear the name or use server kill to remove the record. Memory-only servers discard it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.
+Renaming an online robotou terminal sends its label to your host over SSH. Other clients on the same account can see it. The app refreshes labels in memory on each connection. Servers with persistent labels store them by launch directory and terminal ID in workspace-labels-v1 under the private server directory. Clear the name or use server kill to remove the record. Memory-only servers discard it when the terminal exits. On older hosts, remove persistent records separately from ~/.robotou/session-labels-v1/. Keep secrets out of labels.
 On Android 12 and later, Find a computer uses the Nearby devices permission to scan for and display Bluetooth names and addresses. Closing the search stops scanning. The app does not use scan results to infer location. For keyboard and mouse input the phone initiates a connection to the computer you select.
 The Bluetooth input screen reads paired device names and addresses for selection. When you rename a device, the app stores its address and alias only on this phone. Save an empty alias to remove the entry. It sends keyboard, pointer or gamepad events to one computer without logging them. Versions 0.7.0 through 0.8.0 store an address-derived flag locally to avoid repeated setup prompts. Stopping or leaving disconnects. You can unpair devices and revoke permissions in system settings.
 
@@ -91,7 +94,7 @@ Updates, feedback and voluntary tips
 The GitHub edition checks for releases automatically at most once a day by default. You can disable checks in Settings. Checks and downloads send network requests to GitHub including your IP address and client version. Google Play manages updates for the Play edition. Opening this policy or project pages contacts GitHub. Feedback you submit to public issues may be visible to anyone. Tip codes are bundled locally. Your chosen payment service handles payments and the app does not read payment details. External services process data under their own policies.
 
 Retention and deletion
-Local records remain until removed, app data is cleared or the app is uninstalled. Use the host menu to clear credentials, forget fingerprints or delete a host. Remove original key files, downloads, remote public keys, sessions and server files separately. Closing the app can leave remote sessions running.
+Other local records remain until removed, app data is cleared or the app is uninstalled. Use the host menu to clear credentials, forget fingerprints or delete a host. Remove original key files, downloads, remote public keys, sessions and server files separately. Closing the app can leave remote sessions running.
 
 Contact 12Tall
 https://github.com/12Tall/robotou_mobile/issues

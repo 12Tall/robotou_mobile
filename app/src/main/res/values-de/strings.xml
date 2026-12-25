@@ -24,4 +24,12 @@
     <string name="save_password">Passwort für spätere Anmeldungen und automatische Wiederaufnahme verschlüsselt auf diesem Gerät speichern</string>
     <string name="save_key">Schlüsselkopie und Passphrase für spätere Anmeldungen und automatische Wiederaufnahme verschlüsselt auf diesem Gerät speichern</string>
     <string name="password_ime">Chinesisch mit vertrauter Tastatur erlauben (Text bleibt verdeckt)</string>
+    <string name="remote_directory">Verzeichnis · %1$s</string>
+    <string name="server_absent">%1$s · Robotou nicht installiert</string>
+    <string name="server_idle">%1$s · Server gestoppt</string>
+    <string name="no_terminals">%1$s · Keine laufenden Terminals</string>
+    <string name="saved_workspaces">Gespeicherte Arbeitsbereiche</string>
+    <string name="workspaces_empty">Keine Arbeitsbereiche unter diesem Hostkonto gespeichert.</string>
+    <string name="workspaces_hint">Gespeicherte Momentaufnahmen dieses Hostkontos, nur zur Ansicht. Laufende Terminals werden separat angezeigt.</string>
+    <string name="workspaces_failed">Lesen fehlgeschlagen. Serverversion und Konto prüfen.</string>
 </resources>

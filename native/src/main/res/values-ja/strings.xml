@@ -343,4 +343,17 @@
     <string name="auto_help">5 分ごとに同じホストのアドレスをシステム経路で比較します。ログイン情報は送信しません。システム既定で比較をオフにできます。</string>
     <string name="remote_addresses">%1$s  リモート IPv4 / IPv6 アドレス</string>
     <string name="faster_route">より速い経路 · %1$s · %2$d → %3$d ms</string>
+    <string name="remote_sessions">リモートセッションを表示</string>
+    <string name="relocate">新しいアドレスで再接続</string>
+    <string name="pin_first">先に接続してホストの指紋を確認してください。</string>
+    <string name="relocate_note">%1$s のホスト名または IP を入力します。元の指紋が一致しログインに成功した場合のみ保存します。</string>
+    <string name="bad_list">セッション一覧の形式が無効です。再接続してください。</string>
+    <string name="list_failed">セッション一覧を取得できません。再接続してください。</string>
+    <string name="discover_hosts">ホストを探す</string>
+    <string name="lan_searching">LAN 内で公開された SSH サービスを検索中… ログイン前に指紋を確認してください。</string>
+    <string name="lan_done">検索完了。ログイン前にホストの指紋を確認してください。</string>
+    <string name="lan_empty">該当するサービスがありません。同じ LAN で _ssh._tcp を公開するか、アドレスを入力してください。</string>
+    <string name="lan_failed">検索できません。LAN 接続を確認するか、アドレスを入力してください。</string>
+    <string name="lan_manual">手動入力</string>
+    <string name="lan_port">ポート %1$d</string>
 </resources>

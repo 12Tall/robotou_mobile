@@ -343,4 +343,17 @@
     <string name="auto_help">Toutes les 5 minutes, compare les temps TCP du même hôte via le système, sans envoyer d’identifiants. Choix du système désactive la comparaison.</string>
     <string name="remote_addresses">%1$s  Adresses IPv4 et IPv6 distantes</string>
     <string name="faster_route">Route plus rapide · %1$s · %2$d → %3$d ms</string>
+    <string name="remote_sessions">Voir les sessions distantes</string>
+    <string name="relocate">Changer d’adresse de connexion</string>
+    <string name="pin_first">Connectez-vous et vérifiez d’abord l’empreinte du serveur.</string>
+    <string name="relocate_note">Saisissez le nom ou l’IP de %1$s. L’adresse sera enregistrée après vérification de l’empreinte initiale et connexion réussie.</string>
+    <string name="bad_list">Liste de sessions non valide. Reconnectez-vous.</string>
+    <string name="list_failed">Lecture des sessions impossible. Reconnectez-vous.</string>
+    <string name="discover_hosts">Rechercher des hôtes</string>
+    <string name="lan_searching">Recherche de services SSH annoncés… Vérifiez l’empreinte avant la connexion.</string>
+    <string name="lan_done">Recherche terminée. Vérifiez l’empreinte avant la connexion.</string>
+    <string name="lan_empty">Aucun service SSH correspondant. Vérifiez que l’hôte annonce _ssh._tcp sur ce réseau ou saisissez son adresse.</string>
+    <string name="lan_failed">Recherche indisponible. Vérifiez le réseau local ou saisissez une adresse.</string>
+    <string name="lan_manual">Saisir l’adresse</string>
+    <string name="lan_port">Port %1$d</string>
 </resources>

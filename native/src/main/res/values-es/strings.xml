@@ -343,4 +343,17 @@
     <string name="auto_help">Cada 5 minutos se comparan tiempos TCP del mismo host por la ruta del sistema sin enviar credenciales. Para desactivar elige Red del sistema.</string>
     <string name="remote_addresses">%1$s  Direcciones IPv4 e IPv6 remotas</string>
     <string name="faster_route">Ruta más rápida · %1$s · %2$d → %3$d ms</string>
+    <string name="remote_sessions">Ver sesiones remotas</string>
+    <string name="relocate">Reconectar en otra dirección</string>
+    <string name="pin_first">Conéctate y verifica primero la huella del servidor.</string>
+    <string name="relocate_note">Introduce el nombre o la IP de %1$s. Se guardará tras verificar la misma huella e iniciar sesión.</string>
+    <string name="bad_list">Lista de sesiones no válida. Vuelve a conectarte.</string>
+    <string name="list_failed">No se pudieron leer las sesiones. Vuelve a conectarte.</string>
+    <string name="discover_hosts">Buscar equipos</string>
+    <string name="lan_searching">Buscando servicios SSH anunciados… Comprueba la huella antes de iniciar sesión.</string>
+    <string name="lan_done">Búsqueda finalizada. Comprueba la huella antes de iniciar sesión.</string>
+    <string name="lan_empty">No se encontraron servicios SSH. Comprueba si el equipo anuncia _ssh._tcp en esta red o introduce la dirección.</string>
+    <string name="lan_failed">Búsqueda no disponible. Revisa la red local o introduce la dirección.</string>
+    <string name="lan_manual">Introducir dirección</string>
+    <string name="lan_port">Puerto %1$d</string>
 </resources>

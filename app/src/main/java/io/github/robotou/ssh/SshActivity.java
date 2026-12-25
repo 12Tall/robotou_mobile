@@ -41,12 +41,13 @@ abstract class SshActivity extends Activity {
         choices[0]=getString(R.string.create);
         for(int i=0;i<entries.size();i++){
             RobotouServer.Entry entry=entries.get(i);
-            if(entry.alias==null)entry.alias=localSessionName(id,entry.name);
+            String alias=entry.alias==null?localSessionName(id,entry.name):entry.alias;
             String ref=entry.name.matches("robotou-phone-[0-9a-f]{32}")
                     ?"…"+entry.name.substring(entry.name.length()-8):entry.name;
-            boolean named=entry.alias!=null&&!entry.alias.isEmpty();
-            String title=named?entry.alias:ref;
+            boolean named=alias!=null&&!alias.isEmpty();
+            String title=named?alias:ref;
             String detail=(named?ref+" · ":"")+getString(R.string.clients,entry.clients);
+            if(!entry.directory.isEmpty())detail+="\n"+getString(R.string.remote_directory,entry.displayDirectory());
             android.text.SpannableString label=new android.text.SpannableString(title+"\n"+detail);
             label.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),0,title.length(),0);
             label.setSpan(new android.text.style.RelativeSizeSpan(0.8f),title.length()+1,label.length(),0);
@@ -55,6 +56,12 @@ abstract class SshActivity extends Activity {
         return choices;
     }
 
+    protected final boolean hasPin(JSONObject host){
+        return pins.contains(SshConnection.endpoint(host.optString("host"),host.optInt("port")));
+    }
+    protected boolean canChooseSession(String id){return true;}
+    protected void dialVerified(String id,String address) {}
+    protected void sessionsVerified(String id,java.util.List<RobotouServer.Entry> entries) {}
     protected void pinForgotten(String endpoint) {}
 
     // Native UI only. Do not accept destructive operations in WebView messages.
@@ -183,6 +190,7 @@ abstract class SshActivity extends Activity {
         EditText field=layout.field;
         String id = m.optString("id");
         String title = m.optString("user") + "@" + m.optString("host") + ":" + m.optInt("port");
+        if(credentials!=null&&!m.optString("dial").isEmpty())title+=" → "+m.optString("dial");
         CheckBox remember = new CheckBox(this);
         remember.setText(selected == null ? R.string.save_password : R.string.save_key);
         if (credentials != null) layout.addView(remember);
@@ -219,6 +227,10 @@ abstract class SshActivity extends Activity {
         String id = m.optString("id");
         String profile = m.optString("profile");
         SessionShutdown shutdown=pendingShutdown(id);
+        String dial=credentials==null?"":m.optString("dial");
+        String target=SshConnection.endpoint(m.optString("host"),m.optInt("port"));
+        String requiredPin=dial.isEmpty()?null:pins.getString(target,null);
+        String displayHost=dial.isEmpty()?m.optString("host"):dial;
         boolean stored = supplied==null;
         long version = credentials==null ? 0 : credentials.revision(profile);
         // Only native profiles can opt in. WebView messages always require confirmation.
@@ -231,6 +243,21 @@ abstract class SshActivity extends Activity {
             boolean changed;
             String pending;
             boolean saveFailed;
+            java.util.List<RobotouServer.Entry> snapshot;
+            @Override public boolean verifyOnly(){
+                return !dial.isEmpty() && m.optBoolean("verifyOnly") && shutdown==null;
+            }
+            @Override public void authenticated(){
+                if(dial.isEmpty())return;
+                runOnUiThread(()->{
+                    if(!isDestroyed()&&!isFinishing()&&tabs.get(id)==connection
+                            && requiredPin!=null && requiredPin.equals(pins.getString(target,null)))
+                        dialVerified(id,dial);
+                });
+            }
+            @Override public void listed(java.util.List<RobotouServer.Entry> entries){
+                runOnUiThread(()->{if(tabs.get(id)==connection)snapshot=entries;});
+            }
             @Override public boolean trust(String endpoint, String fingerprint) {
                 CompletableFuture<Boolean> decision = new CompletableFuture<>();
                 runOnUiThread(() -> {
@@ -239,6 +266,10 @@ abstract class SshActivity extends Activity {
                         return;
                     }
                     String previous = pins.getString(endpoint, null);
+                    if(!dial.isEmpty() && (requiredPin==null || !requiredPin.equals(previous))){
+                        decision.complete(false);
+                        return;
+                    }
                     if (stored && (previous == null || credentials.revision(profile)!=version)) {
                         decision.complete(false);
                         return;
@@ -267,10 +298,31 @@ abstract class SshActivity extends Activity {
                 try { return decision.get(90, TimeUnit.SECONDS); }
                 catch (Exception cancelled) { decision.cancel(false); return false; }
             }
-            private int ask(String title, String message, java.util.List<RobotouServer.Entry> items) {
+            private boolean canChoose(){
+                return !isFinishing()&&!isDestroyed()&&tabs.get(id)==connection&&canChooseSession(id);
+            }
+            private java.util.concurrent.Callable<String> workspaces;
+            @Override public void workspaceQuery(java.util.concurrent.Callable<String> read){
+                if(credentials!=null)workspaces=read;
+            }
+            // This loop runs on the SSH worker. Only an explicit tap fetches saved metadata.
+            private int chooseTerminal(String title,java.util.List<RobotouServer.Entry> items){
+                while(true){
+                    int result=ask(title,null,items,false);
+                    if(result!=-2)return result;
+                    String body;
+                    try{
+                        String rows=SavedWorkspaces.format(workspaces.call());
+                        body=rows.isEmpty()?getString(R.string.workspaces_empty)
+                                :getString(R.string.workspaces_hint)+"\n\n"+rows;
+                    }catch(Exception unavailable){body=getString(R.string.workspaces_failed);}
+                    if(ask(getString(R.string.saved_workspaces),body,null,true)<0)return -1;
+                }
+            }
+            private int ask(String title, String message, java.util.List<RobotouServer.Entry> items,boolean readOnly) {
                 CompletableFuture<Integer> answer = new CompletableFuture<>();
                 runOnUiThread(() -> {
-                    if (tabs.get(id) != connection || isFinishing() || isDestroyed()) {
+                    if (!canChoose() || answer.isDone()) {
                         answer.complete(-1);
                         return;
                     }
@@ -278,30 +330,46 @@ abstract class SshActivity extends Activity {
                             .setTitle(title)
                             .setNegativeButton(android.R.string.cancel, (d,w) -> answer.complete(-1))
                             .setOnCancelListener(d -> answer.complete(-1));
-                    if (items != null)
-                        dialog.setItems(sessionChoices(id,items), (d,i) -> answer.complete(i));
-                    else dialog.setMessage(message).setPositiveButton(R.string.install,
-                            (d,w) -> answer.complete(0));
-                    dialog.show();
+                    if (items != null){
+                        dialog.setItems(sessionChoices(id,items), (d,i) ->
+                                answer.complete(canChoose()?i:-1));
+                        if(workspaces!=null)dialog.setNeutralButton(R.string.saved_workspaces,
+                                (d,w)->answer.complete(canChoose()?-2:-1));
+                    }else dialog.setMessage(message).setPositiveButton(readOnly?android.R.string.ok:R.string.install,
+                            (d,w) -> answer.complete(canChoose()?0:-1));
+                    AlertDialog shown=dialog.show();
+                    answer.whenComplete((value,error)->runOnUiThread(()->{
+                        if(!isDestroyed() && shown.isShowing())shown.dismiss();
+                    }));
                 });
                 try { return answer.get(120, TimeUnit.SECONDS); }
                 catch (Exception e) { answer.cancel(false); return -1; }
             }
             @Override public InputStream approveInstall(String arch, String asset) throws IOException {
                 String target = m.optString("user")+"@"+m.optString("host")+":"+m.optInt("port");
-                if (!autoInstall && ask(getString(R.string.setup), getString(R.string.setup_note, target, arch), null) != 0)
+                if (!autoInstall && ask(getString(R.string.setup), getString(R.string.setup_note, target, arch), null,false) != 0)
                     return null;
                 return getAssets().open("servers/" + asset + ".payload");
             }
+            @Override public boolean confirmCreate(String status){
+                if(credentials==null)return true; // Preserve the legacy WebView flow.
+                int msg=switch(status){
+                    case "absent" -> R.string.server_absent;
+                    case "idle" -> R.string.server_idle;
+                    default -> R.string.no_terminals;
+                };
+                return chooseTerminal(getString(msg,displayHost),java.util.Collections.emptyList())==0;
+            }
             @Override public String choose(java.util.List<RobotouServer.Entry> entries, String fresh) {
-                int which = ask(getString(R.string.select_session, m.optString("host")), null, entries);
+                String account=credentials==null?displayHost:m.optString("user")+"@"+displayHost;
+                int which = chooseTerminal(getString(R.string.select_session,account),entries);
                 if (which < 0) return null;
                 if (which == 0) return fresh;
                 return entries.get(which-1).name;
             }
             @Override public void selected(String name, String alias) {
                 runOnUiThread(() -> {
-                    if (tabs.get(id) == connection) sessionSelected(id,name,alias);
+                    if (tabs.get(id) == connection) sessionSelected(id,name,alias==null?localSessionName(id,name):alias);
                 });
             }
             @Override public void installing() { state("installing"); }
@@ -310,7 +378,11 @@ abstract class SshActivity extends Activity {
                     if (tabs.get(id) != connection) return;
                     if (!value.equals("connecting") && !value.equals("opening")
                             && !value.equals("online") && !value.equals("installing")) tabs.remove(id);
-                    if ((value.equals("online") || value.equals("ended")) && remember) {
+                    if(value.equals("online") && snapshot!=null && trusted(connection)){
+                        sessionsVerified(id,snapshot);
+                        snapshot=null;
+                    }
+                    if ((value.equals("online") || value.equals("ended") || value.equals("verified")) && remember) {
                         if (saveFailed || pending==null || !credentials.publish(profile,version,pending))
                             post("saveFailed",id,"");
                         pending=null;
@@ -327,8 +399,12 @@ abstract class SshActivity extends Activity {
         Listener listener = new Listener();
         SshConnection ssh;
         try {
-            ssh = new SshConnection(m.optString("host"), m.optInt("port"), m.optString("user"), listener, routeFor(profile,
-                    m.optString("user")+"@"+m.optString("host")+":"+m.optInt("port")));
+            SshRoute route=routeFor(profile,m.optString("user")+"@"+m.optString("host")+":"+m.optInt("port"));
+            if(!dial.isEmpty()){
+                if(requiredPin==null||route==null)throw new IllegalArgumentException("unverified");
+                route=route.dial(dial);
+            }
+            ssh = new SshConnection(m.optString("host"), m.optInt("port"), m.optString("user"), listener, route);
         } catch (IllegalArgumentException bad) {
             if(supplied!=null) Arrays.fill(supplied, (byte) 0);
             post("state", id, "offline");

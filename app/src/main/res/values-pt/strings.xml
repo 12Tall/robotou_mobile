@@ -24,4 +24,12 @@
     <string name="save_password">Criptografar e salvar a senha neste aparelho para próximos acessos e reconexões automáticas</string>
     <string name="save_key">Criptografar e salvar uma cópia da chave e a frase secreta neste aparelho para próximos acessos e reconexões automáticas</string>
     <string name="password_ime">Permitir chinês com teclado confiável (texto oculto)</string>
+    <string name="remote_directory">Diretório · %1$s</string>
+    <string name="server_absent">%1$s · Robotou não instalado</string>
+    <string name="server_idle">%1$s · Servidor parado</string>
+    <string name="no_terminals">%1$s · Nenhum terminal em execução</string>
+    <string name="saved_workspaces">Espaços salvos</string>
+    <string name="workspaces_empty">Nenhum espaço salvo nesta conta do servidor.</string>
+    <string name="workspaces_hint">Instantâneos desta conta do servidor, somente para leitura. Os terminais ativos aparecem separadamente.</string>
+    <string name="workspaces_failed">Falha ao ler os espaços. Verifique a versão do servidor e a conta.</string>
 </resources>

@@ -64,6 +64,8 @@ public final class NativeActivity extends SshActivity {
         final JSONObject host;
         String alias="",remote="",state="offline";
         boolean unread,started,automatic,resuming;
+        JSONObject legacy;
+        String candidate;
         TerminalSignals signals=new TerminalSignals();
         Signal signal=Signal.NONE;
         int attempts;
@@ -102,6 +104,7 @@ public final class NativeActivity extends SshActivity {
     private int documentRequest=1024;
     int nextDocumentRequest(){return ++documentRequest;}
     private Updates updates;
+    LanDiscovery discovery;
     private Button retry,newSession,ctrl,shift,alt,tabsButton;
     private ImageButton folder;
     private long lastBuzz=-3000;
@@ -116,6 +119,9 @@ public final class NativeActivity extends SshActivity {
     private static String id(){return UUID.randomUUID().toString().replace("-","");}
     private static String title(JSONObject h){return h.optString("name").isEmpty()?h.optString("host"):h.optString("name");}
     static String address(JSONObject h){return h.optString("user")+"@"+h.optString("host")+":"+h.optInt("port");}
+    private static String displayAddress(JSONObject h){
+        return address(h)+(h.has("dial")?" → "+h.optString("dial"):"");
+    }
     private static JSONObject json(Object... pairs){
         JSONObject data=new JSONObject();
         try{for(int i=0;i<pairs.length;i+=2)data.put((String)pairs[i],pairs[i+1]);}
@@ -156,6 +162,7 @@ public final class NativeActivity extends SshActivity {
                 JSONObject item=savedTabs.getJSONObject(i);
                 for(JSONObject h:hosts)if(h.optString("id").equals(item.getString("host"))){
                     Tab tab=new Tab(h,item.getString("id"),item.getString("mode"));
+                    if(ROBOTOU.equals(tab.mode))tab.legacy=item;
                     tab.alias=item.optString("alias");tab.remote=item.optString("remote");tab.started=true;records.add(tab);break;
                 }
             }
@@ -164,10 +171,17 @@ public final class NativeActivity extends SshActivity {
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::onBackPressed);
     }
-    private void save(){
+    static JSONArray savedSessions(List<Tab> records){
         JSONArray sessions=new JSONArray();
-        for(Tab s:records)if(s.started&&s.persistent())sessions.put(json("id",s.id,"host",s.host.optString("id"),"mode",s.mode,"alias",s.alias,"remote",s.remote));
-        store.edit().putString("data",json("hosts",new JSONArray(hosts),"records",sessions).toString()).apply();
+        for(Tab s:records){
+            if(s.legacy!=null)sessions.put(s.legacy);
+            else if(s.started&&"tmux".equals(s.mode))
+                sessions.put(json("id",s.id,"host",s.host.optString("id"),"mode",s.mode,"alias",s.alias,"remote",s.remote));
+        }
+        return sessions;
+    }
+    private void save(){
+        store.edit().putString("data",json("hosts",new JSONArray(hosts),"records",savedSessions(records)).toString()).apply();
     }
     LinearLayout box(boolean horizontal){
         LinearLayout l=new LinearLayout(this);
@@ -228,12 +242,14 @@ public final class NativeActivity extends SshActivity {
         else if(pane!=null)pane.retire();
     }
     @Override protected void onDestroy(){
+        closeDiscovery();
         updates.cancel();
         retirePane();
         super.onDestroy();
     }
     private LinearLayout toolbox;
     private void leave(){
+        closeDiscovery();
         toolbox=null;
         retirePane();
         if(current!=null&&(!current.active()||current.waiting())){
@@ -286,7 +302,15 @@ public final class NativeActivity extends SshActivity {
             public void onTextChanged(CharSequence s,int a,int b,int c){}
             public void afterTextChanged(Editable s){render();}
         });
-        body.addView(filter);
+        LinearLayout search=controls();
+        expand(search,filter);
+        Button discover=button(getString(R.string.discover_hosts),()->discover(null));
+        if(hosts.isEmpty())expand(search,discover);
+        else {
+            discover.setMaxWidth(getResources().getDisplayMetrics().widthPixels/2);
+            search.addView(discover);
+        }
+        body.addView(search);
         if(hosts.isEmpty()){
             ScrollView scroll=new ScrollView(this);
             LinearLayout empty=box(false);
@@ -329,10 +353,10 @@ public final class NativeActivity extends SshActivity {
             String name,detail;
             if(item instanceof Tab tab){
                 name=tab.label();
-                detail=badge(tab)+(tab.unread?"● ":"")+stateLabel(tab)+" · "+address(tab.host);
+                detail=badge(tab)+(tab.unread?"● ":"")+stateLabel(tab)+" · "+displayAddress(tab.host);
             }else{
                 JSONObject h=(JSONObject)item;
-                name=title(h);detail=address(h)+" · "+h.optString("mode");
+                name=title(h);detail=displayAddress(h)+" · "+h.optString("mode");
             }
             top.setTextColor(item instanceof Tab tab&&"online".equals(tab.state)?palette.highlight:palette.ink);
             if(!name.contentEquals(top.getText())){
@@ -371,13 +395,13 @@ public final class NativeActivity extends SshActivity {
         items.clear();
         String q=filter.getText().toString().trim().toLowerCase(Locale.ROOT);
         for(Tab s:records){
-            if(!q.isEmpty()&&!(s.label()+address(s.host)).toLowerCase(Locale.ROOT).contains(q))continue;
+            if(!q.isEmpty()&&!(s.label()+displayAddress(s.host)).toLowerCase(Locale.ROOT).contains(q))continue;
             if(items.isEmpty())items.add(R.string.sessions);
             items.add(s);
         }
         int sessions=items.size();
         for(JSONObject h:hosts){
-            if(!q.isEmpty()&&!(title(h)+address(h)).toLowerCase(Locale.ROOT).contains(q))continue;
+            if(!q.isEmpty()&&!(title(h)+displayAddress(h)).toLowerCase(Locale.ROOT).contains(q))continue;
             if(items.size()==sessions)items.add(R.string.saved_hosts);
             items.add(h);
         }
@@ -415,6 +439,7 @@ public final class NativeActivity extends SshActivity {
         scheduleWaiting();
     }
     @Override protected void onStop(){
+        closeDiscovery();
         if(clipboard!=null){clipboard.close();clipboard=null;}
         closePreview();
         foreground=false;
@@ -515,7 +540,7 @@ public final class NativeActivity extends SshActivity {
             s.automatic=false;
         }else if(!s.active()){
             if(established && SystemClock.elapsedRealtime()-s.since>=30000)s.attempts=0;
-            boolean transientLoss="offline".equals(value) || "noRoute".equals(value) || (s.automatic && "probeFailed".equals(value));
+            boolean transientLoss="listFailed".equals(value) || "offline".equals(value) || "noRoute".equals(value) || (s.automatic && "probeFailed".equals(value));
             if((established||s.automatic) && transientLoss && eligible(s)){
                 s.state=s.attempts<5?"waiting":"exhausted";
                 schedule(s);
@@ -533,9 +558,11 @@ public final class NativeActivity extends SshActivity {
     @Override protected void pinForgotten(String endpoint){
         for(JSONObject h:hosts)if(endpoint.equals(SshConnection.endpoint(h.optString("host"),h.optInt("port")))){
             routes.reset(h.optString("id"));
+            h.remove("dial");
+            for(Tab t:records)if(t.host==h)t.candidate=null;
             clearCredentials(h);
         }
-        monitor.sync();
+        save();render();monitor.sync();
     }
     private void manageCredentials(JSONObject h){
         String kind=h.optBoolean("key")?getString(R.string.key_and_passphrase):getString(R.string.password_label);
@@ -586,8 +613,72 @@ public final class NativeActivity extends SshActivity {
         });
     }
     private void hostMenu(JSONObject h){
-        menu(title(h),new String[]{getString(R.string.new_session),getString(R.string.edit_host),getString(R.string.credentials),getString(R.string.ssh_routes),getString(R.string.forget_action),getString(R.string.delete_host)},
-            ()->start(h),()->edit(h),()->manageCredentials(h),()->routeSettings(h,null),()->action(json("action","forget","host",h.optString("host"),"port",h.optInt("port"))),()->removeHost(h));
+        int open=ROBOTOU.equals(h.optString("mode",ROBOTOU))?R.string.remote_sessions:R.string.new_session;
+        menu(title(h),new String[]{getString(open),getString(R.string.edit_host),getString(R.string.relocate),getString(R.string.discover_hosts),
+                getString(R.string.credentials),getString(R.string.ssh_routes),getString(R.string.forget_action),getString(R.string.delete_host)},
+            ()->start(h),()->edit(h),()->relocate(h),()->discover(h),()->manageCredentials(h),()->routeSettings(h,null),
+            ()->action(json("action","forget","host",h.optString("host"),"port",h.optInt("port"))),()->removeHost(h));
+    }
+    static String dialHost(JSONObject host){return host.optString("dial",host.optString("host"));}
+    private void closeDiscovery(){
+        if(discovery!=null){discovery.close();discovery=null;}
+    }
+    private void discover(JSONObject target){
+        closeDiscovery();
+        if(target!=null&&!hasPin(target)){toast(getString(R.string.pin_first));return;}
+        discovery=new LanDiscovery(this,target==null?0:target.optInt("port"),
+                host->pickedHost(target,host),
+                ()->{if(target==null)edit(null);else relocate(target);},
+                ()->discover(target));
+        discovery.show();
+    }
+    private void pickedHost(JSONObject target,LanDiscovery.Host host){
+        if(target!=null){
+            if(hosts.contains(target)&&target.optInt("port")==host.port())relocate(target,host.ip());
+            return;
+        }
+        List<JSONObject> matches=new ArrayList<>();
+        for(JSONObject h:hosts)if(h.optInt("port")==host.port()&&hasPin(h))matches.add(h);
+        if(matches.isEmpty()){edit(null,host);return;}
+        String[] options=new String[matches.size()+1];
+        options[0]=getString(R.string.add_host_action);
+        for(int i=0;i<matches.size();i++){
+            JSONObject h=matches.get(i);
+            options[i+1]=getString(R.string.relocate)+" · "+title(h)+"\n"+address(h);
+        }
+        new HandedDialog(this).setTitle(host.toString()).setNegativeButton(android.R.string.cancel,null)
+                .setItems(options,(dialog,index)->{
+                    if(index==0)edit(null,host);
+                    else pickedHost(matches.get(index-1),host);
+                }).show();
+    }
+    private void relocate(JSONObject h){relocate(h,dialHost(h));}
+    private void relocate(JSONObject h,String suggested){
+        if(!hasPin(h)){toast(getString(R.string.pin_first));return;}
+        prompt(getString(R.string.relocate_note,address(h)),getString(R.string.host_address),suggested,value->{
+            String candidate=value.trim();
+            try{SshConnection.endpoint(candidate,h.optInt("port"));}
+            catch(IllegalArgumentException bad){return false;}
+            if(!hosts.contains(h)||!hasPin(h))return false;
+            if(records.stream().anyMatch(t->t.host==h && t.candidate!=null && t.active())){
+                toast(getString(R.string.wait_for_connection));return true;
+            }
+            start(h,h.optString("mode",ROBOTOU),candidate);
+            return true;
+        });
+    }
+    @Override protected boolean canChooseSession(String id){
+        return current!=null && current.id.equals(id);
+    }
+    @Override protected void dialVerified(String id,String dial){
+        Tab tab=find(id);
+        if(tab==null||!dial.equals(tab.candidate)||!hosts.contains(tab.host))return;
+        JSONObject h=tab.host;
+        tab.candidate=null;
+        if(dial.equalsIgnoreCase(h.optString("host")))h.remove("dial");
+        else try{h.put("dial",dial);}catch(JSONException impossible){throw new AssertionError(impossible);}
+        routes.reset(h.optString("id"));
+        save();policyChanged(h);render();
     }
     private void removeHost(JSONObject h){
         if(records.stream().anyMatch(s->s.host==h)){toast(getString(R.string.remove_sessions_first));return;}
@@ -598,8 +689,10 @@ public final class NativeActivity extends SshActivity {
         s.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,labels));
         s.setMinimumHeight(dp(48));s.setSelection(selected);return s;
     }
-    void edit(JSONObject previous){
-        JSONObject h=previous==null?json("id",id(),"port",22):previous;
+    void edit(JSONObject previous){edit(previous,null);}
+    private void edit(JSONObject previous,LanDiscovery.Host discovered){
+        JSONObject h=previous!=null?previous:discovered==null?json("id",id(),"port",22):
+                json("id",id(),"port",discovered.port(),"host",discovered.ip());
         ScrollView scroll=new ScrollView(this);LinearLayout body=box(false);scroll.addView(body);
         body.setPadding(dp(18),dp(8),dp(18),dp(8));
         EditText host=input(getString(R.string.host_address),h.optString("host"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
@@ -660,6 +753,7 @@ public final class NativeActivity extends SshActivity {
                     "keepAlive",seconds[interval.getSelectedItemPosition()],"auto",auto.isChecked(),"mode",modes[mode.getSelectedItemPosition()],"key",auth.getSelectedItemPosition()==1);
             if(previous!=null && (!address(h).equals(address(next)) || h.optBoolean("key")!=next.optBoolean("key"))){
                 routes.reset(h.optString("id"));
+                h.remove("dial");
                 clearCredentials(h);
             }
             if(!auto.isChecked())stopPending(h);
@@ -697,6 +791,8 @@ public final class NativeActivity extends SshActivity {
             case "algorithm" -> getString(R.string.algorithm_error);
             case "installFailed" -> getString(R.string.install_failed);
             case "probeFailed","unsupported" -> getString(R.string.setup_unavailable);
+            case "badList" -> getString(R.string.bad_list);
+            case "listFailed" -> getString(R.string.list_failed);
             case "busy" -> getString(R.string.limit_reached);
             default -> s.started&&s.persistent()?getString(R.string.resume):getString(R.string.disconnected);
         };
@@ -704,9 +800,10 @@ public final class NativeActivity extends SshActivity {
     void start(JSONObject h){
         start(h,h.optString("mode",ROBOTOU));
     }
-    private void start(JSONObject h,String mode){
+    private void start(JSONObject h,String mode){start(h,mode,null);}
+    private void start(JSONObject h,String mode,String candidate){
         if(records.stream().filter(Tab::active).count()>=8){toast(getString(R.string.connection_limit));return;}
-        Tab s=new Tab(h,id(),mode);records.add(0,s);open(s);
+        Tab s=new Tab(h,id(),mode);s.candidate=candidate;records.add(0,s);open(s);
     }
     private TerminalPane.Buffer createBuffer(Tab s){
         return new TerminalPane.Buffer(new TerminalPane.Listener(){
@@ -797,6 +894,8 @@ public final class NativeActivity extends SshActivity {
         action(json("action","open","id",s.id,"profile",s.host.optString("id"),"automatic",s.automatic,"host",s.host.optString("host"),"port",s.host.optInt("port"),
                 "user",s.host.optString("user"),"key",s.host.optBoolean("key"),"mode",s.mode,"remote",s.remote,
                 "keepAlive",s.host.optInt("keepAlive",15),"autoInstall",s.host.optBoolean("autoInstall",true),
+                "dial",s.candidate==null?s.host.optString("dial"):s.candidate,
+                "verifyOnly",s.candidate!=null&&!ROBOTOU.equals(s.mode),
                 "resume",s.resuming,"cols",s.buffer.cols(),"rows",s.buffer.rows()));
     }
     void open(Tab s){
@@ -1150,6 +1249,25 @@ public final class NativeActivity extends SshActivity {
         }
         return cached;
     }
+    // Old local-only aliases stay available until removed explicitly. A failed
+    // query, a cancelled picker or another SSH account can never retire a record.
+    static void retireVerified(List<Tab> records,Tab selected,List<RobotouServer.Entry> entries){
+        Map<String,String> shared=new HashMap<>();
+        for(RobotouServer.Entry e:entries)shared.put(e.name,e.alias);
+        for(Tab tab:records){
+            if(tab.host!=selected.host||tab.legacy==null||!shared.containsKey(tab.remote))continue;
+            String alias=tab.legacy.optString("alias");
+            if(alias.isEmpty()||alias.equals(shared.get(tab.remote)))tab.legacy=null;
+        }
+    }
+    @Override protected void sessionsVerified(String id,List<RobotouServer.Entry> entries){
+        Tab selected=find(id);
+        if(selected==null)return;
+        retireVerified(records,selected,entries);
+        records.removeIf(other->other!=selected&&other!=current&&!other.active()&&other.host==selected.host
+                &&ROBOTOU.equals(other.mode)&&other.legacy==null&&selected.remote.equals(other.remote));
+        save();
+    }
     @Override protected void sessionSelected(String id,String remote,String alias){
         Tab tab=find(id);
         if(tab!=null&&alias!=null)tab.alias=alias;
@@ -1191,7 +1309,11 @@ public final class NativeActivity extends SshActivity {
             if(!records.contains(s)||s.savingLabel||!s.remote.equals(remote)||ssh!=connection(s.id)){
                 toast(getString(R.string.session_changed));return true;
             }
-            if(!shared){s.alias=name;save();update();return true;}
+            if(!shared){
+                s.alias=name;
+                if(s.legacy!=null)try{s.legacy.put("alias",name);}catch(JSONException impossible){throw new AssertionError(impossible);}
+                save();update();return true;
+            }
             if(ssh==null||!trusted(ssh)){toast(getString(R.string.session_changed));return true;}
             stopLabels(s);
             s.savingLabel=true;
@@ -1448,7 +1570,7 @@ public final class NativeActivity extends SshActivity {
                 action(json("action","open","id",s.id,"profile",s.host.optString("id"),
                         "host",s.host.optString("host"),"port",s.host.optInt("port"),
                         "user",s.host.optString("user"),"key",s.host.optBoolean("key"),
-                        "mode",s.mode,"remote",s.remote,"resume",true,"autoInstall",false));
+                        "mode",s.mode,"remote",s.remote,"dial",s.host.optString("dial"),"resume",true,"autoInstall",false));
                 return;
             }
             new Thread(()->{
@@ -1555,7 +1677,8 @@ public final class NativeActivity extends SshActivity {
         }
         String tabsLabel=indicator+getString(R.string.tabs);
         tabsButton.setText(tabsLabel);
-        String detail=badge(current)+(current.state.equals("online")?"● ":stateLabel(current)+" · ")+address(current.host);
+        String target=current.candidate==null?displayAddress(current.host):address(current.host)+" → "+current.candidate;
+        String detail=badge(current)+(current.state.equals("online")?"● ":stateLabel(current)+" · ")+target;
         status.setText(detail);
         monitor.sync();
         status.setTextColor(current.state.equals("online")?palette.highlight:palette.mute);
@@ -1564,7 +1687,7 @@ public final class NativeActivity extends SshActivity {
         newSession.setVisibility(current.canStartNew()?View.VISIBLE:View.GONE);
         retry.setText(pending?getString(R.string.stop_retry):current.started&&current.persistent()?getString(R.string.resume):getString(R.string.reconnect));
     }
-    private Tab find(String id){for(Tab s:records)if(s.id.equals(id))return s;return null;}
+    Tab find(String id){for(Tab s:records)if(s.id.equals(id))return s;return null;}
     @Override protected void output(String id,byte[] data){
         Tab s=find(id);
         try{
@@ -1591,6 +1714,16 @@ public final class NativeActivity extends SshActivity {
                     return;
                 }
                 onConnectionState(s,value);
+                // A failed relocation has no session to retry. In particular, never
+                // let Retry turn a failed tmux address check into a new shell.
+                boolean rejected=s.candidate!=null && !s.active();
+                if(rejected || "verified".equals(value) || (!s.started && ROBOTOU.equals(s.mode) && "cancelled".equals(value))){
+                    if(rejected)toast(s.candidate+" · "+stateLabel(s));
+                    else if("verified".equals(value))toast(getString(R.string.done));
+                    records.remove(s);
+                    if(s==current)home();else update();
+                    return;
+                }
                 if(s==current&&!value.equals("online")){
                     closePreview();
                     if(browser!=null)browser.close();
@@ -1611,7 +1744,6 @@ public final class NativeActivity extends SshActivity {
             case "selected" -> {
                 if(s==null)return;
                 s.remote=value;s.started=true;
-                records.removeIf(other->other!=s&&other!=current&&!other.active()&&other.host==s.host&&value.equals(other.remote));
                 save();update();
             }
             case "paste" -> {if(s!=null&&s==current&&s.buffer!=null)s.buffer.paste(value);}

@@ -24,4 +24,12 @@
     <string name="save_password">在本機加密儲存密碼，用於下次登入和自動接回</string>
     <string name="save_key">在本機加密儲存私鑰副本和密碼，用於下次登入和自動接回</string>
     <string name="password_ime">允許中文輸入（仍遮擋字符，請使用可信鍵盤）</string>
+    <string name="remote_directory">目錄 · %1$s</string>
+    <string name="server_absent">%1$s · 尚未安裝 Robotou</string>
+    <string name="server_idle">%1$s · 服務未執行</string>
+    <string name="no_terminals">%1$s · 目前沒有執行中的終端機</string>
+    <string name="saved_workspaces">已儲存的工作區</string>
+    <string name="workspaces_empty">此主機帳號沒有已儲存的工作區。</string>
+    <string name="workspaces_hint">以下為此主機帳號儲存的唯讀快照。執行中的終端機另行列出。</string>
+    <string name="workspaces_failed">無法讀取已儲存的工作區。請確認伺服器版本和帳號。</string>
 </resources>

@@ -24,4 +24,12 @@
     <string name="save_password">Зашифровать и сохранить пароль на устройстве для следующих входов и автоподключения</string>
     <string name="save_key">Зашифровать и сохранить копию ключа и пароль на устройстве для следующих входов и автоподключения</string>
     <string name="password_ime">Ввод китайского текста с доверенной клавиатуры (символы скрыты)</string>
+    <string name="remote_directory">Каталог · %1$s</string>
+    <string name="server_absent">%1$s · Robotou не установлен</string>
+    <string name="server_idle">%1$s · Сервер остановлен</string>
+    <string name="no_terminals">%1$s · Нет работающих терминалов</string>
+    <string name="saved_workspaces">Сохранённые рабочие области</string>
+    <string name="workspaces_empty">Для этой учётной записи на сервере нет сохранённых рабочих областей.</string>
+    <string name="workspaces_hint">Снимки этой учётной записи на сервере доступны только для просмотра. Активные терминалы показаны отдельно.</string>
+    <string name="workspaces_failed">Не удалось прочитать рабочие области. Проверьте версию сервера и учётную запись.</string>
 </resources>

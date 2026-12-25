@@ -343,4 +343,17 @@
     <string name="auto_help">依系統路由每 5 分鐘比較同一主機的候選位址，只建立 TCP 連線，不傳送登入資訊。選擇「跟隨系統」可關閉比較。</string>
     <string name="remote_addresses">%1$s  遠端網卡與 IPv4 / IPv6 位址</string>
     <string name="faster_route">更快的線路 · %1$s · %2$d → %3$d 毫秒</string>
+    <string name="remote_sessions">查看遠端工作階段</string>
+    <string name="relocate">重新定位主機</string>
+    <string name="pin_first">請先連線並核對主機指紋。</string>
+    <string name="relocate_note">為 %1$s 輸入主機名稱或 IP。原指紋相符且登入成功後才儲存新位址。</string>
+    <string name="bad_list">工作階段清單格式異常，請重新連線。</string>
+    <string name="list_failed">無法讀取工作階段清單，請重新連線。</string>
+    <string name="discover_hosts">探索主機</string>
+    <string name="lan_searching">正在尋找區域網路內廣播的 SSH 服務… 登入前請核對指紋。</string>
+    <string name="lan_done">搜尋完成。登入前請核對主機指紋。</string>
+    <string name="lan_empty">未找到相符的 SSH 服務。請確認主機在同一區域網路發布了 _ssh._tcp，或手動輸入位址。</string>
+    <string name="lan_failed">無法探索主機。請檢查區域網路連線，或手動輸入位址。</string>
+    <string name="lan_manual">手動輸入</string>
+    <string name="lan_port">連接埠 %1$d</string>
 </resources>

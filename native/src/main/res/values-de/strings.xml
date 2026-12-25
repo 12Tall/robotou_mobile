@@ -343,4 +343,17 @@
     <string name="auto_help">Alle 5 Minuten werden TCP-Zeiten für denselben Host über die Systemroute verglichen. Keine Anmeldedaten. Systemstandard deaktiviert den Vergleich.</string>
     <string name="remote_addresses">%1$s  IPv4- und IPv6-Adressen des Hosts</string>
     <string name="faster_route">Schnellere Route · %1$s · %2$d → %3$d ms</string>
+    <string name="remote_sessions">Remote-Sitzungen anzeigen</string>
+    <string name="relocate">Mit neuer Adresse verbinden</string>
+    <string name="pin_first">Zuerst verbinden und den Fingerabdruck prüfen.</string>
+    <string name="relocate_note">Hostnamen oder IP für %1$s eingeben. Nur bei gleichem Fingerabdruck und erfolgreicher Anmeldung wird die Adresse gespeichert.</string>
+    <string name="bad_list">Ungültige Sitzungsliste. Erneut verbinden.</string>
+    <string name="list_failed">Sitzungen nicht lesbar. Erneut verbinden.</string>
+    <string name="discover_hosts">Hosts suchen</string>
+    <string name="lan_searching">Suche nach angekündigten SSH-Diensten… Vor der Anmeldung Fingerabdruck prüfen.</string>
+    <string name="lan_done">Suche beendet. Vor der Anmeldung Fingerabdruck prüfen.</string>
+    <string name="lan_empty">Kein passender SSH-Dienst. Prüfen Sie, ob der Host _ssh._tcp im selben LAN ankündigt, oder geben Sie die Adresse ein.</string>
+    <string name="lan_failed">Suche nicht verfügbar. LAN prüfen oder Adresse eingeben.</string>
+    <string name="lan_manual">Adresse eingeben</string>
+    <string name="lan_port">Port %1$d</string>
 </resources>

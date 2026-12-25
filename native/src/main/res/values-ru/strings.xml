@@ -343,4 +343,17 @@
     <string name="auto_help">Каждые 5 минут сравнивается время TCP-подключения к адресам хоста через системный маршрут без отправки учётных данных. «Как в системе» отключает сравнение.</string>
     <string name="remote_addresses">%1$s  Адреса IPv4 и IPv6 хоста</string>
     <string name="faster_route">Более быстрый маршрут · %1$s · %2$d → %3$d мс</string>
+    <string name="remote_sessions">Удалённые сеансы</string>
+    <string name="relocate">Подключиться по новому адресу</string>
+    <string name="pin_first">Сначала подключитесь и проверьте отпечаток хоста.</string>
+    <string name="relocate_note">Введите имя или IP для %1$s. Адрес сохранится после проверки прежнего отпечатка и успешного входа.</string>
+    <string name="bad_list">Неверный формат списка сеансов. Подключитесь снова.</string>
+    <string name="list_failed">Не удалось прочитать сеансы. Подключитесь снова.</string>
+    <string name="discover_hosts">Найти хосты</string>
+    <string name="lan_searching">Поиск служб SSH в локальной сети… Перед входом проверьте отпечаток ключа.</string>
+    <string name="lan_done">Поиск завершён. Перед входом проверьте отпечаток ключа.</string>
+    <string name="lan_empty">Службы SSH не найдены. Убедитесь, что хост объявляет _ssh._tcp в этой сети, или введите адрес.</string>
+    <string name="lan_failed">Поиск недоступен. Проверьте подключение к сети или введите адрес.</string>
+    <string name="lan_manual">Ввести адрес</string>
+    <string name="lan_port">Порт %1$d</string>
 </resources>

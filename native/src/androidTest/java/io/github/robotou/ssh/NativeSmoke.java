@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
-/** API 29+ test AVD only. Optional SSH phase talks to the local test fixture. */
+/** Test AVD only. Full UI suite requires API 29+. Discovery checks also run on API 28. */
 public final class NativeSmoke extends Instrumentation {
     private NativeActivity activity;
     private Bundle params;
@@ -173,7 +173,8 @@ public final class NativeSmoke extends Instrumentation {
             if(!labels[1].toString().startsWith("工作台\n…89abcdef · ")||
                     !labels[2].toString().startsWith("新名称\nbuild · ")||
                     !labels[3].toString().startsWith("cleared\n")||!remote.equals(local.name)||
-                    !labels[4].toString().startsWith("新名称\nstage · "))
+                    !labels[4].toString().startsWith("新名称\nstage · ")||
+                    !labels[4].toString().contains(activity.getString(R.string.remote_directory,"/work")))
                 throw new AssertionError("session picker names");
         });
     }
@@ -2097,7 +2098,7 @@ public final class NativeSmoke extends Instrumentation {
         }
     }
     private boolean recorded(NativeActivity.Tab tab){
-        return activity.getSharedPreferences("library",0).getString("data","").contains(tab.id);
+        return activity.find(tab.id)==tab;
     }
     private boolean menuFor(NativeActivity.Tab tab){
         if(activity.current==tab)return click("•••");
@@ -2614,10 +2615,98 @@ public final class NativeSmoke extends Instrumentation {
                 .filter(line->line.startsWith("VmHWM:")).findFirst().orElse("");
         stage("image loop done "+peak);
     }
+    // Explicit emulator-only test. Register through the system responder and browse
+    // through the same UI as a user. Never open an SSH connection to the advertisement.
+    private void testLan() throws Exception {
+        if(!"ranchu".equals(android.os.Build.HARDWARE)&&!"goldfish".equals(android.os.Build.HARDWARE))
+            throw new AssertionError("requires a test emulator");
+        var original=activity.getSharedPreferences("library",0).getString("data","");
+        stage("open and refresh LAN discovery");
+        until(()->clickOn(activity,activity.getString(R.string.discover_hosts)));
+        runOnMainSync(()->{
+            var first=activity.discovery;
+            first.dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+        });
+        waitForIdleSync();
+        if(activity.discovery==null)throw new AssertionError("refresh");
+        stage("register temporary SSH advertisement");
+        var manager=activity.getSystemService(android.net.nsd.NsdManager.class);
+        var service=new android.net.nsd.NsdServiceInfo();
+        String id="robotou-test-"+UUID.randomUUID().toString().substring(0,8);
+        service.setServiceName(id);service.setServiceType("_ssh._tcp.");service.setPort(32222);
+        var ready=new java.util.concurrent.CompletableFuture<Boolean>();
+        var registration=new android.net.nsd.NsdManager.RegistrationListener(){
+            public void onServiceRegistered(android.net.nsd.NsdServiceInfo s){ready.complete(true);}
+            public void onRegistrationFailed(android.net.nsd.NsdServiceInfo s,int error){ready.complete(false);}
+            public void onServiceUnregistered(android.net.nsd.NsdServiceInfo s){}
+            public void onUnregistrationFailed(android.net.nsd.NsdServiceInfo s,int error){}
+        };
+        manager.registerService(service,android.net.nsd.NsdManager.PROTOCOL_DNS_SD,registration);
+        try{
+            if(!ready.get(8,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("register");
+            stage("select resolved service");
+            long deadline=android.os.SystemClock.elapsedRealtime()+16000;
+            String[] address={null};
+            do{
+                runOnMainSync(()->{
+                    var dialog=activity.discovery.dialog;
+                    var all=new ArrayList<View>();collect(dialog.getWindow().getDecorView(),all);
+                    for(View view:all)if(view instanceof ListView list){
+                        for(int i=0;i<list.getCount();i++){
+                            var host=(LanDiscovery.Host)list.getItemAtPosition(i);
+                            if(host.name().startsWith(id)&&host.port()==32222){
+                                address[0]=host.ip();
+                                list.performItemClick(null,i,list.getItemIdAtPosition(i));return;
+                            }
+                        }
+                    }
+                });
+                if(address[0]!=null)break;
+                Thread.sleep(200);
+            }while(android.os.SystemClock.elapsedRealtime()<deadline);
+            if(address[0]==null)throw new AssertionError("no result");
+            waitForIdleSync();
+            stage("verify manual confirmation without auto-login");
+            runOnMainSync(()->{
+                if(activity.current!=null||activity.discovery!=null)throw new AssertionError("unexpected connection");
+                if(android.os.Build.VERSION.SDK_INT>=29){
+                    var fields=new ArrayList<String>();
+                    for(View v:views())if(v instanceof EditText t&&t.getRootView()!=activity.getWindow().getDecorView())
+                        fields.add(t.getText().toString());
+                    if(!fields.equals(Arrays.asList(address[0],"","32222","")))throw new AssertionError("prefill");
+                }
+                if(!original.equals(activity.getSharedPreferences("library",0).getString("data","")))
+                    throw new AssertionError("unconfirmed host saved");
+            });
+        }finally{
+            manager.unregisterService(registration);
+            runOnMainSync(()->activity.finish());
+        }
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
+            if("yes".equals(params.getString("lan"))){
+                launch();testLan();result.putString("lan","ok");finish(-1,result);return;
+            }
+            if("yes".equals(params.getString("discovery"))){
+                stage("session picker and persistence");
+                launch();
+                testSessionChoices();
+                runOnMainSync(()->{
+                    var h=new org.json.JSONObject();
+                    var live=new NativeActivity.Tab(h,"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","robotou");
+                    var tmux=new NativeActivity.Tab(h,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","tmux");
+                    live.started=tmux.started=true;
+                    live.remote="remote-only";
+                    String saved=NativeActivity.savedSessions(Arrays.asList(live,tmux)).toString();
+                    if(saved.contains(live.id)||saved.contains(live.remote)||!saved.contains(tmux.id))
+                        throw new AssertionError("unexpected persistence");
+                    activity.finish();
+                });
+                result.putString("discovery","ok");finish(-1,result);return;
+            }
             if("yes".equals(params.getString("imageDetail"))){
                 stage("decode original pixels");
                 android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(2400,1200,android.graphics.Bitmap.Config.ARGB_8888);
@@ -2801,6 +2890,8 @@ public final class NativeSmoke extends Instrumentation {
                 password();
                 stage("verify fixture host");
                 until(()->click(activity.getString(R.string.trust)));
+                stage("confirm new terminal on empty host");
+                until(()->item(activity.getString(R.string.create)));
                 if(!autoInstall){
                     stage("approve fixture install");
                     until(()->click(activity.getString(R.string.install)));
@@ -2851,7 +2942,10 @@ public final class NativeSmoke extends Instrumentation {
                 }
                 runOnMainSync(()->activity.pane.type("run\r"));
                 until(()->contains("started"));
-                String label=activity.current.label();
+                String label=activity.current.label(),remote=activity.current.remote;
+                String library=activity.getSharedPreferences("library",0).getString("data","");
+                if(library.contains(remote)||library.contains(activity.current.id))
+                    throw new AssertionError("new robotou record persisted");
                 if(automatic){
                     stage("unexpected loss");
                     until(()->activity.current.waiting()||activity.current.automatic);
@@ -2871,10 +2965,51 @@ public final class NativeSmoke extends Instrumentation {
                 Thread.sleep(automatic?1000:8500);
                 stage("reopen");
                 launch();
-                until(()->click(label));
+                boolean relocate=automatic && !"yes".equals(params.getString("stream"));
+                if(relocate){
+                    stage("relocate using an IPv4-mapped address and the original pin");
+                    until(()->{
+                        for(View v:views())if(v.getTag() instanceof org.json.JSONObject h
+                                &&profile.equals(h.optString("id"))&&v.isLongClickable())return v.performLongClick();
+                        return false;
+                    });
+                    until(()->item(activity.getString(R.string.relocate)));
+                    until(()->{
+                        for(View v:views())if(v instanceof EditText f
+                                &&activity.getString(R.string.host_address).contentEquals(f.getHint()==null?"":f.getHint())){
+                            f.setText("::ffff:10.0.2.2");return accept();
+                        }
+                        return false;
+                    });
+                }else until(()->click(name));
                 if(!automatic&&!keyLogin)password();
+                if(!automatic&&!keyLogin){
+                    stage("view saved workspaces without opening a terminal");
+                    until(()->click(activity.getString(R.string.saved_workspaces)));
+                    until(()->{
+                        for(View v:views())if(v instanceof TextView t&&
+                                activity.getString(R.string.workspaces_empty).contentEquals(t.getText()))
+                            return accept();
+                        return false;
+                    });
+                }
+                stage("discover original shell without a local record");
+                until(()->{
+                    for(View v:views())if(v instanceof ListView list){
+                        for(int i=1;i<list.getCount();i++){
+                            String row=list.getItemAtPosition(i).toString();
+                            if(row.contains(remote.substring(remote.length()-8)) && row.contains("\n"))
+                                return list.performItemClick(list.getChildAt(i-list.getFirstVisiblePosition()),i,list.getItemIdAtPosition(i));
+                        }
+                    }
+                    return false;
+                });
                 stage("resume");
                 until(()->contains("finished"));
+                if(!remote.equals(activity.current.remote))throw new AssertionError("wrong session");
+                if(relocate&&(!"10.0.2.2".equals(activity.current.host.optString("host"))
+                        ||!"::ffff:10.0.2.2".equals(activity.current.host.optString("dial"))
+                        ||!activity.credentials.has(profile)))throw new AssertionError("relocation lost identity");
                 if(activity.current.host.optBoolean("autoInstall")!=autoInstall)
                     throw new AssertionError("saved install setting");
                 runOnMainSync(()->activity.pane.type("check\r"));

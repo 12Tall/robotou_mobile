@@ -24,4 +24,12 @@
     <string name="save_password">次回のログインと自動再接続用にパスワードをこの端末に暗号化して保存</string>
     <string name="save_key">次回のログインと自動再接続用に鍵のコピーとパスフレーズをこの端末に暗号化して保存</string>
     <string name="password_ime">信頼できるキーボードで中国語入力を許可（文字は非表示）</string>
+    <string name="remote_directory">ディレクトリ · %1$s</string>
+    <string name="server_absent">%1$s · Robotou 未インストール</string>
+    <string name="server_idle">%1$s · サーバー停止中</string>
+    <string name="no_terminals">%1$s · 実行中の端末はありません</string>
+    <string name="saved_workspaces">保存済みワークスペース</string>
+    <string name="workspaces_empty">このホストのアカウントに保存されたワークスペースはありません。</string>
+    <string name="workspaces_hint">このホストのアカウントに保存された読み取り専用のスナップショットです。実行中の端末は別に表示されます。</string>
+    <string name="workspaces_failed">保存済みワークスペースを取得できません。サーバーのバージョンとアカウントを確認してください。</string>
 </resources>

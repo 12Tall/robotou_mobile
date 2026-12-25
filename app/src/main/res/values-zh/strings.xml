@@ -24,4 +24,12 @@
     <string name="save_password">在本机加密保存密码，用于下次登录和自动接回</string>
     <string name="save_key">在本机加密保存私钥副本和口令，用于下次登录和自动接回</string>
     <string name="password_ime">允许中文输入（仍遮挡字符，请使用可信键盘）</string>
+    <string name="remote_directory">目录 · %1$s</string>
+    <string name="server_absent">%1$s · 尚未安装 Robotou</string>
+    <string name="server_idle">%1$s · 服务未运行</string>
+    <string name="no_terminals">%1$s · 暂无运行中的终端</string>
+    <string name="saved_workspaces">已保存的工作区</string>
+    <string name="workspaces_empty">此主机账号下没有已保存的工作区。</string>
+    <string name="workspaces_hint">以下是此主机账号保存的只读快照。运行中的终端单独列出。</string>
+    <string name="workspaces_failed">无法读取已保存的工作区。请核对服务端版本和账号。</string>
 </resources>

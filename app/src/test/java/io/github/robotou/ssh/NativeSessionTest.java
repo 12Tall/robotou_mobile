@@ -26,6 +26,8 @@ public class NativeSessionTest {
     final String password = UUID.randomUUID().toString();
     final String id = UUID.randomUUID().toString().replace("-", "");
     final String name = "robotou-phone-" + id;
+    final AtomicInteger lists=new AtomicInteger(),attaches=new AtomicInteger();
+    volatile String[] scripted;
     final AtomicInteger prompts = new AtomicInteger();
     static final File ARCHIVE = new File("../server-dist", RobotouServer.asset("x86_64"));
 
@@ -41,6 +43,16 @@ public class NativeSessionTest {
         server.setCommandFactory((channel, command) -> {
             boolean pty = command.equals(RobotouServer.attach(name, false))
                     || command.equals(RobotouServer.attach(name, true));
+            if(pty)attaches.incrementAndGet();
+            if(scripted!=null){
+                if(command.equals(RobotouServer.PROBE))
+                    return new ProcessShellFactory("/bin/echo","/bin/echo","robotou:active").createShell(channel);
+                if(command.equals(RobotouServer.LIST)){
+                    String response=scripted[lists.getAndIncrement()];
+                    if(response==null)return new ProcessShellFactory("/bin/false","/bin/false").createShell(channel);
+                    return new ProcessShellFactory("/usr/bin/printf","/usr/bin/printf","%s",response).createShell(channel);
+                }
+            }
             boolean label=command.equals(SessionLabels.WATCH)||command.equals(SessionLabels.WRITE)||command.equals(SessionLabels.READ);
             if (!label && !pty && !command.equals(RobotouServer.PROBE) && !command.equals(RobotouServer.LIST)
                     && !command.equals(RobotouServer.install("x86_64"))) throw new IOException("Unexpected request");
@@ -88,6 +100,8 @@ public class NativeSessionTest {
             return Files.newInputStream(ARCHIVE.toPath());
         }
         public void selected(String session, String alias) { chosen = session; selectedAlias = alias; }
+        volatile String createPrompt;
+        public boolean confirmCreate(String status){createPrompt=status;return scripted==null;}
         public String choose(List<RobotouServer.Entry> list, String fresh) {
             offeredAlias=list.get(0).alias;
             sharing = list.size()==1 && list.get(0).clients>0;
@@ -118,6 +132,27 @@ public class NativeSessionTest {
             Thread.sleep(50);
         }
         fail("Test server did not shut down");
+    }
+
+    @Test public void discoveryNeverCreatesOnEmptyFailureOrSelectionRace()throws Exception{
+        start();
+        try{
+            String row="1\t12\tsh\t"+name+"\t/project\n";
+            String[][] cases={{""},{null},{row+"garbage\n"},{row,""}};
+            String[] expected={"cancelled","listFailed","badList","missing"};
+            for(int i=0;i<cases.length;i++){
+                lists.set(0);scripted=cases[i];
+                try(Phone p=new Phone("share",false)){
+                    String end=expected[i];
+                    p.await(()->end.equals(p.state));
+                    assertEquals(i==0?"empty":null,p.createPrompt);
+                    assertNull(p.chosen);
+                    assertEquals(cases[i].length,lists.get());
+                    assertEquals(0,attaches.get());
+                    assertEquals(0,prompts.get());
+                }
+            }
+        }finally{server.stop(true);}
     }
 
     @Test public void deployAndRecoverOriginalShell() throws Exception {

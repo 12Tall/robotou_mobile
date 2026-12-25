@@ -351,4 +351,17 @@
     <string name="auto_help">Every 5 minutes, compare TCP connection times for verified host addresses on the system route. No login data is sent. Choose System default to disable comparisons.</string>
     <string name="remote_addresses">%1$s  Remote IPv4 and IPv6 addresses</string>
     <string name="faster_route">Faster route · %1$s · %2$d → %3$d ms</string>
+    <string name="remote_sessions">View remote sessions</string>
+    <string name="relocate">Reconnect at a new address</string>
+    <string name="pin_first">Connect and verify the host fingerprint first.</string>
+    <string name="relocate_note">Enter a hostname or IP for %1$s. The address is saved only after the same host key is verified and login succeeds.</string>
+    <string name="bad_list">Invalid session list. Reconnect to retry.</string>
+    <string name="list_failed">Could not read sessions. Reconnect to retry.</string>
+    <string name="discover_hosts">Discover hosts</string>
+    <string name="lan_searching">Looking for advertised SSH services… Check the fingerprint before signing in.</string>
+    <string name="lan_done">Search complete. Check the fingerprint before signing in.</string>
+    <string name="lan_empty">No matching SSH services found. Check that the host advertises _ssh._tcp on this LAN, or enter its address.</string>
+    <string name="lan_failed">Discovery unavailable. Check your local network or enter an address.</string>
+    <string name="lan_manual">Enter address</string>
+    <string name="lan_port">Port %1$d</string>
 </resources>

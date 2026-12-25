@@ -25,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 final class SshConnection implements AutoCloseable {
     interface Events {
         boolean trust(String endpoint, String fingerprint);
+        default void authenticated() {}
+        default boolean verifyOnly(){return false;}
         void state(String state);
         void output(byte[] data);
     }
@@ -135,6 +137,11 @@ final class SshConnection implements AutoCloseable {
             Arrays.fill(secret, (byte) 0);
             if (key != null) Arrays.fill(key, (byte) 0);
             if (stopped) return;
+            events.authenticated();
+            if(events.verifyOnly()){
+                end="verified";
+                return;
+            }
             if (shutdown != null) {
                 // Authenticate a detached session for a control-only request. Never
                 // start a PTY, install software or create a missing session here.

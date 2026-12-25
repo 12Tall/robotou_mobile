@@ -36,7 +36,7 @@ final class NetworkRoutes {
     void forget(String profile){reset(profile);store.edit().remove(key(profile)).apply();}
     private int policy(String profile){return store.getInt(key(profile),store.getInt(GLOBAL,AUTO));}
     boolean automatic(JSONObject host){
-        String value=host.optString("host");
+        String value=NativeActivity.dialHost(host);
         return policy(host.optString("id"))==AUTO&&value.indexOf(':')<0&&!value.matches("[0-9.]+")
                 &&direct();
     }

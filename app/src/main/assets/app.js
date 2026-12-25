@@ -12,6 +12,8 @@ const strings = {
   untrusted:t('未信任此主机','Host not trusted'), algorithm:t('没有兼容的 SSH 算法','No compatible SSH algorithms'),
   noTmux:t('未找到 tmux。请先在远端安装，或编辑主机使用普通 SSH。','tmux unavailable. Install it on the host or edit the host to use plain SSH.'),
   installing:t('正在通过 SSH 安装 robotou…','Installing robotou over SSH…'),
+  badList:t('会话列表格式异常，请重新连接。','Invalid session list. Reconnect to retry.'),
+  listFailed:t('未能读取会话列表，请重新连接。','Could not read sessions. Reconnect to retry.'),
   probeFailed:t('无法检测远端 robotou，请检查版本和 SSH 命令权限。','Check the remote robotou version and SSH command permissions.'),
   installFailed:t('安装未完成，请检查目录权限、磁盘空间、tar 和 sha256sum。','Install failed. Check permissions, storage, tar and sha256sum.'),
   unsupported:t('此主机暂不支持自动安装，请改用普通 SSH。','Automatic setup unavailable. Select plain SSH for this host.'),

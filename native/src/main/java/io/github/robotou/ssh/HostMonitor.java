@@ -185,7 +185,7 @@ final class HostMonitor {
         InetAddress peer=ssh.route.peer();
         for(AddressInventory.Entry entry:rows)if(!entry.address().equals(peer))addresses.add(entry.address());
         if(addresses.isEmpty()){state.decision.record(null,now);return;}
-        String host=tab.host.optString("host");
+        String host=ssh.route.dialHost==null?tab.host.optString("host"):ssh.route.dialHost;
         int port=tab.host.optInt("port"),round=state.round++;
         RouteProbe active=new RouteProbe(()->network.equals(a.routes.currentNetwork()));
         probe=active;

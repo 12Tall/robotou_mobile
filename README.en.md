@@ -4,9 +4,9 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.20](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.21](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.21) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
-**GitHub edition** · Version 0.8.20 adds SSH routing and live host monitoring. Tap the status line below the terminal title to view the active route, remote interfaces and resource usage. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.20.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.8.21 adds [LAN host discovery and remote session browsing](#lan-address-changes-and-remote-sessions). Sign in to resume a running terminal or view saved workspaces on the host. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.21.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou SSH uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -106,7 +106,7 @@ Switch Bluetooth input between paired computers. Only one receives input at a ti
 
 **USB input and USB gamepad**　The computer needs no helper. The phone must already expose writable [USB HID Gadget interfaces](docs/usb-hid.md#english). Most stock phones do not. Each USB tool appears only when its own nodes are writable. Reopen Tools to check again.
 
-**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.20](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
+**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.21](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.21). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
 
 1. Open **BT input** from the hosts screen. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. **Connect from the phone.** For paired computers, choose **Devices → computer name → Connect from phone**. For a new computer, make it discoverable, open **Devices → Find a computer** on the phone, select the computer, tap **Pair and connect** and check that both numbers match. Allow Nearby devices on Android 12 or later. On Android 9–11 or if scanning is unavailable, pair in the phone’s Bluetooth settings, then return to select and connect.
@@ -176,9 +176,9 @@ Preferences expire after eleven minutes. Reconnection checks the network and DNS
 
 The folder beside the title opens files for the active session. The terminal menu offers search, clipboard, rename, settings, session management and disconnect. Find host details, terminal passwords, key installation and shutdown under **Manage session**. Local history scrolls by pixel. The hosts screen and sidebar reuse visible rows.
 
-The host session picker shows shared names first, falling back to a saved name for the same host and remote ID when metadata is absent. IDs and client counts help distinguish duplicates. Tap a terminal title or use its menu to rename it. An online robotou session shares its label with updated clients on the same SSH account. Use up to 64 UTF-16 units or clear the name to reset. The original attach and shutdown identifier stays unchanged. Plain SSH, tmux and offline edits use local names. Shared names take precedence on reconnect.
+The host session picker shows shared names first, falling back to a saved name for the same host and remote ID when metadata is absent. IDs, client counts and directories help distinguish duplicates. Tap a terminal title or use its menu to rename it. An online robotou session shares its label with updated clients on the same SSH account. Use up to 64 UTF-16 units or clear the name to reset. The original attach and shutdown identifier stays unchanged. Plain SSH, tmux and offline edits use local names. Shared names take precedence on reconnect.
 
-The app refreshes its cached name on each connection and reconnect. Servers with `session-labels-v1` send live updates on a separate channel. Servers with [persistent labels](https://github.com/12Tall/robotou/pull/328) restore them for the same launch directory and terminal ID after a normal exit or server restart. Clear the name or use `server kill` to remove it. Memory-only servers forget labels when the terminal ends. With the bundled v0.8.1 server, Android stores labels in `~/.robotou/session-labels-v1/` and watches for changes about every two seconds while connected in the foreground. These files remain until removed. Reusing a terminal ID can reuse its label. Desktop display requires updated clients and server support. See upstream [issue #319](https://github.com/12Tall/robotou/issues/319) and [PR #320](https://github.com/12Tall/robotou/pull/320).
+The app refreshes the label in memory on each connection and reconnect. Servers with `session-labels-v1` send live updates on a separate channel. Servers with [persistent labels](https://github.com/12Tall/robotou/pull/328) restore them for the same launch directory and terminal ID after a normal exit or server restart. Clear the name or use `server kill` to remove it. Memory-only servers forget labels when the terminal ends. With the bundled v0.8.1 server, Android stores labels in `~/.robotou/session-labels-v1/` and watches for changes about every two seconds while connected in the foreground. These files remain until removed. Reusing a terminal ID can reuse its label. Desktop display requires updated clients and server support. See upstream [issue #319](https://github.com/12Tall/robotou/issues/319) and [PR #320](https://github.com/12Tall/robotou/pull/320).
 
 ## Terminal and tablet controls
 
@@ -245,9 +245,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.8.20
+## Installing 0.8.21
 
-Download `robotou-android-0.8.20.apk` from [android-v0.8.20](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.20) and open **robotou Native**. The terminal uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux. Only the HTML and Markdown viewer uses system WebView, with basic text formatting as a fallback.
+Download `robotou-android-0.8.21.apk` from [android-v0.8.21](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.21) and open **robotou Native**. The terminal uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux. Only the HTML and Markdown viewer uses system WebView, with basic text formatting as a fallback.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -264,11 +264,11 @@ The legacy WebView interface supports Chinese and English.
 | Action | Result |
 | --- | --- |
 | Manage session → Shut down and remove, or Delete in the session list | After confirmation, ends the named remote session and disconnects every attached client. Unsaved work can be lost. |
-| Disconnect | Leaves robotou or tmux running and keeps the local record. |
+| Disconnect | Leaves the remote session running. After an app restart, select the Robotou terminal from the host or use the saved tmux record. |
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.8.20 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.8.21 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -299,7 +299,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Transfer progress** · Uploads and downloads show bytes transferred and speed. When size is known, a progress bar shows the percentage and estimated time remaining. If a transfer fails while still connected, **Retry** restarts the file from the beginning. A download retry rewrites the chosen local file.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.20.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.21.
 
 ### Updates
 
@@ -320,6 +320,22 @@ Uninstall the debug app, install the release, add the same host and account, ver
 5. After the administrator confirms a key rotation, forget the old fingerprint in the host menu. Check the new one when reconnecting.
 
 Use a test host first. The soft keyboard, file picker and network changes still need checks on physical Android devices.
+
+## LAN address changes and remote sessions
+
+Tap **Discover hosts** on the home screen. Android [network service discovery](https://developer.android.com/develop/connectivity/wifi/use-nsd) looks for advertised `_ssh._tcp` services for 15 seconds. Refresh or enter an address manually. Selecting a result fills the address and port. Check the SSH fingerprint before signing in.
+
+For a trusted host use **••• → Discover hosts** to list matching ports and confirm a new address. Discovery never scans an address range or signs in automatically. On a trusted LAN with Avahi running, `avahi-publish-service "Robotou SSH" _ssh._tcp 22` advertises the service until Ctrl+C. Use the actual SSH port. Other devices on the LAN can see the advertisement.
+
+Use a hostname your phone can resolve on the LAN. The app resolves it again on reconnect after a DHCP change. An old IP alone cannot locate the new one.
+
+For a previously verified host, choose **••• → Reconnect at a new address** and enter the new IP or hostname. The account and port stay the same. The app saves the address only after the original host key matches and login succeeds. Enter the original address here to revert.
+
+In Robotou mode, tap the host or **••• → View remote sessions**. After login, select a live terminal from the same account and server instance by name, ID, client count and directory. The directory can change with `cd`. [Stable workspace membership](https://github.com/12Tall/robotou/issues/329) needs server support.
+
+Choose **Saved workspaces** in the terminal picker to see read-only names and roots saved under that account on the host. A saved workspace can have no live terminals. Snapshots kept only on a different computer are unavailable. For missing sessions compare `robotou server status` and `robotou server list` under the original account and server environment. A new attachment may only receive the last screen of output. See [issue #330](https://github.com/12Tall/robotou/issues/330).
+
+New Robotou tabs stay in memory. After a restart or on another phone, sign in and select the terminal again. The app still saves tmux IDs. It retires verified legacy shortcuts after a successful connection. You can remove unmatched shortcuts and local-only labels with **Remove record only** without ending the remote shell.
 
 ## Reconnection and credentials
 
@@ -360,9 +376,9 @@ Only the current terminal is rendered. Each online session retains 2,000 to 10,0
 
 ## Sharing a terminal with a computer
 
-The client checks `~/.robotou/bin/robotou` and PATH and leaves existing installations in place. After login it installs a missing server automatically by default. Disable this in the host editor to require confirmation. Cancelling leaves no installation directory.
+The client checks `~/.robotou/bin/robotou` and PATH and leaves existing installations in place. Choose **＋ New terminal** to create one. By default this also installs a missing server. Disable this in the host editor to require confirmation. Cancelling leaves no installation directory.
 
-Choose a running session under the same account to share input and output, or create a new one. On a computer, list names with `robotou server list` and attach with `robotou server attach NAME`. The desktop command can create a missing session. Phone records resume only the exact original name.
+Choose a running session under the same account to share input and output, or create a new one. On a computer, list names with `robotou server list` and attach with `robotou server attach NAME`. The desktop command can create a missing session. The phone uses the original session ID to resume.
 
 New installations use bundled v0.8.1 static Linux builds for x86_64 and ARM64. The remote host needs a POSIX shell, tar, sha256sum, mktemp and ln with -T support. SSH transfers the archive into the user account and verifies it before extraction. No sudo or remote internet access is required. Use plain SSH on other hosts. Existing tmux and plain SSH profiles retain their mode. Resuming does not reinstall the server.
 
@@ -374,12 +390,12 @@ New installations use bundled v0.8.1 static Linux builds for x86_64 and ARM64. T
 | Tap a session record | Switch if online, otherwise authenticate and resume. |
 | Back arrow | Return to the host list and keep the connection open. |
 | Disconnect | Close the mobile SSH transport while robotou or tmux continues remotely. |
-| Remove record | Forget the phone shortcut. Save the full session name first. |
+| Remove record only | Forget the phone shortcut. Save the full session name first. |
 | Run `exit` | Exit the shell. Native sessions are released when the shell ends. |
 
-If a robotou or tmux session is missing, tap **Resume** to retry or **New session** to use the same host and terminal mode. If the session picker opens, choose **＋ New terminal**. The original record stays on the phone. The app never creates a replacement automatically or replays commands.
+If a robotou or tmux session is missing, tap **Resume** to retry or **New session** to use the same host and terminal mode. If the session picker opens, choose **＋ New terminal**. The original tab stays available during this run. The app never creates a replacement automatically or replays commands.
 
-The phone stores hosts, trusted fingerprints, persistent session IDs and optional encrypted credentials. It does not save output or queue input for replay. Check the outcome of any command submitted around a disconnect. Plain SSH tasks can end on disconnection. Reboots, process cleanup or tmux settings can also end persistent sessions.
+The phone stores hosts, trusted fingerprints, tmux session IDs and optional encrypted credentials. It does not save output or queue input for replay. Check the outcome of any command submitted around a disconnect. Plain SSH tasks can end on disconnection. Reboots, process cleanup or tmux settings can also end persistent sessions.
 
 ## Shortcut reference
 
@@ -448,7 +464,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | SshConnectionTest | Hosts, ports, session IDs and resume without creating a replacement. |
 | mobile.test.mjs | Chromium with a simulated Android message port, languages, forms, touch, rotation, multiple sessions and restart recovery. |
 
-For a physical device check, run this in a persistent test session. After the PID appears, enable airplane mode, close the app and wait at least 30 seconds before reconnecting. Resume the same record. Compare the completion time and PID with `echo $$`.
+For a physical device check, run this in a persistent test session. After the PID appears, enable airplane mode, close the app and wait at least 30 seconds before reconnecting. Select the original Robotou session from the host or use the saved tmux record. Compare the completion time and PID with `echo $$`.
 
 ```sh
 echo "PID=$$"; sleep 30; echo "finished PID=$$"; date

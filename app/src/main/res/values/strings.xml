@@ -24,4 +24,12 @@
     <string name="save_password">Encrypt and save this password on this device for future logins and automatic resume</string>
     <string name="save_key">Encrypt and save a copy of this key and passphrase on this device for future logins and automatic resume</string>
     <string name="password_ime">Enable Chinese input with a trusted keyboard (text stays masked)</string>
+    <string name="remote_directory">Directory · %1$s</string>
+    <string name="server_absent">%1$s · Robotou is not installed</string>
+    <string name="server_idle">%1$s · Server is not running</string>
+    <string name="no_terminals">%1$s · No running terminals</string>
+    <string name="saved_workspaces">Saved workspaces</string>
+    <string name="workspaces_empty">No workspaces saved under this host account.</string>
+    <string name="workspaces_hint">Read-only snapshots saved under this host account. Live terminals are listed separately.</string>
+    <string name="workspaces_failed">Could not read the saved workspaces. Check the server version and account.</string>
 </resources>

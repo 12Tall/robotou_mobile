@@ -57,6 +57,8 @@ final class SshRoute implements SocketFactory, AutoCloseable {
     };
     private final Supplier<List<Link>> candidates;
     private final Supplier<InetAddress> preferred;
+    // The address hint is transport-only. JSch still checks the configured host and port.
+    final String dialHost;
     private volatile InetAddress peer;
     private volatile boolean closed;
     private volatile Link chosen;
@@ -66,8 +68,17 @@ final class SshRoute implements SocketFactory, AutoCloseable {
 
     SshRoute(Supplier<List<Link>> candidates){this(candidates,null);}
     private SshRoute(Supplier<List<Link>> candidates,Supplier<InetAddress> preferred){
+        this(candidates,preferred,null);
+    }
+    private SshRoute(Supplier<List<Link>> candidates,Supplier<InetAddress> preferred,String dialHost){
         this.candidates=candidates;
         this.preferred=preferred;
+        this.dialHost=dialHost;
+    }
+    SshRoute dial(String hint){
+        if(hint==null||hint.isEmpty())return this;
+        SshConnection.endpoint(hint,22);
+        return new SshRoute(candidates,preferred,hint);
     }
     static SshRoute system(Supplier<InetAddress> preferred){
         return new SshRoute(()->Collections.singletonList(SYSTEM),preferred);
@@ -88,7 +99,7 @@ final class SshRoute implements SocketFactory, AutoCloseable {
     String label(){return chosen==null?"":chosen.label();}
     boolean unavailable(){return unavailable;}
     SshRoute sameNetwork(){
-        return system()?system(()->peer):new SshRoute(()->Collections.singletonList(chosen));
+        return (system()?system(()->peer):new SshRoute(()->Collections.singletonList(chosen))).dial(dialHost);
     }
     static long now(){return System.nanoTime()/1_000_000;}
 
@@ -120,7 +131,7 @@ final class SshRoute implements SocketFactory, AutoCloseable {
             Link link=links.get(i);
             long begin=now(),until=begin+(deadline-begin)/(links.size()-i);
             try{
-                InetAddress[] ips=addresses(link,host,Math.min(3000,until-begin));
+                InetAddress[] ips=addresses(link,dialHost==null?host:dialHost,Math.min(3000,until-begin));
                 boolean reordered=preferred!=null&&prioritize(ips,preferred.get());
                 for(int j=0;j<ips.length&&!closed&&now()<until;j++){
                     Socket socket=new Socket();

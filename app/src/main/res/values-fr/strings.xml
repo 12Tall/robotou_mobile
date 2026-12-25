@@ -24,4 +24,12 @@
     <string name="save_password">Chiffrer et conserver le mot de passe ici pour les prochaines connexions et la reprise automatique</string>
     <string name="save_key">Chiffrer et conserver ici une copie de la clé et sa phrase secrète pour les prochaines connexions et la reprise automatique</string>
     <string name="password_ime">Autoriser le chinois avec un clavier de confiance (texte masqué)</string>
+    <string name="remote_directory">Dossier · %1$s</string>
+    <string name="server_absent">%1$s · Robotou non installé</string>
+    <string name="server_idle">%1$s · Serveur arrêté</string>
+    <string name="no_terminals">%1$s · Aucun terminal actif</string>
+    <string name="saved_workspaces">Espaces enregistrés</string>
+    <string name="workspaces_empty">Aucun espace enregistré pour ce compte sur cet hôte.</string>
+    <string name="workspaces_hint">Instantanés de ce compte sur cet hôte en lecture seule. Les terminaux actifs sont affichés séparément.</string>
+    <string name="workspaces_failed">Lecture impossible. Vérifiez la version du serveur et le compte.</string>
 </resources>
