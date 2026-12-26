@@ -225,11 +225,22 @@ Connect two sessions and tap **◫** in the top bar to choose the second live te
   <img src="docs/images/en/split.png" width="88%" alt="Side-by-side test results and API logs" />
 </p>
 
+### Text editor and syntax highlighting
+
+Open **Tools → Text editor** on the hosts screen to start a document or open a local file with the system picker. Tap **Save as…** or press Ctrl+S to choose a name and location for a copy. New documents start as plain text. Select a language and use the matching extension when saving.
+
+Open a text file in your Android file manager and choose robotou. If Android offers **Always**, select it to remember the app for that file type. Text, JSON, XML and other code documents are supported. If your file manager reports a generic binary type, use the picker under **Tools** instead.
+
+The editor detects the language from the filename or interpreter line. Tap the language in the bottom bar to switch highlighting or choose **Plain text**. Local highlighting covers common syntax in Shell, Python, Java, Kotlin, JavaScript, TypeScript, C, C++, C#, Go, Rust, JSON, YAML, INI, TOML, SQL, HTML, XML and Markdown. Code mode numbers logical lines, including when text wraps.
+
+Swipe the toolbar for undo, redo, find, Tab and symbols. Ctrl+F opens search. F3 and Shift+F3 move between matches. A dot before the filename marks unsaved changes. Drafts stay in memory only.
+
+Local and remote files support UTF-8 text up to 128 KiB. The editor preserves an existing BOM and consistent LF or CRLF endings.
+
 ### Remote text editing
 
-Choose a regular file in **Remote files** and select **Edit text**. Tap **Review changes** or press Ctrl+S, check the removed and added lines, then tap **Save**. Drafts stay in memory. Copy your edits before closing if the connection drops or the remote file changes.
+Choose a regular file in **Remote files** and select **Edit text**. Tap **Review changes** or press Ctrl+S, check the removed and added lines, then tap **Save**. Copy your edits before closing if the connection drops or the remote file changes.
 
-- Use UTF-8 files up to 128 KiB. The editor preserves an existing BOM and consistent LF or CRLF endings.
 - To save, you must own the file and have write access to both the file and its directory. The server must support the OpenSSH POSIX rename extension. Saving stops if the temporary file in the same directory has a different owner or group.
 - The editor checks the original content and permissions again before replacing the file. It preserves standard permission bits. Avoid concurrent edits during the short gap between the last check and replacement. Hard links and extended attributes may change.
 

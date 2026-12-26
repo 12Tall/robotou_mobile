@@ -312,6 +312,12 @@
     <string name="split_close">Salir de vista dividida</string>
     <string name="split_need_two">Conecta otra sesión primero.</string>
     <string name="split_divider">Arrastra para ajustar o toca para restablecer.</string>
+    <string name="text_editor">Editor de texto</string>
+    <string name="editor_save_as">Guardar como…</string>
+    <string name="editor_find">Buscar</string>
+    <string name="editor_syntax">Resaltado de sintaxis</string>
+    <string name="editor_plain">Texto sin formato</string>
+    <string name="editor_io_error">No se pudo abrir o guardar el archivo. Comprueba los permisos o elige otra ubicación.</string>
     <string name="edit_remote">Editar texto</string>
     <string name="review_changes">Revisar cambios</string>
     <string name="no_changes">Sin cambios</string>

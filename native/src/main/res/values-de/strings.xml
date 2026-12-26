@@ -312,6 +312,12 @@
     <string name="split_close">Teilung beenden</string>
     <string name="split_need_two">Zuerst eine zweite Sitzung verbinden.</string>
     <string name="split_divider">Ziehen zum Anpassen, tippen zum Zurücksetzen</string>
+    <string name="text_editor">Texteditor</string>
+    <string name="editor_save_as">Speichern unter…</string>
+    <string name="editor_find">Suchen</string>
+    <string name="editor_syntax">Syntaxhervorhebung</string>
+    <string name="editor_plain">Nur Text</string>
+    <string name="editor_io_error">Datei lässt sich nicht öffnen oder speichern. Prüfe die Berechtigungen oder wähle einen anderen Ort.</string>
     <string name="edit_remote">Text bearbeiten</string>
     <string name="review_changes">Änderungen prüfen</string>
     <string name="no_changes">Keine Änderungen</string>

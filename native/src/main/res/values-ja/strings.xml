@@ -312,6 +312,12 @@
     <string name="split_close">分割を終了</string>
     <string name="split_need_two">先に別のセッションに接続してください。</string>
     <string name="split_divider">ドラッグで幅を変更、タップで均等に戻す</string>
+    <string name="text_editor">テキストエディタ</string>
+    <string name="editor_save_as">別名で保存…</string>
+    <string name="editor_find">検索</string>
+    <string name="editor_syntax">構文の強調表示</string>
+    <string name="editor_plain">プレーンテキスト</string>
+    <string name="editor_io_error">ファイルを開くか保存することができません。権限を確認するか、別の場所を選んでください。</string>
     <string name="edit_remote">テキストを編集</string>
     <string name="review_changes">変更を確認</string>
     <string name="no_changes">変更なし</string>

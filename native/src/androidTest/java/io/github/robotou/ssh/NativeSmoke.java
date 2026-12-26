@@ -1641,6 +1641,103 @@ public final class NativeSmoke extends Instrumentation {
         until(()->activity.current==first&&views().stream().filter(TerminalPane.class::isInstance).count()==1);
         if(!other.state.equals("online"))throw new AssertionError("split disconnected");
     }
+    private void testEditor()throws Exception{
+        stage("new local document");
+        until(()->click(activity.getString(R.string.text_editor)));
+        until(()->item(activity.getString(R.string.new_item)));
+        until(()->click(activity.getString(R.string.editor_plain)+" ▾"));
+        until(()->item("Python"));
+        CodeField[] box=new CodeField[1];
+        String sample="def greet(name):\n    # UTF-8\n    return \"你好\" + name";
+        stage("live highlighting");
+        until(()->{
+            for(View v:views())if(v instanceof CodeField field&&field.hasWindowFocus()){
+                box[0]=field;
+                field.getText().append(sample);field.setSelection(4,9);
+                return true;
+            }
+            return false;
+        });
+        CodeField field=box[0];
+        until(()->field.getText().getSpans(0,field.length(),android.text.style.CharacterStyle.class).length==4);
+        runOnMainSync(()->{
+            if(field.getSelectionStart()!=4||field.getSelectionEnd()!=9||!sample.contentEquals(field.getText()))
+                throw new AssertionError("selection changed");
+            field.setSelection(field.length());
+            if(!click("Tab"))throw new AssertionError("insert");
+        });
+        stage("undo and redo");
+        until(()->(sample+"\t").contentEquals(field.getText())&&click("↶"));
+        until(()->sample.contentEquals(field.getText())&&click("↷"));
+        until(()->(sample+"\t").contentEquals(field.getText())&&click(activity.getString(R.string.editor_find)));
+        stage("find in document");
+        until(()->{
+            for(View v:views())if(v instanceof EditText q&&q.hasFocus()&&q!=field){
+                q.setText("你好");return click("↓");
+            }
+            return false;
+        });
+        until(()->field.getSelectionStart()==sample.indexOf("你好")&&field.getSelectionEnd()==sample.indexOf("你好")+2);
+        runOnMainSync(()->click("×"));
+        stage("turn off syntax and discard");
+        until(()->click("Python ▾"));
+        until(()->item(activity.getString(R.string.editor_plain)));
+        until(()->field.hasWindowFocus()&&field.getText().getSpans(0,field.length(),android.text.style.CharacterStyle.class).length==0);
+        until(()->click("×"));
+        until(this::accept);
+        until(activity::hasWindowFocus);
+        if(android.os.Build.VERSION.SDK_INT>=29)testEditorSave(sample);
+        runOnMainSync(()->activity.finish());
+    }
+    @android.annotation.TargetApi(29)
+    private void testEditorSave(String sample)throws Exception{
+        stage("save UTF-8 copy");
+        var resolver=activity.getContentResolver();
+        var values=new android.content.ContentValues();
+        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,"editor-"+UUID.randomUUID()+".txt");
+        values.put(android.provider.MediaStore.MediaColumns.IS_PENDING,1);
+        var uri=Objects.requireNonNull(resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,values));
+        var filter=new android.content.IntentFilter(Intent.ACTION_CREATE_DOCUMENT);
+        filter.addCategory(Intent.CATEGORY_OPENABLE);filter.addDataType("*/*");
+        var monitor=addMonitor(filter,new ActivityResult(android.app.Activity.RESULT_OK,new Intent().setData(uri)),true);
+        try{
+            until(()->click(activity.getString(R.string.text_editor)));
+            until(()->item(activity.getString(R.string.new_item)));
+            until(()->{
+                for(View v:views())if(v instanceof CodeField field&&field.hasWindowFocus()){
+                    field.setText(sample);
+                    return click(activity.getString(R.string.editor_save_as));
+                }
+                return false;
+            });
+            until(()->monitor.getHits()==1&&activity.hasWindowFocus());
+            try(var in=resolver.openInputStream(uri)){
+                if(!Arrays.equals(sample.getBytes(StandardCharsets.UTF_8),PreviewContent.read(in,4096,false)))
+                    throw new AssertionError("saved bytes");
+            }
+            stage("external text handler");
+            Intent view=new Intent(Intent.ACTION_VIEW).setPackage(activity.getPackageName())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            var pm=activity.getPackageManager();
+            for(String mime:new String[]{"text/plain","text/markdown","text/x-python","application/json","application/xml"}){
+                if(view.setDataAndType(uri,mime).resolveActivity(pm)==null)throw new AssertionError(mime);
+            }
+            for(String mime:new String[]{"image/png","application/octet-stream","application/pdf"}){
+                if(view.setDataAndType(uri,mime).resolveActivity(pm)!=null)throw new AssertionError(mime);
+            }
+            if(view.setDataAndType(android.net.Uri.parse("https://example.org/x.txt"),"text/plain")
+                    .resolveActivity(pm)!=null)throw new AssertionError("web link");
+            var page=startActivitySync(view.setDataAndType(uri,"text/plain"));
+            if(!(page instanceof TextFileActivity))throw new AssertionError("wrong handler");
+            until(()->views().stream().anyMatch(v->v instanceof CodeField field&&field.hasWindowFocus()
+                    &&sample.contentEquals(field.getText())));
+            until(()->click("×"));
+            until(page::isFinishing);
+        }finally{
+            removeMonitor(monitor);
+            resolver.delete(uri,null,null);
+        }
+    }
     private void editGuide()throws Exception{
         stage("edit remote UTF-8 file");
         until(()->treeRow("guide.txt",true));
@@ -2687,6 +2784,9 @@ public final class NativeSmoke extends Instrumentation {
         Bundle result=new Bundle();
         try{
             getTargetContext().getSharedPreferences("library",0).edit().putBoolean("autoUpdate",false).apply();
+            if("yes".equals(params.getString("editor"))){
+                launch();testEditor();result.putString("editor","ok");finish(-1,result);return;
+            }
             if("yes".equals(params.getString("lan"))){
                 launch();testLan();result.putString("lan","ok");finish(-1,result);return;
             }

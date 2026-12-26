@@ -312,6 +312,12 @@
     <string name="split_close">結束分割畫面</string>
     <string name="split_need_two">請先連線第二個工作階段。</string>
     <string name="split_divider">拖曳調整寬度，輕點恢復等寬</string>
+    <string name="text_editor">文字編輯器</string>
+    <string name="editor_save_as">另存新檔…</string>
+    <string name="editor_find">尋找</string>
+    <string name="editor_syntax">語法突顯</string>
+    <string name="editor_plain">純文字</string>
+    <string name="editor_io_error">無法開啟或儲存檔案。請檢查權限或選擇其他位置。</string>
     <string name="edit_remote">編輯文字</string>
     <string name="review_changes">檢視變更</string>
     <string name="no_changes">內容沒有變更</string>

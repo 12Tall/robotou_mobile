@@ -23,6 +23,15 @@ android {
         buildConfigField 'boolean', 'HAS_EXPERIMENTS', (!play).toString()
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
     }
+    // Distribute the editor preview independently from stable and local debug builds.
+    if (!play && providers.gradleProperty('editorPreview').isPresent()) {
+        defaultConfig {
+            applicationIdSuffix '.editor.preview'
+            manifestPlaceholders.appLabel = 'Robotou Editor Preview'
+            versionCode 38
+            versionName '0.8.22-preview.1'
+        }
+    }
     buildTypes.debug {
         if (providers.gradleProperty('imageProbe').isPresent()) {
             applicationIdSuffix '.imagecheck.preview'

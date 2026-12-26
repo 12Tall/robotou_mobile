@@ -312,6 +312,12 @@
     <string name="split_close">Quitter la vue divisée</string>
     <string name="split_need_two">Connectez une deuxième session.</string>
     <string name="split_divider">Faites glisser pour redimensionner ou touchez pour réinitialiser.</string>
+    <string name="text_editor">Éditeur de texte</string>
+    <string name="editor_save_as">Enregistrer sous…</string>
+    <string name="editor_find">Rechercher</string>
+    <string name="editor_syntax">Coloration syntaxique</string>
+    <string name="editor_plain">Texte brut</string>
+    <string name="editor_io_error">Impossible d’ouvrir ou d’enregistrer le fichier. Vérifiez les autorisations ou choisissez un autre emplacement.</string>
     <string name="edit_remote">Modifier le texte</string>
     <string name="review_changes">Vérifier les modifications</string>
     <string name="no_changes">Aucun changement</string>

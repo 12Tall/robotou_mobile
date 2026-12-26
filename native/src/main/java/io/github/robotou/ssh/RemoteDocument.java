@@ -1,40 +1,18 @@
 package io.github.robotou.ssh;
 
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.CharBuffer;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 /** One editable, byte-for-byte comparable SFTP snapshot. */
-final class RemoteDocument {
+final class RemoteDocument extends TextDocument {
     static final class Conflict extends IOException {}
-    static final class Unsupported extends IOException {}
-    final String path,text;
     final int owner,group,mode,modified;
     private final byte[] source;
-    private final String newline;
-    private final boolean bom;
 
     RemoteDocument(String path,byte[] bytes,int owner,int group,int mode,int modified)throws IOException{
-        this.path=path;this.owner=owner;this.group=group;this.mode=mode;this.modified=modified;
+        super(path,bytes);
+        this.owner=owner;this.group=group;this.mode=mode;this.modified=modified;
         this.source=bytes;
-        String decoded=bytes.length==0?"":PreviewContent.text(bytes);
-        bom=decoded.startsWith("\ufeff");
-        if(bom)decoded=decoded.substring(1);
-        newline=decoded.contains("\r\n")?"\r\n":"\n";
-        text=decoded.replace("\r\n","\n");
-        if(text.contains("\r")||!text.replace("\n",newline).equals(decoded))throw new Unsupported();
-    }
-    byte[] encode(String value)throws IOException{
-        if(value.contains("\r"))throw new Unsupported();
-        String full=(bom?"\ufeff":"")+value.replace("\n",newline);
-        ByteBuffer data=StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(full));
-        if(data.remaining()>PreviewContent.TEXT_LIMIT)throw new PreviewContent.TooLarge();
-        byte[] bytes=new byte[data.remaining()];
-        data.get(bytes);
-        if(bytes.length>0)PreviewContent.text(bytes);
-        return bytes;
     }
     boolean same(RemoteDocument next){
         return owner==next.owner&&group==next.group&&mode==next.mode&&modified==next.modified

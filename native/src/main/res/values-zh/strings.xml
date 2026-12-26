@@ -312,6 +312,12 @@
     <string name="split_close">退出分屏</string>
     <string name="split_need_two">请先连接第二个会话，再开启分屏。</string>
     <string name="split_divider">拖动调整宽度，轻点恢复等宽</string>
+    <string name="text_editor">文本编辑器</string>
+    <string name="editor_save_as">另存为…</string>
+    <string name="editor_find">查找</string>
+    <string name="editor_syntax">语法高亮</string>
+    <string name="editor_plain">纯文本</string>
+    <string name="editor_io_error">无法打开或保存文件。请检查权限或选择其他位置。</string>
     <string name="edit_remote">编辑文本</string>
     <string name="review_changes">查看改动</string>
     <string name="no_changes">内容没有变化</string>

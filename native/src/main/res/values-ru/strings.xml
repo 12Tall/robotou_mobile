@@ -312,6 +312,12 @@
     <string name="split_close">Закрыть разделение</string>
     <string name="split_need_two">Подключите второй сеанс.</string>
     <string name="split_divider">Перетащите для изменения ширины или нажмите для сброса.</string>
+    <string name="text_editor">Текстовый редактор</string>
+    <string name="editor_save_as">Сохранить как…</string>
+    <string name="editor_find">Найти</string>
+    <string name="editor_syntax">Подсветка синтаксиса</string>
+    <string name="editor_plain">Простой текст</string>
+    <string name="editor_io_error">Не удалось открыть или сохранить файл. Проверьте права доступа или выберите другое расположение.</string>
     <string name="edit_remote">Изменить текст</string>
     <string name="review_changes">Проверить изменения</string>
     <string name="no_changes">Изменений нет</string>

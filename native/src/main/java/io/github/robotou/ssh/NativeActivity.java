@@ -24,7 +24,7 @@ import java.util.*;
 import static android.view.ViewGroup.LayoutParams.*;
 import static io.github.robotou.ssh.TerminalSignals.Signal;
 
-public final class NativeActivity extends SshActivity {
+public final class NativeActivity extends SshActivity implements NativeWidgets {
     static Palette palette=Palette.CLASSIC;
     private android.content.res.Resources localized;
     private android.os.LocaleList shownLocales;
@@ -99,6 +99,7 @@ public final class NativeActivity extends SshActivity {
     private boolean sideHidden,showFiles;
     private RemoteTree tree;
     private RemoteBrowser browser;
+    private final LocalDocuments documents=new LocalDocuments(this,this::nextDocumentRequest,()->{});
     private ContentPreview preview;
     private SshClipboard clipboard;
     private int documentRequest=1024;
@@ -115,7 +116,7 @@ public final class NativeActivity extends SshActivity {
     private Button splitToggle;
     private SplitTerminals split;
 
-    int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
+    @Override public android.app.Activity owner(){return this;}
     private static String id(){return UUID.randomUUID().toString().replace("-","");}
     private static String title(JSONObject h){return h.optString("name").isEmpty()?h.optString("host"):h.optString("name");}
     static String address(JSONObject h){return h.optString("user")+"@"+h.optString("host")+":"+h.optInt("port");}
@@ -183,49 +184,8 @@ public final class NativeActivity extends SshActivity {
     private void save(){
         store.edit().putString("data",json("hosts",new JSONArray(hosts),"records",savedSessions(records)).toString()).apply();
     }
-    LinearLayout box(boolean horizontal){
-        LinearLayout l=new LinearLayout(this);
-        l.setOrientation(horizontal?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
-        if(horizontal)l.setGravity(Gravity.CENTER_VERTICAL);
-        return l;
-    }
-    LinearLayout controls(){
-        HandedRow row=new HandedRow(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        return row;
-    }
-    void expand(LinearLayout box,View v){
-        boolean row=box.getOrientation()==LinearLayout.HORIZONTAL;
-        box.addView(v,new LinearLayout.LayoutParams(row?0:MATCH_PARENT,row?WRAP_CONTENT:0,1));
-    }
-    TextView text(String s,int size,int color){
-        TextView v=new TextView(this);
-        v.setText(s);v.setTextSize(size);v.setTextColor(color);
-        v.setPadding(dp(8),dp(5),dp(8),dp(5));
-        v.setEllipsize(TextUtils.TruncateAt.END);
-        return v;
-    }
     GradientDrawable fill(int color){
         GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(12));return d;
-    }
-    Button button(String label,Runnable click){
-        Button b=new Button(this,null,android.R.attr.borderlessButtonStyle);
-        b.setAllCaps(false);b.setText(label);b.setTextColor(palette.accent);b.setTextSize(15);
-        b.setMinWidth(dp(48));b.setMinimumWidth(dp(48));b.setMinimumHeight(dp(48));b.setPadding(dp(10),0,dp(10),0);
-        b.setOnClickListener(v->click.run());return b;
-    }
-    void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
-    void ask(String title,String note,Runnable yes){
-        new HandedDialog(this).setTitle(title).setMessage(note).setNegativeButton(android.R.string.cancel,null)
-                .setPositiveButton(android.R.string.ok,(d,w)->yes.run()).show();
-    }
-    void menu(String title,String[] labels,Runnable... steps){
-        new HandedDialog(this).setTitle(title).setItems(labels,(d,i)->steps[i].run()).show();
-    }
-    EditText input(String hint,String value,int kind){
-        EditText f=new EditText(this);
-        f.setHint(hint);f.setInputType(kind);f.setSingleLine();f.setText(value);f.setTextSize(16);
-        f.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);f.setMinHeight(dp(48));return f;
     }
     private void hideKeyboard(){
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
@@ -242,6 +202,7 @@ public final class NativeActivity extends SshActivity {
         else if(pane!=null)pane.retire();
     }
     @Override protected void onDestroy(){
+        documents.close();
         closeDiscovery();
         updates.cancel();
         retirePane();
@@ -1378,7 +1339,8 @@ public final class NativeActivity extends SshActivity {
         if(bluetoothTools())toolRow(toolbox,new int[]{R.string.tool_bt,R.string.bt_game,R.string.net_keys},
                 ()->bluetooth(false),()->bluetooth(true),()->network(false));
         else toolRow(toolbox,new int[]{R.string.net_keys},()->network(false));
-        toolRow(toolbox,new int[]{R.string.otp_title},()->startActivity(new android.content.Intent(this,OtpActivity.class)));
+        toolRow(toolbox,new int[]{R.string.otp_title,R.string.text_editor},
+                ()->startActivity(new android.content.Intent(this,OtpActivity.class)),documents::show);
         usbTools(toolbox,UsbGadgetInput.probe(false)==R.string.usb_keys,UsbGadgetInput.probe(true)==R.string.usb_game);
         if(experiments(this))toolRow(toolbox,new int[]{R.string.tool_mirror,R.string.serial_title},
                 ()->network(true),()->startActivity(new android.content.Intent()
@@ -1434,6 +1396,7 @@ public final class NativeActivity extends SshActivity {
     }
     @Override protected void onActivityResult(int request,int result,android.content.Intent data){
         super.onActivityResult(request,result,data);
+        documents.result(request,result,data);
         if(browser!=null)browser.result(request,result,data);
     }
     private String copyIdLabel(){return getString(R.string.install_device_key);}

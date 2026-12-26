@@ -320,6 +320,12 @@
     <string name="split_close">Exit split view</string>
     <string name="split_need_two">Connect a second session to use split view.</string>
     <string name="split_divider">Drag to resize. Tap to reset.</string>
+    <string name="text_editor">Text editor</string>
+    <string name="editor_save_as">Save as…</string>
+    <string name="editor_find">Find</string>
+    <string name="editor_syntax">Syntax highlighting</string>
+    <string name="editor_plain">Plain text</string>
+    <string name="editor_io_error">Could not open or save this file. Check access or choose another location.</string>
     <string name="edit_remote">Edit text</string>
     <string name="review_changes">Review changes</string>
     <string name="no_changes">No changes</string>
