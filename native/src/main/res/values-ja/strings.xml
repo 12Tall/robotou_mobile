@@ -316,6 +316,11 @@
     <string name="editor_save_as">別名で保存…</string>
     <string name="editor_find">検索</string>
     <string name="editor_syntax">構文の強調表示</string>
+    <string name="editor_colors">コードの配色</string>
+    <string name="colors_aurora">オーロラ</string>
+    <string name="colors_ocean">海</string>
+    <string name="colors_sunset">夕焼け</string>
+    <string name="colors_orchid">蘭</string>
     <string name="editor_plain">プレーンテキスト</string>
     <string name="editor_io_error">ファイルを開くか保存することができません。権限を確認するか、別の場所を選んでください。</string>
     <string name="edit_remote">テキストを編集</string>

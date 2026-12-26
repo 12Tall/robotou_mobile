@@ -17,6 +17,14 @@ final class Appearance {
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences("display",Context.MODE_PRIVATE);}
 
     static Palette palette(Context c){return Palette.saved(prefs(c).getString(THEME,""));}
+    static EditorColors editorColors(Context c){
+        String saved=prefs(c).getString("editorColors","");
+        for(EditorColors colors:EditorColors.values())if(colors.name().equals(saved))return colors;
+        return EditorColors.AURORA;
+    }
+    static void editorColors(Context c,EditorColors colors){
+        prefs(c).edit().putString("editorColors",colors.name()).apply();
+    }
     static String selected(Context c){
         if(Build.VERSION.SDK_INT>=33){
             LocaleList list=c.getSystemService(LocaleManager.class).getApplicationLocales();

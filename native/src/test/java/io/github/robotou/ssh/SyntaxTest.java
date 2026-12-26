@@ -35,18 +35,51 @@ public class SyntaxTest {
     }
     @Test public void commentAndStringBoundaries(){
         expect(JAVA,"/*\n return 1\n*/ if (x) return \"// \\\"\"; // end",
-                COMMENT,"/*\n return 1\n*/",KEYWORD,"if",KEYWORD,"return",STRING,"\"// \\\"\"",COMMENT,"// end");
+                COMMENT,"/*\n return 1\n*/",KEYWORD,"if",VARIABLE,"x",KEYWORD,"return",STRING,"\"// \\\"\"",COMMENT,"// end");
         expect(PYTHON,"def f():\n  \"\"\"#\n🙂\"\"\"\n  return True # 注释",
-                KEYWORD,"def",STRING,"\"\"\"#\n🙂\"\"\"",KEYWORD,"return",VALUE,"True",COMMENT,"# 注释");
-        expect(SHELL,"echo '#x' ${x} # y",KEYWORD,"echo",STRING,"'#x'",VALUE,"${x}",COMMENT,"# y");
-        expect(JS,"const x = /* unfinished",KEYWORD,"const",COMMENT,"/* unfinished");
-        expect(SQL,"SELECT * from x where a = 45 --b",KEYWORD,"SELECT",KEYWORD,"from",KEYWORD,"where",VALUE,"45",COMMENT,"--b");
+                KEYWORD,"def",FUNCTION,"f",STRING,"\"\"\"#\n🙂\"\"\"",KEYWORD,"return",LITERAL,"True",COMMENT,"# 注释");
+        expect(SHELL,"echo '#x' ${x} # y",KEYWORD,"echo",STRING,"'#x'",VARIABLE,"${x}",COMMENT,"# y");
+        expect(JS,"const x = /* unfinished",KEYWORD,"const",VARIABLE,"x",OPERATOR,"=",COMMENT,"/* unfinished");
+        expect(SQL,"SELECT * from x where a = 45 --b",KEYWORD,"SELECT",OPERATOR,"*",KEYWORD,"from",KEYWORD,"where",OPERATOR,"=",NUMBER,"45",COMMENT,"--b");
     }
     @Test public void documents(){
-        expect(JSON,"{\"网址\" : \"https://x\", \"ok\":false}",KEY,"\"网址\"",STRING,"\"https://x\"",KEY,"\"ok\"",VALUE,"false");
-        expect(CONFIG,"a-b: 24 # test\nUSER='foo'",KEY,"a-b",VALUE,"24",COMMENT,"# test",KEY,"USER",STRING,"'foo'");
+        expect(JSON,"{\"网址\" : \"https://x\", \"ok\":false}",OPERATOR,"{",KEY,"\"网址\"",STRING,"\"https://x\"",KEY,"\"ok\"",LITERAL,"false",OPERATOR,"}");
+        expect(CONFIG,"a-b: 24 # test\nUSER='foo'",KEY,"a-b",NUMBER,"24",COMMENT,"# test",KEY,"USER",STRING,"'foo'");
         expect(XML,"<a href='x'>123</a><!--x-->",KEYWORD,"<a",KEY,"href",STRING,"'x'",KEYWORD,">",KEYWORD,"</a",KEYWORD,">",COMMENT,"<!--x-->");
         expect(MARKDOWN,"# Title\n`code`",KEYWORD,"# Title",STRING,"`code`");
+    }
+    @Test public void codeColors(){
+        expect(PYTHON,"def scale(x: float): return x * 2 if x else None",
+                KEYWORD,"def",FUNCTION,"scale",VARIABLE,"x",TYPE,"float",KEYWORD,"return",
+                VARIABLE,"x",OPERATOR,"*",NUMBER,"2",KEYWORD,"if",VARIABLE,"x",KEYWORD,"else",LITERAL,"None");
+        expect(JAVA,"int n = Widget.size() + item.count; // f()",
+                TYPE,"int",VARIABLE,"n",OPERATOR,"=",TYPE,"Widget",FUNCTION,"size",OPERATOR,"+",
+                VARIABLE,"item",KEY,"count",COMMENT,"// f()");
+        expect(JS,"const ok=/* test */ready() && true",
+                KEYWORD,"const",VARIABLE,"ok",OPERATOR,"=",COMMENT,"/* test */",
+                FUNCTION,"ready",OPERATOR,"&&",LITERAL,"true");
+        expect(SHELL,"n=12; echo $n",VARIABLE,"n",OPERATOR,"=",NUMBER,"12",KEYWORD,"echo",VARIABLE,"$n");
+        expect(JSON,"[true,0,null]",OPERATOR,"[",LITERAL,"true",NUMBER,"0",LITERAL,"null",OPERATOR,"]");
+    }
+    @Test public void distinctReadableColors(){
+        for(Palette theme:Palette.values())for(EditorColors scheme:EditorColors.values()){
+            var used=new java.util.HashSet<Integer>();
+            for(Kind kind:Kind.values()){
+                int foreground=scheme.color(kind,theme);
+                String label=theme+" "+scheme+" "+kind;
+                assertTrue(label,used.add(foreground));
+                double fg=luminance(foreground),bg=luminance(theme.bg);
+                double contrast=(Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+                assertTrue(label+" contrast "+contrast,contrast>=4.5);
+            }
+        }
+    }
+    private static double luminance(int color){
+        return 0.2126*linear(color>>16)+0.7152*linear(color>>8)+0.0722*linear(color);
+    }
+    private static double linear(int channel){
+        double c=(channel&255)/255.0;
+        return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);
     }
     @Test public void denseAndUnfinishedInput(){
         String dense="1,".repeat(65536);

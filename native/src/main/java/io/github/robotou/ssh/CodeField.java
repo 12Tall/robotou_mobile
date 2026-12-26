@@ -18,15 +18,7 @@ import static io.github.robotou.ssh.NativeActivity.palette;
 final class CodeField extends EditText {
     private static final class Ink extends CharacterStyle implements UpdateAppearance,NoCopySpan {
         private final int color;
-        Ink(Syntax.Kind kind){
-            color=switch(kind){
-                case KEYWORD -> palette.accent;
-                case STRING -> palette.highlight;
-                case COMMENT -> palette.mute;
-                case KEY -> palette==Palette.PAPER?0xff245cb1:0xff92c6ff;
-                case VALUE -> palette==Palette.PAPER?0xff883f87:0xffffa1cc;
-            };
-        }
+        Ink(int color){this.color=color;}
         @Override public void updateDrawState(TextPaint paint){paint.setColor(color);}
     }
 
@@ -34,6 +26,7 @@ final class CodeField extends EditText {
     private int[] lineStarts=new int[128];
     private int lineCount;
     private Syntax syntax;
+    private EditorColors colors;
     private List<Syntax.Token> tokens;
     private Thread worker;
     private final Runnable lookup=this::scan,paint=this::highlight;
@@ -54,9 +47,16 @@ final class CodeField extends EditText {
         setPadding(a.dp(12),a.dp(10),a.dp(12),a.dp(10));
         setVerticalScrollBarEnabled(true);
         setContentDescription(a.getString(R.string.edit_remote));
+        colors=Appearance.editorColors(a.owner());
         setText(file.text);
         syntax=Syntax.detect(file.path,file.text);
         indexLines(file.text);
+    }
+    EditorColors colors(){return colors;}
+    void colors(EditorColors next){
+        colors=next;
+        paintedStart=paintedEnd=-1;
+        schedulePaint();
     }
     Syntax syntax(){return syntax;}
     void syntax(Syntax next){
@@ -178,7 +178,7 @@ final class CodeField extends EditText {
         for(int i=lo;i<tokens.size()&&i<lo+1024;i++){
             Syntax.Token token=tokens.get(i);
             if(token.start()>=paintedEnd)break;
-            text.setSpan(new Ink(token.kind()),token.start(),token.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.setSpan(new Ink(colors.color(token.kind(),palette)),token.start(),token.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
     }
     @Override public boolean onTextContextMenuItem(int id){

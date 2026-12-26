@@ -18,8 +18,8 @@ android {
         resourceConfigurations += ['en','zh','b+zh+Hant','ja','es','fr','de','pt','ru']
         minSdk 28
         targetSdk = play ? 36 : 35
-        versionCode = play ? 39 : 38
-        versionName '0.8.22'
+        versionCode = play ? 40 : 39
+        versionName '0.8.23'
         buildConfigField 'boolean', 'HAS_EXPERIMENTS', (!play).toString()
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
     }

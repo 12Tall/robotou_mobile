@@ -316,6 +316,11 @@
     <string name="editor_save_as">Guardar como…</string>
     <string name="editor_find">Buscar</string>
     <string name="editor_syntax">Resaltado de sintaxis</string>
+    <string name="editor_colors">Colores de sintaxis</string>
+    <string name="colors_aurora">Aurora</string>
+    <string name="colors_ocean">Océano</string>
+    <string name="colors_sunset">Atardecer</string>
+    <string name="colors_orchid">Orquídea</string>
     <string name="editor_plain">Texto sin formato</string>
     <string name="editor_io_error">No se pudo abrir o guardar el archivo. Comprueba los permisos o elige otra ubicación.</string>
     <string name="edit_remote">Editar texto</string>

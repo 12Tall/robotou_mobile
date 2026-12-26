@@ -316,6 +316,11 @@
     <string name="editor_save_as">Enregistrer sous…</string>
     <string name="editor_find">Rechercher</string>
     <string name="editor_syntax">Coloration syntaxique</string>
+    <string name="editor_colors">Couleurs de syntaxe</string>
+    <string name="colors_aurora">Aurore</string>
+    <string name="colors_ocean">Océan</string>
+    <string name="colors_sunset">Crépuscule</string>
+    <string name="colors_orchid">Orchidée</string>
     <string name="editor_plain">Texte brut</string>
     <string name="editor_io_error">Impossible d’ouvrir ou d’enregistrer le fichier. Vérifiez les autorisations ou choisissez un autre emplacement.</string>
     <string name="edit_remote">Modifier le texte</string>

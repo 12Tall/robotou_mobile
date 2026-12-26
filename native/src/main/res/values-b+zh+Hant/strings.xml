@@ -316,6 +316,11 @@
     <string name="editor_save_as">另存新檔…</string>
     <string name="editor_find">尋找</string>
     <string name="editor_syntax">語法突顯</string>
+    <string name="editor_colors">程式碼配色</string>
+    <string name="colors_aurora">極光</string>
+    <string name="colors_ocean">海洋</string>
+    <string name="colors_sunset">晚霞</string>
+    <string name="colors_orchid">蘭花</string>
     <string name="editor_plain">純文字</string>
     <string name="editor_io_error">無法開啟或儲存檔案。請檢查權限或選擇其他位置。</string>
     <string name="edit_remote">編輯文字</string>

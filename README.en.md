@@ -4,7 +4,7 @@
 
 A free SSH client for Android 9 and later. Resume remote terminals, switch hosts, use command-line menus and transfer files over SFTP from your phone or tablet.
 
-[Download 0.8.22](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.22) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
+[Download 0.8.23](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.23) · [Build and test](#build-and-test) · [Support](#support) · [Upstream](https://github.com/12Tall/robotou)
 
 <a id="google-play-closed-test"></a>
 
@@ -19,7 +19,7 @@ A free SSH client for Android 9 and later. Resume remote terminals, switch hosts
 >
 > Try signing in over SSH, resuming a session or transferring files over SFTP. Tell us what worked and what was difficult in [Issues](https://github.com/12Tall/robotou_mobile/issues). Please keep email addresses, host details and credentials private.
 
-**GitHub edition** · Version 0.8.22 adds a [text editor with syntax highlighting](#text-editor-and-syntax-highlighting). Choose robotou Native as the default app for text files or edit remote code over SFTP and review your changes before saving. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.22.apk` and install it over the old release. That version checks the upstream project.
+**GitHub edition** · Version 0.8.23 adds four color schemes to the [text editor](#text-editor-and-syntax-highlighting). Each uses ten colors to distinguish functions, types, variables and other syntax. Choose robotou Native as the default app for text files or edit remote code over SFTP and review your changes before saving. On 0.5.0 or later, use the host screen update prompt or check manually in Settings. On 0.4.3, download `robotou-android-0.8.23.apk` and install it over the old release. That version checks the upstream project.
 
 **Google Play build** · robotou uses a separate package and Google Play updates. Both editions can coexist. Hosts and credentials stay separate. [Play publishing guide in Chinese](docs/google-play.md) · [Privacy policy](PRIVACY.txt)
 
@@ -119,7 +119,7 @@ Switch Bluetooth input between paired computers. Only one receives input at a ti
 
 **USB input and USB gamepad**　The computer needs no helper. The phone must already expose writable [USB HID Gadget interfaces](docs/usb-hid.md#english). Most stock phones do not. Each USB tool appears only when its own nodes are writable. Reopen Tools to check again.
 
-**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.22](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.22). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
+**Wi-Fi input**　Download and extract the robotou-remote helper for your platform from [0.8.23](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.23). Use the same LAN. Tap **Wi-Fi input**, scan or pair manually, compare the codes and approve on the computer. [Setup and platform limits](docs/network-input.md#english). Bluetooth input still works independently.
 
 1. Open **BT input** from the hosts screen. Only **Enable** registers the Bluetooth input device. [Android temporarily suspends external Bluetooth keyboard and mouse input](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)). Tap ■ or leave to stop. The app leaves audio settings and pairings alone.
 2. **Connect from the phone.** For paired computers, choose **Devices → computer name → Connect from phone**. For a new computer, make it discoverable, open **Devices → Find a computer** on the phone, select the computer, tap **Pair and connect** and check that both numbers match. Allow Nearby devices on Android 12 or later. On Android 9–11 or if scanning is unavailable, pair in the phone’s Bluetooth settings, then return to select and connect.
@@ -233,6 +233,8 @@ Open a text file in your Android file manager and choose **robotou Native**. If 
 
 The editor detects the language from the filename or interpreter line. Tap the language in the bottom bar to switch highlighting or choose **Plain text**. Local highlighting covers common syntax in Shell, Python, Java, Kotlin, JavaScript, TypeScript, C, C++, C#, Go, Rust, JSON, YAML, INI, TOML, SQL, HTML, XML and Markdown. Code mode numbers logical lines, including when text wraps.
 
+In code mode, tap the three colored dots next to the language to choose Aurora, Ocean, Sunset or Orchid. Each scheme adapts to the app theme. Local and remote editors remember the same choice.
+
 Swipe the toolbar for undo, redo, find, Tab and symbols. Ctrl+F opens search. F3 and Shift+F3 move between matches. A dot before the filename marks unsaved changes. Drafts stay in memory only.
 
 Local and remote files support UTF-8 text up to 128 KiB. The editor preserves an existing BOM and consistent LF or CRLF endings.
@@ -269,9 +271,9 @@ Build and test after applying. The tool compares the committed Android subtrees 
 
 Updates come from [robotou_mobile Releases](https://github.com/12Tall/robotou_mobile/releases), using tags like `android-vX.Y.Z` and files like `robotou-android-X.Y.Z.apk`. Older builds still check upstream. For the first migration, manually download a newer APK with the same signing identity from this repository.
 
-## Installing 0.8.22
+## Installing 0.8.23
 
-Download `robotou-android-0.8.22.apk` from [android-v0.8.22](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.22) and open **robotou Native**. The terminal uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux. Only the HTML and Markdown viewer uses system WebView, with basic text formatting as a fallback.
+Download `robotou-android-0.8.23.apk` from [android-v0.8.23](https://github.com/12Tall/robotou_mobile/releases/tag/android-v0.8.23) and open **robotou Native**. The terminal uses Android Views and Canvas, connects directly over SSH and defaults to robotou sessions without requiring tmux. Only the HTML and Markdown viewer uses system WebView, with basic text formatting as a fallback.
 
 The package is `io.github.robotou.ssh.nativeui`. The legacy WebView app and robotou Preview use separate packages. Preview keeps separate hosts, sessions and credentials. Releases 0.4.0 through 0.4.3 signed with the long-term key can upgrade in place with a manual download.
 
@@ -292,7 +294,7 @@ The legacy WebView interface supports Chinese and English.
 | Remove record only | Forgets an offline shortcut without contacting the server. |
 | Tap a mouse-enabled control | Sends a press and release at that cell. Scrolling, holding, cancelling a touch and browsing local history do not click. |
 | Tap a numbered or labeled text option | Confirm the suggested key for prompts like `1. Allow` or `[Y/n]`. Sends one key without Enter. |
-| Type Chinese | In 0.4.3 use ⌨. In 0.8.22 tap the terminal. Compose text and select a candidate before sending. |
+| Type Chinese | In 0.4.3 use ⌨. In 0.8.23 tap the terminal. Compose text and select a candidate before sending. |
 | Enter an SSH password or key passphrase | Uses the system password keyboard by default. Enable Chinese input only with a trusted keyboard. |
 | Enter a password requested by a remote command | Verify that remote echo is off. **Terminal password** masks input locally and sends without saving or pressing Enter. |
 
@@ -323,7 +325,7 @@ Use **••• → Settings → Conversation scrolling** to override the mode f
 - **Transfer progress** · Uploads and downloads show bytes transferred and speed. When size is known, a progress bar shows the percentage and estimated time remaining. If a transfer fails while still connected, **Retry** restarts the file from the beginning. A download retry rewrites the chosen local file.
 - Choose a different name if a file exists. **Paste path** inserts a POSIX single-quoted path without Enter. Check it first in nested SSH sessions and other shells.
 - Closing the file window cancels the transfer. Partial downloads or temporary remote files may remain. Listings stop at 5,000 entries, filter unsafe names and do not download symlinks directly.
-- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.22.
+- In 0.4.2 and 0.4.3 the first four shortcuts stay visible. See [current controls](#terminal-and-tablet-controls) for 0.8.23.
 
 ### Updates
 

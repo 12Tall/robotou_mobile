@@ -316,6 +316,11 @@
     <string name="editor_save_as">Speichern unter…</string>
     <string name="editor_find">Suchen</string>
     <string name="editor_syntax">Syntaxhervorhebung</string>
+    <string name="editor_colors">Syntaxfarben</string>
+    <string name="colors_aurora">Polarlicht</string>
+    <string name="colors_ocean">Ozean</string>
+    <string name="colors_sunset">Abendrot</string>
+    <string name="colors_orchid">Orchidee</string>
     <string name="editor_plain">Nur Text</string>
     <string name="editor_io_error">Datei lässt sich nicht öffnen oder speichern. Prüfe die Berechtigungen oder wähle einen anderen Ort.</string>
     <string name="edit_remote">Text bearbeiten</string>

@@ -324,6 +324,11 @@
     <string name="editor_save_as">Save as…</string>
     <string name="editor_find">Find</string>
     <string name="editor_syntax">Syntax highlighting</string>
+    <string name="editor_colors">Syntax colors</string>
+    <string name="colors_aurora">Aurora</string>
+    <string name="colors_ocean">Ocean</string>
+    <string name="colors_sunset">Sunset</string>
+    <string name="colors_orchid">Orchid</string>
     <string name="editor_plain">Plain text</string>
     <string name="editor_io_error">Could not open or save this file. Check access or choose another location.</string>
     <string name="edit_remote">Edit text</string>

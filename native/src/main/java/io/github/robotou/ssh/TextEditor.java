@@ -3,6 +3,7 @@ package io.github.robotou.ssh;
 import android.app.Dialog;
 import android.os.Build;
 import android.text.*;
+import android.text.style.ForegroundColorSpan;
 import android.view.*;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -16,7 +17,7 @@ abstract class TextEditor {
     final Dialog dialog;
     private final TextDocument file;
     private final CodeField field;
-    private final Button close,save,language;
+    private final Button close,save,language,colors;
     private final TextView status,path;
     private final HorizontalScrollView tools;
     private final LinearLayout search;
@@ -74,6 +75,10 @@ abstract class TextEditor {
         language=a.button(buttonLabel(field.syntax()),this::chooseLanguage);
         language.setTextColor(palette.highlight);
         row.addView(language);
+        colors=a.button("",this::chooseColors);
+        colors.setSingleLine();
+        updateColors();
+        row.addView(colors);
         row.addView(key("↶",R.string.quick_undo,()->field.onTextContextMenuItem(android.R.id.undo)));
         row.addView(key("↷",R.string.quick_redo,()->field.onTextContextMenuItem(android.R.id.redo)));
         row.addView(a.button(a.getString(R.string.editor_find),this::showSearch));
@@ -118,6 +123,32 @@ abstract class TextEditor {
     }
     private String buttonLabel(Syntax syntax){return label(syntax)+" ▾";}
     private String label(Syntax syntax){return syntax==Syntax.PLAIN?a.getString(R.string.editor_plain):syntax.label;}
+    private CharSequence swatch(EditorColors scheme,boolean labeled){
+        SpannableString text=new SpannableString(labeled?"●●●  "+a.getString(scheme.label):"●●●");
+        int index=0;
+        for(Syntax.Kind kind:new Syntax.Kind[]{Syntax.Kind.KEYWORD,Syntax.Kind.FUNCTION,Syntax.Kind.STRING}){
+            text.setSpan(new ForegroundColorSpan(scheme.color(kind,palette)),index,index+1,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            index++;
+        }
+        return text;
+    }
+    private void updateColors(){
+        colors.setVisibility(field.syntax()==Syntax.PLAIN?View.GONE:View.VISIBLE);
+        colors.setText(swatch(field.colors(),false));
+        colors.setContentDescription(a.getString(R.string.editor_colors)+" · "+a.getString(field.colors().label));
+    }
+    private void chooseColors(){
+        EditorColors[] choices=EditorColors.values();
+        CharSequence[] labels=new CharSequence[choices.length];
+        for(int i=0;i<choices.length;i++)labels[i]=swatch(choices[i],true);
+        new HandedDialog(a.owner()).setTitle(R.string.editor_colors)
+                .setSingleChoiceItems(labels,field.colors().ordinal(),(d,index)->{
+                    Appearance.editorColors(a.owner(),choices[index]);
+                    field.colors(choices[index]);
+                    updateColors();
+                    d.dismiss();
+                }).show();
+    }
     private void chooseLanguage(){
         Syntax[] modes=Syntax.values();
         String[] labels=new String[modes.length];
@@ -126,6 +157,7 @@ abstract class TextEditor {
                 .setSingleChoiceItems(labels,field.syntax().ordinal(),(d,index)->{
                     field.syntax(modes[index]);
                     language.setText(buttonLabel(modes[index]));
+                    updateColors();
                     d.dismiss();
                 }).show();
     }

@@ -316,6 +316,11 @@
     <string name="editor_save_as">Сохранить как…</string>
     <string name="editor_find">Найти</string>
     <string name="editor_syntax">Подсветка синтаксиса</string>
+    <string name="editor_colors">Цвета подсветки</string>
+    <string name="colors_aurora">Северное сияние</string>
+    <string name="colors_ocean">Океан</string>
+    <string name="colors_sunset">Закат</string>
+    <string name="colors_orchid">Орхидея</string>
     <string name="editor_plain">Простой текст</string>
     <string name="editor_io_error">Не удалось открыть или сохранить файл. Проверьте права доступа или выберите другое расположение.</string>
     <string name="edit_remote">Изменить текст</string>

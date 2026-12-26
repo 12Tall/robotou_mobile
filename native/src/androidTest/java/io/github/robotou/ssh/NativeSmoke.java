@@ -1641,6 +1641,12 @@ public final class NativeSmoke extends Instrumentation {
         until(()->activity.current==first&&views().stream().filter(TerminalPane.class::isInstance).count()==1);
         if(!other.state.equals("online"))throw new AssertionError("split disconnected");
     }
+    private boolean editorColor(CodeField field,int offset,Syntax.Kind kind){
+        var paint=new android.text.TextPaint();
+        for(var span:field.getText().getSpans(offset,offset+1,android.text.style.CharacterStyle.class))
+            span.updateDrawState(paint);
+        return paint.getColor()==field.colors().color(kind,NativeActivity.palette);
+    }
     private void testEditor()throws Exception{
         stage("new local document");
         until(()->click(activity.getString(R.string.text_editor)));
@@ -1648,7 +1654,9 @@ public final class NativeSmoke extends Instrumentation {
         until(()->click(activity.getString(R.string.editor_plain)+" ▾"));
         until(()->item("Python"));
         CodeField[] box=new CodeField[1];
-        String sample="def greet(name):\n    # UTF-8\n    return \"你好\" + name";
+        String sample="def greet(name: str):\n    # UTF-8\n    return \"你好\" + name\n\n"+
+                "class Profile:\n    active = True\n    score = 42\n\n"+
+                "def show(user: Profile):\n    if user.active:\n        print(greet(user.name))\n";
         stage("live highlighting");
         until(()->{
             for(View v:views())if(v instanceof CodeField field&&field.hasWindowFocus()){
@@ -1659,7 +1667,18 @@ public final class NativeSmoke extends Instrumentation {
             return false;
         });
         CodeField field=box[0];
-        until(()->field.getText().getSpans(0,field.length(),android.text.style.CharacterStyle.class).length==4);
+        until(()->editorColor(field,4,Syntax.Kind.FUNCTION));
+        stage("switch editor colors");
+        EditorColors original=Appearance.editorColors(activity);
+        for(EditorColors scheme:EditorColors.values()){
+            until(()->click("●●●"));
+            if("yes".equals(params.getString("capture"))&&scheme==EditorColors.AURORA)captureMirror("editor-colors");
+            until(()->item("●●●  "+activity.getString(scheme.label)));
+            until(()->field.hasWindowFocus()&&field.colors()==scheme&&Appearance.editorColors(activity)==scheme
+                    &&editorColor(field,4,Syntax.Kind.FUNCTION)&&editorColor(field,0,Syntax.Kind.KEYWORD));
+            if("yes".equals(params.getString("capture")))captureMirror("editor-"+scheme.name());
+        }
+        Appearance.editorColors(activity,original);
         runOnMainSync(()->{
             if(field.getSelectionStart()!=4||field.getSelectionEnd()!=9||!sample.contentEquals(field.getText()))
                 throw new AssertionError("selection changed");
