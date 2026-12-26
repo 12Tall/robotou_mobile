@@ -18,19 +18,10 @@ android {
         resourceConfigurations += ['en','zh','b+zh+Hant','ja','es','fr','de','pt','ru']
         minSdk 28
         targetSdk = play ? 36 : 35
-        versionCode 37
-        versionName '0.8.21'
+        versionCode = play ? 39 : 38
+        versionName '0.8.22'
         buildConfigField 'boolean', 'HAS_EXPERIMENTS', (!play).toString()
         testInstrumentationRunner 'io.github.robotou.ssh.NativeSmoke'
-    }
-    // Distribute the editor preview independently from stable and local debug builds.
-    if (!play && providers.gradleProperty('editorPreview').isPresent()) {
-        defaultConfig {
-            applicationIdSuffix '.editor.preview'
-            manifestPlaceholders.appLabel = 'Robotou Editor Preview'
-            versionCode 38
-            versionName '0.8.22-preview.1'
-        }
     }
     buildTypes.debug {
         if (providers.gradleProperty('imageProbe').isPresent()) {
